@@ -8,11 +8,11 @@
 <polyline points="300,214 424,214 424,362 300,362 300,214" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
 <text x="362" y="388" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">sibling</text>
 <polyline points="240,146 360.0,246.0" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="140,246 88.23193208684043,332.2801131885993" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="360,246 333.5797393923427,317.004450383079" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="360,246 386.4202606076573,317.004450383079" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="200,346 165.94225082166565,431.14437294583587" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="200,346 234.05774917833435,431.14437294583587" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="140,246 88.23,332.28" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="360,246 333.58,317.0" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="360,246 386.42,317.0" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="200,346 165.94,431.14" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="200,346 234.06,431.14" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <polyline points="240,146 140.0,246.0" fill="none" stroke="#006b75" stroke-width="6" stroke-linejoin="round"/>
 <polyline points="140,246 200.0,346.0" fill="none" stroke="#006b75" stroke-width="6" stroke-linejoin="round"/>
 <text x="168" y="190" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">left</text>

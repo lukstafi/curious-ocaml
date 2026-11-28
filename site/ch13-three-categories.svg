@@ -49,12 +49,12 @@
 <rect x="36" y="516" width="1028" height="170" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="58" y="550" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">A monoid: strings with ^</text>
 <text x="340" y="550" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">one object; every string is an arrow from it to itself</text>
-<path d="M 283.80203408086936,631.9310573496825 Q 219.86269492640645,671.1325995194819 206.0,622.0" fill="none" stroke="#006b75" stroke-width="3"/>
-<path d="M 206.0,622.0 Q 219.86269492640645,572.8674004805181 282.09698503675037,611.0235681924562" fill="none" stroke="#006b75" stroke-width="3"/>
-<polyline points="270.16,609.83 282.10,611.02 275.61,600.93" fill="none" stroke="#006b75" stroke-width="3"/>
-<path d="M 316.19796591913064,612.0689426503175 Q 380.13730507359355,572.8674004805181 394.0,622.0" fill="none" stroke="#006b75" stroke-width="3"/>
-<path d="M 394.0,622.0 Q 380.13730507359355,671.1325995194819 317.90301496324963,632.9764318075438" fill="none" stroke="#006b75" stroke-width="3"/>
-<polyline points="329.84,634.17 317.90,632.98 324.39,643.07" fill="none" stroke="#006b75" stroke-width="3"/>
+<path d="M 283.8,631.93 Q 219.86,671.13 206.0,622.0" fill="none" stroke="#006b75" stroke-width="3"/>
+<path d="M 206.0,622.0 Q 219.86,572.87 282.1,611.02" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="270.16,609.82 282.10,611.02 275.62,600.92" fill="none" stroke="#006b75" stroke-width="3"/>
+<path d="M 316.2,612.07 Q 380.14,572.87 394.0,622.0" fill="none" stroke="#006b75" stroke-width="3"/>
+<path d="M 394.0,622.0 Q 380.14,671.13 317.9,632.98" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="329.84,634.18 317.90,632.98 324.38,643.08" fill="none" stroke="#006b75" stroke-width="3"/>
 <circle cx="300" cy="622" r="16" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="194" y="629" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="end">&quot;ab&quot;</text>
 <text x="406" y="629" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">&quot;c&quot;</text>

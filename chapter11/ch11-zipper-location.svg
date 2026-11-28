@@ -6,10 +6,10 @@
 <text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">desc_right (desc_left {sub = t; ctx = []})</text>
 <rect x="36" y="106" width="480" height="400" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="58" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">The tree t, rooted at 4</text>
-<polyline points="257.93795224619384,225.06894194867348 204.06204775380616,284.9310580513265" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
-<polyline points="201.48348329780987,327.1192618540141 236.50228029164683,377.14611470235263" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
-<polyline points="294.06204775380616,225.06894194867348 347.93795224619384,284.9310580513265" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="170.51651670219013,327.1192618540141 131.48348329780987,382.8807381459859" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="257.94,225.07 204.06,284.93" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="201.48,327.12 236.5,377.15" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="294.06,225.07 347.94,284.93" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="170.52,327.12 131.48,382.88" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <rect x="220" y="369" width="72" height="72" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <circle cx="276" cy="205" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
 <text x="276" y="212" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">4</text>
@@ -26,9 +26,9 @@
 <rect x="546" y="106" width="518" height="400" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="568" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">The same tree, pinned at the focus</text>
 <polyline points="700.0,234.0 700.0,268.0" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
-<polyline points="719.6293551188451,313.5388353900203 770.3706448811549,361.4611646099797" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
-<polyline points="681.4951531268653,314.66139980270566 638.5048468731347,360.33860019729434" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="809.0918830920368,399.09188309203677 850.9081169079632,440.90811690796323" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="719.63,313.54 770.37,361.46" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="681.5,314.66 638.5,360.34" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="809.09,399.09 850.91,440.91" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <rect x="664" y="164" width="72" height="72" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <circle cx="700" cy="200" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
 <text x="700" y="207" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">3</text>

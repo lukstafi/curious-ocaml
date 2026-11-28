@@ -7,9 +7,9 @@
 <text x="130" y="128" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">each x jumps over one λ (λy): index 1</text>
 <path d="M 273.6,216 Q 198.0,148 122.4,216" fill="none" stroke="#006b75" stroke-width="2"/>
 <polyline points="126.94,204.89 122.40,216.00 133.92,212.65" fill="none" stroke="#006b75" stroke-width="2"/>
-<path d="M 360.0,216 Q 230.39999999999998,68 100.8,216" fill="none" stroke="#006b75" stroke-width="2"/>
+<path d="M 360.0,216 Q 230.4,68 100.8,216" fill="none" stroke="#006b75" stroke-width="2"/>
 <polyline points="103.99,204.43 100.80,216.00 111.85,211.31" fill="none" stroke="#006b75" stroke-width="2"/>
-<path d="M 316.79999999999995,262 Q 251.99999999999997,320 198.0,262" fill="none" stroke="#99500c" stroke-width="2"/>
+<path d="M 316.8,262 Q 252.0,320 198.0,262" fill="none" stroke="#99500c" stroke-width="2"/>
 <polyline points="209.18,266.35 198.00,262.00 201.54,273.47" fill="none" stroke="#99500c" stroke-width="2"/>
 <text x="90" y="250" fill="#193442" font-family="Courier New, monospace" font-size="36" font-weight="700" text-anchor="start">λx. λy. x y x</text>
 <text x="346" y="306" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">y jumps over none: index 0</text>

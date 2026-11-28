@@ -14,7 +14,7 @@
 <polyline points="304,187 372,187" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
 <polyline points="361.19,192.22 372.00,187.00 361.19,181.78" fill="none" stroke="#006b75" stroke-width="2"/>
 <polyline points="380,152 518,152 518,222 380,222 380,152" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
-<rect x="392" y="139" width="57.199999999999996" height="26" rx="4" fill="#fffdf7" stroke="#fffdf7" stroke-width="1"/>
+<rect x="392" y="139" width="57.2" height="26" rx="4" fill="#fffdf7" stroke="#fffdf7" stroke-width="1"/>
 <text x="399" y="158" fill="#99500c" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start">lazy</text>
 <text x="449" y="194" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">the tail</text>
 <text x="58" y="262" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">The first cell is a value: the first element</text>
@@ -23,7 +23,7 @@
 <text x="580" y="106" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Even lazy list</text>
 <text x="772" y="106" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">&#x27;a lazy_list</text>
 <polyline points="596,146 1040,146 1040,230 596,230 596,146" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
-<rect x="608" y="133" width="57.199999999999996" height="26" rx="4" fill="#fffdf7" stroke="#fffdf7" stroke-width="1"/>
+<rect x="608" y="133" width="57.2" height="26" rx="4" fill="#fffdf7" stroke="#fffdf7" stroke-width="1"/>
 <text x="615" y="152" fill="#99500c" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start">lazy</text>
 <rect x="618" y="162" width="130" height="54" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="683" y="196" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">LazCons</text>

@@ -6,17 +6,17 @@
 <rect x="36" y="70" width="500" height="430" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <rect x="564" y="70" width="500" height="430" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="58" y="106" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">head_opt, with f x = x * 2</text>
-<rect x="55.30000000000001" y="167.0" width="141.39999999999998" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="55.3" y="167.0" width="141.4" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="126" y="196.93" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">[1; 2; 3]</text>
 <rect x="388.2" y="167.0" width="103.6" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="440" y="196.93" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">Some 1</text>
-<rect x="55.30000000000001" y="347.0" width="141.39999999999998" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="55.3" y="347.0" width="141.4" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="126" y="376.93" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">[2; 4; 6]</text>
 <polyline points="202.7,190 382.2,190" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="371.39,195.22 382.20,190.00 371.39,184.78" fill="none" stroke="#006b75" stroke-width="3"/>
 <polyline points="126,217 126,343" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="120.78,332.19 126.00,343.00 131.22,332.19" fill="none" stroke="#006b75" stroke-width="3"/>
-<text x="292.45000000000005" y="177" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">head_opt</text>
+<text x="292.45" y="177" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">head_opt</text>
 <text x="138" y="268.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">List.map f</text>
 <rect x="388.2" y="347.0" width="103.6" height="46" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="440" y="376.93" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">Some 2</text>
@@ -24,7 +24,7 @@
 <polyline points="371.39,375.22 382.20,370.00 371.39,364.78" fill="none" stroke="#006b75" stroke-width="3"/>
 <polyline points="440,217 440,343" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="434.78,332.19 440.00,343.00 445.22,332.19" fill="none" stroke="#006b75" stroke-width="3"/>
-<text x="292.45000000000005" y="357" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">head_opt</text>
+<text x="292.45" y="357" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">head_opt</text>
 <text x="428" y="302.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">Option.map f</text>
 <text x="58" y="462" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Both paths end at Some 2.</text>
 <text x="586" y="106" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">dedup, with constant _ = 0</text>
@@ -48,8 +48,8 @@
 <polyline points="812.29,375.22 823.10,370.00 812.29,364.78" fill="none" stroke="#99500c" stroke-width="3"/>
 <polyline points="1000,217 1000,343" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="994.78,332.19 1000.00,343.00 1005.22,332.19" fill="none" stroke="#99500c" stroke-width="3"/>
-<text x="765.4499999999999" y="357" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">dedup</text>
+<text x="765.45" y="357" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">dedup</text>
 <text x="988" y="302.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">List.map constant</text>
-<text x="921.5500000000001" y="379" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" text-anchor="middle">≠</text>
+<text x="921.55" y="379" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" text-anchor="middle">≠</text>
 <text x="586" y="462" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">The paths end at [0] and at [0; 0].</text>
 </svg>

@@ -9,7 +9,7 @@
 <text x="310" y="134" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">a top-level binding: visible in the rest of the file</text>
 <rect x="40" y="160" width="1024" height="236" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
 <text x="60" y="192" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Scope of the top-level outer: here outer means 10, unless a nearer binding hides it.</text>
-<rect x="480.59999999999997" y="248" width="186.8" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="480.6" y="248" width="186.8" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
 <text x="70" y="276" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="start">let inner = let outer = 3 in double outer</text>
 <polyline points="300.4,283 372.4,283" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
 <path d="M 624.4,246 Q 480.4,196 336.4,252" fill="none" stroke="#99500c" stroke-width="2"/>
@@ -19,7 +19,7 @@
 <text x="696" y="288" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">here outer means 3,</text>
 <text x="696" y="314" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">so inner = double 3 = 6</text>
 <text x="70" y="362" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="start">let () = assert (inner = 6 &amp;&amp; outer = 10)</text>
-<polyline points="501.99999999999994,369 574.0,369" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="502.0,369 574.0,369" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
 <text x="696" y="362" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">outside the small box:</text>
 <text x="696" y="386" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">outer means 10 again</text>
 <text x="40" y="436" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">A local binding ends where its body ends.</text>

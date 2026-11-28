@@ -13,9 +13,9 @@
 <text x="256" y="172" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Tip</text>
 <text x="256" y="200" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">clause 1</text>
 <rect x="36" y="230" width="190" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
-<polyline points="131,254 92.14627071772344,283.5288342545302" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="131,254 92.15,283.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <text x="81" y="301" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
-<polyline points="131,254 169.85372928227656,283.5288342545302" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="131,254 169.85,283.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <text x="181" y="301" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
 <circle cx="131" cy="254" r="16" fill="white" stroke="#006b75" stroke-width="3"/>
 <text x="131" y="260" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">x</text>
@@ -23,10 +23,10 @@
 <text x="256" y="268" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node (x, Tip, Tip)</text>
 <text x="256" y="296" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">clause 2</text>
 <rect x="36" y="326" width="190" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
-<polyline points="131,350 92.14627071772344,379.5288342545302" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="131,350 92.15,379.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <rect x="49" y="376" width="64" height="28" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
 <text x="81" y="397" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Node</text>
-<polyline points="131,350 169.85372928227656,379.5288342545302" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="131,350 169.85,379.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <text x="181" y="397" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
 <circle cx="131" cy="350" r="16" fill="white" stroke="#006b75" stroke-width="3"/>
 <text x="131" y="356" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">x</text>
@@ -34,9 +34,9 @@
 <text x="256" y="364" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node (x, Node (y, t1, t2), Tip)</text>
 <text x="256" y="392" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">clause 3</text>
 <rect x="36" y="422" width="190" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
-<polyline points="131,446 92.14627071772344,475.5288342545302" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="131,446 92.15,475.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <text x="81" y="493" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
-<polyline points="131,446 169.85372928227656,475.5288342545302" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="131,446 169.85,475.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <rect x="149" y="472" width="64" height="28" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
 <text x="181" y="493" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Node</text>
 <circle cx="131" cy="446" r="16" fill="white" stroke="#006b75" stroke-width="3"/>
@@ -45,10 +45,10 @@
 <text x="256" y="460" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">no clause matches this shape</text>
 <text x="256" y="488" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">Warning 8: not exhaustive</text>
 <rect x="36" y="518" width="190" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
-<polyline points="131,542 92.14627071772344,571.5288342545302" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="131,542 92.15,571.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <rect x="49" y="568" width="64" height="28" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
 <text x="81" y="589" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Node</text>
-<polyline points="131,542 169.85372928227656,571.5288342545302" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="131,542 169.85,571.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <rect x="149" y="568" width="64" height="28" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
 <text x="181" y="589" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Node</text>
 <circle cx="131" cy="542" r="16" fill="white" stroke="#006b75" stroke-width="3"/>

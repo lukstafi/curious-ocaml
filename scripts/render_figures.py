@@ -50,6 +50,13 @@ def wide_fonts():
 def is_latin1(s):
     return all(ord(ch) < 256 for ch in s)
 
+def q(v):
+    """Coordinates are rounded to 1/100 of a unit before they are stored, so
+    that the last bits of a platform's log, sin or exp cannot change a file."""
+    if isinstance(v, float): return round(v, 2)
+    if isinstance(v, (tuple, list)): return type(v)(q(x) for x in v)
+    return v
+
 class Figure:
     author = 'GPT-6 Astra'
     embed_fonts = False  # the five original figures keep the PDF base fonts
@@ -62,19 +69,19 @@ class Figure:
         self.text(40, 45, title, 30, bold=True)
 
     def rect(self, x, y, w, h, fill='white', stroke=LINE, radius=12, width=2):
-        self.items.append(('rect', x,y,w,h,fill,stroke,radius,width))
+        self.items.append(('rect', q(x),q(y),q(w),q(h),fill,stroke,radius,width))
     def text(self, x, y, value, size=21, color=INK, anchor='start', bold=False, mono=False):
-        self.items.append(('text', x,y,str(value),size,color,anchor,bold,mono))
+        self.items.append(('text', q(x),q(y),str(value),size,color,anchor,bold,mono))
     def line(self, points, color=LINE, width=2, arrow=False, dashed=False):
-        self.items.append(('line', points,color,width,arrow,dashed))
+        self.items.append(('line', q(list(points)),color,width,arrow,dashed))
     def circle(self,x,y,r,label=None,fill='white',stroke=TEAL):
-        self.items.append(('circle',x,y,r,fill,stroke))
+        self.items.append(('circle',q(x),q(y),q(r),fill,stroke))
         if label is not None:self.text(x,y+7,label,23,anchor='middle',bold=True)
     def polygon(self, points, fill='white', stroke=LINE, width=2):
-        self.items.append(('polygon', points,fill,stroke,width))
+        self.items.append(('polygon', q(list(points)),fill,stroke,width))
     def curve(self, start, control, end, color=LINE, width=2, arrow=False, dashed=False):
         """A quadratic Bezier curve from start to end, bent towards control."""
-        self.items.append(('curve', start,control,end,color,width,arrow,dashed))
+        self.items.append(('curve', q(tuple(start)),q(tuple(control)),q(tuple(end)),color,width,arrow,dashed))
     def box(self,x,y,w,h,title,lines=(),fill='white',stroke=LINE):
         self.rect(x,y,w,h,fill,stroke)
         self.text(x+18,y+30,title,23,bold=True)

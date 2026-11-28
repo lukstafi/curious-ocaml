@@ -43,9 +43,12 @@ let forward hmm observations =
 (* $MDX part-end *)
 
 (* The logarithm of P(all observations): the sum of the logarithms
-   of the totals that [forward] divides by. *)
+   of the totals that [forward] divides by. Observations that
+   cannot occur together have probability zero: the result is then
+   [neg_infinity], where [forward] has no belief to return. *)
 let log_evidence hmm observations =
   let step (belief, acc) observation =
+    if acc = neg_infinity then (belief, acc) else
     let next = Array.make hmm.states 0.0 in
     Array.iteri (fun state p ->
       let successors = hmm.moves state in
@@ -56,6 +59,7 @@ let log_evidence hmm observations =
     let joint = Array.mapi (fun state p ->
       p *. hmm.likelihood state observation) next in
     let total = Array.fold_left (+.) 0.0 joint in
+    if total <= 0.0 then (belief, neg_infinity) else
     (Array.map (fun p -> p /. total) joint, acc +. log total) in
   let uniform = 1.0 /. float_of_int hmm.states in
   snd (List.fold_left step

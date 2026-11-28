@@ -10,7 +10,7 @@
 <polygon points="556.00,153.00 570.72,144.50 570.72,127.50 556.00,119.00 541.28,127.50 541.28,144.50" fill="white" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <text x="556" y="143" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
 <polygon points="587.44,153.00 602.17,144.50 602.17,127.50 587.44,119.00 572.72,127.50 572.72,144.50" fill="white" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<text x="587.444863728671" y="143" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
+<text x="587.44" y="143" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
 <text x="550" y="182" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">find_board decides (-4,0)</text>
 <polyline points="480,194 330,252" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
 <polyline points="338.20,243.23 330.00,252.00 341.96,252.97" fill="none" stroke="#006b75" stroke-width="2"/>
@@ -24,7 +24,7 @@
 <polygon points="336.00,303.00 350.72,294.50 350.72,277.50 336.00,269.00 321.28,277.50 321.28,294.50" fill="white" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <text x="336" y="293" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
 <polygon points="367.44,303.00 382.17,294.50 382.17,277.50 367.44,269.00 352.72,277.50 352.72,294.50" fill="white" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<text x="367.4448637286709" y="293" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
+<text x="367.44" y="293" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
 <text x="330" y="332" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">find_board decides (2,0)</text>
 <rect x="690.0" y="256" width="260" height="114" rx="10" fill="white" stroke="#49616b" stroke-width="2"/>
 <polygon points="764.00,303.00 778.72,294.50 778.72,277.50 764.00,269.00 749.28,277.50 749.28,294.50" fill="#fff0d8" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
@@ -32,7 +32,7 @@
 <polygon points="826.00,303.00 840.72,294.50 840.72,277.50 826.00,269.00 811.28,277.50 811.28,294.50" fill="white" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <text x="826" y="293" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
 <polygon points="857.44,303.00 872.17,294.50 872.17,277.50 857.44,269.00 842.72,277.50 842.72,294.50" fill="white" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<text x="857.444863728671" y="293" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
+<text x="857.44" y="293" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
 <text x="820" y="332" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">island {(-4,0)}: size 1</text>
 <text x="820" y="358" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">fails</text>
 <polyline points="270,344 180,412" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
@@ -47,7 +47,7 @@
 <polygon points="186.00,463.00 200.72,454.50 200.72,437.50 186.00,429.00 171.28,437.50 171.28,454.50" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
 <text x="186" y="453" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">E</text>
 <polygon points="217.44,463.00 232.17,454.50 232.17,437.50 217.44,429.00 202.72,437.50 202.72,454.50" fill="white" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<text x="217.44486372867092" y="453" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
+<text x="217.44" y="453" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
 <text x="180" y="492" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">find_board decides (4,0)</text>
 <rect x="460.0" y="416" width="280" height="114" rx="10" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <polygon points="544.00,463.00 558.72,454.50 558.72,437.50 544.00,429.00 529.28,437.50 529.28,454.50" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
@@ -55,7 +55,7 @@
 <polygon points="606.00,463.00 620.72,454.50 620.72,437.50 606.00,429.00 591.28,437.50 591.28,454.50" fill="#fff0d8" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
 <text x="606" y="453" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">H</text>
 <polygon points="637.44,463.00 652.17,454.50 652.17,437.50 637.44,429.00 622.72,437.50 622.72,454.50" fill="white" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<text x="637.444863728671" y="453" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
+<text x="637.44" y="453" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">?</text>
 <text x="600" y="492" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">find_island decides</text>
 <text x="600" y="518" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">the neighbor (4,0)</text>
 <polyline points="130,504 130,598" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
@@ -70,7 +70,7 @@
 <polygon points="136.00,649.00 150.72,640.50 150.72,623.50 136.00,615.00 121.28,623.50 121.28,640.50" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
 <text x="136" y="639" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">E</text>
 <polygon points="167.44,649.00 182.17,640.50 182.17,623.50 167.44,615.00 152.72,623.50 152.72,640.50" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
-<text x="167.44486372867092" y="639" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">E</text>
+<text x="167.44" y="639" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">E</text>
 <text x="130" y="678" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">0 islands</text>
 <text x="130" y="704" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">fails</text>
 <rect x="242.0" y="602" width="176" height="114" rx="10" fill="white" stroke="#49616b" stroke-width="2"/>
@@ -79,7 +79,7 @@
 <polygon points="336.00,649.00 350.72,640.50 350.72,623.50 336.00,615.00 321.28,623.50 321.28,640.50" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
 <text x="336" y="639" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">E</text>
 <polygon points="367.44,649.00 382.17,640.50 382.17,623.50 367.44,615.00 352.72,623.50 352.72,640.50" fill="#fff0d8" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
-<text x="367.4448637286709" y="639" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">H</text>
+<text x="367.44" y="639" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">H</text>
 <text x="330" y="678" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">size 1</text>
 <text x="330" y="704" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">fails</text>
 <polyline points="560,530 540,598" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
@@ -94,7 +94,7 @@
 <polygon points="546.00,649.00 560.72,640.50 560.72,623.50 546.00,615.00 531.28,623.50 531.28,640.50" fill="#fff0d8" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
 <text x="546" y="639" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">H</text>
 <polygon points="577.44,649.00 592.17,640.50 592.17,623.50 577.44,615.00 562.72,623.50 562.72,640.50" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
-<text x="577.444863728671" y="639" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">E</text>
+<text x="577.44" y="639" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">E</text>
 <text x="540" y="678" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">size 1</text>
 <text x="540" y="704" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">fails</text>
 <rect x="690.0" y="602" width="260" height="114" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
@@ -103,7 +103,7 @@
 <polygon points="826.00,649.00 840.72,640.50 840.72,623.50 826.00,615.00 811.28,623.50 811.28,640.50" fill="#fff0d8" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
 <text x="826" y="639" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">H</text>
 <polygon points="857.44,649.00 872.17,640.50 872.17,623.50 857.44,615.00 842.72,623.50 842.72,640.50" fill="#fff0d8" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
-<text x="857.444863728671" y="639" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">H</text>
+<text x="857.44" y="639" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">H</text>
 <text x="820" y="678" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">1 island of size 2</text>
 <text x="820" y="704" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">eaten = [(-4,0)]</text>
 <text x="1064" y="448" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">E eaten</text>

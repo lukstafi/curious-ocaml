@@ -8,7 +8,7 @@
 <text x="520" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Ω has one redex, and reducing it gives Ω again.</text>
 <text x="550" y="138" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">outer redex: the whole term</text>
 <rect x="410" y="150" width="280" height="100" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
-<rect x="607.8" y="177" width="35.599999999999994" height="49" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="607.8" y="177" width="35.6" height="49" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
 <text x="463.6" y="214" fill="#193442" font-family="Courier New, monospace" font-size="36" font-weight="700" text-anchor="start">(λu.I) Ω</text>
 <polyline points="625.6,228 625.6,276" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
 <text x="625.6" y="300" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">inner redex: Ω itself</text>

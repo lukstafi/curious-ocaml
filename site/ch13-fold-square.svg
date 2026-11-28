@@ -9,11 +9,11 @@
 <text x="800" y="142" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">a list</text>
 <text x="250" y="412" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">an element and a result</text>
 <text x="800" y="412" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">a result</text>
-<rect x="143.60000000000002" y="155.0" width="212.79999999999998" height="50" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="143.6" y="155.0" width="212.8" height="50" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
 <text x="250" y="187.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">(1, [2; 3; 4])</text>
-<rect x="706.8" y="155.0" width="186.39999999999998" height="50" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="706.8" y="155.0" width="186.4" height="50" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
 <text x="800" y="187.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">[1; 2; 3; 4]</text>
-<rect x="196.4" y="335.0" width="107.19999999999999" height="50" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="196.4" y="335.0" width="107.2" height="50" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
 <text x="250" y="367.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">(1, 9)</text>
 <rect x="768.8" y="335.0" width="62.4" height="50" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <text x="800" y="367.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">10</text>

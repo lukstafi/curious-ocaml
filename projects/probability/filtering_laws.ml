@@ -164,6 +164,17 @@ let () =
   let evidence = Hmm.log_evidence Hmm.corridor Hmm.long_readings in
   assert (-440.0 < evidence && evidence < -436.0);
   assert (close (Hmm.log_evidence Hmm.corridor []) 0.0);
+  (* Impossible readings have probability zero at any position, not
+     an undefined one: the logarithm is minus infinity, not NaN. *)
+  let stuck = {
+    Hmm.states = 1; moves = (fun _ -> [0]);
+    likelihood = (fun _ seen -> if seen then 1.0 else 0.0) } in
+  assert (Hmm.log_evidence stuck [true; true] = 0.0);
+  List.iter (fun readings ->
+    assert (Hmm.log_evidence stuck readings = neg_infinity))
+    [[false]; [false; true]; [true; false]; [true; false; true]];
+  assert (try ignore (Hmm.forward stuck [false; true]); false
+          with Invalid_argument _ -> true);
   Random.init 2024;
   let filtered = Tracked.run ~n:200 model in
   assert (max_error filtered.posterior (exact Hmm.long_readings)

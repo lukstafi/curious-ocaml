@@ -13,7 +13,7 @@
 <text x="400" y="307.59" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">6</text>
 <rect x="656.6" y="145.0" width="146.8" height="50" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
 <text x="730" y="177.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">[1; 2; 4]</text>
-<rect x="636.8" y="275.0" width="186.39999999999998" height="50" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<rect x="636.8" y="275.0" width="186.4" height="50" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
 <text x="730" y="307.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">[1; 2; 3; 6]</text>
 <polyline points="142.9,227 367.1,176" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="357.72,183.49 367.10,176.00 355.41,173.31" fill="none" stroke="#006b75" stroke-width="3"/>

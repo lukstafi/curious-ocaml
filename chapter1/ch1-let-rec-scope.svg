@@ -5,7 +5,7 @@
 <text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Where can the defined name be used?</text>
 <text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Shaded: the part of the program where the name being defined is visible.</text>
 <rect x="36" y="108" width="1028" height="146" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
-<rect x="288.20000000000005" y="128" width="47.599999999999966" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="288.2" y="128" width="47.6" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
 <text x="60" y="160" fill="#193442" font-family="Courier New, monospace" font-size="28" font-weight="700" text-anchor="start">let x = e1 in e2</text>
 <polyline points="127.2,167 144.0,167" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
 <text x="470" y="148" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">x is visible in e2 only:</text>
@@ -16,10 +16,10 @@
 <polyline points="400.0,231 460.0,231" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
 <text x="112" y="224" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">let outer = 3 in double outer</text>
 <rect x="36" y="272" width="1028" height="146" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
-<rect x="254.60000000000002" y="292" width="47.60000000000002" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
-<rect x="355.40000000000003" y="292" width="47.599999999999966" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="254.6" y="292" width="47.6" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="355.4" y="292" width="47.6" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
 <text x="60" y="324" fill="#193442" font-family="Courier New, monospace" font-size="28" font-weight="700" text-anchor="start">let rec x = e1 in e2</text>
-<polyline points="194.4,331 211.20000000000002,331" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="194.4,331 211.2,331" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
 <text x="470" y="312" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">x is visible in e1 as well as in e2:</text>
 <text x="470" y="340" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">the definition can refer to itself.</text>
 <text x="60" y="388" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">e.g.</text>

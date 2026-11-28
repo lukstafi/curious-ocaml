@@ -5,69 +5,69 @@
 <text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">map keeps the spine, fold replaces it</text>
 <rect x="36" y="70" width="316" height="420" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="56" y="106" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">[a; b; c; d]</text>
-<polyline points="144.9450669851443,181.38750197545582 165.0549330148557,214.61249802454418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="117.46904515702259,180.34333678016839 91.29981109950555,216.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="144.95,181.39 165.05,214.61" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="117.47,180.34 91.3,216.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="132" cy="160" r="25" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="132" y="167" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">::</text>
 <text x="78" y="245" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">a</text>
-<polyline points="190.9450669851443,257.38750197545585 211.0549330148557,290.61249802454415" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="163.4690451570226,256.3433367801684 137.29981109950555,292.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="190.95,257.39 211.05,290.61" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="163.47,256.34 137.3,292.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="178" cy="236" r="25" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="178" y="243" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">::</text>
 <text x="124" y="321" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">b</text>
-<polyline points="236.9450669851443,333.38750197545585 257.0549330148557,366.61249802454415" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="209.4690451570226,332.3433367801684 183.29981109950555,368.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="236.95,333.39 257.05,366.61" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="209.47,332.34 183.3,368.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="224" cy="312" r="25" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="224" y="319" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">::</text>
 <text x="170" y="397" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">c</text>
-<polyline points="282.9450669851443,409.38750197545585 306.6795517706961,448.6009985776718" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="255.4690451570226,408.3433367801684 229.29981109950555,444.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="282.95,409.39 306.68,448.6" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="255.47,408.34 229.3,444.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="270" cy="388" r="25" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="270" y="395" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">::</text>
 <text x="216" y="473" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">d</text>
 <text x="322" y="473" fill="#49616b" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">[]</text>
 <rect x="392" y="70" width="316" height="420" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="412" y="106" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">map f</text>
-<polyline points="500.9450669851443,181.38750197545582 521.0549330148557,214.61249802454418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="473.4690451570226,180.34333678016839 447.2998110995055,216.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="500.95,181.39 521.05,214.61" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="473.47,180.34 447.3,216.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="488" cy="160" r="25" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="488" y="167" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">::</text>
 <text x="434" y="245" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">f a</text>
-<polyline points="546.9450669851443,257.38750197545585 567.0549330148557,290.61249802454415" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="519.4690451570226,256.3433367801684 493.2998110995055,292.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="546.95,257.39 567.05,290.61" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="519.47,256.34 493.3,292.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="534" cy="236" r="25" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="534" y="243" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">::</text>
 <text x="480" y="321" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">f b</text>
-<polyline points="592.9450669851443,333.38750197545585 613.0549330148557,366.61249802454415" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="565.4690451570226,332.3433367801684 539.2998110995055,368.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="592.95,333.39 613.05,366.61" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="565.47,332.34 539.3,368.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="580" cy="312" r="25" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="580" y="319" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">::</text>
 <text x="526" y="397" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">f c</text>
-<polyline points="638.9450669851443,409.38750197545585 662.6795517706961,448.6009985776718" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="611.4690451570226,408.3433367801684 585.2998110995055,444.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="638.95,409.39 662.68,448.6" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="611.47,408.34 585.3,444.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="626" cy="388" r="25" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="626" y="395" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">::</text>
 <text x="572" y="473" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">f d</text>
 <text x="678" y="473" fill="#49616b" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">[]</text>
 <rect x="748" y="70" width="316" height="420" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="768" y="106" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">fold f accu</text>
-<polyline points="856.9450669851443,181.38750197545582 877.0549330148557,214.61249802454418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="829.4690451570226,180.34333678016839 803.2998110995055,216.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="856.95,181.39 877.05,214.61" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="829.47,180.34 803.3,216.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="844" cy="160" r="25" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <text x="844" y="167" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">f</text>
 <text x="790" y="245" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">a</text>
-<polyline points="902.9450669851443,257.38750197545585 923.0549330148557,290.61249802454415" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="875.4690451570226,256.3433367801684 849.2998110995055,292.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="902.95,257.39 923.05,290.61" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="875.47,256.34 849.3,292.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="890" cy="236" r="25" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <text x="890" y="243" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">f</text>
 <text x="836" y="321" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">b</text>
-<polyline points="948.9450669851443,333.38750197545585 969.0549330148557,366.61249802454415" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="921.4690451570226,332.3433367801684 895.2998110995055,368.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="948.95,333.39 969.05,366.61" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="921.47,332.34 895.3,368.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="936" cy="312" r="25" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <text x="936" y="319" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">f</text>
 <text x="882" y="397" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">c</text>
-<polyline points="994.9450669851443,409.38750197545585 1018.6795517706961,448.6009985776718" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="967.4690451570226,408.3433367801684 941.2998110995055,444.98026446069224" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="994.95,409.39 1018.68,448.6" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="967.47,408.34 941.3,444.98" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="982" cy="388" r="25" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <text x="982" y="395" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">f</text>
 <text x="928" y="473" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">d</text>

@@ -7,8 +7,8 @@
 <rect x="36" y="104" width="310" height="424" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
 <text x="54" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">First call</text>
 <text x="54" y="170" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">subtree</text>
-<polyline points="226,316 196.16862006648697,366.24232409854824" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="226,316 255.83137993351303,366.24232409854824" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="226,316 196.17,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="226,316 255.83,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="226" cy="316" r="22" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
 <text x="226" y="323" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">3</text>
 <text x="188" y="387" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
@@ -24,9 +24,9 @@
 <text x="413" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Second call</text>
 <text x="413" y="170" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">subtree</text>
 <polyline points="517,246 585.0,316.0" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="517,246 467.4126619752955,303.85189436215524" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="585,316 555.1686200664869,366.24232409854824" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="585,316 614.8313799335131,366.24232409854824" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="517,246 467.41,303.85" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="585,316 555.17,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="585,316 614.83,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="517" cy="246" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <text x="517" y="253" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">2</text>
 <text x="457" y="323" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
@@ -45,9 +45,9 @@
 <polyline points="936,176 876.0,246.0" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="936,176 1004.0,246.0" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
 <polyline points="876,246 944.0,316.0" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="876,246 826.4126619752955,303.85189436215524" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="944,316 914.1686200664869,366.24232409854824" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
-<polyline points="944,316 973.8313799335131,366.24232409854824" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="876,246 826.41,303.85" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="944,316 914.17,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="944,316 973.83,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="936" cy="176" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <text x="936" y="183" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">1</text>
 <rect x="960" y="229" width="92" height="34" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>

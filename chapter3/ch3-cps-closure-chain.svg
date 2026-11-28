@@ -5,14 +5,14 @@
 <text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Continuations form a chain on the heap</text>
 <text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">depth_cps small_tree (fun d -&gt; d)</text>
 <text x="462" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">when it reaches the left Tip under node 3</text>
-<polyline points="250,170 158.5749751808797,244.8022930338257" fill="none" stroke="#99500c" stroke-width="5" stroke-linejoin="round"/>
-<polyline points="250,170 341.42502481912027,244.8022930338257" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="140,260 82.2788122702984,334.21295565247345" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="140,260 195.26542527564192,331.0555467829682" fill="none" stroke="#99500c" stroke-width="5" stroke-linejoin="round"/>
-<polyline points="360,260 328.122769321069,331.72376902759487" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="360,260 391.877230678931,331.72376902759487" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="210,350 169.71285862357263,422.51685447756927" fill="none" stroke="#99500c" stroke-width="5" stroke-linejoin="round"/>
-<polyline points="210,350 250.28714137642737,422.51685447756927" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="250,170 158.57,244.8" fill="none" stroke="#99500c" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="250,170 341.43,244.8" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="140,260 82.28,334.21" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="140,260 195.27,331.06" fill="none" stroke="#99500c" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="360,260 328.12,331.72" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="360,260 391.88,331.72" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="210,350 169.71,422.52" fill="none" stroke="#99500c" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="210,350 250.29,422.52" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="250" cy="170" r="24" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
 <text x="250" y="177" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">1</text>
 <circle cx="140" cy="260" r="24" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
