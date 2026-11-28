@@ -164,36 +164,164 @@ PDFs needs those fonts and ReportLab, while `--check` on the SVGs needs neither.
 | 13 | `ch13-rounding-adjoints.svg` | Rounding 3.7: which side is adjoint to the embedding? |
 | 13 | `ch13-three-categories.svg` | Three categories from this book |
 
-## Proposed scene illustrations
+## Scene illustrations: prompts
 
-These are briefs for painted scenes inside the chapters, in the style of the
-chapter openers: a camel in a storybook setting acting out the idea, with no
-text or labels in the picture. None has been generated. Each names where the
-scene would go.
+Thirteen painted scenes, one per chapter, complement the chapter openers. They
+carry no technical claims: each acts out one idea of its chapter. The prompts
+below are complete as they stand. For a consistent look, give the image model
+one of the newer openers as a style reference, for example
+`chapter8/Curious_OCaml-chapter_8-third-edition.png`.
+
+Save each result as a JPEG, 16:9, at least 1600 pixels wide and under about
+600 kB, at the path given. The chapter text refers to it with the alternative
+text given, placed where the entry says.
+
+### Chapter 1
+
+- **File:** `chapter1/Curious_OCaml-chapter_1-scene.jpg`
+- **Placement:** Section 1.2, at "Reasoning by Cases"
+- **Alternative text:** A camel at a fork in a trail; both paths go around a rock and reach the same well
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: At dusk a two-humped camel stands at a fork in a desert trail in front of a large weathered rock. The left path and the right path curve around the two sides of the rock and meet again behind it at a single stone well under a palm, where a lantern glows. The camel looks from one path to the other. Seen slightly from above, so that both paths and the well are visible at once.
+```
+
+### Chapter 2
+
+- **File:** `chapter2/Curious_OCaml-chapter_2-scene.jpg`
+- **Placement:** Start of Section 2.6, "Differentiating Algebraic Data Types"
+- **Alternative text:** A camel holds one tile lifted from a wall mosaic; the gap and everything around it stay in place
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: In a sunlit courtyard a two-humped camel stands before a large wall mosaic of a branching tree, made of square glazed tiles in blue, gold and terracotta. The camel carefully holds a single tile it has just lifted out. The place it came from is one clean dark square in the middle of the mosaic; every other tile is still in place. A cushion beside the camel holds a few spare tiles of other colours.
+```
+
+### Chapter 3
+
+- **File:** `chapter3/Curious_OCaml-chapter_3-scene.jpg`
+- **Placement:** Start of Section 3.6, "Tail Calls and Tail Recursion"
+- **Alternative text:** Two camels cross the same dunes: one climbs a growing staircase of crates, the other walks level with one saddlebag
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: Two two-humped camels cross the same dunes at twilight, side by side, heading for a distant lit caravanserai. The camel on the left climbs a tall, teetering staircase of stacked wooden crates, each crate holding one wrapped parcel, and carries one more crate to add to the top. The camel on the right walks on level sand with a single saddlebag, half full, into which it drops parcels as it goes.
+```
+
+### Chapter 4
+
+- **File:** `chapter4/Curious_OCaml-chapter_4-scene.jpg`
+- **Placement:** Start of Section 4.9, "Modules and Interfaces (Signatures): Syntax"
+- **Alternative text:** A camel shopkeeper serves through a small window with five differently shaped slots; behind the wall, unseen by the customer, the storeroom is a heap on one side and neat shelves on the other
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A market stall built into a thick mudbrick wall at golden hour. A two-humped camel shopkeeper serves through a small shuttered window whose counter has five slots of different shapes: round, square, triangular, star-shaped and crescent. A desert fox customer passes a token through one slot. On the right the wall is cut away, showing the storeroom the customer cannot see: one half a chaotic heap of jars and sacks, the other half tidy shelves holding the same goods.
+```
+
+### Chapter 5
+
+- **File:** `chapter5/Curious_OCaml-chapter_5-scene.jpg`
+- **Placement:** Start of Section 5.7, "Church Numerals"
+- **Alternative text:** A camel crosses a stream on identical stepping stones; a second camel, one stone behind, takes the same steps
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A shallow oasis stream at night, crossed by a straight row of identical round stepping stones that glow faintly blue. A two-humped camel is in the middle of the crossing, stepping from stone to stone with the same stride each time. A second, younger camel set off one stone later and is exactly one stone behind. Stars and palms are reflected in the water.
+```
+
+### Chapter 6
+
+- **File:** `chapter6/Curious_OCaml-chapter_6-scene.jpg`
+- **Placement:** Start of Section 6.11, "The Honey Islands Puzzle"
+- **Alternative text:** A camel beekeeper holds a honeycomb frame to a lantern: a few cells are scooped dark, leaving three golden clusters
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A two-humped camel beekeeper in a linen apron holds a wooden honeycomb frame up to a hanging lantern at dusk, in an oasis apiary of clay hives and palms. Light shines through the hexagonal cells. Most cells glow golden with honey and form three separate golden clusters; the few cells between the clusters are scooped out and dark.
+```
+
+### Chapter 7
+
+- **File:** `chapter7/Curious_OCaml-chapter_7-scene.jpg`
+- **Placement:** Start of Section 7.18, "Dynamic Code Loading"
+- **Alternative text:** A camel slides a new drawer into a merchant's cabinet of rows and columns while customers are still being served
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: Inside a lamplit caravanserai stands a merchant's tall wooden cabinet of small drawers in neat rows and columns, with a different brass handle shape for each row. A two-humped camel slides one new drawer, of brighter fresh wood, into the empty place at the end of a row. At the counter in front, another camel goes on serving a customer without looking round. Bowls of coloured spices on the counter.
+```
+
+### Chapter 8
+
+- **File:** `chapter8/Curious_OCaml-chapter_8-scene.jpg`
+- **Placement:** Start of Section 8.10, "Pipes"
+- **Alternative text:** Camels pass parcels along a line across a ford; one holds an armful while it waits to learn how long the bundle is
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A shallow river ford at dawn. A line of two-humped camels stands across the water and passes wrapped parcels from one to the next, like a bucket chain; a neat stack grows on the far bank. Most camels hand each parcel on at once. One camel in the middle holds an armful of several parcels and looks back along the line, waiting before it passes them on.
+```
+
+### Chapter 9
+
+- **File:** `chapter9/Curious_OCaml-chapter_9-scene.jpg`
+- **Placement:** Section 9.9, at "Monads as Computation"
+- **Alternative text:** Camels along a workbench: each takes a tray from its neighbour, does one step, and hands on a tray of the same shape
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A long workbench under an awning in an open-air workshop at night, lit by lanterns. Four two-humped camels stand at stations along it. Each takes a wooden tray from the neighbour on its left, does one step of the work, and hands a tray on to the right. All the trays have the same shape, while what lies on them changes along the bench from rough wood to finished pairs of chopsticks.
+```
+
+### Chapter 10
+
+- **File:** `chapter10/Curious_OCaml-chapter_10-scene.jpg`
+- **Placement:** Start of Section 10.5, "Consume a Continuation Exactly Once"
+- **Alternative text:** A camel frozen mid-stride on a rope bridge; at the bridgehead a stationmaster holds the single rope, beside one empty hook
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A rope bridge over a desert canyon at blue hour. A two-humped camel is frozen in mid-stride at the middle of the bridge, one foot raised. At the near bridgehead an older camel in a stationmaster's cap holds the single taut rope that keeps the bridge up, wound once around a wooden post. On the post, beside the rope, is one empty iron hook. A lantern hangs from the post.
+```
+
+### Chapter 11
+
+- **File:** `chapter11/Curious_OCaml-chapter_11-scene.jpg`
+- **Placement:** Start of Section 11.3, "Incremental Computing"
+- **Alternative text:** A camel sets one new tile into a mosaic path; only the lanterns from that tile to the gate relight
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A long mosaic path of square tiles crosses a night garden to a distant arched gate, with small lanterns along both sides and a few side paths branching off. In the foreground a two-humped camel has just set one new tile into the path. Only the lanterns along the stretch from that tile to the gate are lit, glowing blue; the lanterns behind the camel and along the side paths stay dark.
+```
+
+### Chapter 12
+
+- **File:** `chapter12/Curious_OCaml-chapter_12-scene.jpg`
+- **Placement:** Start of Section 12.5, "Direct Control with Effects"
+- **Alternative text:** A camel puppeteer holds one marionette paused mid-step by a single string; scissors and a coiled string lie on the bench
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A puppet workshop by lamplight. A two-humped camel puppeteer holds, by one single string, a small camel marionette that hangs perfectly still, paused in the middle of a step above a little wooden stage. On the bench beside the stage lie a pair of scissors and a neatly coiled spare string. Other marionettes rest on hooks in the shadowed background.
+```
+
+### Chapter 13
+
+- **File:** `chapter13/Curious_OCaml-chapter_13-scene.jpg`
+- **Placement:** Start of Section 13.9, "Galois Connections"
+- **Alternative text:** A camel on a pier lifts a floating lantern onto the nearest step above the waterline
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A stone pier beside a calm river at sunset, next to a broad flight of stone steps that descend into the water. A small paper lantern floats on the water where it laps between two steps. A two-humped camel standing on the pier leans down and lifts the floating lantern onto the nearest step above the waterline. A few other lanterns already stand on higher steps.
+```
+
+## Scene briefs not used
+
+The remaining briefs from the first proposal, kept in case more scenes are
+wanted later.
 
 | Chapter | Placement | Scene |
 |---|---|---|
-| 1 | Reasoning by cases | A camel at a fork in a trail; both paths wind around a rock and arrive at the same well. |
 | 1 | Functions as implications | A camel hands a sealed letter through a gatehouse window and receives a key in exchange. |
 | 2 | Types as polynomials | A camel sorts beads: one tray holds every pairing in a grid, another holds two kinds in a single row. |
-| 2 | Differentiating types | A camel holds one tile lifted from a mosaic wall; the gap and everything around it stay in place. |
-| 3 | Tail calls | Two camels cross the same dunes: one climbs a growing staircase of crates to deliver on the way back, the other walks level with one saddlebag that fills as it goes. |
 | 3 | Defunctionalization | A camel at a caravanserai desk takes sealed scrolls off a spike one at a time and sorts them into three differently shaped boxes. |
-| 4 | Modules and interfaces | A camel serves customers through a shuttered window with five differently shaped slots; behind it the storeroom is a pile on one side and neat shelves on the other. |
 | 4 | Red-black trees | A camel gardener prunes a lopsided tree hung with red and black lanterns, turning a branch so both sides hang level. |
-| 5 | Church numerals | A camel crosses a stream on identical stepping stones; a second camel sets off one stone late and arrives one stone short. |
 | 5 | Looping recursion | A camel at a fork breaks the seal on one of two scrolls; behind it another camel has unrolled both, and one runs off over the horizon. |
-| 6 | Honey Islands | A camel beekeeper holds a honeycomb frame to a lantern; a few cells are scooped dark, leaving three golden clusters. |
 | 6 | Countdown | A camel at a branching desert trail; small cairns mark the abandoned paths, one trail leads to an oasis. |
 | 7 | Recursive modules | A camel on a quay splices two ropes from different ships into one loop around a bollard. |
-| 7 | Dynamic code loading | At a caravanserai a camel slides a new drawer of spices into a merchant's cabinet while customers are still being served. |
 | 8 | Sharing and retention | A camel hauls a bucket up a well for every cup; beside it another fills a row of jars once and serves from them, the jars crowding the courtyard. |
-| 8 | Pretty printing | A caravan passes parcels down a line at a river crossing; one camel holds an armful while it waits to learn how long the bundle is. |
 | 9 | Backtracking | A camel at a fork in a canyon with three ghost camels: one walks every path, one stops at the first oasis, one tallies oases on an abacus. |
 | 9 | Monad transformers | Two camels at a fork each carry their own ledger; at a third fork a single shared ledger is nailed to the signpost. |
-| 10 | One-shot continuations | A camel frozen mid-stride on a rope bridge; a stationmaster at the bridgehead holds the single rope that keeps it up, with one empty hook beside him. |
 | 10 | Particle filters | A caravan of identical camels sets out across forking paths; some fade to outlines, those nearing an oasis split into twins. |
-| 11 | Incremental computing | A camel replaces one tile in a mosaic path; only the lanterns along the way from that tile to the gate relight. |
-| 12 | Direct control with effects | A camel puppeteer holds one marionette paused mid-step by a single string, with scissors and a coiled string on the bench. |
 | 13 | Algebras and folds | A camel at a loom unravels a patterned ribbon bead by bead into several different jars, the same ribbon feeding every jar. |
-| 13 | Galois connections | A camel on a pier between a river and a staircase lifts a floating lantern to the nearest step above the waterline. |
