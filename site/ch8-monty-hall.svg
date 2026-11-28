@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" role="img" aria-labelledby="title desc">
+<title id="title">Monty Hall: where the car can be</title>
+<desc id="desc">The player has picked door A. Three equally likely rows show the car behind A, behind B or behind C. If the car is behind A, the host opens B or C, and switching loses. If the car is behind B, the host must open C, and switching to B wins. If the car is behind C, the host must open B, and switching to C wins. Staying wins in one row out of three, switching in two rows out of three.</desc>
+<rect x="0" y="0" width="1100" height="650" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Monty Hall: where the car can be</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The player picked door A. The host then opens a goat door that is not A.</text>
+<text x="190" y="124" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the three doors</text>
+<text x="690" y="124" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">stay with A</text>
+<text x="900" y="124" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">switch</text>
+<rect x="36" y="140" width="1028" height="124" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="184" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">car behind A</text>
+<text x="58" y="214" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">probability 1/3</text>
+<text x="58" y="242" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">host opens B or C</text>
+<rect x="250" y="154" width="104" height="96" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="302" y="182" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">A</text>
+<text x="302" y="212" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">car</text>
+<text x="302" y="238" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle">picked</text>
+<rect x="368" y="154" width="104" height="96" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="420" y="182" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">B</text>
+<text x="420" y="212" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="middle">goat</text>
+<text x="420" y="238" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">opened?</text>
+<rect x="486" y="154" width="104" height="96" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="538" y="182" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">C</text>
+<text x="538" y="212" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="middle">goat</text>
+<text x="538" y="238" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">opened?</text>
+<rect x="625.0" y="180" width="130" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="690" y="208.14" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">wins</text>
+<rect x="835.0" y="180" width="130" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="900" y="208.14" fill="#49616b" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">loses</text>
+<rect x="36" y="276" width="1028" height="124" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="320" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">car behind B</text>
+<text x="58" y="350" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">probability 1/3</text>
+<text x="58" y="378" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">host must open C</text>
+<rect x="250" y="290" width="104" height="96" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="302" y="318" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">A</text>
+<text x="302" y="348" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="middle">goat</text>
+<text x="302" y="374" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle">picked</text>
+<rect x="368" y="290" width="104" height="96" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="420" y="318" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">B</text>
+<text x="420" y="348" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">car</text>
+<text x="420" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">closed</text>
+<rect x="486" y="290" width="104" height="96" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="538" y="318" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">C</text>
+<text x="538" y="348" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="middle">goat</text>
+<text x="538" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">opened</text>
+<rect x="625.0" y="316" width="130" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="690" y="344.14" fill="#49616b" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">loses</text>
+<rect x="835.0" y="316" width="130" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="900" y="344.14" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">wins</text>
+<rect x="36" y="412" width="1028" height="124" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="456" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">car behind C</text>
+<text x="58" y="486" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">probability 1/3</text>
+<text x="58" y="514" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">host must open B</text>
+<rect x="250" y="426" width="104" height="96" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="302" y="454" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">A</text>
+<text x="302" y="484" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="middle">goat</text>
+<text x="302" y="510" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="middle">picked</text>
+<rect x="368" y="426" width="104" height="96" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="420" y="454" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">B</text>
+<text x="420" y="484" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="middle">goat</text>
+<text x="420" y="510" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">opened</text>
+<rect x="486" y="426" width="104" height="96" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="538" y="454" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">C</text>
+<text x="538" y="484" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">car</text>
+<text x="538" y="510" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">closed</text>
+<rect x="625.0" y="452" width="130" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="690" y="480.14" fill="#49616b" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">loses</text>
+<rect x="835.0" y="452" width="130" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="900" y="480.14" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">wins</text>
+<rect x="36" y="556" width="1028" height="66" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="597" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Staying wins in 1 row of 3, switching in 2 rows of 3:</text>
+<text x="600" y="597" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">P(win) = 1/3 against 2/3</text>
+</svg>

@@ -1,4 +1,5 @@
-(* Bound variables use de Bruijn indices: zero is the nearest enclosing binder. *)
+(* Bound variables use de Bruijn indices: zero is the nearest
+   enclosing binder. *)
 (* $MDX part-begin=terms *)
 type t = Bound of int | Free of string | Lam of t | App of t * t
 
@@ -6,13 +7,15 @@ let rec shift amount cutoff = function
   | Bound k -> Bound (if k >= cutoff then k + amount else k)
   | Free _ as x -> x
   | Lam body -> Lam (shift amount (cutoff + 1) body)
-  | App (f, x) -> App (shift amount cutoff f, shift amount cutoff x)
+  | App (f, x) ->
+    App (shift amount cutoff f, shift amount cutoff x)
 
 let rec substitute index value = function
   | Bound k as x -> if k = index then value else x
   | Free _ as x -> x
   | Lam body -> Lam (substitute (index + 1) (shift 1 0 value) body)
-  | App (f, x) -> App (substitute index value f, substitute index value x)
+  | App (f, x) ->
+    App (substitute index value f, substitute index value x)
 
 let beta body argument =
   shift (-1) 0 (substitute 0 (shift 1 0 argument) body)
@@ -25,11 +28,13 @@ let rec normal_step = function
     (match normal_step f with
      | Some f' -> Some (App (f', x))
      | None -> Option.map (fun x' -> App (f, x')) (normal_step x))
-  | Lam body -> Option.map (fun body -> Lam body) (normal_step body)
+  | Lam body ->
+    Option.map (fun body -> Lam body) (normal_step body)
   | Bound _ | Free _ -> None
 
 let rec value_step = function
-  | App (Lam body, (Lam _ as argument)) -> Some (beta body argument)
+  | App (Lam body, (Lam _ as argument)) ->
+    Some (beta body argument)
   | App ((Lam _ as f), x) ->
     Option.map (fun x -> App (f, x)) (value_step x)
   | App (f, x) -> Option.map (fun f -> App (f, x)) (value_step f)

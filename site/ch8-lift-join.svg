@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 430" role="img" aria-labelledby="title desc">
+<title id="title">Boxes inside boxes: lift, then join</title>
+<desc id="desc">Three stages for the list monad with f x = [x; 10 * x]. The list [1; 2] is a box holding 1 and 2. lift f replaces each element by the box f returns for it, giving a box of boxes [[1; 10]; [2; 20]]. join removes one layer of boxes and gives [1; 10; 2; 20]. The result is still a box: no step takes a value out of the monad.</desc>
+<rect x="0" y="0" width="1100" height="430" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Boxes inside boxes: lift, then join</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">f x = [x; 10 * x]</text>
+<text x="300" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">f takes a plain value and returns a box, here a list</text>
+<text x="140" y="132" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">a box of values</text>
+<text x="505" y="132" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">a box of boxes</text>
+<text x="905" y="132" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">one box again</text>
+<rect x="60" y="150" width="160" height="78" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<rect x="74" y="167" width="62" height="44" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="105" y="196" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">1</text>
+<rect x="144" y="167" width="62" height="44" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="175" y="196" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">2</text>
+<rect x="360" y="150" width="258.0" height="78" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<rect x="374" y="167" width="108.0" height="44" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="428.0" y="196" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[1; 10]</text>
+<rect x="496.0" y="167" width="108.0" height="44" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="550.0" y="196" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[2; 20]</text>
+<rect x="770" y="150" width="282" height="78" rx="10" fill="white" stroke="#99500c" stroke-width="2"/>
+<rect x="784" y="167" width="56" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="812" y="196" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">1</text>
+<rect x="850" y="167" width="56" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="878" y="196" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">10</text>
+<rect x="916" y="167" width="56" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="944" y="196" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">2</text>
+<rect x="982" y="167" width="56" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="1010" y="196" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">20</text>
+<polyline points="228,189 350,189" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="339.19,194.22 350.00,189.00 339.19,183.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="289" y="176" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">lift f</text>
+<polyline points="626.0,189 760,189" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="749.19,194.22 760.00,189.00 749.19,183.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="693.0" y="176" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">join</text>
+<text x="140" y="262" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[1; 2]</text>
+<text x="489.0" y="262" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[[1; 10]; [2; 20]]</text>
+<text x="911" y="262" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[1; 10; 2; 20]</text>
+<rect x="36" y="310" width="1028" height="88" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="345" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">lift f changes what is inside the box; join flattens two layers into one.</text>
+<text x="58" y="378" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Neither step takes a value out of the box.</text>
+</svg>

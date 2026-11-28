@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+<title id="title">A lens: split into focus and context, then put back</title>
+<desc id="desc">On the left, the list 1 2 3 4 5 with the element 3 in focus. An arrow labelled split leads down to two boxes: the focus 3, and the context with before = [2; 1] and after = [4; 5]; an arrow labelled join leads back up. On the right, get z reads the focus and returns 3, and set 30 z joins the new focus 30 with the unchanged context, giving the list 1 2 30 4 5. The context has the type of a pair of lists, the derivative of the list type.</desc>
+<rect x="0" y="0" width="1100" height="560" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A lens: split into focus and context, then put back</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">z = { before = [2; 1]; focus = 3; after = [4; 5] }</text>
+<text x="58" y="132" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the whole: the element 3, located in a list</text>
+<rect x="58" y="146" width="56" height="56" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="86.0" y="182.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">1</text>
+<rect x="122" y="146" width="56" height="56" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="150.0" y="182.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">2</text>
+<rect x="186" y="146" width="56" height="56" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="214.0" y="182.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<rect x="250" y="146" width="56" height="56" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="278.0" y="182.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">4</text>
+<rect x="314" y="146" width="56" height="56" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="342.0" y="182.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">5</text>
+<polyline points="170,212 170,296" fill="none" stroke="#193442" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="164.78,285.19 170.00,296.00 175.22,285.19" fill="none" stroke="#193442" stroke-width="3"/>
+<polyline points="270,296 270,212" fill="none" stroke="#193442" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="275.22,222.81 270.00,212.00 264.78,222.81" fill="none" stroke="#193442" stroke-width="3"/>
+<text x="158" y="262" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="end">split</text>
+<text x="282" y="262" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">join</text>
+<rect x="58" y="304" width="120" height="112" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="118" y="336" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">focus</text>
+<text x="118" y="388" fill="#193442" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">3</text>
+<rect x="200" y="304" width="300" height="112" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="218" y="336" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">context</text>
+<text x="218" y="368" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">before = [2; 1]</text>
+<text x="218" y="398" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">after  = [4; 5]</text>
+<text x="58" y="452" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">The context is a pair of lists:</text>
+<text x="58" y="478" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the derivative of the list type.</text>
+<rect x="580" y="110" width="484" height="126" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="600" y="146" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">get reads the focus</text>
+<text x="600" y="198" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">get z</text>
+<polyline points="690,191 780,191" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="769.19,196.22 780.00,191.00 769.19,185.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<rect x="800.8" y="166.0" width="58.4" height="50" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="830" y="198.92" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<rect x="580" y="256" width="484" height="222" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="600" y="292" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">set joins a new focus with the old context</text>
+<text x="600" y="338" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">set 30 z</text>
+<text x="730" y="338" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">=</text>
+<text x="766" y="338" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">join (30, context)</text>
+<polyline points="822,352 822,384" fill="none" stroke="#193442" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="816.78,373.19 822.00,384.00 827.22,373.19" fill="none" stroke="#193442" stroke-width="3"/>
+<rect x="664" y="394" width="56" height="56" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="692.0" y="430.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">1</text>
+<rect x="728" y="394" width="56" height="56" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="756.0" y="430.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">2</text>
+<rect x="792" y="394" width="56" height="56" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="820.0" y="430.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">30</text>
+<rect x="856" y="394" width="56" height="56" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="884.0" y="430.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">4</text>
+<rect x="920" y="394" width="56" height="56" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="948.0" y="430.0" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">5</text>
+<text x="40" y="530" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">A zipper stores the context so that moving is cheap; a lens shows only get and set.</text>
+</svg>

@@ -1,7 +1,7 @@
 (mdx
  (files README.md)
  (preludes prelude.ml)
- (libraries expressions))
+ (libraries expressions plugin_api))
 
 (library
  (name chapter11_examples)

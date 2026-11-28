@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 610" role="img" aria-labelledby="title desc">
+<title id="title">Two groupings of the same three steps</title>
+<desc id="desc">With m = [1; 2; 3], f x = [x; x + 10] and g x = [] for even x and [x + 1] for odd x, the upper panel computes bind (bind m f) g: f is applied to all of m, giving [1; 11; 2; 12; 3; 13], and then g to all of that, giving [2; 12; 4; 14]. The lower panel computes bind m (fun x -&gt; bind (f x) g): each element of m goes through f and then g by itself, giving [2; 12] for 1, the empty list for 2 and [4; 14] for 3, which concatenate to the same list [2; 12; 4; 14].</desc>
+<rect x="0" y="0" width="1100" height="610" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Two groupings of the same three steps</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">m = [1; 2; 3]</text>
+<text x="250" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">f x = [x; x + 10]</text>
+<text x="510" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">g x = if x mod 2 = 0 then [] else [x + 1]</text>
+<rect x="36" y="106" width="1028" height="150" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="140" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">bind (bind m f) g</text>
+<text x="300" y="140" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">all of m through f, then the whole result through g</text>
+<rect x="82.0" y="176" width="136.0" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="150" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[1; 2; 3]</text>
+<rect x="390.0" y="176" width="280.0" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="530" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[1; 11; 2; 12; 3; 13]</text>
+<rect x="832.0" y="176" width="196.0" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="930" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">[2; 12; 4; 14]</text>
+<polyline points="224.0,197 382.0,197" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="371.19,202.22 382.00,197.00 371.19,191.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="304.0" y="188" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<polyline points="676.0,197 824.0,197" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="813.19,202.22 824.00,197.00 813.19,191.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="751.0" y="188" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">g</text>
+<rect x="36" y="274" width="1028" height="258" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="308" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">bind m (fun x -&gt; bind (f x) g)</text>
+<text x="458" y="308" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">each x through f and then g, by itself</text>
+<rect x="95.0" y="336" width="110" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="150" y="363.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">x = 1</text>
+<rect x="345.0" y="336" width="150" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="420" y="363.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[1; 11]</text>
+<rect x="615.0" y="336" width="150" height="42" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="690" y="363.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[2; 12]</text>
+<polyline points="211.0,357 337.0,357" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="326.19,362.22 337.00,357.00 326.19,351.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="275.0" y="348" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<polyline points="501.0,357 607.0,357" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="596.19,362.22 607.00,357.00 596.19,351.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="555.0" y="348" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">g</text>
+<polyline points="771.0,357 838,357 838,421" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<rect x="95.0" y="400" width="110" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="150" y="427.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">x = 2</text>
+<rect x="345.0" y="400" width="150" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="420" y="427.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[2; 12]</text>
+<rect x="615.0" y="400" width="150" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="690" y="427.8" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[]</text>
+<polyline points="211.0,421 337.0,421" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="326.19,426.22 337.00,421.00 326.19,415.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="275.0" y="412" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<polyline points="501.0,421 607.0,421" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="596.19,426.22 607.00,421.00 596.19,415.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="555.0" y="412" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">g</text>
+<polyline points="771.0,421 838,421 838,421" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<rect x="95.0" y="464" width="110" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="150" y="491.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">x = 3</text>
+<rect x="345.0" y="464" width="150" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="420" y="491.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[3; 13]</text>
+<rect x="615.0" y="464" width="150" height="42" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="690" y="491.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[4; 14]</text>
+<polyline points="211.0,485 337.0,485" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="326.19,490.22 337.00,485.00 326.19,479.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="275.0" y="476" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<polyline points="501.0,485 607.0,485" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="596.19,490.22 607.00,485.00 596.19,479.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="555.0" y="476" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">g</text>
+<polyline points="771.0,485 838,485 838,421" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="838,421 852,421" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="841.19,426.22 852.00,421.00 841.19,415.78" fill="none" stroke="#99500c" stroke-width="2"/>
+<rect x="852.0" y="400" width="196.0" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="950" y="427.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">[2; 12; 4; 14]</text>
+<text x="950" y="468" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">concatenated</text>
+<text x="40" y="574" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Both groupings end in the same list: that is the associativity law.</text>
+</svg>

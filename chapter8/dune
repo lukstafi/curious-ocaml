@@ -1,1 +1,1 @@
-(mdx (files README.md) (libraries search))
+(mdx (files README.md) (preludes prelude.ml) (libraries search honey))

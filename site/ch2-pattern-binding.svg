@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 530" role="img" aria-labelledby="title desc">
+<title id="title">Laying a pattern over a value</title>
+<desc id="desc">The value Some (5, 7) is compared with two patterns in turn. Against the first pattern, None, the constructors differ, so the clause does not match. Against the second pattern, Some (x, y), the constructors agree, the pair lines up with the pair, and the variables take the components in the same positions: x is bound to 5 and y to 7. The branch &quot;sum: &quot; ^ string_of_int (x + y) then evaluates to &quot;sum: 12&quot;.</desc>
+<rect x="0" y="0" width="1100" height="530" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Laying a pattern over a value</text>
+<rect x="36" y="100" width="434" height="290" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="134" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">First clause</text>
+<text x="56" y="196" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">value</text>
+<text x="56" y="336" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">pattern</text>
+<text x="146" y="196" fill="#193442" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="start">Some (5, 7)</text>
+<text x="146" y="336" fill="#193442" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="start">None</text>
+<polyline points="182,212 182,300" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="198" y="250" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">different constructors:</text>
+<text x="198" y="276" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">no match, try the next clause</text>
+<rect x="490" y="100" width="574" height="290" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="510" y="134" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Second clause</text>
+<text x="510" y="196" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">value</text>
+<text x="510" y="336" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">pattern</text>
+<rect x="706" y="166" width="22" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="760" y="166" width="22" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="706" y="306" width="22" height="42" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="760" y="306" width="22" height="42" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="600" y="196" fill="#193442" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="start">Some (5, 7)</text>
+<text x="600" y="336" fill="#193442" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="start">Some (x, y)</text>
+<polyline points="636,212 636,300" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="624" y="250" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">same</text>
+<text x="624" y="274" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">constructor</text>
+<polyline points="717.0,214 717.0,296" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="711.78,285.19 717.00,296.00 722.22,285.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="771.0,214 771.0,296" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="765.78,285.19 771.00,296.00 776.22,285.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="838" y="250" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">x is bound to 5</text>
+<text x="838" y="280" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">y is bound to 7</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">match Some (5, 7) with  | None -&gt; ...  | Some (x, y) -&gt; ...</text>
+<rect x="36" y="408" width="1028" height="96" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="442" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The branch of the matching clause runs with these bindings:</text>
+<text x="58" y="480" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">&quot;sum: &quot; ^ string_of_int (x + y)</text>
+<text x="466" y="480" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">evaluates to</text>
+<text x="600" y="480" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">&quot;sum: 12&quot;</text>
+</svg>

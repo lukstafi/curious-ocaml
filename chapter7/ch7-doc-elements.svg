@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 690" role="img" aria-labelledby="title desc">
+<title id="title">One document, four pipes</title>
+<desc id="desc">The test document drawn as nested groups: an outer group containing the text Document, a line break and an inner group with First part, a line break and Second part. Below it, column by column, the nine elements that gen produces (GBeg, TE, LE, GBeg, TE, LE, TE, GEnd, GEnd), their positions 0, 0, 8, 9, 9, 19, 20, 31, 31 from docpos, the annotations Too_far and Pos 31 that grends 30 gives the two group beginnings, and the output of format 30: Document, a newline, First part, a space, Second part.</desc>
+<rect x="0" y="0" width="1100" height="690" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">One document, four pipes</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">test_doc</text>
+<text x="152" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">at width 30: the outer group is 31 characters wide, the inner group 22</text>
+<rect x="39" y="104" width="1022" height="104" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="86.0" y="163" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Group</text>
+<rect x="382" y="116" width="578" height="80" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="429.0" y="163" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Group</text>
+<text x="913.0" y="163" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">end</text>
+<text x="1014.0" y="163" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">end</text>
+<rect x="144" y="136" width="126" height="40" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="207.0" y="163" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Document</text>
+<rect x="285" y="136" width="86" height="40" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="328.0" y="163" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Line</text>
+<rect x="487" y="136" width="126" height="40" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="550.0" y="163" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">First part</text>
+<rect x="628" y="136" width="86" height="40" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="671.0" y="163" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Line</text>
+<rect x="729" y="136" width="126" height="40" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="792.0" y="163" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Second part</text>
+<text x="40" y="244" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">gen</text>
+<text x="90" y="244" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the elements, in document order</text>
+<rect x="39" y="256" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="86.0" y="284" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">GBeg</text>
+<rect x="140" y="256" width="134" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="207.0" y="284" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">TE</text>
+<rect x="281" y="256" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="328.0" y="284" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">LE</text>
+<rect x="382" y="256" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="429.0" y="284" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">GBeg</text>
+<rect x="483" y="256" width="134" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="550.0" y="284" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">TE</text>
+<rect x="624" y="256" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="671.0" y="284" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">LE</text>
+<rect x="725" y="256" width="134" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="792.0" y="284" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">TE</text>
+<rect x="866" y="256" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="913.0" y="284" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">GEnd</text>
+<rect x="967" y="256" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="1014.0" y="284" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">GEnd</text>
+<text x="40" y="334" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">docpos</text>
+<text x="126" y="334" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">each element gets its position in characters</text>
+<rect x="39" y="346" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="86.0" y="374" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">0</text>
+<rect x="140" y="346" width="134" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="207.0" y="374" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">0</text>
+<rect x="281" y="346" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="328.0" y="374" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">8</text>
+<rect x="382" y="346" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="429.0" y="374" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">9</text>
+<rect x="483" y="346" width="134" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="550.0" y="374" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">9</text>
+<rect x="624" y="346" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="671.0" y="374" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">19</text>
+<rect x="725" y="346" width="134" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="792.0" y="374" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">20</text>
+<rect x="866" y="346" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="913.0" y="374" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">31</text>
+<rect x="967" y="346" width="94" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="1014.0" y="374" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">31</text>
+<text x="40" y="424" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">grends 30</text>
+<text x="162" y="424" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">each GBeg learns where its group ends, or that it is too wide</text>
+<rect x="39" y="436" width="94" height="42" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="86.0" y="464" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">Too_far</text>
+<rect x="382" y="436" width="94" height="42" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="429.0" y="464" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">Pos 31</text>
+<text x="40" y="514" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">format 30</text>
+<text x="162" y="514" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the strings that are printed</text>
+<rect x="140" y="526" width="134" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="207.0" y="554" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Document</text>
+<rect x="281" y="526" width="94" height="42" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="328.0" y="554" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">newline</text>
+<rect x="483" y="526" width="134" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="550.0" y="554" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">First part</text>
+<rect x="624" y="526" width="94" height="42" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="671.0" y="554" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">space</text>
+<rect x="725" y="526" width="134" height="42" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="792.0" y="554" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Second part</text>
+<text x="40" y="628" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Outer group: 31 - 0 &gt; 30, so it is Too_far and its Line breaks.</text>
+<text x="40" y="658" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Inner group: it ends at 31 &lt;= 8 + 1 + 30, so it fits and its Line is a space.</text>
+</svg>

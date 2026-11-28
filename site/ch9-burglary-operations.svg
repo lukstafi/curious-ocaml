@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" role="img" aria-labelledby="title desc">
+<title id="title">Which operation each node of the network performs</title>
+<desc id="desc">The burglary network with the effect operations of the two models. Earthquake is a Sample, flip 0.002. Burglary is a Sample, flip 0.001. Alarm is a Sample, flip alarm_prob, where alarm_prob is 0.001 with neither cause, 0.29 with an earthquake only, 0.94 with a burglary only and 0.95 with both. The evidence nodes John phones and Mary phones differ between the models. In burglary each is a Sample with probability p followed by Fail if the sampled answer is no. In burglary_soft each is an Observe of p. For John p is 0.9 with the alarm and 0.05 without; for Mary 0.7 and 0.01. Exact enumeration of either model gives Safe 0.540, Burglary 0.284, Earthquake 0.175, and Both below 0.001.</desc>
+<rect x="0" y="0" width="1100" height="720" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Which operation each node of the network performs</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Both neighbours phoned. The two models share the draws and differ at the evidence.</text>
+<rect x="110" y="106" width="320" height="84" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="128" y="139" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Earthquake</text>
+<text x="412" y="139" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end">Sample</text>
+<text x="128" y="172" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">flip 0.002</text>
+<rect x="670" y="106" width="320" height="84" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="688" y="139" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Burglary</text>
+<text x="972" y="139" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end">Sample</text>
+<text x="688" y="172" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">flip 0.001</text>
+<polyline points="270,190 430,246" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="418.08,247.36 430.00,246.00 421.53,237.50" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="830,190 670,246" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="678.47,237.50 670.00,246.00 681.92,247.36" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="300" y="250" width="500" height="150" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="318" y="283" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Alarm</text>
+<text x="782" y="283" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end">Sample</text>
+<text x="318" y="316" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">flip alarm_prob</text>
+<text x="318" y="350" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">neither</text>
+<text x="540" y="350" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="end">0.001</text>
+<text x="568" y="350" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">earthquake only</text>
+<text x="790" y="350" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="end">0.29</text>
+<text x="318" y="380" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">burglary only</text>
+<text x="540" y="380" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="end">0.94</text>
+<text x="568" y="380" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">both</text>
+<text x="790" y="380" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="end">0.95</text>
+<polyline points="430,400 290,446" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="298.64,437.67 290.00,446.00 301.89,447.59" fill="none" stroke="#99500c" stroke-width="3"/>
+<polyline points="670,400 810,446" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="798.11,447.59 810.00,446.00 801.36,437.67" fill="none" stroke="#99500c" stroke-width="3"/>
+<rect x="50" y="452" width="480" height="158" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="68" y="485" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">John phones</text>
+<text x="512" y="485" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end">told: yes</text>
+<text x="68" y="518" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">p = if alarm then 0.9 else 0.05</text>
+<text x="68" y="556" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">burglary</text>
+<text x="256" y="556" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Sample, Fail if &quot;no&quot;</text>
+<text x="68" y="588" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">burglary_soft</text>
+<text x="256" y="588" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Observe p</text>
+<rect x="570" y="452" width="480" height="158" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="588" y="485" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Mary phones</text>
+<text x="1032" y="485" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end">told: yes</text>
+<text x="588" y="518" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">p = if alarm then 0.7 else 0.01</text>
+<text x="588" y="556" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">burglary</text>
+<text x="776" y="556" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Sample, Fail if &quot;no&quot;</text>
+<text x="588" y="588" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">burglary_soft</text>
+<text x="776" y="588" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Observe p</text>
+<rect x="36" y="632" width="1028" height="68" rx="10" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="660" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Exact.infer on either model:</text>
+<text x="56" y="688" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Safe 0.540    Burglary 0.284    Earthquake 0.175    Both &lt; 0.001</text>
+</svg>

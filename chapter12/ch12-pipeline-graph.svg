@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="title desc">
+<title id="title">A pipeline is a path through the typed graph</title>
+<desc id="desc">A graph whose nodes are the types string, string list and int. The edge Parse goes from string to string list, Filter is a loop on string list, Count goes from string list to int, and Show goes from int back to string. The path my_pipeline follows Parse, then Count, then Show, and does not use Filter. Below the graph the same path is run on a value: &quot;the quick brown fox&quot; becomes the list of its four words, then the number 4, then the string &quot;4&quot;. A last line notes that Parse followed directly by Show is rejected, because Parse ends at string list and Show starts at int.</desc>
+<rect x="0" y="0" width="1100" height="620" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A pipeline is a path through the typed graph</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">my_pipeline = Cons (Parse, Cons (Count, Cons (Show, Nil)))</text>
+<rect x="116.4" y="210.0" width="107.19999999999999" height="52" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="170" y="243.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">string</text>
+<rect x="463.4" y="210.0" width="173.2" height="52" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="550" y="243.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">string list</text>
+<rect x="896.2" y="210.0" width="67.6" height="52" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="930" y="243.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">int</text>
+<polyline points="229.6,236 457.4,236" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="446.59,241.22 457.40,236.00 446.59,230.78" fill="none" stroke="#006b75" stroke-width="4"/>
+<polyline points="642.6,236 890.2,236" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="879.39,241.22 890.20,236.00 879.39,230.78" fill="none" stroke="#006b75" stroke-width="4"/>
+<text x="346" y="222" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">1  Parse</text>
+<text x="768" y="222" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">2  Count</text>
+<path d="M 930,268 Q 550,386 180,270" fill="none" stroke="#006b75" stroke-width="4"/>
+<polyline points="191.87,268.25 180.00,270.00 188.75,278.21" fill="none" stroke="#006b75" stroke-width="4"/>
+<text x="550" y="358" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">3  Show</text>
+<path d="M 528,206 Q 480,118 550,124" fill="none" stroke="#49616b" stroke-width="2.5" stroke-dasharray="7 6"/>
+<path d="M 550,124 Q 620,118 572,204" fill="none" stroke="#49616b" stroke-width="2.5" stroke-dasharray="7 6"/>
+<polyline points="572.71,192.02 572.00,204.00 581.82,197.11" fill="none" stroke="#49616b" stroke-width="2.5"/>
+<text x="612" y="144" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Filter</text>
+<text x="612" y="170" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">not on this path</text>
+<text x="40" y="416" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The same path on a value:</text>
+<rect x="38.30000000000001" y="448.0" width="263.4" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="170" y="476.27" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">&quot;the quick brown fox&quot;</text>
+<rect x="401.6" y="448.0" width="388.8" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="596" y="476.27" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[&quot;the&quot;; &quot;quick&quot;; &quot;brown&quot;; &quot;fox&quot;]</text>
+<rect x="905.7" y="448.0" width="48.6" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="930" y="476.93" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">4</text>
+<polyline points="305.7,470 397.6,470" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="386.79,475.22 397.60,470.00 386.79,464.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="794.4,470 901.7,470" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="890.89,475.22 901.70,470.00 890.89,464.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="351.65000000000003" y="458" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Parse</text>
+<text x="848.0500000000001" y="458" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Count</text>
+<rect x="133.1" y="522.0" width="73.8" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="170" y="550.93" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">&quot;4&quot;</text>
+<path d="M 930,496 Q 550,580 212.9,544" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="224.20,539.96 212.90,544.00 223.09,550.34" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="550" y="532" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Show</text>
+<text x="40" y="596" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Cons (Parse, Cons (Show, Nil)) is rejected: Parse ends at string list, Show starts at int.</text>
+</svg>

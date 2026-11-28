@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+<title id="title">An event occurs at instants; a behavior has a value at every time</title>
+<desc id="desc">A time axis from 0 to 5. The event clicks has three occurrences: left at time 1.0, right at 2.5 and left at 4.0. The behavior last_click, defined as step &quot;none&quot; clicks, is drawn as a staircase: none before 1.0, left from 1.0, right from 2.5, left again from 4.0. Sampling it at 0.5, 1.0, 3.0 and 4.5 gives none, left, right, left. The event snapshot clicks seconds occurs at the same instants as clicks and pairs each click with the time.</desc>
+<rect x="0" y="0" width="1100" height="600" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">An event occurs at instants; a behavior has a value at every time</text>
+<text x="40" y="86" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">clicks : string event</text>
+<polyline points="300.0,108 300.0,172" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="300.0,208 300.0,392" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="555.0,108 555.0,172" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="555.0,208 555.0,392" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="810.0,108 810.0,172" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="810.0,208 810.0,392" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<circle cx="300.0" cy="128" r="9" fill="#99500c" stroke="#99500c" stroke-width="3"/>
+<text x="318.0" y="135" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">&quot;left&quot; at 1.0</text>
+<circle cx="555.0" cy="128" r="9" fill="#99500c" stroke="#99500c" stroke-width="3"/>
+<text x="573.0" y="135" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">&quot;right&quot; at 2.5</text>
+<circle cx="810.0" cy="128" r="9" fill="#99500c" stroke="#99500c" stroke-width="3"/>
+<text x="828.0" y="135" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">&quot;left&quot; at 4.0</text>
+<text x="40" y="196" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">last_click = step &quot;none&quot; clicks : string behavior</text>
+<polyline points="130,340 300.0,340" fill="none" stroke="#006b75" stroke-width="5" stroke-linejoin="round"/>
+<text x="215.0" y="328" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">&quot;none&quot;</text>
+<circle cx="300.0" cy="340" r="7" fill="#fffdf7" stroke="#006b75" stroke-width="3"/>
+<polyline points="300.0,295 555.0,295" fill="none" stroke="#006b75" stroke-width="5" stroke-linejoin="round"/>
+<text x="427.5" y="283" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">&quot;left&quot;</text>
+<circle cx="300.0" cy="295" r="7" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<circle cx="555.0" cy="295" r="7" fill="#fffdf7" stroke="#006b75" stroke-width="3"/>
+<polyline points="555.0,250 810.0,250" fill="none" stroke="#006b75" stroke-width="5" stroke-linejoin="round"/>
+<text x="682.5" y="238" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">&quot;right&quot;</text>
+<circle cx="555.0" cy="250" r="7" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<circle cx="810.0" cy="250" r="7" fill="#fffdf7" stroke="#006b75" stroke-width="3"/>
+<polyline points="810.0,295 1014.0,295" fill="none" stroke="#006b75" stroke-width="5" stroke-linejoin="round"/>
+<text x="912.0" y="283" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">&quot;left&quot;</text>
+<circle cx="810.0" cy="295" r="7" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<polyline points="215.0,348 215.0,380" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polygon points="207.00,398.00 223.00,398.00 215.00,382.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="292.00,398.00 308.00,398.00 300.00,382.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="640.0,258 640.0,380" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polygon points="632.00,398.00 648.00,398.00 640.00,382.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="895.0,303 895.0,380" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polygon points="887.00,398.00 903.00,398.00 895.00,382.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="130,380 1031.0,380" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1020.19,385.22 1031.00,380.00 1020.19,374.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="130,374 130,386" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="130" y="424" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">0</text>
+<polyline points="300,374 300,386" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="300" y="424" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">1</text>
+<polyline points="470,374 470,386" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="470" y="424" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">2</text>
+<polyline points="640,374 640,386" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="640" y="424" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">3</text>
+<polyline points="810,374 810,386" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="810" y="424" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">4</text>
+<polyline points="980,374 980,386" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="980" y="424" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">5</text>
+<text x="1060" y="424" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">time</text>
+<text x="40" y="470" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">snapshot clicks seconds</text>
+<circle cx="300.0" cy="500" r="9" fill="#99500c" stroke="#99500c" stroke-width="3"/>
+<text x="318.0" y="507" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">(&quot;left&quot;, 1.0)</text>
+<circle cx="555.0" cy="500" r="9" fill="#99500c" stroke="#99500c" stroke-width="3"/>
+<text x="573.0" y="507" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">(&quot;right&quot;, 2.5)</text>
+<circle cx="810.0" cy="500" r="9" fill="#99500c" stroke="#99500c" stroke-width="3"/>
+<text x="828.0" y="507" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">(&quot;left&quot;, 4.0)</text>
+<rect x="36" y="532" width="1028" height="50" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="565" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">List.map last_click [0.5; 1.0; 3.0; 4.5] = [&quot;none&quot;; &quot;left&quot;; &quot;right&quot;; &quot;left&quot;]</text>
+</svg>

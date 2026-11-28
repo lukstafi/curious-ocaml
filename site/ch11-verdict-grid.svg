@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 800" role="img" aria-labelledby="title desc">
+<title id="title">The same table, nine verdicts</title>
+<desc id="desc">Nine small copies of the table of kinds and operations, one for each technique, each with one new row for a new case and one new column for a new operation. A plus sign marks cells written as new code, the letter e marks cells that require editing old code. Closed variant: the new case needs edits, a missed case is found at compile time. Tagged variants: both new, compile time. Extensible variants: both new, a missed case is silent. Objects: the new operation needs edits, compile time. Visitors: both new, compile time. Polymorphic variants: both new, compile time. Recursive modules: both new, compile time. Extensible GADTs: both new, a missed case is an exception at run time. Tagless-final: both new, compile time.</desc>
+<rect x="0" y="0" width="1100" height="800" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The same table, nine verdicts</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Bottom row: a new case.  Right column: a new operation.</text>
+<text x="640" y="84" fill="#006b75" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">+</text>
+<text x="660" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">new code</text>
+<text x="790" y="84" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">e</text>
+<text x="810" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">old code edited</text>
+<rect x="36" y="108" width="336" height="212" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="52" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Closed variant (11.2)</text>
+<rect x="50" y="160" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="78" y="160" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="106" y="160" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="118.5" y="177.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="50" y="184" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="78" y="184" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="106" y="184" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="118.5" y="201.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="50" y="208" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="78" y="208" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="106" y="208" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="118.5" y="225.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="50" y="232" width="25" height="21" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="62.5" y="249.15" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">e</text>
+<rect x="78" y="232" width="25" height="21" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="90.5" y="249.15" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">e</text>
+<rect x="106" y="232" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="118.5" y="249.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<text x="142" y="178" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">case:</text>
+<text x="238" y="178" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">edit</text>
+<text x="142" y="206" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">operation:</text>
+<text x="238" y="206" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="142" y="234" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">missed:</text>
+<text x="238" y="234" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">compile time</text>
+<polyline points="52,268 356,268" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<text x="52" y="298" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">fine when one team owns it all</text>
+<rect x="382" y="108" width="336" height="212" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="398" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Tagged variants (11.3)</text>
+<rect x="396" y="160" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="424" y="160" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="452" y="160" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="177.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="396" y="184" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="424" y="184" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="452" y="184" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="201.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="396" y="208" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="424" y="208" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="452" y="208" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="225.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="396" y="232" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="408.5" y="249.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="424" y="232" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="436.5" y="249.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="452" y="232" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="249.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<text x="488" y="178" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">case:</text>
+<text x="584" y="178" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="488" y="206" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">operation:</text>
+<text x="584" y="206" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="488" y="234" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">missed:</text>
+<text x="584" y="234" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">compile time</text>
+<polyline points="398,268 702,268" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<text x="398" y="298" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">cost: two tags on every node</text>
+<rect x="728" y="108" width="336" height="212" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="744" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Extensible variants (11.4)</text>
+<rect x="742" y="160" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="770" y="160" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="798" y="160" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="177.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="742" y="184" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="770" y="184" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="798" y="184" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="201.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="742" y="208" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="770" y="208" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="798" y="208" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="225.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="742" y="232" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="754.5" y="249.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="770" y="232" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="782.5" y="249.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="798" y="232" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="249.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<text x="834" y="178" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">case:</text>
+<text x="930" y="178" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="834" y="206" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">operation:</text>
+<text x="930" y="206" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="834" y="234" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">missed:</text>
+<text x="930" y="234" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">silent</text>
+<polyline points="744,268 1048,268" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<text x="744" y="298" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">cost: wrong answers go unnoticed</text>
+<rect x="36" y="334" width="336" height="212" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="52" y="366" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Objects (11.6)</text>
+<rect x="50" y="386" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="78" y="386" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="106" y="386" width="25" height="21" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="118.5" y="403.15" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">e</text>
+<rect x="50" y="410" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="78" y="410" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="106" y="410" width="25" height="21" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="118.5" y="427.15" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">e</text>
+<rect x="50" y="434" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="78" y="434" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="106" y="434" width="25" height="21" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="118.5" y="451.15" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">e</text>
+<rect x="50" y="458" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="62.5" y="475.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="78" y="458" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="90.5" y="475.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="106" y="458" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="118.5" y="475.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<text x="142" y="404" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">case:</text>
+<text x="238" y="404" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="142" y="432" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">operation:</text>
+<text x="238" y="432" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">edit</text>
+<text x="142" y="460" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">missed:</text>
+<text x="238" y="460" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">compile time</text>
+<polyline points="52,494 356,494" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<text x="52" y="524" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">cost: helper methods everywhere</text>
+<rect x="382" y="334" width="336" height="212" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="398" y="366" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Visitors (11.7)</text>
+<rect x="396" y="386" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="424" y="386" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="452" y="386" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="403.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="396" y="410" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="424" y="410" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="452" y="410" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="427.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="396" y="434" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="424" y="434" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="452" y="434" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="451.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="396" y="458" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="408.5" y="475.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="424" y="458" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="436.5" y="475.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="452" y="458" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="475.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<text x="488" y="404" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">case:</text>
+<text x="584" y="404" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="488" y="432" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">operation:</text>
+<text x="584" y="432" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="488" y="460" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">missed:</text>
+<text x="584" y="460" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">compile time</text>
+<polyline points="398,494 702,494" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<text x="398" y="524" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">cost: heavy; shallow matching</text>
+<rect x="728" y="334" width="336" height="212" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="744" y="366" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Polymorphic variants (11.8)</text>
+<rect x="742" y="386" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="770" y="386" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="798" y="386" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="403.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="742" y="410" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="770" y="410" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="798" y="410" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="427.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="742" y="434" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="770" y="434" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="798" y="434" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="451.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="742" y="458" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="754.5" y="475.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="770" y="458" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="782.5" y="475.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="798" y="458" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="475.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<text x="834" y="404" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">case:</text>
+<text x="930" y="404" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="834" y="432" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">operation:</text>
+<text x="930" y="432" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="834" y="460" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">missed:</text>
+<text x="930" y="460" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">compile time</text>
+<polyline points="744,494 1048,494" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<text x="744" y="524" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">cost: annotations and knots</text>
+<rect x="36" y="560" width="336" height="212" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="52" y="592" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Recursive modules (11.9)</text>
+<rect x="50" y="612" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="78" y="612" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="106" y="612" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="118.5" y="629.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="50" y="636" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="78" y="636" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="106" y="636" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="118.5" y="653.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="50" y="660" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="78" y="660" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="106" y="660" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="118.5" y="677.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="50" y="684" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="62.5" y="701.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="78" y="684" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="90.5" y="701.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="106" y="684" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="118.5" y="701.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<text x="142" y="630" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">case:</text>
+<text x="238" y="630" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="142" y="658" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">operation:</text>
+<text x="238" y="658" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="142" y="686" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">missed:</text>
+<text x="238" y="686" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">compile time</text>
+<polyline points="52,720 356,720" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<text x="52" y="750" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">cost: advanced module types</text>
+<rect x="382" y="560" width="336" height="212" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="398" y="592" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Extensible GADTs (11.10)</text>
+<rect x="396" y="612" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="424" y="612" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="452" y="612" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="629.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="396" y="636" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="424" y="636" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="452" y="636" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="653.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="396" y="660" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="424" y="660" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="452" y="660" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="677.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="396" y="684" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="408.5" y="701.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="424" y="684" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="436.5" y="701.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="452" y="684" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="464.5" y="701.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<text x="488" y="630" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">case:</text>
+<text x="584" y="630" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="488" y="658" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">operation:</text>
+<text x="584" y="658" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="488" y="686" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">missed:</text>
+<text x="584" y="686" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">exception</text>
+<polyline points="398,720 702,720" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<text x="398" y="750" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">gain: typed results</text>
+<rect x="728" y="560" width="336" height="212" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="744" y="592" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Tagless-final (11.11)</text>
+<rect x="742" y="612" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="770" y="612" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="798" y="612" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="629.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="742" y="636" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="770" y="636" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="798" y="636" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="653.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="742" y="660" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="770" y="660" width="25" height="21" rx="4" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="798" y="660" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="677.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="742" y="684" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="754.5" y="701.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="770" y="684" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="782.5" y="701.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<rect x="798" y="684" width="25" height="21" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="810.5" y="701.15" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">+</text>
+<text x="834" y="630" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">case:</text>
+<text x="930" y="630" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="834" y="658" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">operation:</text>
+<text x="930" y="658" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">new code</text>
+<text x="834" y="686" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">missed:</text>
+<text x="930" y="686" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">compile time</text>
+<polyline points="744,720 1048,720" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<text x="744" y="750" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">cost: terms are not data</text>
+</svg>

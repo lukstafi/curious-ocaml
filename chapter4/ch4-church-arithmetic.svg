@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+<title id="title">Church numerals: adding and multiplying repetitions</title>
+<desc id="desc">Three pipelines that start from x and pass through boxes labelled f. cn3 f x passes x through three boxes and gives f (f (f x)). cn_add cn2 cn3 f x is cn2 f (cn3 f x): x passes through the three boxes of cn3 first and then through two more, five applications in all. cn_mult cn2 cn3 f x is cn2 (cn3 f) x: the block of three boxes, cn3 f, is itself repeated twice, six applications in all.</desc>
+<rect x="0" y="0" width="1100" height="560" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Church numerals: adding and multiplying repetitions</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">cn3 = λf x. f (f (f x))</text>
+<text x="360" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">A numeral takes f and x, and applies f to x that many times.</text>
+<text x="40" y="152" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">cn3 f x</text>
+<text x="330" y="153" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">x</text>
+<polyline points="350,146 376,146" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="365.19,151.22 376.00,146.00 365.19,140.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="380" y="124" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="402" y="154" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<rect x="444" y="124" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="466" y="154" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<polyline points="424,146 442,146" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="431.19,151.22 442.00,146.00 431.19,140.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="508" y="124" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="530" y="154" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<polyline points="488,146 506,146" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="495.19,151.22 506.00,146.00 495.19,140.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="558,146 592,146" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="581.19,151.22 592.00,146.00 581.19,140.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="604" y="153" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">f (f (f x))</text>
+<rect x="36" y="196" width="1028" height="148" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="256" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">cn_add cn2 cn3 f x</text>
+<text x="56" y="286" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">= cn2 f (cn3 f x)</text>
+<rect x="370" y="222" width="192" height="64" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="578" y="222" width="128" height="64" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="330" y="261" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">x</text>
+<polyline points="350,254 376,254" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="365.19,259.22 376.00,254.00 365.19,248.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="380" y="232" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="402" y="262" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<rect x="444" y="232" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="466" y="262" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<polyline points="424,254 442,254" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="431.19,259.22 442.00,254.00 431.19,248.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="508" y="232" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="530" y="262" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<polyline points="488,254 506,254" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="495.19,259.22 506.00,254.00 495.19,248.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="554,254 586,254" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="575.19,259.22 586.00,254.00 575.19,248.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="588" y="232" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="610" y="262" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<rect x="652" y="232" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="674" y="262" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<polyline points="632,254 650,254" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="639.19,259.22 650.00,254.00 639.19,248.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="708,254 748,254" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="737.19,259.22 748.00,254.00 737.19,248.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="762" y="261" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">5 applications</text>
+<text x="466" y="318" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">cn3 f x: three first</text>
+<text x="642" y="318" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">cn2 f: two more</text>
+<rect x="36" y="360" width="1028" height="148" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="420" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">cn_mult cn2 cn3 f x</text>
+<text x="56" y="450" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">= cn2 (cn3 f) x</text>
+<rect x="370" y="386" width="192" height="64" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="590" y="386" width="192" height="64" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="330" y="425" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">x</text>
+<polyline points="350,418 376,418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="365.19,423.22 376.00,418.00 365.19,412.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="380" y="396" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="402" y="426" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<rect x="444" y="396" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="466" y="426" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<polyline points="424,418 442,418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="431.19,423.22 442.00,418.00 431.19,412.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="508" y="396" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="530" y="426" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<polyline points="488,418 506,418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="495.19,423.22 506.00,418.00 495.19,412.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="554,418 598,418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="587.19,423.22 598.00,418.00 587.19,412.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="600" y="396" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="622" y="426" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<rect x="664" y="396" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="686" y="426" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<polyline points="644,418 662,418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="651.19,423.22 662.00,418.00 651.19,412.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="728" y="396" width="44" height="44" rx="7" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="750" y="426" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">f</text>
+<polyline points="708,418 726,418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="715.19,423.22 726.00,418.00 715.19,412.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="784,418 824,418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="813.19,423.22 824.00,418.00 813.19,412.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="838" y="425" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">6 applications</text>
+<text x="466" y="482" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">cn3 f</text>
+<text x="686" y="482" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">cn3 f again</text>
+<text x="40" y="540" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Addition joins two runs of f. Multiplication repeats a whole run.</text>
+</svg>

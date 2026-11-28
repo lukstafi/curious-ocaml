@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 830" role="img" aria-labelledby="title desc">
+<title id="title">A particle is a trace: replay advances it, resampling copies it</title>
+<desc id="desc">Top: the three runs of one particle of observed_then_draw whose first flip chose index 0, meaning true. Run 1, with the empty trace, makes a fresh draw at the first flip and pauses with trace 0 and weight 1. Run 2, with trace 0, replays the first flip, counts the observation by multiplying the weight by 0.8, makes a fresh draw at the second flip, here index 1, and pauses with trace 0, 1 and weight 0.8. Run 3, with trace 0, 1, replays the first flip, passes the observation without counting it, replays the second flip and returns true with weight 1 for this stretch. The particle weight goes 1.0, 0.8, 0.8. Bottom: four active particles with weights 0.8, 0.8, 0.2 and 0.2, total mass 2.0, are resampled. Four traces are drawn in proportion to weight; in the draw shown, three are copies of the heavy particles and one of a light particle. Each receives weight 0.5, so the total mass is still 2.0.</desc>
+<rect x="0" y="0" width="1100" height="830" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A particle is a trace: replay advances it, resampling copies it</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">One particle of observed_then_draw whose first flip drew index 0 (true):</text>
+<text x="287" y="122" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">flip 0.5</text>
+<text x="437" y="122" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">observe 0.8</text>
+<text x="587" y="122" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">flip 0.5</text>
+<text x="737" y="122" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">b</text>
+<text x="826" y="122" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">run_one_step returns</text>
+<rect x="36" y="136" width="1028" height="70" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="52" y="166" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Run 1</text>
+<text x="52" y="192" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">trace []</text>
+<text x="826" y="178" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">Paused ([0], 1.)</text>
+<rect x="36" y="212" width="1028" height="70" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="52" y="242" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Run 2</text>
+<text x="52" y="268" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">trace [0]</text>
+<text x="826" y="254" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">Paused ([0; 1], 0.8)</text>
+<rect x="36" y="288" width="1028" height="70" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="52" y="318" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Run 3</text>
+<text x="52" y="344" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">trace [0; 1]</text>
+<text x="826" y="330" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">Done (true, 1.)</text>
+<rect x="216" y="141" width="142" height="60" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="287" y="166" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">fresh draw 0</text>
+<text x="287" y="190" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">pause</text>
+<rect x="216" y="217" width="142" height="60" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="287" y="242" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">replay 0</text>
+<text x="287" y="266" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">continue</text>
+<rect x="366" y="217" width="142" height="60" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="437" y="242" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">weight × 0.8</text>
+<text x="437" y="266" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">counted</text>
+<rect x="516" y="217" width="142" height="60" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="587" y="242" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">fresh draw 1</text>
+<text x="587" y="266" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">pause</text>
+<rect x="216" y="293" width="142" height="60" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="287" y="318" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">replay 0</text>
+<text x="287" y="342" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">continue</text>
+<rect x="366" y="293" width="142" height="60" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="437" y="318" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">not counted</text>
+<text x="437" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">(run 2 did)</text>
+<rect x="516" y="293" width="142" height="60" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="587" y="318" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">replay 1</text>
+<text x="587" y="342" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">continue</text>
+<rect x="666" y="293" width="142" height="60" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="737" y="318" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">true</text>
+<text x="737" y="342" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">returned</text>
+<text x="40" y="396" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Particle weight after each run: 1.0, then 0.8, then 0.8. Counting again in run 3 would give 0.64.</text>
+<rect x="36" y="420" width="1028" height="320" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="454" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Resampling four active particles</text>
+<text x="56" y="488" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">before: weights are uneven</text>
+<text x="610" y="488" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">after: one possible draw</text>
+<text x="56" y="529" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">true</text>
+<rect x="130" y="504" width="184.0" height="34" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="324.0" y="529" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">0.8</text>
+<text x="56" y="575" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">true</text>
+<rect x="130" y="550" width="184.0" height="34" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="324.0" y="575" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">0.8</text>
+<text x="56" y="621" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">false</text>
+<rect x="130" y="596" width="46.0" height="34" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="186.0" y="621" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">0.2</text>
+<text x="56" y="667" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">false</text>
+<rect x="130" y="642" width="46.0" height="34" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="186.0" y="667" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">0.2</text>
+<text x="610" y="529" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">true</text>
+<rect x="684" y="504" width="115.0" height="34" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="809.0" y="529" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">0.5</text>
+<text x="610" y="575" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">true</text>
+<rect x="684" y="550" width="115.0" height="34" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="809.0" y="575" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">0.5</text>
+<text x="610" y="621" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">true</text>
+<rect x="684" y="596" width="115.0" height="34" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="809.0" y="621" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">0.5</text>
+<text x="610" y="667" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">false</text>
+<rect x="684" y="642" width="115.0" height="34" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="809.0" y="667" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">0.5</text>
+<polyline points="390,521 596,521" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="585.19,526.22 596.00,521.00 585.19,515.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="390,521 596,567" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="584.32,569.74 596.00,567.00 586.59,559.55" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="390,567 596,613" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="584.32,615.74 596.00,613.00 586.59,605.55" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="390,613 596,659" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="584.32,661.74 596.00,659.00 586.59,651.55" fill="none" stroke="#49616b" stroke-width="2"/>
+<text x="244" y="667" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">not drawn</text>
+<text x="56" y="718" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">mass 0.8 + 0.8 + 0.2 + 0.2 = 2.0</text>
+<text x="610" y="718" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">mass 4 × 0.5 = 2.0</text>
+<rect x="36" y="756" width="1028" height="54" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="56" y="791" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Copies follow the weights; the total mass of the active particles does not change.</text>
+</svg>

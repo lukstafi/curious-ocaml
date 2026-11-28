@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+<title id="title">A parser returns its answers on demand</title>
+<desc id="desc">The parser many digit is run on the text &quot;12&quot; from position 0. Its result is a lazy list. The first cell is computed: the answer [&#x27;1&#x27;; &#x27;2&#x27;] with next position 2. Its tail is suspended and stays uncomputed when only the first answer is taken. Forcing the tails one by one gives the remaining alternatives: [&#x27;1&#x27;] with next position 1, then the empty list with next position 0, then the end of the list.</desc>
+<rect x="0" y="0" width="1100" height="600" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A parser returns its answers on demand</text>
+<text x="40" y="86" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">many digit &quot;12&quot; 0</text>
+<text x="300" y="86" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">each answer comes with the position where it stopped</text>
+<rect x="160" y="108" width="70" height="52" rx="7" fill="white" stroke="#193442" stroke-width="2"/>
+<text x="195.0" y="143.1" fill="#193442" font-family="Courier New, monospace" font-size="26" font-weight="700" text-anchor="middle">1</text>
+<rect x="230" y="108" width="70" height="52" rx="7" fill="white" stroke="#193442" stroke-width="2"/>
+<text x="265.0" y="143.1" fill="#193442" font-family="Courier New, monospace" font-size="26" font-weight="700" text-anchor="middle">2</text>
+<polyline points="160,160 160,176" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="160" y="198" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">0</text>
+<polyline points="230,160 230,176" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="230" y="198" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">1</text>
+<polyline points="300,160 300,176" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="300" y="198" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">2</text>
+<text x="140" y="142" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">text</text>
+<text x="140" y="198" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">positions</text>
+<text x="40" y="246" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">first_parse takes one answer and never looks at the rest:</text>
+<rect x="40" y="264" width="250" height="84" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="58" y="298" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">[&#x27;1&#x27;; &#x27;2&#x27;]</text>
+<text x="58" y="330" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">stopped at position 2</text>
+<polyline points="290,306 338,306" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="327.19,311.22 338.00,306.00 327.19,300.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="340" y="264" width="330" height="84" rx="12" fill="white" stroke="#fffdf7" stroke-width="2"/>
+<polyline points="340,264 670,264 670,348 340,348 340,264" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="358" y="298" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">lazy tail</text>
+<text x="358" y="328" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">suspended, not computed</text>
+<text x="40" y="404" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Forcing the tails, one after another, produces the alternatives:</text>
+<rect x="40" y="422" width="250" height="84" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="58" y="456" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">[&#x27;1&#x27;; &#x27;2&#x27;]</text>
+<text x="58" y="488" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">stopped at position 2</text>
+<rect x="338" y="422" width="250" height="84" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="356" y="456" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">[&#x27;1&#x27;]</text>
+<text x="356" y="488" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">stopped at position 1</text>
+<rect x="636" y="422" width="250" height="84" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="654" y="456" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">[]</text>
+<text x="654" y="488" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">stopped at position 0</text>
+<polyline points="290,464 336,464" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="325.19,469.22 336.00,464.00 325.19,458.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="588,464 634,464" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="623.19,469.22 634.00,464.00 623.19,458.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="886,464 932,464" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="921.19,469.22 932.00,464.00 921.19,458.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="934" y="436" width="100" height="56" rx="7" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="984.0" y="471.35" fill="#49616b" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">LNil</text>
+<text x="40" y="552" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The longest repetition comes first. A later parser, such as end_of_text, rejects an answer</text>
+<text x="40" y="580" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">by producing nothing for it, and only then is the next one computed.</text>
+</svg>

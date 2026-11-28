@@ -1,1 +1,3 @@
-(* The third-edition lambda interpreter needs no unsafe casts or -rectypes. *)
+(* Chapter 4 builds its lambda-calculus workbench in the text, on top of
+   projects/expressions/lambda.ml. Nothing is preloaded: no unsafe casts and
+   no -rectypes. *)

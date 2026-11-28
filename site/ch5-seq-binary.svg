@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+<title id="title">A sequence is a binary number with elements attached</title>
+<desc id="desc">The value example drawn as four rows, one per constructor. One with chunk size 1 holds element 0. One with chunk size 2 holds the pair (1,2). Zero with chunk size 4 holds nothing. One with chunk size 8 holds ((3,4),(5,6)),((7,8),(9,10)), followed by Nil. Bars under the elements show the nested pairs. Each element equals its index. Read as binary digits, least significant first, the constructors are 1, 1, 0, 1, so the sequence has 1 + 2 + 0 + 8 = 11 elements.</desc>
+<rect x="0" y="0" width="1100" height="640" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A sequence is a binary number with elements attached</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">example = One (0, One ((1,2), Zero (One ((((3,4),(5,6)), ((7,8),(9,10))), Nil))))</text>
+<text x="58" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">constructor</text>
+<text x="236" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">digit × chunk size</text>
+<text x="470" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">elements (each one equals its index)</text>
+<rect x="36" y="140" width="1028" height="88" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="190" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">One</text>
+<text x="250" y="190" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="start">1 × 1</text>
+<rect x="470" y="152" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="498" y="181" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">0</text>
+<rect x="36" y="240" width="1028" height="88" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="290" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">One</text>
+<text x="250" y="290" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="start">1 × 2</text>
+<rect x="470" y="252" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="498" y="281" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">1</text>
+<rect x="532" y="252" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="560" y="281" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">2</text>
+<polyline points="474,302 584,302" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<rect x="36" y="340" width="1028" height="88" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="390" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">Zero</text>
+<text x="250" y="390" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="start">0 × 4</text>
+<polyline points="470,352 712,352 712,394 470,394 470,352" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="591.0" y="380" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">no chunk of size 4</text>
+<rect x="36" y="440" width="1028" height="88" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="490" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">One</text>
+<text x="250" y="490" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="start">1 × 8</text>
+<text x="58" y="516" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">then Nil</text>
+<rect x="470" y="452" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="498" y="481" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">3</text>
+<rect x="532" y="452" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="560" y="481" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">4</text>
+<rect x="594" y="452" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="622" y="481" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">5</text>
+<rect x="656" y="452" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="684" y="481" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">6</text>
+<rect x="718" y="452" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="746" y="481" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">7</text>
+<rect x="780" y="452" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="808" y="481" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">8</text>
+<rect x="842" y="452" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="870" y="481" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">9</text>
+<rect x="904" y="452" width="56" height="42" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="932" y="481" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">10</text>
+<polyline points="474,502 584,502" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="598,502 708,502" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="722,502 832,502" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="846,502 956,502" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="474,510 708,510" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="722,510 956,510" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="474,518 956,518" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<rect x="36" y="548" width="1028" height="64" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="588" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Digits, least significant first: 1 1 0 1. Length: 1 + 2 + 0 + 8 = 11.</text>
+</svg>

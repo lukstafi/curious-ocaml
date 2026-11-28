@@ -19,6 +19,34 @@
  (files ../chapter10/*.svg))
 
 (copy_files
+ (mode promote)
+ (files ../chapter1/*.svg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter4/*.svg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter5/*.svg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter6/*.svg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter7/*.svg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter11/*.svg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter12/*.svg))
+
+(copy_files
  (files ../*.md))
 
 (copy_files
@@ -155,11 +183,12 @@
        search-interpretations.svg
        continuation-ownership.svg
        shared-game-trace.svg
+       (glob_files ch*-*.svg)
        Curious_OCaml-chapter_6-third-edition.png
        Curious_OCaml-chapter_7-third-edition.png
        Curious_OCaml-chapter_10-third-edition.png)
  (action
-  (system "sed 's/```ocaml [^`]*/```ocaml/' README.md | pandoc -s --toc --katex --css=style.css --highlight-style=tango --metadata title='Curious OCaml' --metadata subtitle='Third Edition: Representations, Interpreters, and Laws' --top-level-division=part | sed 's/var macros = \\[\\];/var macros = {\"\\\\\\\\hyp\": \"\\\\\\\\substack{#1 \\\\\\\\\\\\\\\\[-0.5em] \\\\\\\\vdots \\\\\\\\\\\\\\\\ #2}\"};/' | ./inject-toc-toggle.sh > %{target}")))
+  (system "sed 's/```ocaml [^`]*/```ocaml/' README.md | pandoc -s --toc --katex --css=style.css --highlight-style=tango --metadata title='Curious OCaml' --metadata subtitle='Fourth Edition' --top-level-division=part | sed 's/var macros = \\[\\];/var macros = {\"\\\\\\\\hyp\": \"\\\\\\\\substack{#1 \\\\\\\\\\\\\\\\[-0.5em] \\\\\\\\vdots \\\\\\\\\\\\\\\\ #2}\"};/' | ./inject-toc-toggle.sh > %{target}")))
 
 (rule
  (alias old_lectures_as_book)

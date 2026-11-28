@@ -14,6 +14,27 @@
  (files ../chapter10/*.pdf))
 
 (copy_files
+ (files ../chapter1/ch1-*.pdf))
+
+(copy_files
+ (files ../chapter4/ch4-*.pdf))
+
+(copy_files
+ (files ../chapter5/ch5-*.pdf))
+
+(copy_files
+ (files ../chapter6/ch6-*.pdf))
+
+(copy_files
+ (files ../chapter7/ch7-*.pdf))
+
+(copy_files
+ (files ../chapter11/ch11-*.pdf))
+
+(copy_files
+ (files ../chapter12/ch12-*.pdf))
+
+(copy_files
  (files ../*.md))
 
 (copy_files
@@ -121,6 +142,7 @@
        search-interpretations.pdf
        continuation-ownership.pdf
        shared-game-trace.pdf
+       (glob_files ch*-*.pdf)
        Curious_OCaml-cover.jpg
        Curious_OCaml-chapter_1.jpg
        Curious_OCaml-chapter_2.jpg
@@ -143,7 +165,7 @@
        how-froc-works-e.png
        sin_cos_1.png)
  (action
-  (system "sed -e 's/```ocaml [^`]*/```ocaml/' -e '/^!\\[.*\\](Curious_OCaml-cover\\.jpg)/d' -e '/^::: {.illustrator-credit}/,/^:::/d' README.md | pandoc -s --toc --template=template.latex --lua-filter=vector-figures.lua --metadata subtitle='Third Edition: Representations, Interpreters, and Laws' --top-level-division=part --pdf-engine=lualatex -o %{target}")))
+  (system "sed -e 's/```ocaml [^`]*/```ocaml/' -e '/^!\\[.*\\](Curious_OCaml-cover\\.jpg)/d' -e '/^::: {.illustrator-credit}/,/^:::/d' README.md | pandoc -s --toc --template=template.latex --lua-filter=vector-figures.lua --metadata subtitle='Fourth Edition' --top-level-division=part --pdf-engine=lualatex -o %{target}")))
 
 ; Disabled due to LaTeX errors in extracted markdown files (0.5em spacing, \n escape sequences, Unicode chars)
 ; (rule

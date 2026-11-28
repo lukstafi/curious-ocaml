@@ -1,4 +1,6 @@
-# Third-edition illustrations
+# Illustrations
+
+## Third edition
 
 The cover and most chapter openers retain Gemini 3 Nano Banana's earlier art.
 Three openers were refreshed with OpenAI image generation, using their previous
@@ -23,7 +25,7 @@ work, with editable vector text and corresponding explanations in the manuscript
 | 9 | `continuation-ownership.svg` | Clearing the owner's slot before continuing or cancelling |
 | 10 | `shared-game-trace.svg` | Four selected event ticks from the identical fourteen-tick traces |
 
-GPT-6 Astra authored the diagrams. Their source is `scripts/render_figures.py`;
+GPT-6 Astra authored these five diagrams. Their source is `scripts/render_figures.py`;
 SVG and PDF use the same drawing primitives. SVGs include titles and descriptions,
 and the chapter captions and surrounding text explain the content independently
 of color. PDF labels remain text rather than raster pixels. The HTML uses SVGs;
@@ -35,3 +37,151 @@ The evaluator, search, and game data come from the compiled implementations via
 assumes the runtime's cooperative cancellation contract: finalizers do not
 suspend, and tasks respect cancellation. It is not a general claim that arbitrary
 effect handlers always terminate cleanup.
+
+## Fourth edition: chapter diagrams
+
+The fourth edition adds 92 diagrams, authored by Claude Fable 5.2, so
+that every chapter shows its structures as well as describing them. Each is
+defined in its chapter's `chapterN/figures.py` and rendered by
+`scripts/render_figures.py` to an SVG for the web edition and a vector PDF for
+print. File names start with `chN-` because the web edition keeps all assets in
+one directory.
+
+The same conventions hold as for the five earlier diagrams. A diagram shows the
+chapter's own example with the names and values of the code beside it; values in
+a picture are established by an executed assertion or transcript in the chapter
+wherever the code can observe them; captions and the surrounding prose carry the
+content without relying on color. Two of them replace second-edition raster
+plots (`sin_cos_1.png`, `chain_reaction.png`) and are computed in `figures.py`
+with the same arithmetic as the chapter's OCaml code. The chapter PDFs embed
+Arial and Courier New, so labels can use Greek letters and arrows; rendering the
+PDFs needs those fonts and ReportLab, while `--check` on the SVGs needs neither.
+
+| Chapter | SVG (with a same-named PDF companion) | Title |
+|---|---|---|
+| 1 | `ch1-first-session.svg` | The toplevel reads first.ml one phrase at a time |
+| 1 | `ch1-let-scope.svg` | Two bindings of outer, two scopes |
+| 1 | `ch1-assumption-scope.svg` | An assumption is scoped like a parameter |
+| 1 | `ch1-cases-tagged.svg` | A variant value carries a tag, and cases reads it |
+| 1 | `ch1-let-rec-scope.svg` | Where can the defined name be used? |
+| 2 | `ch2-list-series.svg` | A list type, one length at a time |
+| 2 | `ch2-sum-product-count.svg` | Why a product multiplies and a sum adds |
+| 2 | `ch2-pattern-binding.svg` | Laying a pattern over a value |
+| 2 | `ch2-btree-series.svg` | A tree type, one size at a time |
+| 2 | `ch2-iso-cases.svg` | Which trees does each match cover? |
+| 2 | `ch2-ymd-contexts.svg` | Three ways to leave one field out |
+| 2 | `ch2-btree-context-path.svg` | An element context is a path from the root |
+| 2 | `ch2-plug-frames.svg` | plug rebuilds the tree from the hole outwards |
+| 3 | `ch3-composition-pipeline.svg` | Composition builds a function; a pipeline applies one |
+| 3 | `ch3-factorial-pending-work.svg` | Pending work during factorial 2 |
+| 3 | `ch3-program-syntax-tree.svg` | The syntax tree of program |
+| 3 | `ch3-eval-call-stack.svg` | Four calls in progress when eval reaches the leaf 3 |
+| 3 | `ch3-unfold-stack-accumulator.svg` | Where the pending conses wait |
+| 3 | `ch3-cps-closure-chain.svg` | Continuations form a chain on the heap |
+| 3 | `ch3-context-continuation-frame.svg` | One pending computation, three representations |
+| 4 | `ch4-two-redexes.svg` | One term, two redexes, two strategies |
+| 4 | `ch4-de-bruijn-indices.svg` | An index counts the lambdas between a variable and its binder |
+| 4 | `ch4-pair-numeral.svg` | The pair-encoded number three |
+| 4 | `ch4-church-arithmetic.svg` | Church numerals: adding and multiplying repetitions |
+| 4 | `ch4-predecessor-chain.svg` | Kleene's predecessor at work: cn_pred cn3 f x |
+| 4 | `ch4-fixpoint-by-value.svg` | Call by value: Y unfolds forever, fix stops at a function |
+| 4 | `ch4-scott-tree.svg` | A Scott-encoded tree and the sum addtree computes |
+| 4 | `ch4-guarded-branches.svg` | A conditional under call by value, when m is zero |
+| 5 | `ch5-twice-inference.svg` | Collecting equations for twice |
+| 5 | `ch5-seq-binary.svg` | A sequence is a binary number with elements attached |
+| 5 | `ch5-remainder-homomorphism.svg` | The remainder map commutes with addition |
+| 5 | `ch5-bst-remove.svg` | Removing a node with two subtrees |
+| 5 | `ch5-234-insert.svg` | Inserting 25 into a 2-3-4 tree |
+| 5 | `ch5-234-red-black.svg` | Each 2-3-4 node becomes a black node with red children |
+| 5 | `ch5-red-black-balance.svg` | The four cases of balance and their one result |
+| 6 | `ch6-map-fold-spine.svg` | map keeps the spine, fold replaces it |
+| 6 | `ch6-expression-fold.svg` | fold puts an algebra field at every constructor |
+| 6 | `ch6-print2-circuit.svg` | print2 as a circuit |
+| 6 | `ch6-exprs-tree.svg` | Backtracking in exprs [1; 2; 3] |
+| 6 | `ch6-honeycomb-coordinates.svg` | Coordinates on the honeycomb |
+| 6 | `ch6-concat-fold-tree.svg` | concat_fold: a fold whose steps branch |
+| 6 | `ch6-lonely-search-tree.svg` | find_to_eat on the three-cell board |
+| 6 | `ch6-propagation-domains.svg` | Propagation shrinks the domains |
+| 7 | `ch7-stream-demand.svg` | Three elements cost two tail calls |
+| 7 | `ch7-sharing-twice.svg` | Traversed twice: a stream rebuilds, a lazy list remembers |
+| 7 | `ch7-retention.svg` | What a lazy list keeps in memory |
+| 7 | `ch7-scope-timeline.svg` | The scope closes the file, whatever the consumer does |
+| 7 | `ch7-sin-cos-coefficients.svg` | Two series that build each other |
+| 7 | `ch7-sin-cos-lhorner.svg` | The stopping rule cuts both series at a fixed degree |
+| 7 | `ch7-chain-reaction.svg` | A decays into B, B decays into C |
+| 7 | `ch7-dllist-links.svg` | Strict links forward, lazy links back |
+| 7 | `ch7-doc-elements.svg` | One document, four pipes |
+| 8 | `ch8-guard-filter.svg` | A guard is a list with one element or none |
+| 8 | `ch8-bind-associativity.svg` | Two groupings of the same three steps |
+| 8 | `ch8-lift-join.svg` | Boxes inside boxes: lift, then join |
+| 8 | `ch8-odd-even-lazy-lists.svg` | How much of a lazy list exists before we ask |
+| 8 | `ch8-state-and-choice.svg` | Does the second branch see the first branch's update? |
+| 8 | `ch8-monty-hall.svg` | Monty Hall: where the car can be |
+| 8 | `ch8-burglary-net.svg` | The burglary network: who depends on whom |
+| 8 | `ch8-thread-timeline.svg` | Two cooperative threads take turns |
+| 9 | `ch9-perform-continue.svg` | perform hands the rest of the computation to the handler |
+| 9 | `ch9-gadt-eval-tree.svg` | Every node of a typed expression carries its result type |
+| 9 | `ch9-threads-queue.svg` | The ready queue decides the order |
+| 9 | `ch9-task-states.svg` | The life of a task |
+| 9 | `ch9-burglary-operations.svg` | Which operation each node of the network performs |
+| 9 | `ch9-monty-replay-tree.svg` | A trace names one path through the tree of choices |
+| 9 | `ch9-particle-replay.svg` | A particle is a trace: replay advances it, resampling copies it |
+| 9 | `ch9-sensor-rooms.svg` | Where the readings fall |
+| 10 | `ch10-zipper-location.svg` | A location: the focused subtree and the way back |
+| 10 | `ch10-pull-out-step.svg` | Associativity rewrites the context, not the focus |
+| 10 | `ch10-signal-cutoff.svg` | A cutoff stops a change that changes nothing |
+| 10 | `ch10-events-behaviors.svg` | An event occurs at instants; a behavior has a value at every time |
+| 10 | `ch10-sampled-streams.svg` | Three behaviors over one sampled input |
+| 10 | `ch10-wired-game.svg` | The game as a wiring diagram |
+| 10 | `ch10-tick-update-cycle.svg` | Why the game node depends on the tick |
+| 10 | `ch10-staged-script.svg` | A staged script takes only the input it is waiting for |
+| 11 | `ch11-extension-grid.svg` | One table of code, sliced two ways |
+| 11 | `ch11-capture.svg` | Substituting y for x under a binder named y |
+| 11 | `ch11-tag-layers.svg` | Two tags on every node |
+| 11 | `ch11-visitor-dispatch.svg` | The data selects the branch |
+| 11 | `ch11-recursive-knot.svg` | Open recursion, closed by a knot |
+| 11 | `ch11-lazy-results.svg` | A parser returns its answers on demand |
+| 11 | `ch11-verdict-grid.svg` | The same table, nine verdicts |
+| 11 | `ch11-plugin-loading.svg` | Who knows whom when a plugin is loaded |
+| 12 | `ch12-three-categories.svg` | Three categories from this book |
+| 12 | `ch12-pipeline-graph.svg` | A pipeline is a path through the typed graph |
+| 12 | `ch12-naturality-squares.svg` | One square commutes, the other does not |
+| 12 | `ch12-fold-square.svg` | A fold commutes with the constructors |
+| 12 | `ch12-kleisli-compose.svg` | Composing two functions that return lists |
+| 12 | `ch12-rounding-adjoints.svg` | Rounding 3.7: which side is adjoint to the embedding? |
+| 12 | `ch12-concept-lattice.svg` | The six concepts of the animal table |
+| 12 | `ch12-lens-focus-context.svg` | A lens: split into focus and context, then put back |
+
+## Proposed scene illustrations
+
+These are briefs for painted scenes inside the chapters, in the style of the
+chapter openers: a camel in a storybook setting acting out the idea, with no
+text or labels in the picture. None has been generated. Each names where the
+scene would go.
+
+| Chapter | Placement | Scene |
+|---|---|---|
+| 1 | Reasoning by cases | A camel at a fork in a trail; both paths wind around a rock and arrive at the same well. |
+| 1 | Functions as implications | A camel hands a sealed letter through a gatehouse window and receives a key in exchange. |
+| 2 | Types as polynomials | A camel sorts beads: one tray holds every pairing in a grid, another holds two kinds in a single row. |
+| 2 | Differentiating types | A camel holds one tile lifted from a mosaic wall; the gap and everything around it stay in place. |
+| 3 | Tail calls | Two camels cross the same dunes: one climbs a growing staircase of crates to deliver on the way back, the other walks level with one saddlebag that fills as it goes. |
+| 3 | Defunctionalization | A camel at a caravanserai desk takes sealed scrolls off a spike one at a time and sorts them into three differently shaped boxes. |
+| 4 | Church numerals | A camel crosses a stream on identical stepping stones; a second camel sets off one stone late and arrives one stone short. |
+| 4 | Looping recursion | A camel at a fork breaks the seal on one of two scrolls; behind it another camel has unrolled both, and one runs off over the horizon. |
+| 5 | Modules and interfaces | A camel serves customers through a shuttered window with five differently shaped slots; behind it the storeroom is a pile on one side and neat shelves on the other. |
+| 5 | Red-black trees | A camel gardener prunes a lopsided tree hung with red and black lanterns, turning a branch so both sides hang level. |
+| 6 | Honey Islands | A camel beekeeper holds a honeycomb frame to a lantern; a few cells are scooped dark, leaving three golden clusters. |
+| 6 | Countdown | A camel at a branching desert trail; small cairns mark the abandoned paths, one trail leads to an oasis. |
+| 7 | Sharing and retention | A camel hauls a bucket up a well for every cup; beside it another fills a row of jars once and serves from them, the jars crowding the courtyard. |
+| 7 | Pretty printing | A caravan passes parcels down a line at a river crossing; one camel holds an armful while it waits to learn how long the bundle is. |
+| 8 | Backtracking | A camel at a fork in a canyon with three ghost camels: one walks every path, one stops at the first oasis, one tallies oases on an abacus. |
+| 8 | Monad transformers | Two camels at a fork each carry their own ledger; at a third fork a single shared ledger is nailed to the signpost. |
+| 9 | One-shot continuations | A camel frozen mid-stride on a rope bridge; a stationmaster at the bridgehead holds the single rope that keeps it up, with one empty hook beside him. |
+| 9 | Particle filters | A caravan of identical camels sets out across forking paths; some fade to outlines, those nearing an oasis split into twins. |
+| 10 | Incremental computing | A camel replaces one tile in a mosaic path; only the lanterns along the way from that tile to the gate relight. |
+| 10 | Direct control with effects | A camel puppeteer holds one marionette paused mid-step by a single string, with scissors and a coiled string on the bench. |
+| 11 | Recursive modules | A camel on a quay splices two ropes from different ships into one loop around a bollard. |
+| 11 | Dynamic code loading | At a caravanserai a camel slides a new drawer of spices into a merchant's cabinet while customers are still being served. |
+| 12 | Algebras and folds | A camel at a loom unravels a patterned ribbon bead by bead into several different jars, the same ribbon feeding every jar. |
+| 12 | Galois connections | A camel on a pier between a river and a staircase lifts a floating lantern to the nearest step above the waterline. |

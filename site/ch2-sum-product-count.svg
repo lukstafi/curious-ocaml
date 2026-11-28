@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+<title id="title">Why a product multiplies and a sum adds</title>
+<desc id="desc">The six values of bool * color are laid out as a grid of two rows and three columns: (true, Red), (true, Green), (true, Blue), (false, Red), (false, Green), (false, Blue). The five values of (bool, color) choice are laid out in one row: Left true, Left false, Right Red, Right Green, Right Blue, each drawn as a tag with its contents. A pair makes one choice from each type, so the counts multiply; a variant value makes one choice from one of the types, so the counts add.</desc>
+<rect x="0" y="0" width="1100" height="560" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Why a product multiplies and a sum adds</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">bool has 2 values; color = Red | Green | Blue has 3.</text>
+<rect x="36" y="104" width="1028" height="176" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="140" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">bool * color</text>
+<text x="240" y="140" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">a pair holds one value of each type</text>
+<text x="1042" y="141" fill="#006b75" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="end">2 × 3 = 6</text>
+<rect x="200" y="160" width="220" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="310" y="189" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">(true, Red)</text>
+<rect x="436" y="160" width="220" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="546" y="189" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">(true, Green)</text>
+<rect x="672" y="160" width="220" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="782" y="189" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">(true, Blue)</text>
+<rect x="200" y="216" width="220" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="310" y="245" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">(false, Red)</text>
+<rect x="436" y="216" width="220" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="546" y="245" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">(false, Green)</text>
+<rect x="672" y="216" width="220" height="44" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="782" y="245" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">(false, Blue)</text>
+<text x="58" y="216" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">2 rows,</text>
+<text x="58" y="242" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">3 columns</text>
+<rect x="36" y="298" width="1028" height="170" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="334" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">(bool, color) choice</text>
+<text x="346" y="334" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">a value holds one tag and its contents</text>
+<text x="1042" y="335" fill="#006b75" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="end">2 + 3 = 5</text>
+<rect x="58" y="354" width="84" height="48" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="100.0" y="385.0" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">Left</text>
+<rect x="142" y="354" width="92" height="48" rx="7" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="188.0" y="385.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">true</text>
+<rect x="246" y="354" width="84" height="48" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="288.0" y="385.0" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">Left</text>
+<rect x="330" y="354" width="92" height="48" rx="7" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="376.0" y="385.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">false</text>
+<rect x="478" y="354" width="84" height="48" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="520.0" y="385.0" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">Right</text>
+<rect x="562" y="354" width="92" height="48" rx="7" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="608.0" y="385.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Red</text>
+<rect x="662" y="354" width="84" height="48" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="704.0" y="385.0" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">Right</text>
+<rect x="746" y="354" width="92" height="48" rx="7" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="792.0" y="385.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Green</text>
+<rect x="846" y="354" width="84" height="48" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="888.0" y="385.0" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">Right</text>
+<rect x="930" y="354" width="92" height="48" rx="7" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="976.0" y="385.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Blue</text>
+<text x="450" y="387" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" text-anchor="middle">+</text>
+<text x="240" y="432" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">the 2 values of bool</text>
+<text x="750" y="432" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">the 3 values of color</text>
+<text x="40" y="504" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">A pair makes one choice from each type, so the counts multiply.</text>
+<text x="40" y="536" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">A variant value makes one choice from one of the types, so the counts add.</text>
+</svg>

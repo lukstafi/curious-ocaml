@@ -4,7 +4,8 @@ let return x = Return x
 let rec bind m f = match m with
   | Return x -> f x
   | Fail -> Fail
-  | Choice branches -> Choice (List.map (fun m -> bind m f) branches)
+  | Choice branches ->
+    Choice (List.map (fun m -> bind m f) branches)
 let ( let* ) = bind
 let choose xs = Choice (List.map return xs)
 let guard b = if b then return () else Fail
@@ -22,13 +23,15 @@ let rec first = function
   | Choice branches ->
     let rec loop = function
       | [] -> None
-      | m::ms -> match first m with None -> loop ms | answer -> answer in
+      | m::ms ->
+        match first m with None -> loop ms | answer -> answer in
     loop branches
 
 let rec count = function
   | Return _ -> 1
   | Fail -> 0
-  | Choice branches -> List.fold_left (fun n m -> n + count m) 0 branches
+  | Choice branches ->
+    List.fold_left (fun n m -> n + count m) 0 branches
 (* $MDX part-end *)
 
 (* $MDX part-begin=model *)

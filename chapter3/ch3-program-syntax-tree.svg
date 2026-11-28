@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 590" role="img" aria-labelledby="title desc">
+<title id="title">The syntax tree of program</title>
+<desc id="desc">The expression let x = 3 in x * 4 + 2 as a tree. The root is a Let node with three children: the name &quot;x&quot;, the bound expression Number 3., and the body. The body is a Binary node with children Add, a second Binary node, and Number 2.; it stands for x * 4 + 2. The second Binary node has children Mul, Variable &quot;x&quot; and Number 4.; it stands for x * 4. A shaded region around the body marks the scope of x: the bound expression Number 3. lies outside it.</desc>
+<rect x="0" y="0" width="1100" height="590" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The syntax tree of program</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">let x = 3 in x * 4 + 2</text>
+<text x="346" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">is the value</text>
+<text x="476" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">Let (&quot;x&quot;, Number 3., Binary (Add, ...))</text>
+<rect x="452" y="226" width="598" height="290" rx="16" fill="#e4f2f0" stroke="#e4f2f0" stroke-width="2"/>
+<text x="1030" y="258" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end">the scope of x: the body</text>
+<polyline points="430,172 150,238" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="430,172 370,238" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="430,172 720,238" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="720,282 500,348" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="720,282 720,348" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="720,282 950,348" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="720,392 500,458" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="720,392 720,458" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="720,392 950,458" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="268" y="196" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">name</text>
+<text x="406" y="224" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">value</text>
+<text x="592" y="196" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">body</text>
+<rect x="397.0" y="128" width="66.0" height="44" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="430" y="157" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">Let</text>
+<rect x="117.0" y="238" width="66.0" height="44" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="150" y="267" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">&quot;x&quot;</text>
+<rect x="301.0" y="238" width="138.0" height="44" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="370" y="267" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Number 3.</text>
+<rect x="669.0" y="238" width="102.0" height="44" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="720" y="267" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">Binary</text>
+<rect x="467.0" y="348" width="66.0" height="44" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="500" y="377" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Add</text>
+<rect x="669.0" y="348" width="102.0" height="44" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="720" y="377" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">Binary</text>
+<rect x="881.0" y="348" width="138.0" height="44" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="950" y="377" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Number 2.</text>
+<rect x="467.0" y="458" width="66.0" height="44" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="500" y="487" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Mul</text>
+<rect x="633.0" y="458" width="174.0" height="44" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="720" y="487" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Variable &quot;x&quot;</text>
+<rect x="881.0" y="458" width="138.0" height="44" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="950" y="487" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Number 4.</text>
+<text x="654" y="266" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="end">x * 4 + 2</text>
+<text x="654" y="376" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="end">x * 4</text>
+<text x="40" y="556" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">A constructor is a node and its arguments are its children. The name bound by Let</text>
+<text x="40" y="584" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">is visible in the body only, not in the bound expression.</text>
+</svg>

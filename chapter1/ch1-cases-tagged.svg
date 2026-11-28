@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+<title id="title">A variant value carries a tag, and cases reads it</title>
+<desc id="desc">Two rows. The value Left 3 is drawn as a box with the tag Left and the contents 3; the tag selects the branch Left a -&gt; f a, which binds a to 3 and computes (+) 1 3, giving 4 of type int. The value Right &quot;four&quot; has the tag Right and the contents &quot;four&quot;; the tag selects the branch Right b -&gt; g b, which computes String.length &quot;four&quot;, also giving 4 of type int. Both branches produce the same type, as both cases of a proof by cases reach the same conclusion.</desc>
+<rect x="0" y="0" width="1100" height="470" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A variant value carries a tag, and cases reads it</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">cases f g = function Left a -&gt; f a | Right b -&gt; g b</text>
+<text x="40" y="114" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">called below with</text>
+<text x="212" y="114" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">f = (+) 1</text>
+<text x="338" y="114" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">and</text>
+<text x="384" y="114" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">g = String.length</text>
+<text x="40" y="156" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">A value: tag and contents</text>
+<text x="330" y="156" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">The branch the tag selects</text>
+<text x="640" y="156" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">What it computes</text>
+<text x="1007" y="156" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Result</text>
+<rect x="40" y="172" width="110" height="74" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="95" y="217" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">Left</text>
+<rect x="150" y="172" width="130" height="74" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="215" y="217" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">3</text>
+<polyline points="284,209 326,209" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="315.19,214.22 326.00,209.00 315.19,203.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="330" y="172" width="270" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="346" y="203" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">Left a -&gt; f a</text>
+<text x="346" y="231" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">binds a to 3</text>
+<polyline points="604,209 636,209" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="625.19,214.22 636.00,209.00 625.19,203.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="640" y="172" width="274" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="656" y="217" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">(+) 1 3</text>
+<polyline points="918,209 946,209" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="935.19,214.22 946.00,209.00 935.19,203.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="950" y="172" width="114" height="74" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="1007" y="217" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">4 : int</text>
+<rect x="40" y="276" width="110" height="74" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="95" y="321" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">Right</text>
+<rect x="150" y="276" width="130" height="74" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="215" y="321" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">&quot;four&quot;</text>
+<polyline points="284,313 326,313" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="315.19,318.22 326.00,313.00 315.19,307.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="330" y="276" width="270" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="346" y="307" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">Right b -&gt; g b</text>
+<text x="346" y="335" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">binds b to &quot;four&quot;</text>
+<polyline points="604,313 636,313" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="625.19,318.22 636.00,313.00 625.19,307.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="640" y="276" width="274" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="656" y="321" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">String.length &quot;four&quot;</text>
+<polyline points="918,313 946,313" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="935.19,318.22 946.00,313.00 935.19,307.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="950" y="276" width="114" height="74" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="1007" y="321" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">4 : int</text>
+<text x="40" y="412" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">A value has one tag, so exactly one branch runs. Both branches give an int:</text>
+<text x="40" y="444" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">the two cases must reach the same conclusion c, whichever one applies.</text>
+</svg>

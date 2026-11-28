@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc">
+<title id="title">A staged script takes only the input it is waiting for</title>
+<desc id="desc">The inputs of the test of rounds, left to right: an idle tick, space, the fourteen recorded ticks, an idle tick, space, an idle tick, space, an idle tick, the key q, an idle tick. Above them, the function that is waiting: rounds, play, rounds, play, rounds, and nothing after the script has returned. rounds skips ticks and play skips keys. Round 1 renders frames 1 to 14 with one bounce; round 2 renders frames 15 and 16 and is lost at its second tick; q makes the script return the scores 1 and 0; the last input is never read.</desc>
+<rect x="0" y="0" width="1100" height="500" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A staged script takes only the input it is waiting for</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Top row: the function that is waiting. rounds waits for space or q, play for a tick.</text>
+<rect x="40" y="118" width="158" height="42" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="119.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">rounds</text>
+<rect x="204" y="118" width="230" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="319.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">play</text>
+<rect x="440" y="118" width="158" height="42" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="519.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">rounds</text>
+<rect x="604" y="118" width="240" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="724.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">play</text>
+<rect x="850" y="118" width="76" height="42" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="888.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">rounds</text>
+<text x="970.0" y="146" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">done</text>
+<rect x="40" y="210" width="76" height="56" rx="8" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<text x="78.0" y="245" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">idle</text>
+<text x="78.0" y="296" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">skipped</text>
+<rect x="122" y="210" width="76" height="56" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="160.0" y="245" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">space</text>
+<text x="160.0" y="296" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">starts</text>
+<text x="160.0" y="320" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">round 1</text>
+<rect x="204" y="210" width="230" height="56" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="319.0" y="245" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">14 recorded ticks</text>
+<text x="319.0" y="296" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">frames 1 to 14:</text>
+<text x="319.0" y="320" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">one bounce, then lost</text>
+<rect x="440" y="210" width="76" height="56" rx="8" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<text x="478.0" y="245" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">idle</text>
+<text x="478.0" y="296" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">skipped</text>
+<rect x="522" y="210" width="76" height="56" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="560.0" y="245" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">space</text>
+<text x="560.0" y="296" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">starts</text>
+<text x="560.0" y="320" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">round 2</text>
+<rect x="604" y="210" width="76" height="56" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="642.0" y="245" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">idle</text>
+<text x="642.0" y="296" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">frame</text>
+<text x="642.0" y="320" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">15</text>
+<rect x="686" y="210" width="76" height="56" rx="8" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<text x="724.0" y="245" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">space</text>
+<text x="724.0" y="296" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">skipped</text>
+<rect x="768" y="210" width="76" height="56" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="806.0" y="245" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">idle</text>
+<text x="806.0" y="296" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">frame 16,</text>
+<text x="806.0" y="320" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">lost</text>
+<rect x="850" y="210" width="76" height="56" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="888.0" y="245" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">q</text>
+<text x="888.0" y="296" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">returns</text>
+<text x="888.0" y="320" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">[1; 0]</text>
+<rect x="932" y="210" width="76" height="56" rx="8" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<text x="970.0" y="245" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">idle</text>
+<text x="970.0" y="296" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">never</text>
+<text x="970.0" y="320" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">read</text>
+<rect x="36" y="366" width="1028" height="104" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="400" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Thick boxes are the inputs some await accepted. The others match no pending predicate.</text>
+<text x="58" y="436" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">run_script ... (fun () -&gt; rounds []) = Some [1; 0]</text>
+<text x="1042" y="436" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end">16 frames rendered</text>
+</svg>

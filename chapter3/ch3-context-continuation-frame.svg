@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 664" role="img" aria-labelledby="title desc">
+<title id="title">One pending computation, three representations</title>
+<desc id="desc">A table for the evaluation of (2 + 3) * 4 with three columns: the context as an expression with a hole, the continuation closure of eval_cps, and the machine frame. While 2 is evaluated the whole context is (hole + 3) * 4. Its inner layer hole + 3 is the closure fun x -&gt; eval_cps [] 3 (...) and the frame Right (Add, 3, []); its outer layer hole * 4 is the closure fun x -&gt; eval_cps [] 4 (...) and the frame Right (Mul, 4, []); the end is Fun.id and the empty list. While 3 is evaluated, after 2 has been returned, the whole context is (2 + hole) * 4. Its inner layer 2 + hole is the closure fun y -&gt; k (apply Add 2 y) and the frame Combine (Add, 2); the outer layer is unchanged. A Right frame holds syntax still to evaluate, a Combine frame holds a number already computed.</desc>
+<rect x="0" y="0" width="1100" height="664" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">One pending computation, three representations</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Evaluating (2 + 3) * 4. Read each block from the innermost layer outwards.</text>
+<text x="198" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">context</text>
+<text x="198" y="150" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">expression with a hole</text>
+<text x="448" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">continuation (eval_cps)</text>
+<text x="448" y="150" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">a function waiting for a number</text>
+<text x="822" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">frame (machine)</text>
+<text x="822" y="150" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">inner layer = top of stack</text>
+<rect x="36" y="166" width="1028" height="38" rx="8" fill="#e4f2f0" stroke="#e4f2f0" stroke-width="2"/>
+<text x="52" y="193" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">While 2 is evaluated</text>
+<text x="820" y="193" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">whole context:</text>
+<text x="832" y="193" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">(hole + 3) * 4</text>
+<text x="52" y="244" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">inner layer</text>
+<rect x="186" y="214" width="240" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="198" y="244" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">hole + 3</text>
+<rect x="436" y="214" width="364" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="448" y="244" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">fun x -&gt; eval_cps [] 3 (...)</text>
+<rect x="810" y="214" width="254" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="822" y="244" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">Right (Add, 3, [])</text>
+<text x="52" y="298" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">outer layer</text>
+<rect x="186" y="268" width="240" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="198" y="298" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">hole * 4</text>
+<rect x="436" y="268" width="364" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="448" y="298" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">fun x -&gt; eval_cps [] 4 (...)</text>
+<rect x="810" y="268" width="254" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="822" y="298" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">Right (Mul, 4, [])</text>
+<text x="52" y="352" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">end</text>
+<rect x="186" y="322" width="240" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="198" y="352" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">nothing around</text>
+<rect x="436" y="322" width="364" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="448" y="352" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Fun.id</text>
+<rect x="810" y="322" width="254" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="822" y="352" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">[]</text>
+<rect x="36" y="390" width="1028" height="38" rx="8" fill="#e4f2f0" stroke="#e4f2f0" stroke-width="2"/>
+<text x="52" y="417" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">While 3 is evaluated, after 2 has been returned</text>
+<text x="820" y="417" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">whole context:</text>
+<text x="832" y="417" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">(2 + hole) * 4</text>
+<text x="52" y="468" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">inner layer</text>
+<rect x="186" y="438" width="240" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="198" y="468" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">2 + hole</text>
+<rect x="436" y="438" width="364" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="448" y="468" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">fun y -&gt; k (apply Add 2 y)</text>
+<rect x="810" y="438" width="254" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="822" y="468" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">Combine (Add, 2)</text>
+<text x="52" y="522" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">outer layer</text>
+<rect x="186" y="492" width="240" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="198" y="522" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">hole * 4</text>
+<rect x="436" y="492" width="364" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="448" y="522" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">fun x -&gt; eval_cps [] 4 (...)</text>
+<rect x="810" y="492" width="254" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="822" y="522" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">Right (Mul, 4, [])</text>
+<text x="52" y="576" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">end</text>
+<rect x="186" y="546" width="240" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="198" y="576" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">nothing around</text>
+<rect x="436" y="546" width="364" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="448" y="576" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Fun.id</text>
+<rect x="810" y="546" width="254" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="822" y="576" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">[]</text>
+<text x="40" y="634" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">A Right frame still holds syntax to evaluate; a Combine frame holds a number already computed.</text>
+</svg>

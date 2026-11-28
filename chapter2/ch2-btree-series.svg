@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" role="img" aria-labelledby="title desc">
+<title id="title">A tree type, one size at a time</title>
+<desc id="desc">Binary tree shapes with zero, one, two and three nodes: one, one, two and five of them. A circle is a Node and a small square is a Tip. The five shapes with three nodes are grouped by how the root splits the two remaining nodes: two on the left (two shapes), one on each side (one shape), two on the right (two shapes). Each node holds one int, so the shapes with n nodes contribute a multiple of x to the power n: T = 1 + x + 2 x squared + 5 x cubed and so on, which is what unfolding T = 1 + x T squared produces.</desc>
+<rect x="0" y="0" width="1100" height="660" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A tree type, one size at a time</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">type btree = Tip | Node of int * btree * btree</text>
+<text x="668" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">reads as</text>
+<text x="772" y="84" fill="#006b75" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">T = 1 + x·T²</text>
+<rect x="36" y="118" width="1028" height="56" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="153.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">0 nodes</text>
+<rect x="194" y="136" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="440" y="153.0" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">a lone Tip, drawn as a square</text>
+<text x="920" y="156.0" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">1</text>
+<rect x="36" y="186" width="1028" height="80" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="233.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">1 node</text>
+<polyline points="211.0,210 200,238" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="211.0,210 222,238" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="194" y="232" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="216" y="232" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="211.0" cy="210" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="440" y="233.0" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">one Node (a circle) holding two Tips</text>
+<text x="920" y="236.0" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">x</text>
+<rect x="36" y="278" width="1028" height="108" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="339.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">2 nodes</text>
+<polyline points="211.0,330 200,358" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="211.0,330 222,358" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="227.5,302 211.0,330" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="227.5,302 244,330" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="194" y="352" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="216" y="352" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="211.0" cy="330" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<rect x="238" y="324" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="227.5" cy="302" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<polyline points="317.0,330 306,358" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="317.0,330 328,358" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="300.5,302 284,330" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="300.5,302 317.0,330" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="278" y="324" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="300" y="352" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="322" y="352" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="317.0" cy="330" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="300.5" cy="302" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="440" y="339.0" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">the second node hangs left or right</text>
+<text x="920" y="342.0" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">2x²</text>
+<rect x="36" y="398" width="1028" height="156" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="483.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">3 nodes</text>
+<polyline points="211.0,478 200,506" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="211.0,478 222,506" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="227.5,450 211.0,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="227.5,450 244,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="246.75,422 227.5,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="246.75,422 266,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="194" y="500" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="216" y="500" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="211.0" cy="478" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<rect x="238" y="472" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="227.5" cy="450" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<rect x="260" y="444" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="246.75" cy="422" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<polyline points="339.0,478 328,506" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="339.0,478 350,506" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="322.5,450 306,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="322.5,450 339.0,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="347.25,422 322.5,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="347.25,422 372,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="300" y="472" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="322" y="500" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="344" y="500" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="339.0" cy="478" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="322.5" cy="450" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<rect x="366" y="444" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="347.25" cy="422" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<polyline points="447.0,450 436,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="447.0,450 458,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="491.0,450 480,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="491.0,450 502,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="469.0,422 447.0,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="469.0,422 491.0,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="430" y="472" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="452" y="472" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="447.0" cy="450" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<rect x="474" y="472" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="496" y="472" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="491.0" cy="450" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="469.0" cy="422" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<polyline points="599.0,478 588,506" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="599.0,478 610,506" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="615.5,450 599.0,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="615.5,450 632,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="590.75,422 566,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="590.75,422 615.5,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="560" y="444" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="582" y="500" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="604" y="500" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="599.0" cy="478" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<rect x="626" y="472" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="615.5" cy="450" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="590.75" cy="422" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<polyline points="727.0,478 716,506" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="727.0,478 738,506" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="710.5,450 694,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="710.5,450 727.0,478" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="691.25,422 672,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="691.25,422 710.5,450" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="666" y="444" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="688" y="472" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="710" y="500" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="732" y="500" width="12" height="12" rx="2" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<circle cx="727.0" cy="478" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="710.5" cy="450" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="691.25" cy="422" r="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="920" y="486.0" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">5x³</text>
+<text x="286" y="538" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">2 nodes left</text>
+<text x="469" y="538" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">1 and 1</text>
+<text x="652" y="538" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">2 nodes right</text>
+<text x="814" y="483" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="middle">2 + 1 + 2</text>
+<text x="985" y="154.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">+</text>
+<text x="985" y="234.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">+</text>
+<text x="985" y="340.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">+</text>
+<text x="985" y="484.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">+</text>
+<text x="920" y="574" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">...</text>
+<rect x="36" y="586" width="1028" height="56" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="622" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start">Unfold T = 1 + x·T² repeatedly:</text>
+<text x="430" y="622" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">T = 1 + x + 2x² + 5x³ + ...</text>
+</svg>

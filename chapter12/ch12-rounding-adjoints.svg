@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+<title id="title">Rounding 3.7: which side is adjoint to the embedding?</title>
+<desc id="desc">Two parallel number lines, the real numbers above and the integers below. The integers 3 and 4 are sent straight up to 3.0 and 4.0 by embed. The real number 3.7 is sent down and to the right to 4 by ceiling, and down and to the left to 3 by floor_int. Below, the inequalities for x = 3.7: ceiling 3.7 is at most n exactly when 3.7 is at most embed n, false for n = 3 and true for n = 4, so ceiling is the left adjoint. Dually embed n is at most 3.7 exactly when n is at most floor_int 3.7, true for n = 3 and false for n = 4, so floor_int is the right adjoint. Using floor on the left fails: floor_int 3.7 is at most 3, but 3.7 is not at most 3.0.</desc>
+<rect x="0" y="0" width="1100" height="640" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Rounding 3.7: which side is adjoint to the embedding?</text>
+<text x="58" y="136" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">real numbers</text>
+<text x="58" y="396" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">integers</text>
+<polyline points="110,170 990,170" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="110,346 990,346" fill="none" stroke="#bdc9cb" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="300,326 300,182" fill="none" stroke="#49616b" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="305.22,192.81 300.00,182.00 294.78,192.81" fill="none" stroke="#49616b" stroke-width="2.5"/>
+<polyline points="300,161 300,179" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="300" y="150" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">3.0</text>
+<circle cx="300" cy="346" r="16" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="300" y="396" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<polyline points="800,326 800,182" fill="none" stroke="#49616b" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="805.22,192.81 800.00,182.00 794.78,192.81" fill="none" stroke="#49616b" stroke-width="2.5"/>
+<polyline points="800,161 800,179" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="800" y="150" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">4.0</text>
+<circle cx="800" cy="346" r="16" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="800" y="396" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">4</text>
+<text x="286" y="264" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">embed</text>
+<text x="814" y="264" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">embed</text>
+<polyline points="658.0,182 784,330" fill="none" stroke="#006b75" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline points="773.02,325.16 784.00,330.00 780.97,318.39" fill="none" stroke="#006b75" stroke-width="3.5"/>
+<polyline points="642.0,182 316,332" fill="none" stroke="#99500c" stroke-width="3.5" stroke-linejoin="round"/>
+<polyline points="323.63,322.74 316.00,332.00 328.00,332.23" fill="none" stroke="#99500c" stroke-width="3.5"/>
+<circle cx="650.0" cy="170" r="9" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="650.0" y="150" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">3.7</text>
+<text x="684.0" y="252" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="end">ceiling</text>
+<text x="516.0" y="296" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">floor_int</text>
+<rect x="36" y="420" width="1028" height="200" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="456" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">ceiling is the left adjoint:</text>
+<text x="360" y="456" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">ceiling x ≤ n  exactly when  x ≤ embed n</text>
+<text x="360" y="486" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">n = 3: 4 ≤ 3 and 3.7 ≤ 3.0 are both false.   n = 4: both true.</text>
+<text x="58" y="528" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">floor_int is the right adjoint:</text>
+<text x="360" y="528" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">embed n ≤ x  exactly when  n ≤ floor_int x</text>
+<text x="360" y="558" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">n = 3: 3.0 ≤ 3.7 and 3 ≤ 3 are both true.   n = 4: both false.</text>
+<text x="58" y="598" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Swapped, it fails:  floor_int 3.7 ≤ 3 is true, but 3.7 ≤ embed 3 is false.</text>
+</svg>

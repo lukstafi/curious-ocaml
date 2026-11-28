@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="title desc">
+<title id="title">Traversed twice: a stream rebuilds, a lazy list remembers</title>
+<desc id="desc">Two panels. In the stream panel, each of two traversals of three elements calls two tail thunks and builds its own cells with heads 1 and 2: four calls in all. In the lazy list panel the cells with heads 0, 1 and 2 are linked through tails that were forced once; the second traversal reads the stored cells, so there are two forcings in all. The tail of the third cell is not forced.</desc>
+<rect x="0" y="0" width="1100" height="620" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Traversed twice: a stream rebuilds, a lazy list remembers</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start">Take three elements twice and count the tails that get computed.</text>
+<rect x="36" y="104" width="1028" height="262" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Stream: every call of a tail builds a new cell</text>
+<text x="70" y="214" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">s</text>
+<rect x="70" y="222" width="56" height="52" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="126" y="222" width="96" height="52" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="98.0" y="256.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">0</text>
+<text x="174.0" y="255.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">thunk</text>
+<rect x="380" y="170" width="56" height="52" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="436" y="170" width="96" height="52" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="408.0" y="204.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<text x="484.0" y="203.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">thunk</text>
+<rect x="640" y="170" width="56" height="52" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="696" y="170" width="96" height="52" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="668.0" y="204.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="744.0" y="203.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">thunk</text>
+<polyline points="222,248 376,196" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="367.43,204.40 376.00,196.00 364.09,194.51" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="532,196 636,196" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="625.19,201.22 636.00,196.00 625.19,190.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="586" y="184" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">call 2</text>
+<text x="815" y="203" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">1st stake 3 s</text>
+<rect x="380" y="282" width="56" height="52" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="436" y="282" width="96" height="52" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="408.0" y="316.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<text x="484.0" y="315.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">thunk</text>
+<rect x="640" y="282" width="56" height="52" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="696" y="282" width="96" height="52" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="668.0" y="316.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="744.0" y="315.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">thunk</text>
+<polyline points="222,248 376,308" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="364.04,308.94 376.00,308.00 367.83,299.21" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="532,308 636,308" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="625.19,313.22 636.00,308.00 625.19,302.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="586" y="296" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">call 4</text>
+<text x="815" y="315" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">2nd stake 3 s</text>
+<text x="255" y="206" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">call 1</text>
+<text x="262" y="314" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">call 3</text>
+<text x="815" y="258" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">4 tail calls</text>
+<rect x="36" y="386" width="1028" height="204" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="420" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Lazy list: a forced tail stores its cell</text>
+<text x="70" y="452" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">l</text>
+<rect x="70" y="460" width="56" height="52" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="126" y="460" width="96" height="52" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="98.0" y="494.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">0</text>
+<text x="174.0" y="493.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">lazy</text>
+<rect x="380" y="460" width="56" height="52" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="436" y="460" width="96" height="52" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="408.0" y="494.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<text x="484.0" y="493.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">lazy</text>
+<rect x="640" y="460" width="56" height="52" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="696" y="460" width="96" height="52" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="668.0" y="494.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="744.0" y="493.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">lazy</text>
+<polyline points="222,486 376,486" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="365.19,491.22 376.00,486.00 365.19,480.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="532,486 636,486" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="625.19,491.22 636.00,486.00 625.19,480.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="300" y="476" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">force 1</text>
+<text x="586" y="476" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">force 2</text>
+<polyline points="792,486 872,486" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="861.19,491.22 872.00,486.00 861.19,480.78" fill="none" stroke="#49616b" stroke-width="2"/>
+<polyline points="876,460 1026,460 1026,512 876,512 876,460" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="951" y="493" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">not forced</text>
+<text x="70" y="558" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">1st ltake 3 l forces two tails. 2nd ltake 3 l reads the stored cells.</text>
+<text x="876" y="558" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">2 forcings</text>
+</svg>

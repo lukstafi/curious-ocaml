@@ -114,6 +114,8 @@ $endif$
 \usepackage{titlesec}
 
 % Part titles already include their Roman numeral.
+% Keep the automatic numeral out of the table of contents as well.
+\renewcommand{\thepart}{}
 \titleformat{\part}[display]
   {\normalfont\Huge\bfseries\centering}
   {}

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+<title id="title">Every node of a typed expression carries its result type</title>
+<desc id="desc">The expression If (Less (Number 1., Number 2.), Number 3., Number 4.) drawn as a tree. The root If has type float exp and eval returns 3. Its condition Less has type bool exp and eval returns true; the two children of Less are Number 1. and Number 2., both of type float exp, with values 1. and 2. The yes-branch Number 3. has type float exp and eval returns 3. The no-branch Number 4. has type float exp and is not evaluated because the condition is true. In each branch of eval the matched constructor determines the type variable a: bool for Less, float for Number and Add.</desc>
+<rect x="0" y="0" width="1100" height="640" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Every node of a typed expression carries its result type</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">If (Less (Number 1., Number 2.), Number 3., Number 4.)</text>
+<text x="720" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">and what eval returns at each node</text>
+<polyline points="550,216 550,240 900,240 900,272" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="912" y="264" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">no</text>
+<polyline points="550,216 550,240 250,240 250,272" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="262" y="264" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">condition</text>
+<polyline points="550,216 550,240 600,240 600,272" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="612" y="264" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">yes</text>
+<polyline points="250,376 250,400 160,400 160,432" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<text x="172" y="424" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">e1</text>
+<polyline points="250,376 250,400 420,400 420,432" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<text x="432" y="424" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">e2</text>
+<rect x="385.0" y="112" width="330" height="104" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="550" y="142" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">If (condition, yes, no)</text>
+<text x="550" y="174" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">float exp</text>
+<text x="550" y="204" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">eval returns 3.</text>
+<rect x="130.0" y="272" width="240" height="104" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="250" y="302" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">Less (e1, e2)</text>
+<text x="250" y="334" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">bool exp</text>
+<text x="250" y="364" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">eval returns true</text>
+<rect x="480.0" y="272" width="240" height="104" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="600" y="302" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">Number 3.</text>
+<text x="600" y="334" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">float exp</text>
+<text x="600" y="364" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">eval returns 3.</text>
+<rect x="780.0" y="272" width="240" height="104" rx="10" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="900" y="302" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">Number 4.</text>
+<text x="900" y="334" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">float exp</text>
+<text x="900" y="364" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">not evaluated</text>
+<rect x="40.0" y="432" width="240" height="104" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="160" y="462" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">Number 1.</text>
+<text x="160" y="494" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">float exp</text>
+<text x="160" y="524" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">eval returns 1.</text>
+<rect x="300.0" y="432" width="240" height="104" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="420" y="462" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">Number 2.</text>
+<text x="420" y="494" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">float exp</text>
+<text x="420" y="524" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">eval returns 2.</text>
+<rect x="36" y="556" width="1028" height="64" rx="10" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="583" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">eval : type a. a exp -&gt; a</text>
+<text x="388" y="583" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">In the Less branch a = bool; in the Number and Add branches a = float.</text>
+<text x="56" y="609" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">If takes a from its branches: here a = float, although its condition is a bool exp.</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc">
+<title id="title">Two bindings of outer, two scopes</title>
+<desc id="desc">The three lines let outer = 10, let inner = let outer = 3 in double outer, and let () = assert (inner = 6 &amp;&amp; outer = 10). A large region covering the second and third lines is the scope of the top-level outer, which is 10. A small box around double outer is the scope of the local outer, which is 3, so inner is double 3 = 6. The use of outer on the third line lies outside the small box and means 10.</desc>
+<rect x="0" y="0" width="1100" height="500" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Two bindings of outer, two scopes</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The boxes show where each binding of outer is visible.</text>
+<text x="70" y="134" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="start">let outer = 10</text>
+<polyline points="127.6,141 199.6,141" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<text x="310" y="134" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">a top-level binding: visible in the rest of the file</text>
+<rect x="40" y="160" width="1024" height="236" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="60" y="192" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Scope of the top-level outer: here outer means 10, unless a nearer binding hides it.</text>
+<rect x="480.59999999999997" y="248" width="186.8" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="70" y="276" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="start">let inner = let outer = 3 in double outer</text>
+<polyline points="300.4,283 372.4,283" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 624.4,246 Q 480.4,196 336.4,252" fill="none" stroke="#99500c" stroke-width="2"/>
+<polyline points="344.58,243.22 336.40,252.00 348.36,252.95" fill="none" stroke="#99500c" stroke-width="2"/>
+<polyline points="668,268 688,268" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<text x="696" y="262" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">scope of the local outer:</text>
+<text x="696" y="288" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">here outer means 3,</text>
+<text x="696" y="314" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">so inner = double 3 = 6</text>
+<text x="70" y="362" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="start">let () = assert (inner = 6 &amp;&amp; outer = 10)</text>
+<polyline points="501.99999999999994,369 574.0,369" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<text x="696" y="362" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">outside the small box:</text>
+<text x="696" y="386" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">outer means 10 again</text>
+<text x="40" y="436" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">A local binding ends where its body ends.</text>
+<text x="40" y="468" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Inside the body it hides the outer binding; it never changes it.</text>
+</svg>

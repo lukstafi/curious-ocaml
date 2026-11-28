@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 610" role="img" aria-labelledby="title desc">
+<title id="title">Why the game node depends on the tick</title>
+<desc id="desc">The game node reads two variables, tick and input, and produces the snapshot. A table follows five host actions. update with move 1 changes tick from 0 to 1 and input from move 0 to move 1; the next sample runs the step function, and cost is 1. A second sample in the same tick returns the cached snapshot, cost still 1. A second update with move 1 changes tick from 1 to 2 but leaves input unchanged; the next sample still runs the step function because the tick changed: cost is 2 and the events are a paddle bounce.</desc>
+<rect x="0" y="0" width="1100" height="610" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Why the game node depends on the tick</text>
+<rect x="75.0" y="87.0" width="150" height="46" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="150" y="117.14" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">tick</text>
+<rect x="75.0" y="149.0" width="150" height="46" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="150" y="179.14" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">input</text>
+<rect x="390" y="100" width="330" height="82" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="555" y="133" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">game node</text>
+<text x="555" y="163" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">holds the state, runs Game.step</text>
+<rect x="815.0" y="118.0" width="210" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="920" y="148.14" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">snapshot</text>
+<polyline points="225,110 390,128" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="378.69,132.02 390.00,128.00 379.82,121.64" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="225,172 390,156" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="379.75,162.24 390.00,156.00 378.74,151.85" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="720,141 815,141" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="804.19,146.22 815.00,141.00 804.19,135.78" fill="none" stroke="#193442" stroke-width="2"/>
+<text x="40" y="148" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">vars</text>
+<text x="50" y="246" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">host action</text>
+<text x="344" y="246" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">tick</text>
+<text x="534" y="246" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">input</text>
+<text x="774" y="246" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">game node</text>
+<rect x="36" y="260" width="1028" height="46" rx="6" fill="#e4f2f0" stroke="#fffdf7" stroke-width="1"/>
+<text x="50" y="290" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">update {Game.move = 1}</text>
+<text x="344" y="290" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">0 → 1</text>
+<text x="534" y="290" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">move 0 → 1</text>
+<text x="774" y="290" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">not sampled yet</text>
+<rect x="36" y="312" width="1028" height="46" rx="6" fill="white" stroke="#fffdf7" stroke-width="1"/>
+<text x="50" y="342" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Signal.sample output</text>
+<text x="344" y="342" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">1</text>
+<text x="534" y="342" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">move 1</text>
+<text x="774" y="342" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">runs step: cost () = 1</text>
+<rect x="36" y="364" width="1028" height="46" rx="6" fill="#e4f2f0" stroke="#fffdf7" stroke-width="1"/>
+<text x="50" y="394" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Signal.sample output</text>
+<text x="344" y="394" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">1</text>
+<text x="534" y="394" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">move 1</text>
+<text x="774" y="394" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">cached: cost () = 1</text>
+<rect x="36" y="416" width="1028" height="46" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="50" y="446" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">update {Game.move = 1}</text>
+<text x="344" y="446" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">1 → 2</text>
+<text x="534" y="446" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">move 1, unchanged</text>
+<text x="774" y="446" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">not sampled yet</text>
+<rect x="36" y="468" width="1028" height="46" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="50" y="498" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Signal.sample output</text>
+<text x="344" y="498" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">2</text>
+<text x="534" y="498" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">move 1</text>
+<text x="774" y="498" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">runs step: cost () = 2</text>
+<text x="40" y="548" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">In the last two rows only the tick changed. It alone makes the node run, and the ball</text>
+<text x="40" y="578" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">reaches the paddle: the second snapshot has the event [Paddle].</text>
+</svg>

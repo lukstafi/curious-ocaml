@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+<title id="title">Where the pending conses wait</title>
+<desc id="desc">Two panels. The upper one is a chart of the call stack over time for unfold 3. The frame of unfold 3 spans the whole computation, the frame of unfold 2 sits on top of it for a shorter time, then unfold 1, then unfold 0, which returns the empty list. Each frame waits for the call above it and conses at its end: 1 :: [] first, then 2 :: [1], then 3 :: [2; 1], so the result is [3; 2; 1] and four frames exist at the deepest point. The lower panel shows unfold_tcall [] 3 as four successive states of a single frame: acc = [] with n = 3, acc = [3] with n = 2, acc = [2; 3] with n = 1, and acc = [1; 2; 3] with n = 0, which is returned. The cons happens before each tail call, so the first element consed, 3, ends at the back.</desc>
+<rect x="0" y="0" width="1100" height="640" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Where the pending conses wait</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Time runs from left to right in both panels.</text>
+<rect x="36" y="104" width="1028" height="306" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="138" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">unfold 3 = [3; 2; 1]</text>
+<text x="330" y="138" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">one frame per call; each waits to put its n in front</text>
+<rect x="54" y="330" width="990" height="48" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="66" y="361" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">unfold 3</text>
+<rect x="906" y="330" width="138" height="48" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="975.0" y="361" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">3 :: [2; 1]</text>
+<text x="178" y="361" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">waits</text>
+<rect x="196" y="274" width="706" height="48" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="208" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">unfold 2</text>
+<rect x="764" y="274" width="138" height="48" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="833.0" y="305" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">2 :: [1]</text>
+<text x="320" y="305" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">waits</text>
+<rect x="338" y="218" width="422" height="48" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="350" y="249" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">unfold 1</text>
+<rect x="622" y="218" width="138" height="48" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="691.0" y="249" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">1 :: []</text>
+<text x="462" y="249" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">waits</text>
+<rect x="480" y="162" width="138" height="48" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="492" y="193" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">unfold 0</text>
+<text x="632" y="193" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">returns []</text>
+<polyline points="52,392 1046,392" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1035.19,397.22 1046.00,392.00 1035.19,386.78" fill="none" stroke="#49616b" stroke-width="2"/>
+<rect x="36" y="426" width="1028" height="190" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="460" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">unfold_tcall [] 3 = [1; 2; 3]</text>
+<text x="440" y="460" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">one frame, reused by every tail call</text>
+<rect x="65" y="500" width="205" height="70" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="79" y="528" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">acc = []</text>
+<text x="79" y="556" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">n = 3</text>
+<polyline points="270,535 316,535" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="305.19,540.22 316.00,535.00 305.19,529.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="295" y="492" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">3 :: acc</text>
+<rect x="320" y="500" width="205" height="70" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="334" y="528" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">acc = [3]</text>
+<text x="334" y="556" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">n = 2</text>
+<polyline points="525,535 571,535" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="560.19,540.22 571.00,535.00 560.19,529.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="550" y="492" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">2 :: acc</text>
+<rect x="575" y="500" width="205" height="70" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="589" y="528" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">acc = [2; 3]</text>
+<text x="589" y="556" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">n = 1</text>
+<polyline points="780,535 826,535" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="815.19,540.22 826.00,535.00 815.19,529.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="805" y="492" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">1 :: acc</text>
+<rect x="830" y="500" width="205" height="70" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="844" y="528" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">acc = [1; 2; 3]</text>
+<text x="844" y="556" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">n = 0</text>
+<text x="58" y="600" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">At n = 0 the accumulator is the result. The element consed first, 3, is at the back.</text>
+</svg>

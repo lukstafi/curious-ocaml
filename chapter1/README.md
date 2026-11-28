@@ -18,11 +18,20 @@
 
 Throughout this chapter we use *natural deduction* in the style of intuitionistic (constructive) logic. This choice is not accidental: it is exactly the fragment of logic that lines up with the “pure” core of functional programming via the Curry–Howard correspondence.
 
-### 1.0 A first session
+### 1.0 A First Session
 
 Start the command `ocaml` in a terminal. Its `#` is a prompt, not part of the
 expression. Type `let double x = x + x;;`, then `double 3;;`. The toplevel reports
-a function type and then the integer `6`. Save these definitions in `first.ml`:
+a function type and then the integer `6`:
+
+```ocaml env=first
+# let double x = x + x;;
+val double : int -> int = <fun>
+# double 3;;
+- : int = 6
+```
+
+Save these definitions in `first.ml`:
 
 ```ocaml env=first
 let double x = x + x
@@ -36,6 +45,13 @@ OCaml prompt (this `#use` is a directive, including its `#`). In a terminal,
 This file uses only the standard library. To change its result, edit the file
 and reload it. Existing bindings are shadowed by the new definitions.
 
+The toplevel does not take in the file as a whole. It checks the type of one
+phrase, evaluates it, reports the name it defines, and only then reads the next
+phrase. This is why `answer` can use `double`, and the assertion can use
+`answer`, but a phrase cannot use a name defined further down.
+
+![Loading first.ml. Each phrase is checked and evaluated in order, and the name it defines becomes available to the phrases below. Each arrow runs from a use of a name to the definition it refers to.](ch1-first-session.svg){.technical-figure}
+
 The expression `double "three"` produces a type error: `double` needs an integer,
 but `"three"` is a string. Read the expected and actual types before changing the
 program. Parentheses group expressions; `;;` finishes a toplevel phrase, and is
@@ -47,11 +63,15 @@ let inner = let outer = 3 in double outer
 let () = assert (inner = 6 && outer = 10)
 ```
 
-The local `outer` is visible only after its `in`. This is *scope*. Below, a
+The local `outer` is visible only after its `in`. This is *scope*. Inside
+`double outer` the name means 3, so `inner` is 6; on the last line, outside that
+body, `outer` still means 10. Below, a
 hypothetical assumption has a scope in exactly the same way that a function
 parameter or a local binding has a scope.
 
-### 1.1 In the Beginning there was Logos
+![The large box is the scope of the top-level outer, the small box the scope of the local one. A use of outer refers to the nearest binding whose box contains it.](ch1-let-scope.svg){.technical-figure}
+
+### 1.1 In the Beginning There Was Logos
 
 What logical connectives do you know? Before we write any code, let us take a step back and think about logic itself. The connectives listed below form the foundation of reasoning, and as we will discover, they also form the foundation of programming.
 
@@ -93,7 +113,7 @@ In the table below, text in parentheses provides informal commentary. Letters li
 | $\vee$ | $\frac{a}{a \vee b}$ (put first) &nbsp; $\frac{b}{a \vee b}$ (put second) | $\frac{a \vee b \quad \hyp{[a]^x}{c} \quad \hyp{[b]^y}{c}}{c}$ using $x, y$ |
 | $\rightarrow$ | $\frac{\hyp{[a]^x}{b}}{a \rightarrow b}$ using $x$ | $\frac{a \rightarrow b \quad a}{b}$ |
 
-#### Each rule as a small program
+#### Each Rule as a Small Program
 
 Read this code beside the table. Values introduce logical structure; patterns
 and application eliminate it. The empty match is well typed precisely because
@@ -129,12 +149,40 @@ using a terminating value, because such a value of `void` cannot be constructed.
 
 The notation $\hyp{[a]^x}{b}$ (sometimes written as a tree) matches any subtree that derives $b$ and can use $a$ as an assumption (marked with label $x$), even though $a$ might not otherwise be warranted. The square brackets around $a$ indicate that this is a *hypothetical* assumption, not something we have actually established. The superscript $x$ is a label that helps us track which assumption gets "discharged" when we complete the derivation.
 
-To prove an implication, assume its input proposition and construct the output.
-The assumption can be used more than once, just as `fun x -> (x, x)` uses its
-parameter twice. It is available only inside the hypothetical derivation, just
-as `x` is available only inside the function body. Discharging the assumption
-means that the resulting implication no longer requires that input to be present
-until it is applied.
+To prove an implication "if A then B", we temporarily assume A and show that we can derive B. For example, we can derive "sunny $\rightarrow$ happy" by showing that *assuming* it is sunny, we can derive happiness:
+
+$$
+\frac{\frac{\frac{\frac{\frac{\,}{\text{sunny}}^x}{\text{go outdoor}}}{\text{playing}}}{\text{happy}}}{\text{sunny} \rightarrow \text{happy}} \text{ using } x
+$$
+
+The assumption "sunny" (marked with $x$) sits at the top of the derivation tree. From it we derive "go outdoor", then "playing", and finally "happy". Completing the derivation *discharges* the assumption: the conclusion "sunny $\rightarrow$ happy" holds whether or not it is sunny today.
+
+An assumption can be used only within its subtree, but there it can be used *several times*. Suppose a mood that is harder to lift, needing a nice view as well:
+
+$$
+\frac{\frac{
+  \frac{\frac{\frac{\,}{\text{sunny}}^x}{\text{go outdoor}}}{\text{playing}} \quad
+  \frac{\frac{\,}{\text{sunny}}^x \quad \frac{\frac{\,}{\text{sunny}}^x}{\text{go outdoor}}}{\text{nice view}}
+}{\text{happy}}}{\text{sunny} \rightarrow \text{happy}} \text{ using } x
+$$
+
+Here "sunny" is used three times: once on the way to "playing", and twice in deriving "nice view". All three uses are inside the same hypothetical subtree, so all are allowed.
+
+Programs behave the same way. `fun x -> (x, x)` uses its parameter twice, and
+`x` is available only inside the function body. Discharging the assumption
+corresponds to finishing the function: the implication $a \rightarrow b$ is
+established, and it asks for an $a$ only when it is applied.
+
+```ocaml env=proof_rules
+# fun x -> (x, x);;
+- : 'a -> 'a * 'a = <fun>
+```
+
+Read as a proposition, this type says $a \rightarrow a \wedge a$. Its proof
+assumes $a$ once, uses the assumption twice, and then discharges it; the program
+names a parameter `x`, uses it twice, and then closes the function.
+
+![A proof of $a \rightarrow a \wedge a$ beside the program fun x -> (x, x). The box on the left is the subtree in which the assumption may be used; the box on the right is the function body in which the parameter may be used. Leaving the box discharges the assumption, or finishes the function.](ch1-assumption-scope.svg){.technical-figure}
 
 #### Reasoning by Cases
 
@@ -142,9 +190,27 @@ The elimination rule for disjunction deserves special attention because it repre
 
 Suppose we know "A or B" is true, but we do not know which one. How can we still derive a conclusion C? We must show that C follows *regardless* of which alternative holds. In other words, we need to prove: (1) assuming A, we can derive C, and (2) assuming B, we can derive C. Since one of A or B must be true, and both lead to C, we can conclude C.
 
+For a concrete example, suppose the forecast says it will be sunny $\vee$ cloudy (but not rainy). Do we need an umbrella?
+
+$$
+\frac{
+  \frac{\,}{\text{sunny} \vee \text{cloudy}}^{\text{forecast}} \quad
+  \frac{\frac{\,}{\text{sunny}}^x}{\text{no-umbrella}} \quad
+  \frac{\frac{\,}{\text{cloudy}}^y}{\text{no-umbrella}}
+}{\text{no-umbrella}} \text{ using } x, y
+$$
+
+*If* it is sunny, we will not need an umbrella. *If* it is cloudy, we will not need one either. One of the two must be the case and both lead to the same conclusion, so we leave the umbrella at home without knowing which weather we will get.
+
 In `cases` above, knowing `Left a` or `Right b` is enough to choose a branch.
 The common result type enforces that either branch establishes the same conclusion.
 We do not need to know which branch will be chosen when we define the function.
+A value of the variant type carries its constructor as a tag: `left 3` is the
+tag `Left` with the contents `3`. The two assertions above run
+`cases ((+) 1) String.length` on one value of each kind, and the tag decides
+which function receives the contents.
+
+![The two calls of cases from the assertions above. The tag of the value selects one branch, which binds the contents to a name; both branches return an int, here 4.](ch1-cases-tagged.svg){.technical-figure}
 
 #### Reasoning by Induction
 
@@ -181,9 +247,9 @@ pure fragment, not to arbitrary OCaml programs that may loop or raise exceptions
 The integer result of `count` has machine bounds; a mathematical induction about
 unbounded natural numbers is a separate claim.
 
-### 1.3 Logos was Programmed in OCaml
+### 1.3 Logos Was Programmed in OCaml
 
-The **Curry–Howard correspondence**, also known as "propositions as types" or the "proofs-as-programs" interpretation. In a total, pure, intuitionistic setting, this correspondence is not just a metaphor: proof rules and typing rules are the same kind of object.
+The rules of the previous section reappear in OCaml as typing rules. This is the **Curry–Howard correspondence**, also known as "propositions as types" or the "proofs-as-programs" interpretation. In a total, pure, intuitionistic setting, this correspondence is not just a metaphor: proof rules and typing rules are the same kind of object. Chapter 12 returns to it with a third column, categories.
 
 Under this correspondence:
 
@@ -245,7 +311,7 @@ Let us now see the precise typing rules for each OCaml construct, presented in t
   - Introduction: $\frac{s : a \quad t : b}{(s, t) : a * b}$
   - Elimination: from `p : a * b` we can extract either component (e.g. by pattern matching, or via `fst`/`snd`)
 
-  To construct a pair, you need both components. To use a pair, you can extract either component. This mirrors conjunction perfectly: to prove "A and B", you need proofs of both; given "A and B", you can conclude either A or B.
+  To construct a pair, you need both components. To use a pair, you can extract either component. This mirrors conjunction exactly: to prove "A and B", you need proofs of both; given "A and B", you can conclude either A or B.
 
 - **Variant (disjunction):** first, we define a sum type (a two-way choice):
 
@@ -304,7 +370,7 @@ Writing out expressions and types repetitively quickly becomes tedious. More imp
 
 - Why do we need to define variant types? The reasons are: exhaustiveness checks, performance of generated code, and ease of type inference. When OCaml sees `A 5`, it needs to figure out (or "infer") the type. Without a type definition, how would OCaml know whether this is `A of int | B of string` or `A of int | B of float | C of bool`? The definition tells OCaml exactly what variants exist. When you match `| A i -> ...`, the compiler will warn you if you forgot to also cover `C b` in your match patterns.
 
-- OCaml does provide an alternative: *polymorphic variants*, written with a backtick. We can write `` `A x : [ `A of a | `B of b ] ``. With `` ` `` variants, OCaml does infer what other variants might exist based on usage. These types are powerful and flexible; we will discuss them in chapter 11.
+- OCaml does provide an alternative: *polymorphic variants*, written with a backtick. We can write `` `A x : [ `A of a | `B of b ] ``. With `` ` `` variants, OCaml does infer what other variants might exist based on usage. These types are flexible, at the price of more complicated types; Chapter 11 uses them on the expression problem.
 
 - Tuple elements do not need labels because we always know at which position a tuple element stands: the first element is first, the second is second, and so on. However, having labels makes code much clearer, especially when tuples have many components or components of the same type. For this reason, we can define a *record type*:
 
@@ -318,7 +384,7 @@ Writing out expressions and types repetitively quickly becomes tedious. More imp
 
 #### Expression Definitions
 
-In many presentations of the Curry–Howard correspondence (and in programming language theory), recursion is introduced via a standalone operator often called `fix`. OCaml does not have a standalone `fix` expression: recursion is introduced only as part of a `let rec` definition.
+In many presentations of the Curry–Howard correspondence (and in programming language theory), recursion is introduced via a standalone operator often called `fix`. OCaml does not have a standalone `fix` expression: recursion is introduced only as part of a `let rec` definition. (Chapter 3 adds such a `fix` to its reduction rules, to explain how a `let rec` computes.)
 
 This brings us to **expression definitions**, which let us give names to values. The typing rules for definitions are a bit more complex than what we have seen so far:
 
@@ -336,7 +402,9 @@ $$
 
 Notice the crucial difference: in the recursive case, $x$ can appear in $e_1$ itself! This is what allows functions to call themselves. The name $x$ is visible both in its own definition ($e_1$) and in the body that uses the definition ($e_2$).
 
-These rules are slightly simplified. The full rules involve a concept called **polymorphism**, which we will cover in a later chapter. Polymorphism explains how the same function can work with different types.
+![Where the defined name is visible. Without rec, only the body after in can use it, as in the local outer of the first session; with rec, the definition can use it too, as count does.](ch1-let-rec-scope.svg){.technical-figure}
+
+These rules are slightly simplified. The full rules involve a concept called **polymorphism**, which explains how the same function can work with different types. Chapter 2 meets it in a first example, and Chapter 5 gives the full rules together with the algorithm that infers types.
 
 #### Scoping Rules
 
@@ -378,9 +446,9 @@ This design choice makes type inference simpler and more predictable. When you s
 
 The following exercises are adapted from *Think OCaml: How to Think Like a Computer Scientist* by Nicholas Monje and Allen Downey. They will help you get comfortable with OCaml's syntax and type system.
 
-#### Practice 1: Type and Value Predictions
+#### Exercise 1: Type and Value Predictions
 
-Assume that we execute the following assignment statements:
+**Practice.** Assume that we execute the following assignment statements:
 
 ```ocaml env=ch1
 let width = 17
@@ -396,17 +464,17 @@ For each of the following expressions, write the value of the expression and the
 4. `1 + 2 * 5`
 5. `delimiter * 5`
 
-#### Practice 2: REPL Calculator Drills
+#### Exercise 2: REPL Calculator Drills
 
-Practice using the OCaml interpreter as a calculator:
+**Practice.** Practice using the OCaml interpreter as a calculator:
 
 1. The volume of a sphere with radius $r$ is $\frac{4}{3} \pi r^3$. What is the volume of a sphere with radius 5? (*Hint:* 392.6 is wrong!)
 2. Suppose the cover price of a book is \$24.95, but bookstores get a 40% discount. Shipping costs \$3 for the first copy and 75 cents for each additional copy. What is the total wholesale cost for 60 copies?
 3. If I leave my house at 6:52 am and run 1 mile at an easy pace (8:15 per mile), then 3 miles at tempo (7:12 per mile) and 1 mile at easy pace again, what time do I get home for breakfast?
 
-#### Practice 3: Recursive Fibonacci
+#### Exercise 3: Recursive Fibonacci
 
-You've probably heard of the Fibonacci numbers before, but in case you haven't, they're defined by the following recursive relationship:
+**Practice.** You've probably heard of the Fibonacci numbers before, but in case you haven't, they're defined by the following recursive relationship:
 
 $$
 \begin{cases}
@@ -420,9 +488,9 @@ Write a recursive function on nonnegative integers to calculate these numbers.
 Reject negative inputs. Check `f 0 = 0`, `f 1 = 1`, and `f 10 = 55`; explain why
 the argument decreases. Machine integer overflow limits the numerical contract.
 
-#### Practice 4: Recursive Palindromes
+#### Exercise 4: Recursive Palindromes
 
-A palindrome is a word that is spelled the same backward and forward, like "noon" and "redivider". Recursively, a word is a palindrome if the first and last letters are the same and the middle is a palindrome.
+**Practice.** A palindrome is a word that is spelled the same backward and forward, like "noon" and "redivider". Recursively, a word is a palindrome if the first and last letters are the same and the middle is a palindrome.
 
 The following are functions that take a string argument and return the first, last, and middle letters:
 
@@ -439,9 +507,9 @@ let middle word =
 1. Enter these functions into the toplevel and test them out. What happens if you call `middle` with a string with two letters? One letter? What about the empty string `""`?
 2. Write a function called `is_palindrome` that takes a string argument and returns `true` if it is a palindrome and `false` otherwise.
 
-#### Practice 5: Euclid's GCD
+#### Exercise 5: Euclid's GCD
 
-The greatest common divisor (GCD) of $a$ and $b$ is the largest number that divides both of them with no remainder.
+**Practice.** The greatest common divisor (GCD) of $a$ and $b$ is the largest number that divides both of them with no remainder.
 
 One way to find the GCD of two numbers is Euclid's algorithm, which is based on the observation that if $r$ is the remainder when $a$ is divided by $b$, then $\gcd(a, b) = \gcd(b, r)$. As a base case, we can consider $\gcd(a, 0) = a$.
 
@@ -451,7 +519,7 @@ strictly decreases whenever it is positive.
 
 If you need help, see [http://en.wikipedia.org/wiki/Euclidean_algorithm](http://en.wikipedia.org/wiki/Euclidean_algorithm).
 
-#### Selected answer: safe palindrome base cases
+#### Selected Answer: Safe Palindrome Base Cases
 
 For byte strings, lengths zero and one are palindromes. Check this before calling
 `first_char`, `last_char`, or `middle`, whose contracts exclude those lengths.

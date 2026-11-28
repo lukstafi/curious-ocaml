@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" role="img" aria-labelledby="title desc">
+<title id="title">An element context is a path from the root</title>
+<desc id="desc">On the left, the tree Node (1, Node (2, Tip, Node (3, Tip, Tip)), sibling), where sibling is Node (4, Tip, Tip), with the element 3 replaced by a hole. The path from the root goes left at 1 and right at 2. On the right, the context value in three nested parts, level by level: Below (LeftBranch, 1, sibling, ...) keeps the value 1 and the right subtree; Below (RightBranch, 2, Tip, ...) keeps the value 2 and the left Tip; Here (Tip, Tip) keeps the two children of the hole. Applying btree_integr 3 to the context returns the original tree.</desc>
+<rect x="0" y="0" width="1100" height="540" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">An element context is a path from the root</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">deep = Node (1, Node (2, Tip, Node (3, Tip, Tip)), sibling)</text>
+<text x="762" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">with the element 3 taken out</text>
+<polyline points="300,214 424,214 424,362 300,362 300,214" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="362" y="388" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">sibling</text>
+<polyline points="240,146 360.0,246.0" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="140,246 88.23193208684043,332.2801131885993" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="360,246 333.5797393923427,317.004450383079" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="360,246 386.4202606076573,317.004450383079" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="200,346 165.94225082166565,431.14437294583587" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="200,346 234.05774917833435,431.14437294583587" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="240,146 140.0,246.0" fill="none" stroke="#006b75" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="140,246 200.0,346.0" fill="none" stroke="#006b75" stroke-width="6" stroke-linejoin="round"/>
+<text x="168" y="190" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">left</text>
+<text x="186" y="296" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">right</text>
+<circle cx="240" cy="146" r="24" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="240" y="153" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<circle cx="140" cy="246" r="24" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="140" y="253" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<circle cx="360" cy="246" r="24" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="360" y="253" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">4</text>
+<text x="80" y="353" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="328" y="339" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="392" y="339" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="160" y="453" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="240" y="453" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<rect x="164" y="324" width="72" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="200" y="353" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">hole</text>
+<rect x="480" y="108" width="584" height="76" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="498" y="139" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">Below (LeftBranch, 1, sibling, ...)</text>
+<text x="498" y="168" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">went left at 1: keeps 1 and the right subtree</text>
+<polyline points="532,184 532,206" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="526.78,195.19 532.00,206.00 537.22,195.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="514" y="208" width="550" height="76" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="532" y="239" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">Below (RightBranch, 2, Tip, ...)</text>
+<text x="532" y="268" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">went right at 2: keeps 2 and the left Tip</text>
+<polyline points="566,284 566,306" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="560.78,295.19 566.00,306.00 571.22,295.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="548" y="308" width="516" height="76" rx="10" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="566" y="339" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">Here (Tip, Tip)</text>
+<text x="566" y="368" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">the hole is here: keeps its two children</text>
+<text x="480" y="426" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">Each ... stands for the next part: the context is nested.</text>
+<rect x="36" y="470" width="1028" height="52" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="58" y="504" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">btree_integr 3 deep_context</text>
+<text x="410" y="504" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">puts 3 into the hole and returns the tree deep.</text>
+</svg>

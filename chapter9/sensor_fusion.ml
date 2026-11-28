@@ -1,55 +1,28 @@
-(* Sensor-fusion application of the shared third-edition inference project. *)
+(* Sensor fusion: the model of Chapter 9 under two samplers, next to the
+   posterior computed in closed form. *)
 open Probability
+open Sensor_model
 
-type room = Kitchen | Living | Bedroom | Bathroom
+let print_posterior label dist =
+  Printf.printf "  %-21s" label;
+  List.iter (fun room ->
+    let p = Option.value (List.assoc_opt room dist) ~default:0.0 in
+    Printf.printf "%s: %.3f  " (show_room room) p) rooms;
+  print_newline ()
 
-let room_center = function
-  | Kitchen -> (0.0, 0.0)
-  | Living -> (5.0, 0.0)
-  | Bedroom -> (0.0, 5.0)
-  | Bathroom -> (5.0, 5.0)
-
-let show_room = function
-  | Kitchen -> "Kitchen"
-  | Living -> "Living"
-  | Bedroom -> "Bedroom"
-  | Bathroom -> "Bathroom"
-
-let sensor_fusion ~observed_x ~observed_y =
-  let open GProb in
-  (* Prior: uniform over rooms *)
-  let room = choose [Kitchen; Living; Bedroom; Bathroom] in
-  let (cx, cy) = room_center room in
-  (* Sensor model: noisy reading centered on true position *)
-  let sensor_noise = 1.0 in
-  let x = gaussian ~mu:cx ~sigma:sensor_noise in
-  let y = gaussian ~mu:cy ~sigma:sensor_noise in
-  (* Observe the sensor readings *)
-  observe (normal_pdf observed_x ~mu:x ~sigma:0.5);
-  observe (normal_pdf observed_y ~mu:y ~sigma:0.5);
-  room
+let test_case name ~observed_x ~observed_y =
+  Printf.printf "Reading (%.1f, %.1f), %s:\n" observed_x observed_y name;
+  let model () = sensor_fusion ~observed_x ~observed_y in
+  print_posterior "Closed form:" (exact_posterior ~observed_x ~observed_y);
+  print_posterior "Importance sampling:"
+    (GImportance.infer ~samples:50_000 model);
+  print_posterior "Particle filter:" (GParticleFilter.infer ~n:20_000 model);
+  print_newline ()
 
 let () =
-  Printf.printf "=== Sensor Fusion with Typed Probabilistic Effects ===\n\n";
-
-  let test_case name ~observed_x ~observed_y =
-    Printf.printf "Observation at (%.1f, %.1f) - %s:\n" observed_x observed_y name;
-
-    let dist1 = GImportance.infer ~samples:50000 (fun () ->
-      sensor_fusion ~observed_x ~observed_y) in
-    Printf.printf "  Importance Sampling: ";
-    List.iter (fun (r, p) -> Printf.printf "%s: %.3f  " (show_room r) p) dist1;
-    print_newline ();
-
-    let dist2 = GParticleFilter.infer ~n:5000 (fun () ->
-      sensor_fusion ~observed_x ~observed_y) in
-    Printf.printf "  Particle Filter:     ";
-    List.iter (fun (r, p) -> Printf.printf "%s: %.3f  " (show_room r) p) dist2;
-    print_newline ();
-    print_newline ()
-  in
-
-  test_case "near Living room" ~observed_x:4.8 ~observed_y:0.2;
-  test_case "near Kitchen" ~observed_x:0.1 ~observed_y:(-0.3);
-  test_case "between Bedroom and Bathroom" ~observed_x:2.5 ~observed_y:5.1;
-  test_case "center of house" ~observed_x:2.5 ~observed_y:2.5
+  Random.init 2024;
+  print_endline "=== Sensor fusion with typed probabilistic effects ===\n";
+  test_case "near the living room" ~observed_x:4.8 ~observed_y:0.2;
+  test_case "near the kitchen" ~observed_x:0.1 ~observed_y:(-0.3);
+  test_case "between bedroom and bathroom" ~observed_x:2.5 ~observed_y:5.1;
+  test_case "center of the house" ~observed_x:2.5 ~observed_y:2.5

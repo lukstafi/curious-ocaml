@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+<title id="title">A fold commutes with the constructors</title>
+<desc id="desc">A square for sum = fold ( + ) 0. Top left is the pair of the element 1 and the list [2; 3; 4]. Going right, the constructor (::) builds the list [1; 2; 3; 4], and going down from there sum gives 10. Going down first, sum is applied to the tail and gives the pair of 1 and 9, and going right the operation ( + ) of the algebra gives 10 again. A second, smaller row shows the other constructor: the empty list goes to 0. These two equations determine sum on every finite list.</desc>
+<rect x="0" y="0" width="1100" height="560" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A fold commutes with the constructors</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">sum = fold ( + ) 0</text>
+<text x="300" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">on the list 1 :: [2; 3; 4]</text>
+<text x="250" y="142" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">an element and a list</text>
+<text x="800" y="142" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">a list</text>
+<text x="250" y="412" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">an element and a result</text>
+<text x="800" y="412" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">a result</text>
+<rect x="143.60000000000002" y="155.0" width="212.79999999999998" height="50" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="250" y="187.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">(1, [2; 3; 4])</text>
+<rect x="706.8" y="155.0" width="186.39999999999998" height="50" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="800" y="187.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">[1; 2; 3; 4]</text>
+<rect x="196.4" y="335.0" width="107.19999999999999" height="50" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="250" y="367.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">(1, 9)</text>
+<rect x="768.8" y="335.0" width="62.4" height="50" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="800" y="367.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">10</text>
+<polyline points="362.4,180 700.8,180" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="689.99,185.22 700.80,180.00 689.99,174.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="309.6,360 762.8,360" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="751.99,365.22 762.80,360.00 751.99,354.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<polyline points="250,209 250,331" fill="none" stroke="#193442" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="244.78,320.19 250.00,331.00 255.22,320.19" fill="none" stroke="#193442" stroke-width="3"/>
+<polyline points="800,209 800,331" fill="none" stroke="#193442" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="794.78,320.19 800.00,331.00 805.22,320.19" fill="none" stroke="#193442" stroke-width="3"/>
+<text x="525" y="166" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">(::)</text>
+<text x="525" y="208" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">the constructor</text>
+<text x="525" y="346" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">( + )</text>
+<text x="525" y="388" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">the operation c of the algebra</text>
+<text x="264" y="264" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">sum on the tail:</text>
+<text x="264" y="290" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">sum [2; 3; 4] = 9</text>
+<text x="814" y="276" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">sum</text>
+<rect x="36" y="456" width="1028" height="84" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="506" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The other constructor:</text>
+<rect x="372.8" y="475.0" width="54.4" height="46" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="400" y="505.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">[]</text>
+<rect x="615.4" y="475.0" width="49.2" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="640" y="505.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">0</text>
+<polyline points="433.2,498 609.4,498" fill="none" stroke="#193442" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="598.59,503.22 609.40,498.00 598.59,492.78" fill="none" stroke="#193442" stroke-width="3"/>
+<text x="520" y="486" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">sum</text>
+<text x="700" y="506" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">the element z of the algebra</text>
+</svg>

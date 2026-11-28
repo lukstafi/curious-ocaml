@@ -1,12 +1,15 @@
 (* $MDX part-begin=transition *)
 type status = Playing | Lost
-type state = { tick:int; x:int; y:int; vx:int; vy:int; paddle:int; status:status }
+type state = { tick:int; x:int; y:int; vx:int; vy:int;
+               paddle:int; status:status }
 type input = { move:int }
 type event = Paddle | Wall | Ceiling | Miss
-let initial = {tick=0; x=5; y=2; vx=1; vy=(-1); paddle=5; status=Playing}
+let initial =
+  {tick=0; x=5; y=2; vx=1; vy=(-1); paddle=5; status=Playing}
 let clamp lo hi x = max lo (min hi x)
 let step s input =
-  if input.move < -1 || input.move > 1 then invalid_arg "move must be -1, 0 or 1";
+  if input.move < -1 || input.move > 1 then
+    invalid_arg "move must be -1, 0 or 1";
   let paddle = clamp 1 9 (s.paddle + input.move) in
   let tick = s.tick + 1 in
   if s.status = Lost then {s with tick; paddle}, []
@@ -22,8 +25,10 @@ let step s input =
       vy=(if ceiling || hit then -s.vy else s.vy);
       status=(if missed then Lost else Playing)} in
     let events =
-      (if wall then [Wall] else []) @ (if ceiling then [Ceiling] else []) @
-      (if hit then [Paddle] else []) @ (if missed then [Miss] else []) in
+      (if wall then [Wall] else [])
+      @ (if ceiling then [Ceiling] else [])
+      @ (if hit then [Paddle] else [])
+      @ (if missed then [Miss] else []) in
     state, events
 (* $MDX part-end *)
 

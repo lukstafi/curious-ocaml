@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+<title id="title">Associativity rewrites the context, not the focus</title>
+<desc id="desc">Before: the expression 5 + (focus + e1), where focus is (x*y)*(3+y) and e1 is (7*y)*(3+y). The context of the focus has two steps: the inner addition with sibling e1 and the outer addition with sibling 5. After the associativity rule the expression is focus + (e1 + 5) and the context has one step whose sibling is e1 + 5. The focused subtree is the same in both pictures; only the two context steps were combined.</desc>
+<rect x="0" y="0" width="1100" height="600" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Associativity rewrites the context, not the focus</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">focus = (x*y)*(3+y)      e1 = (7*y)*(3+y)</text>
+<rect x="36" y="106" width="470" height="400" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Before: 5 + (focus + e1)</text>
+<polyline points="218.16094049006801,211.0551535589388 155.32564780242632,267.6069169778163" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="253.83905950993199,211.0551535589388 318.160940490068,268.9448464410612" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="318.60001359373405,301.52998708595265 257.7499830078324,359.3375161425592" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="351.4592578987867,303.3578687548092 396.6759276265166,357.0526640564885" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="236" cy="195" r="24" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="236" y="202" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">+</text>
+<circle cx="336" cy="285" r="24" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="336" y="292" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">+</text>
+<rect x="111.0" y="260.0" width="50" height="50" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="136" y="291.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">5</text>
+<rect x="171.0" y="355.0" width="130" height="50" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="236" y="386.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">focus</text>
+<rect x="351.0" y="355.0" width="130" height="50" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="416" y="386.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">e1</text>
+<text x="272" y="183" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">step 2</text>
+<text x="372" y="273" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">step 1</text>
+<text x="58" y="450" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">ctx = [(Right_arg, Add, e1);</text>
+<text x="58" y="478" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">       (Left_arg, Add, Val 5)]</text>
+<polyline points="516,300 584,300" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="573.19,305.22 584.00,300.00 573.19,294.78" fill="none" stroke="#99500c" stroke-width="4"/>
+<rect x="594" y="106" width="470" height="400" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="616" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">After: focus + (e1 + 5)</text>
+<rect x="765" y="250" width="275" height="168" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="1"/>
+<polyline points="781.4250248191203,210.1977069661743 713.2187189760996,266.00286629228214" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="818.5749751808797,210.1977069661743 891.4250248191203,269.8022930338257" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="895.7632230868036,304.3213400964808 857.7959711414956,355.84832487939894" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="925.4592578987867,303.3578687548092 973.2524706096477,360.1123088489567" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="800" cy="195" r="24" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="800" y="202" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">+</text>
+<circle cx="910" cy="285" r="24" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="910" y="292" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">+</text>
+<rect x="625.0" y="260.0" width="130" height="50" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="690" y="291.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">focus</text>
+<rect x="775.0" y="355.0" width="130" height="50" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="840" y="386.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">e1</text>
+<rect x="965.0" y="355.0" width="50" height="50" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="990" y="386.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">5</text>
+<text x="836" y="183" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the only step</text>
+<text x="1030" y="278" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end">sibling</text>
+<text x="616" y="450" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">ctx = [(Right_arg, Add,</text>
+<text x="616" y="478" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">        App (e1, Add, Val 5))]</text>
+<text x="40" y="545" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The focus is not touched. Two context steps become one, whose sibling is e1 + 5.</text>
+<text x="40" y="577" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">pull_out then moves up once and returns the whole expression, with x leftmost.</text>
+</svg>

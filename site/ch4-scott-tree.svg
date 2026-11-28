@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" role="img" aria-labelledby="title desc">
+<title id="title">A Scott-encoded tree and the sum addtree computes</title>
+<desc id="desc">The tree node (node (leaf 3) (leaf 7)) (leaf 1) drawn with its numbers at the leaves. Beside each inner node is the sum addtree returns there: 10 for the left subtree and 11 for the whole tree. On the right are the encodings: leaf n is λx y. x n and gives its number to the first argument; node l r is λx y. y l r and gives its two subtrees to the second argument. addtree applies the tree to two branches: λn. n for a leaf, and λl r. cn_add (addtree l) (addtree r) for a node. The tree itself selects the branch.</desc>
+<rect x="0" y="0" width="1100" height="540" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A Scott-encoded tree and the sum addtree computes</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">tree = node (node (leaf 3) (leaf 7)) (leaf 1)</text>
+<text x="640" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">The numbers are Church numerals.</text>
+<polyline points="236,150 146,260" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="236,150 336,260" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="146,260 76,370" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="146,260 216,370" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="192" y="126" width="88" height="48" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="236" y="157" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">node</text>
+<rect x="102" y="236" width="88" height="48" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="146" y="267" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">node</text>
+<rect x="286" y="236" width="100" height="48" rx="9" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="336" y="267" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">leaf 1</text>
+<rect x="26" y="346" width="100" height="48" rx="9" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="76" y="377" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">leaf 3</text>
+<rect x="166" y="346" width="100" height="48" rx="9" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="216" y="377" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">leaf 7</text>
+<text x="292" y="146" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">sum 11</text>
+<text x="90" y="256" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="end">sum 10</text>
+<text x="40" y="436" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">Beside each node: what addtree</text>
+<text x="40" y="460" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">returns for that subtree.</text>
+<rect x="440" y="108" width="624" height="92" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="460" y="144" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">leaf n = λx y. x n</text>
+<text x="460" y="178" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">gives its number to the first argument</text>
+<rect x="440" y="214" width="624" height="92" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="460" y="250" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">node l r = λx y. y l r</text>
+<text x="460" y="284" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">gives its two subtrees to the second argument</text>
+<rect x="440" y="320" width="624" height="164" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="460" y="356" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">addtree t =</text>
+<text x="460" y="388" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">  t (λn. n)</text>
+<text x="680" y="388" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">for a leaf: its number</text>
+<text x="460" y="420" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">    (λl r. cn_add (addtree l) (addtree r))</text>
+<text x="508" y="456" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">for a node: add the sums of the two subtrees</text>
+<text x="40" y="518" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">The tree selects the branch: using a Scott-encoded value is a one-level match.</text>
+</svg>

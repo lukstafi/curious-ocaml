@@ -22,3 +22,17 @@ This file collects agent-discovered learnings for later curation into CLAUDE.md 
 - **VL lens functor-parameterized encoding**: When demonstrating Van Laarhoven lenses in OCaml, the `ConstF` module functor must be instantiated with a concrete focused type (e.g., `struct type t = int end`). The set direction via `IdF` remains fully polymorphic. This is the cleanest OCaml workaround for the lack of rank-2 polymorphism.
 
 <!-- End entry -->
+
+<!-- Entry: fourth-edition merge | 2026-11-28 -->
+### Fourth-edition merge: build, layout and figure gotchas
+
+- **Code width in the PDF**: the template wraps a top-level code line after 67 columns (about 62 inside a list item), not 80. Check with a script over fenced lines; toplevel transcript *output* cannot be reflowed, so turn an over-wide transcript into an assertion.
+- **Parallel work on chapters**: concurrent `dune` runs need their own build directory (`dune runtest chapterN --build-dir _build_chN`; `_build_*/` is ignored). `dune promote --build-dir` is rejected by dune 3.24: copy `_build_chN/default/chapterN/.mdx/README.md.corrected` over the README after reading the diff.
+- **MDX file includes**: rewrapping a `projects/` source changes every chapter block that includes it; rerun the chapter tests and copy the corrected text in. Sources without `$MDX part-begin` markers can only be included whole.
+- **Diagrams**: defined per chapter in `chapterN/figures.py` (run by `scripts/render_figures.py`, which supplies `Figure`, colors and `math`). File names start with `chN-` because `site/` is flat. Text width is not measured: estimate 0.6 x size per monospace character, then render with `--pdf --chapter N`, convert with `pdftoppm -png` and look at the result. PDF generation needs ReportLab plus Arial and Courier New; `--check` alone needs only Python.
+- **Diagram truthfulness**: every value shown in a figure should be established by an executed assertion or transcript in the chapter; add the assertion when drawing the figure.
+- **Figure numbers in the PDF**: `pdfs/vector-figures.lua` sets LaTeX's chapter counter from the "Chapter N:" heading, because chapters are read out of numerical order.
+- **Reading order versus chapter numbers**: Chapter 11 is read before Chapters 7-9, so it introduces lazy lists, binding operators for parsers and GADTs itself; later chapters recall those instead of introducing them again. Chapter 4 is optional: other chapters say "optional Chapter 4" and must read without it.
+- **Headings** use title case; exercises are `#### Exercise K: Title` with the kind (`**Practice.**`, `**Proof.**`, `**Experiment.**`, `**Project.**`) opening the text.
+
+<!-- End entry -->

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+<title id="title">Does the second branch see the first branch&#x27;s update?</title>
+<desc id="desc">One choice point with two branches is run from state 0 under two meanings of state. With branch-local state each branch receives its own copy of the state 0: the first branch puts 1 and fails, and its state is dropped with it; the second branch gets 0, so the result is the single answer 0 with state 0. With one shared reference the first branch sets the counter to 1 and fails, and the second branch then reads 1, so the result is the list [1].</desc>
+<rect x="0" y="0" width="1100" height="600" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Does the second branch see the first branch&#x27;s update?</text>
+<rect x="36" y="72" width="506" height="448" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="106" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Branch-local state</text>
+<text x="58" y="136" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">int -&gt; (&#x27;a * int) list</text>
+<rect x="204.0" y="160" width="170" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="289" y="187.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">state 0</text>
+<polyline points="239,204 171,246" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="177.45,235.88 171.00,246.00 182.94,244.76" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="339,204 407,246" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="395.06,244.76 407.00,246.00 400.55,235.88" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="186" y="226" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">first: gets 0</text>
+<text x="392" y="226" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">second: gets 0</text>
+<rect x="76.0" y="252" width="190" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="171" y="279.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">put 1</text>
+<polyline points="171,296 171,320" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="165.78,309.19 171.00,320.00 176.22,309.19" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="76.0" y="326" width="190" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="171" y="353.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">state 1</text>
+<polyline points="171,370 171,394" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="165.78,383.19 171.00,394.00 176.22,383.19" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="76.0" y="400" width="190" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="171" y="427.8" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">fail</text>
+<rect x="312.0" y="252" width="190" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="407" y="279.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">get</text>
+<polyline points="407,296 407,320" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="401.78,309.19 407.00,320.00 412.22,309.19" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="312.0" y="326" width="190" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="407" y="353.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">reads 0</text>
+<polyline points="407,370 407,394" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="401.78,383.19 407.00,394.00 412.22,383.19" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="312.0" y="400" width="190" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="407" y="427.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[(0, 0)]</text>
+<text x="58" y="478" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">The update is dropped with its branch.</text>
+<text x="58" y="504" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Result:</text>
+<text x="136" y="504" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">[(0, 0)]</text>
+<rect x="558" y="72" width="506" height="448" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="580" y="106" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Shared state</text>
+<text x="580" y="136" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">one reference for all branches</text>
+<rect x="726.0" y="160" width="170" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="811" y="187.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">counter = 0</text>
+<polyline points="761,204 693,246" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="699.45,235.88 693.00,246.00 704.94,244.76" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="861,204 929,246" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="917.06,244.76 929.00,246.00 922.55,235.88" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="708" y="226" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">runs first</text>
+<text x="914" y="226" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">runs second</text>
+<rect x="598.0" y="252" width="190" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="693" y="279.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">counter := 1</text>
+<polyline points="693,296 693,320" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="687.78,309.19 693.00,320.00 698.22,309.19" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="598.0" y="326" width="190" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="693" y="353.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">counter = 1</text>
+<polyline points="693,370 693,394" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="687.78,383.19 693.00,394.00 698.22,383.19" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="598.0" y="400" width="190" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="693" y="427.8" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[]</text>
+<rect x="834.0" y="252" width="190" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="929" y="279.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">!counter</text>
+<polyline points="929,296 929,320" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="923.78,309.19 929.00,320.00 934.22,309.19" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="834.0" y="326" width="190" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="929" y="353.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">reads 1</text>
+<polyline points="792,348 830,348" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="819.19,353.22 830.00,348.00 819.19,342.78" fill="none" stroke="#99500c" stroke-width="2"/>
+<polyline points="929,370 929,394" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="923.78,383.19 929.00,394.00 934.22,383.19" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="834.0" y="400" width="190" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="929" y="427.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[1]</text>
+<text x="580" y="478" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">The update outlives the failed branch.</text>
+<text x="580" y="504" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Result:</text>
+<text x="658" y="504" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">[1]</text>
+<text x="40" y="560" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">A backtracking solver whose state is a partial solution needs the left meaning:</text>
+<text x="40" y="588" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">store -&gt; (&#x27;a * store) list, which is StateT over lists.</text>
+</svg>
