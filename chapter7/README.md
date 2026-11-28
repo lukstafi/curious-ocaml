@@ -2912,6 +2912,8 @@ pays for its convenience with repeated work.
 
 ### 7.18 Dynamic Code Loading
 
+![A camel slides a new drawer into a merchant's cabinet of rows and columns while customers are still being served](Curious_OCaml-chapter_7-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 In the toy example the second extension was "loaded" by evaluating one more
 block of code. OCaml can do this for real. The `Dynlink` library loads a
 compiled module into a running program and executes its top-level

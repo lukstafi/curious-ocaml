@@ -124,6 +124,9 @@
  (files ../chapter12/*.png))
 
 (copy_files
+ (files ../chapter12/*.jpg))
+
+(copy_files
  (files ../chapter7/*.png))
 
 (copy_files
@@ -149,6 +152,7 @@
        continuation-ownership.pdf
        shared-game-trace.pdf
        (glob_files ch*-*.pdf)
+       (glob_files Curious_OCaml-chapter_*-scene.jpg)
        Curious_OCaml-cover.jpg
        Curious_OCaml-chapter_1.jpg
        Curious_OCaml-chapter_2.jpg
@@ -156,7 +160,7 @@
        Curious_OCaml-chapter_5.jpg
        Curious_OCaml-chapter_4.jpg
        Curious_OCaml-chapter_6-third-edition.png
-       Curious_OCaml-chapter_8-third-edition.png
+       Curious_OCaml-chapter_8-fourth-edition.jpg
        Curious_OCaml-chapter_9.jpg
        Curious_OCaml-chapter_10.jpg
        Curious_OCaml-chapter_11.jpg

@@ -846,6 +846,8 @@ in.
 
 ### 5.7 Church Numerals
 
+![A camel crosses a stream on identical stepping stones; a second camel, one stone behind, takes the same steps](Curious_OCaml-chapter_5-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 Recall `power f n` from Chapter 3, which composes a function with itself $n$
 times. A **Church numeral** is that idea used as a representation: the number $n$ is
 the function that takes $f$ and $x$ and applies $f$ to $x$ $n$ times,

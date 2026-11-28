@@ -600,6 +600,8 @@ This exploration of type isomorphisms teaches us two valuable principles:
 
 ### 2.6 Differentiating Algebraic Data Types
 
+![A camel holds one tile lifted from a wall mosaic; the gap and everything around it stay in place](Curious_OCaml-chapter_2-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 Of course, you might object that the pompous title is wrong---we will differentiate the translated polynomials, not the types themselves. Fair enough! But what sense does differentiating a type's polynomial make?
 
 It turns out that taking the partial derivative of a polynomial (translated from a data type), when translated back, gives a type representing a "one-hole context"---a data structure with one piece missing. This missing piece corresponds to the variable with respect to which we differentiated. The derivative tells us: "Here are all the ways to point at one element of this type."

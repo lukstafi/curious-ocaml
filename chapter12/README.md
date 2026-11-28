@@ -1312,6 +1312,8 @@ sibling nodes are computed.
 
 ### 12.5 Direct Control with Effects
 
+![A camel puppeteer holds one marionette paused mid-step by a single string; scissors and a coiled string lie on the bench](Curious_OCaml-chapter_12-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 FRP suits programs that are mostly *wiring*: combine signals, transform them,
 show the result. Many interactions are instead **staged**:
 

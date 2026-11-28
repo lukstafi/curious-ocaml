@@ -6,7 +6,7 @@ author:
   - GPT-5.2
   - GPT-6 Astra
   - Claude Fable 5.2
-illustrator: "Gemini 3 Nano Banana (original art); OpenAI image generation (chapter art for 6, 7 and 10); GPT-6 Astra and Claude Fable 5.2 (diagrams)"
+illustrator: "Gemini 3 Nano Banana (original art); OpenAI image generation (chapter art for 6 and 12, scenes in 4, 12 and 13); Gemini image generation (chapter art for 8, the other scenes); GPT-6 Astra and Claude Fable 5.2 (diagrams)"
 header-includes:
   - <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
        integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
@@ -86,8 +86,10 @@ toc-depth: 3
 ![Curious OCaml](Curious_OCaml-cover.jpg){.cover-image}
 
 ::: {.illustrator-credit}
-*Original illustrations: Gemini 3 Nano Banana. Chapter art for Chapters 6, 8 and 12: OpenAI image generation. Technical diagrams: GPT-6 Astra and
-Claude Fable 5.2.*
+*Original illustrations: Gemini 3 Nano Banana. Chapter art for Chapters 6
+and 12 and the scenes in Chapters 4, 12 and 13: OpenAI image generation.
+Chapter art for Chapter 8 and the other scenes: Gemini image generation.
+Technical diagrams: GPT-6 Astra and Claude Fable 5.2.*
 :::
 
 ## About this book
@@ -119,7 +121,8 @@ Each edition builds on the preceding work:
 - **Third-edition rewrite:** GPT-6 Astra.
 - **Fourth-edition merge:** Claude Fable 5.2.
 - **Original illustrations:** Gemini 3 Nano Banana.
-- **Chapter art for Chapters 6, 8 and 12:** OpenAI image generation.
+- **Chapter art for Chapters 6 and 12, and the scenes in Chapters 4, 12 and 13:** OpenAI image generation.
+- **Chapter art for Chapter 8, and the scenes in the other ten chapters:** Gemini image generation.
 - **Technical diagrams:** GPT-6 Astra (five, from the third edition) and Claude Fable 5.2.
 
 ### Choose a route
@@ -354,6 +357,8 @@ names a parameter `x`, uses it twice, and then closes the function.
 ![A proof of $a \rightarrow a \wedge a$ beside the program fun x -> (x, x). The box on the left is the subtree in which the assumption may be used; the box on the right is the function body in which the parameter may be used. Leaving the box discharges the assumption, or finishes the function.](ch1-assumption-scope.svg){.technical-figure}
 
 #### Reasoning by Cases
+
+![A camel at a fork in a trail; both paths go around a rock and reach the same well](Curious_OCaml-chapter_1-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 The elimination rule for disjunction deserves special attention because it represents **reasoning by cases**, one of the most fundamental proof techniques.
 
@@ -1307,6 +1312,8 @@ This exploration of type isomorphisms teaches us two valuable principles:
 2. **Divide and conquer:** Break solutions into small steps so that each step can be easily understood and verified. When I tried to write `iso1` directly, I made a mistake. When I broke it into three simple steps, each step was obviously correct, and composing them gave the right answer.
 
 ### 2.6 Differentiating Algebraic Data Types
+
+![A camel holds one tile lifted from a wall mosaic; the gap and everything around it stay in place](Curious_OCaml-chapter_2-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 Of course, you might object that the pompous title is wrong---we will differentiate the translated polynomials, not the types themselves. Fair enough! But what sense does differentiating a type's polynomial make?
 
@@ -3097,6 +3104,8 @@ let pp ppf e = Format.pp_print_string ppf (to_string e)
 What happens when the tree is very high, so that very many calls are in progress at once?
 
 ### 3.6 Tail Calls and Tail Recursion
+
+![Two camels cross the same dunes: one climbs a growing staircase of crates, the other walks level with one saddlebag](Curious_OCaml-chapter_3-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 The call stack is a finite region of memory, and every call in progress occupies a frame in it: the place to return to and the local values still needed afterwards. A function whose recursion goes one level deeper for each element of a long list can exhaust the stack, and the program stops with a *stack overflow*. Often this can be avoided.
 
@@ -5179,6 +5188,8 @@ The specification says nothing about *how* a map is represented, only *what* its
 
 ### 4.9 Modules and Interfaces (Signatures): Syntax
 
+![A camel shopkeeper serves through a small window with five differently shaped slots; behind the wall, unseen by the customer, the storeroom is a heap on one side and neat shelves on the other](Curious_OCaml-chapter_4-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 How do we express an algebraic specification in OCaml? Part of it goes into the *module system*. In the ML family of languages, a structure is a collection of type and value definitions between `struct` and `end`; it is given a name by a **module** binding. Signatures are the types of modules, written between `sig` and `end`. From outside a structure, we refer to its components with the dot notation `Module.value` that we have been using for `List.hd`.
 
 Module names and module type names have to start with a capital letter. By convention, module types are often written in all capitals, and the central type of a signature, the one the signature is "about", is named `t`.
@@ -7027,6 +7038,8 @@ supplies recursion; first, a representation of numbers with repetition built
 in.
 
 ### 5.7 Church Numerals
+
+![A camel crosses a stream on identical stepping stones; a second camel, one stone behind, takes the same steps](Curious_OCaml-chapter_5-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 Recall `power f n` from Chapter 3, which composes a function with itself $n$
 times. A **Church numeral** is that idea used as a representation: the number $n$ is
@@ -9580,6 +9593,8 @@ let () =
 The same order of work -- specification, reference solver, comparison, and only then optimization -- organizes the next puzzle. Chapter 9 returns to Countdown twice: it rewrites the generator with list comprehensions, and then writes the solver once for any monad with choice.
 
 ### 6.11 The Honey Islands Puzzle
+
+![A camel beekeeper holds a honeycomb frame to a lantern: a few cells are scooped dark, leaving three golden clusters](Curious_OCaml-chapter_6-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 In Countdown any two expressions could be combined into a larger one. In the next puzzle the choices interact through the geometry of a board, so the search has to carry a state along, and a candidate can fail before it is complete.
 
@@ -13246,6 +13261,8 @@ pays for its convenience with repeated work.
 
 ### 7.18 Dynamic Code Loading
 
+![A camel slides a new drawer into a merchant's cabinet of rows and columns while customers are still being served](Curious_OCaml-chapter_7-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 In the toy example the second extension was "loaded" by evaluating one more
 block of code. OCaml can do this for real. The `Dynlink` library loads a
 compiled module into a running program and executes its top-level
@@ -13680,7 +13697,7 @@ evaluates to 7.
 
 ## Chapter 8: Laziness, Streams, and Sharing
 
-![A camel opens a sluice to draw one cup of water](Curious_OCaml-chapter_8-third-edition.png){.chapter-image}
+![A camel opens a sluice to draw one cup of water](Curious_OCaml-chapter_8-fourth-edition.jpg){.chapter-image}
 
 **Prerequisites:** Chapter 3 (evaluation order, tail recursion and the cost of
 pending work; exceptions, references and `Fun.protect`) and Chapter 6 (folds
@@ -15152,6 +15169,8 @@ let () =
 ```
 
 ### 8.10 Pipes
+
+![Camels pass parcels along a line across a ford; one carries a stack on its back while it waits to learn how long the bundle is](Curious_OCaml-chapter_8-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 An `iostream` must alternate strictly: one output, one input, one output. Many
 transformations do not fit that rhythm:
@@ -16875,6 +16894,8 @@ is made of. For the state monad, `run` gives a function from the initial state
 to the result and the final state.
 
 #### Monads as Computation
+
+![Camels along a workbench: each takes a tray from its neighbour, does one step, and hands on a tray of the same shape](Curious_OCaml-chapter_9-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 The second picture is an assembly line. Each `let*` is a station that takes
 what the previous station produced and passes something on:
@@ -19382,6 +19403,8 @@ let () =
 The inner computation saw 10 and stored 11. The outer cell still holds 1.
 
 ### 10.5 Consume a Continuation Exactly Once
+
+![A camel frozen mid-stride on a rope bridge; at the bridgehead a stationmaster holds the single rope, beside one empty hook](Curious_OCaml-chapter_10-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 A handler may store a continuation and return without resuming it. This is the
 basis of everything that follows, and it comes with an obligation.
@@ -22477,6 +22500,8 @@ find and pull out the occurrences one at a time.
 
 ### 11.3 Incremental Computing
 
+![A camel sets one new tile into a mosaic path; only the lanterns from that tile to the gate relight](Curious_OCaml-chapter_11-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 A zipper keeps an edit local: we replace the focus, and the walk back to the
 root reuses every sibling it passes. It does nothing, though, for results
 *derived* from the structure. After changing one leaf of the expression above,
@@ -25437,6 +25462,8 @@ sibling nodes are computed.
 
 ### 12.5 Direct Control with Effects
 
+![A camel puppeteer holds one marionette paused mid-step by a single string; scissors and a coiled string lie on the bench](Curious_OCaml-chapter_12-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 FRP suits programs that are mostly *wiring*: combine signals, transform them,
 show the result. Many interactions are instead **staged**:
 
@@ -27645,6 +27672,8 @@ it left behind. With a table of cells as the state, it passes on explicitly the
 store that Chapter 3's reduction rules kept beside the expression.
 
 ### 13.9 Galois Connections
+
+![A camel on a pier lifts a floating lantern onto the nearest step above the waterline](Curious_OCaml-chapter_13-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 An adjunction between two posets, seen as thin categories, is called a **Galois
 connection**. A functor between posets is a monotone function, and a hom-set

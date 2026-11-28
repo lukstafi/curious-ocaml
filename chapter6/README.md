@@ -1526,6 +1526,8 @@ The same order of work -- specification, reference solver, comparison, and only 
 
 ### 6.11 The Honey Islands Puzzle
 
+![A camel beekeeper holds a honeycomb frame to a lantern: a few cells are scooped dark, leaving three golden clusters](Curious_OCaml-chapter_6-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 In Countdown any two expressions could be combined into a larger one. In the next puzzle the choices interact through the geometry of a board, so the search has to carry a state along, and a candidate can fail before it is complete.
 
 **Be a bee!** Imagine a honeycomb in which honey goes sour, and sourness spreads through contact. (Honey sourness is made up for the occasion.) You want to eat honey out of some cells so that the remaining honey is divided into isolated "islands", each small enough to be consumed before it spoils.

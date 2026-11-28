@@ -164,17 +164,29 @@ PDFs needs those fonts and ReportLab, while `--check` on the SVGs needs neither.
 | 13 | `ch13-rounding-adjoints.svg` | Rounding 3.7: which side is adjoint to the embedding? |
 | 13 | `ch13-three-categories.svg` | Three categories from this book |
 
-## Scene illustrations: prompts
+## Scene illustrations
 
 Thirteen painted scenes, one per chapter, complement the chapter openers. They
-carry no technical claims: each acts out one idea of its chapter. The prompts
-below are complete as they stand. For a consistent look, give the image model
-one of the newer openers as a style reference, for example
-`chapter8/Curious_OCaml-chapter_8-third-edition.png`.
+carry no technical claims: each acts out one idea of its chapter. Each is the
+file `chapterN/Curious_OCaml-chapter_N-scene.jpg` (JPEG, 16:9), placed where its
+entry below says, with the alternative text given there.
 
-Save each result as a JPEG, 16:9, at least 1600 pixels wide and under about
-600 kB, at the path given. The chapter text refers to it with the alternative
-text given, placed where the entry says.
+Two sets were generated from these prompts, one with Gemini image generation and
+one with OpenAI image generation, and the book takes the better picture for each
+chapter:
+
+| Chapters | Source |
+|---|---|
+| 1, 2, 3, 5, 6, 7, 8, 9, 10, 11 | Gemini image generation |
+| 4, 12, 13 | OpenAI image generation |
+
+The Chapter 8 scene was generated a second time, from the revised prompt below,
+after the first attempts either lost the chain of camels or gave them arms. The
+sentence about anatomy in every prompt (exactly four legs, no arms) was added at
+that point; the other twelve pictures were made from the prompts without it.
+
+The prompts are complete as they stand. For a consistent look, give the image
+model one of the openers as a style reference.
 
 ### Chapter 1
 
@@ -183,7 +195,7 @@ text given, placed where the entry says.
 - **Alternative text:** A camel at a fork in a trail; both paths go around a rock and reach the same well
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: At dusk a two-humped camel stands at a fork in a desert trail in front of a large weathered rock. The left path and the right path curve around the two sides of the rock and meet again behind it at a single stone well under a palm, where a lantern glows. The camel looks from one path to the other. Seen slightly from above, so that both paths and the well are visible at once.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: At dusk a two-humped camel stands at a fork in a desert trail in front of a large weathered rock. The left path and the right path curve around the two sides of the rock and meet again behind it at a single stone well under a palm, where a lantern glows. The camel looks from one path to the other. Seen slightly from above, so that both paths and the well are visible at once.
 ```
 
 ### Chapter 2
@@ -193,7 +205,7 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** A camel holds one tile lifted from a wall mosaic; the gap and everything around it stay in place
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: In a sunlit courtyard a two-humped camel stands before a large wall mosaic of a branching tree, made of square glazed tiles in blue, gold and terracotta. The camel carefully holds a single tile it has just lifted out. The place it came from is one clean dark square in the middle of the mosaic; every other tile is still in place. A cushion beside the camel holds a few spare tiles of other colours.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: In a sunlit courtyard a two-humped camel stands before a large wall mosaic of a branching tree, made of square glazed tiles in blue, gold and terracotta. The camel carefully holds a single tile it has just lifted out. The place it came from is one clean dark square in the middle of the mosaic; every other tile is still in place. A cushion beside the camel holds a few spare tiles of other colours.
 ```
 
 ### Chapter 3
@@ -203,7 +215,7 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** Two camels cross the same dunes: one climbs a growing staircase of crates, the other walks level with one saddlebag
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: Two two-humped camels cross the same dunes at twilight, side by side, heading for a distant lit caravanserai. The camel on the left climbs a tall, teetering staircase of stacked wooden crates, each crate holding one wrapped parcel, and carries one more crate to add to the top. The camel on the right walks on level sand with a single saddlebag, half full, into which it drops parcels as it goes.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: Two two-humped camels cross the same dunes at twilight, side by side, heading for a distant lit caravanserai. The camel on the left climbs a tall, teetering staircase of stacked wooden crates, each crate holding one wrapped parcel, and carries one more crate to add to the top. The camel on the right walks on level sand with a single saddlebag, half full, into which it drops parcels as it goes.
 ```
 
 ### Chapter 4
@@ -213,7 +225,7 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** A camel shopkeeper serves through a small window with five differently shaped slots; behind the wall, unseen by the customer, the storeroom is a heap on one side and neat shelves on the other
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A market stall built into a thick mudbrick wall at golden hour. A two-humped camel shopkeeper serves through a small shuttered window whose counter has five slots of different shapes: round, square, triangular, star-shaped and crescent. A desert fox customer passes a token through one slot. On the right the wall is cut away, showing the storeroom the customer cannot see: one half a chaotic heap of jars and sacks, the other half tidy shelves holding the same goods.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A market stall built into a thick mudbrick wall at golden hour. A two-humped camel shopkeeper serves through a small shuttered window whose counter has five slots of different shapes: round, square, triangular, star-shaped and crescent. A desert fox customer passes a token through one slot. On the right the wall is cut away, showing the storeroom the customer cannot see: one half a chaotic heap of jars and sacks, the other half tidy shelves holding the same goods.
 ```
 
 ### Chapter 5
@@ -223,7 +235,7 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** A camel crosses a stream on identical stepping stones; a second camel, one stone behind, takes the same steps
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A shallow oasis stream at night, crossed by a straight row of identical round stepping stones that glow faintly blue. A two-humped camel is in the middle of the crossing, stepping from stone to stone with the same stride each time. A second, younger camel set off one stone later and is exactly one stone behind. Stars and palms are reflected in the water.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A shallow oasis stream at night, crossed by a straight row of identical round stepping stones that glow faintly blue. A two-humped camel is in the middle of the crossing, stepping from stone to stone with the same stride each time. A second, younger camel set off one stone later and is exactly one stone behind. Stars and palms are reflected in the water.
 ```
 
 ### Chapter 6
@@ -233,7 +245,7 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** A camel beekeeper holds a honeycomb frame to a lantern: a few cells are scooped dark, leaving three golden clusters
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A two-humped camel beekeeper in a linen apron holds a wooden honeycomb frame up to a hanging lantern at dusk, in an oasis apiary of clay hives and palms. Light shines through the hexagonal cells. Most cells glow golden with honey and form three separate golden clusters; the few cells between the clusters are scooped out and dark.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A two-humped camel beekeeper in a linen apron holds a wooden honeycomb frame up to a hanging lantern at dusk, in an oasis apiary of clay hives and palms. Light shines through the hexagonal cells. Most cells glow golden with honey and form three separate golden clusters; the few cells between the clusters are scooped out and dark.
 ```
 
 ### Chapter 7
@@ -243,17 +255,17 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** A camel slides a new drawer into a merchant's cabinet of rows and columns while customers are still being served
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: Inside a lamplit caravanserai stands a merchant's tall wooden cabinet of small drawers in neat rows and columns, with a different brass handle shape for each row. A two-humped camel slides one new drawer, of brighter fresh wood, into the empty place at the end of a row. At the counter in front, another camel goes on serving a customer without looking round. Bowls of coloured spices on the counter.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: Inside a lamplit caravanserai stands a merchant's tall wooden cabinet of small drawers in neat rows and columns, with a different brass handle shape for each row. A two-humped camel slides one new drawer, of brighter fresh wood, into the empty place at the end of a row. At the counter in front, another camel goes on serving a customer without looking round. Bowls of coloured spices on the counter.
 ```
 
 ### Chapter 8
 
 - **File:** `chapter8/Curious_OCaml-chapter_8-scene.jpg`
 - **Placement:** Start of Section 8.10, "Pipes"
-- **Alternative text:** Camels pass parcels along a line across a ford; one holds an armful while it waits to learn how long the bundle is
+- **Alternative text:** Camels pass parcels along a line across a ford; one carries a stack on its back while it waits to learn how long the bundle is
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A shallow river ford at dawn. A line of two-humped camels stands across the water and passes wrapped parcels from one to the next, like a bucket chain; a neat stack grows on the far bank. Most camels hand each parcel on at once. One camel in the middle holds an armful of several parcels and looks back along the line, waiting before it passes them on.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A shallow river ford at dawn. Six camels stand in a single line across the water, all facing the far bank. Each holds one wrapped parcel in its mouth by its string and stretches its neck to pass it to the camel ahead. The camel in the middle holds no parcel in its mouth; several parcels are stacked on its back between its humps, and it looks back along the line, waiting. A neat stack of parcels grows on the far bank.
 ```
 
 ### Chapter 9
@@ -263,7 +275,7 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** Camels along a workbench: each takes a tray from its neighbour, does one step, and hands on a tray of the same shape
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A long workbench under an awning in an open-air workshop at night, lit by lanterns. Four two-humped camels stand at stations along it. Each takes a wooden tray from the neighbour on its left, does one step of the work, and hands a tray on to the right. All the trays have the same shape, while what lies on them changes along the bench from rough wood to finished pairs of chopsticks.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A long workbench under an awning in an open-air workshop at night, lit by lanterns. Four two-humped camels stand at stations along it. Each takes a wooden tray from the neighbour on its left, does one step of the work, and hands a tray on to the right. All the trays have the same shape, while what lies on them changes along the bench from rough wood to finished pairs of chopsticks.
 ```
 
 ### Chapter 10
@@ -273,7 +285,7 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** A camel frozen mid-stride on a rope bridge; at the bridgehead a stationmaster holds the single rope, beside one empty hook
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A rope bridge over a desert canyon at blue hour. A two-humped camel is frozen in mid-stride at the middle of the bridge, one foot raised. At the near bridgehead an older camel in a stationmaster's cap holds the single taut rope that keeps the bridge up, wound once around a wooden post. On the post, beside the rope, is one empty iron hook. A lantern hangs from the post.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A rope bridge over a desert canyon at blue hour. A two-humped camel is frozen in mid-stride at the middle of the bridge, one foot raised. At the near bridgehead an older camel in a stationmaster's cap holds the single taut rope that keeps the bridge up, wound once around a wooden post. On the post, beside the rope, is one empty iron hook. A lantern hangs from the post.
 ```
 
 ### Chapter 11
@@ -283,7 +295,7 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** A camel sets one new tile into a mosaic path; only the lanterns from that tile to the gate relight
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A long mosaic path of square tiles crosses a night garden to a distant arched gate, with small lanterns along both sides and a few side paths branching off. In the foreground a two-humped camel has just set one new tile into the path. Only the lanterns along the stretch from that tile to the gate are lit, glowing blue; the lanterns behind the camel and along the side paths stay dark.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A long mosaic path of square tiles crosses a night garden to a distant arched gate, with small lanterns along both sides and a few side paths branching off. In the foreground a two-humped camel has just set one new tile into the path. Only the lanterns along the stretch from that tile to the gate are lit, glowing blue; the lanterns behind the camel and along the side paths stay dark.
 ```
 
 ### Chapter 12
@@ -293,7 +305,7 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** A camel puppeteer holds one marionette paused mid-step by a single string; scissors and a coiled string lie on the bench
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A puppet workshop by lamplight. A two-humped camel puppeteer holds, by one single string, a small camel marionette that hangs perfectly still, paused in the middle of a step above a little wooden stage. On the bench beside the stage lie a pair of scissors and a neatly coiled spare string. Other marionettes rest on hooks in the shadowed background.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A puppet workshop by lamplight. A two-humped camel puppeteer holds, by one single string, a small camel marionette that hangs perfectly still, paused in the middle of a step above a little wooden stage. On the bench beside the stage lie a pair of scissors and a neatly coiled spare string. Other marionettes rest on hooks in the shadowed background.
 ```
 
 ### Chapter 13
@@ -303,7 +315,19 @@ Rich digital painting in the style of a storybook fantasy illustration: a Bactri
 - **Alternative text:** A camel on a pier lifts a floating lantern onto the nearest step above the waterline
 
 ```text
-Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A stone pier beside a calm river at sunset, next to a broad flight of stone steps that descend into the water. A small paper lantern floats on the water where it laps between two steps. A two-humped camel standing on the pier leans down and lifts the floating lantern onto the nearest step above the waterline. A few other lanterns already stand on higher steps.
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: A stone pier beside a calm river at sunset, next to a broad flight of stone steps that descend into the water. A small paper lantern floats on the water where it laps between two steps. A two-humped camel standing on the pier leans down and lifts the floating lantern onto the nearest step above the waterline. A few other lanterns already stand on higher steps.
+```
+
+## Chapter 8 opener, replaced in the fourth edition
+
+The third-edition opener, `chapter8/Curious_OCaml-chapter_8-third-edition.png`,
+showed a resting camel with three forelegs. The fourth edition replaces it with
+`chapter8/Curious_OCaml-chapter_8-fourth-edition.jpg`, made with Gemini image
+generation from the prompt below. The alternative text is unchanged: "A camel
+opens a sluice to draw one cup of water". The earlier file is kept beside it.
+
+```text
+Rich digital painting in the style of a storybook fantasy illustration: a Bactrian (two-humped) camel with a warm sandy-brown coat and a gentle, intelligent face as the main character, in a desert-oasis world of palms, mudbrick and carved stone, jewel-toned textiles and brass. Every camel is a natural animal with exactly four legs and no arms; camels hold, lift and carry things only in their mouths or on their backs. Warm lamplight or low sun against a deep blue sky, with a few softly glowing blue accents. Detailed, painterly, inviting. Wide 16:9 composition. No text, letters, numbers, symbols, signs or labels anywhere in the image. Scene: An oasis at sunset. A camel rests on a rug beside a low stone wall that holds back a small reservoir. Four identical brass sluice gates are set in the wall, each above an empty glass cup. The camel holds in its mouth a cord tied to the first gate and has pulled that one gate open: a single thread of softly glowing blue water falls into the cup beneath it. The other three gates are shut and their cups are empty. On a low tray near the camel stand three cups already filled. Both of the camel's forelegs are folded under its chest.
 ```
 
 ## Scene briefs not used

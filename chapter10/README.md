@@ -429,6 +429,8 @@ The inner computation saw 10 and stored 11. The outer cell still holds 1.
 
 ### 10.5 Consume a Continuation Exactly Once
 
+![A camel frozen mid-stride on a rope bridge; at the bridgehead a stationmaster holds the single rope, beside one empty hook](Curious_OCaml-chapter_10-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 A handler may store a continuation and return without resuming it. This is the
 basis of everything that follows, and it comes with an obligation.
 

@@ -163,6 +163,10 @@
 
 (copy_files
  (mode promote)
+ (files ../chapter12/*.jpg))
+
+(copy_files
+ (mode promote)
  (files ../chapter7/*.png))
 
 (copy_files
@@ -192,8 +196,9 @@
        continuation-ownership.svg
        shared-game-trace.svg
        (glob_files ch*-*.svg)
+       (glob_files Curious_OCaml-chapter_*-scene.jpg)
        Curious_OCaml-chapter_6-third-edition.png
-       Curious_OCaml-chapter_8-third-edition.png
+       Curious_OCaml-chapter_8-fourth-edition.jpg
        Curious_OCaml-chapter_11.jpg
        Curious_OCaml-chapter_12-third-edition.png)
  (action

@@ -1,8 +1,10 @@
 ![Curious OCaml](Curious_OCaml-cover.jpg){.cover-image}
 
 ::: {.illustrator-credit}
-*Original illustrations: Gemini 3 Nano Banana. Chapter art for Chapters 6, 8 and 12: OpenAI image generation. Technical diagrams: GPT-6 Astra and
-Claude Fable 5.2.*
+*Original illustrations: Gemini 3 Nano Banana. Chapter art for Chapters 6
+and 12 and the scenes in Chapters 4, 12 and 13: OpenAI image generation.
+Chapter art for Chapter 8 and the other scenes: Gemini image generation.
+Technical diagrams: GPT-6 Astra and Claude Fable 5.2.*
 :::
 
 ## About this book
@@ -34,7 +36,8 @@ Each edition builds on the preceding work:
 - **Third-edition rewrite:** GPT-6 Astra.
 - **Fourth-edition merge:** Claude Fable 5.2.
 - **Original illustrations:** Gemini 3 Nano Banana.
-- **Chapter art for Chapters 6, 8 and 12:** OpenAI image generation.
+- **Chapter art for Chapters 6 and 12, and the scenes in Chapters 4, 12 and 13:** OpenAI image generation.
+- **Chapter art for Chapter 8, and the scenes in the other ten chapters:** Gemini image generation.
 - **Technical diagrams:** GPT-6 Astra (five, from the third edition) and Claude Fable 5.2.
 
 ### Choose a route

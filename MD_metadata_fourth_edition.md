@@ -6,7 +6,7 @@ author:
   - GPT-5.2
   - GPT-6 Astra
   - Claude Fable 5.2
-illustrator: "Gemini 3 Nano Banana (original art); OpenAI image generation (chapter art for 6, 7 and 10); GPT-6 Astra and Claude Fable 5.2 (diagrams)"
+illustrator: "Gemini 3 Nano Banana (original art); OpenAI image generation (chapter art for 6 and 12, scenes in 4, 12 and 13); Gemini image generation (chapter art for 8, the other scenes); GPT-6 Astra and Claude Fable 5.2 (diagrams)"
 header-includes:
   - <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
        integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">

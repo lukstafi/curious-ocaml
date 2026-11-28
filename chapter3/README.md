@@ -1445,6 +1445,8 @@ What happens when the tree is very high, so that very many calls are in progress
 
 ### 3.6 Tail Calls and Tail Recursion
 
+![Two camels cross the same dunes: one climbs a growing staircase of crates, the other walks level with one saddlebag](Curious_OCaml-chapter_3-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 The call stack is a finite region of memory, and every call in progress occupies a frame in it: the place to return to and the local values still needed afterwards. A function whose recursion goes one level deeper for each element of a long list can exhaust the stack, and the program stops with a *stack overflow*. Often this can be avoided.
 
 #### What Is a Tail Call?

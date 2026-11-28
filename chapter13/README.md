@@ -1180,6 +1180,8 @@ store that Chapter 3's reduction rules kept beside the expression.
 
 ### 13.9 Galois Connections
 
+![A camel on a pier lifts a floating lantern onto the nearest step above the waterline](Curious_OCaml-chapter_13-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 An adjunction between two posets, seen as thin categories, is called a **Galois
 connection**. A functor between posets is a monotone function, and a hom-set
 has at most one element, so the natural bijection reduces to an equivalence of

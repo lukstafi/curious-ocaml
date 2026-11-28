@@ -186,6 +186,8 @@ names a parameter `x`, uses it twice, and then closes the function.
 
 #### Reasoning by Cases
 
+![A camel at a fork in a trail; both paths go around a rock and reach the same well](Curious_OCaml-chapter_1-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 The elimination rule for disjunction deserves special attention because it represents **reasoning by cases**, one of the most fundamental proof techniques.
 
 Suppose we know "A or B" is true, but we do not know which one. How can we still derive a conclusion C? We must show that C follows *regardless* of which alternative holds. In other words, we need to prove: (1) assuming A, we can derive C, and (2) assuming B, we can derive C. Since one of A or B must be true, and both lead to C, we can conclude C.

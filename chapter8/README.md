@@ -1,6 +1,6 @@
 ## Chapter 8: Laziness, Streams, and Sharing
 
-![A camel opens a sluice to draw one cup of water](Curious_OCaml-chapter_8-third-edition.png){.chapter-image}
+![A camel opens a sluice to draw one cup of water](Curious_OCaml-chapter_8-fourth-edition.jpg){.chapter-image}
 
 **Prerequisites:** Chapter 3 (evaluation order, tail recursion and the cost of
 pending work; exceptions, references and `Fun.protect`) and Chapter 6 (folds
@@ -1472,6 +1472,8 @@ let () =
 ```
 
 ### 8.10 Pipes
+
+![Camels pass parcels along a line across a ford; one carries a stack on its back while it waits to learn how long the bundle is](Curious_OCaml-chapter_8-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
 
 An `iostream` must alternate strictly: one output, one input, one output. Many
 transformations do not fit that rhythm:

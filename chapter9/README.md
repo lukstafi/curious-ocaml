@@ -991,6 +991,8 @@ to the result and the final state.
 
 #### Monads as Computation
 
+![Camels along a workbench: each takes a tray from its neighbour, does one step, and hands on a tray of the same shape](Curious_OCaml-chapter_9-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 The second picture is an assembly line. Each `let*` is a station that takes
 what the previous station produced and passes something on:
 

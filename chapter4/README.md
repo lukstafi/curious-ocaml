@@ -1525,6 +1525,8 @@ The specification says nothing about *how* a map is represented, only *what* its
 
 ### 4.9 Modules and Interfaces (Signatures): Syntax
 
+![A camel shopkeeper serves through a small window with five differently shaped slots; behind the wall, unseen by the customer, the storeroom is a heap on one side and neat shelves on the other](Curious_OCaml-chapter_4-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 How do we express an algebraic specification in OCaml? Part of it goes into the *module system*. In the ML family of languages, a structure is a collection of type and value definitions between `struct` and `end`; it is given a name by a **module** binding. Signatures are the types of modules, written between `sig` and `end`. From outside a structure, we refer to its components with the dot notation `Module.value` that we have been using for `List.hd`.
 
 Module names and module type names have to start with a capital letter. By convention, module types are often written in all capitals, and the central type of a signature, the one the signature is "about", is named `t`.

@@ -463,6 +463,8 @@ find and pull out the occurrences one at a time.
 
 ### 11.3 Incremental Computing
 
+![A camel sets one new tile into a mosaic path; only the lanterns from that tile to the gate relight](Curious_OCaml-chapter_11-scene.jpg){.chapter-image width=100%}<!-- inline illustration -->
+
 A zipper keeps an edit local: we replace the focus, and the walk back to the
 root reuses every sibling it passes. It does nothing, though, for results
 *derived* from the structure. After changing one leaf of the expression above,
