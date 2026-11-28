@@ -61,5 +61,6 @@ Run `dune exec projects/honey/draw.exe -- /tmp/honey.svg` to render one solution
 `draw.ml` turns the hexagonal coordinates into polygons and writes a standalone
 SVG with a title, description and crossed-out removals. It is a separate consumer
 of the solver result and validates the result before drawing. `Fun.protect`
-closes the output channel even if rendering fails. The old Bogue screen renderer
-remains historical; this project needs no window system or GUI package.
+closes the output channel even if rendering fails. This project needs no window
+system or GUI package. Chapter 6's Bogue screen renderer is compiled in
+`projects/gui` when Bogue is installed.

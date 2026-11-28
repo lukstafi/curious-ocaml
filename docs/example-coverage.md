@@ -6,8 +6,8 @@ module source, and chapter assertions exercise those modules.
 `scripts/check_book.py` rejects unclassified fences, unexplained skips and an
 incorrect combined-manuscript order.
 
-The chapters contain 829 OCaml blocks. 29 of them are skipped;
-the rest are executed.
+The chapters contain 831 OCaml blocks. 17 of them are skipped;
+the rest are executed, or are listings kept identical to a compiled source.
 
 ## Explicitly skipped OCaml blocks
 
@@ -23,7 +23,6 @@ Blocks are numbered within each source, in order of appearance.
 | `chapter5/README.md` | 3 | weak type variables are numbered differently across compiler versions and sessions |
 | `chapter4/README.md` | 1 | #rectypes changes the type checker for the rest of the session |
 | `chapter6/README.md` | 1 | writes a file into the current directory |
-| `chapter6/README.md` | 2 | needs the Bogue GUI library and opens a window |
 | `chapter11/README.md` | 1 | needs the Dynlink library and separately compiled plugin files |
 | `chapter7/README.md` | 1 | rejected by the compiler; the wording of the error depends on the OCaml version |
 | `chapter8/README.md` | 1 | intentionally ill-typed, the right-hand side is a bool |
@@ -32,24 +31,20 @@ Blocks are numbered within each source, in order of appearance.
 | `chapter8/README.md` | 4 | starter code with holes for the reader to fill in |
 | `chapter9/README.md` | 1 | uses the thread monad of Chapter 8, which is not loaded here |
 | `chapter9/README.md` | 2 | `yield` is defined together with the scheduler in Section 9.6 |
-| `chapter10/README.md` | 1 | requires the lwd library, which is not installed in the book's test environment |
-| `chapter10/README.md` | 2 | requires the incremental library, which is not installed in the book's test environment |
-| `chapter10/README.md` | 3 | requires the lwd library, which is not installed in the book's test environment |
-| `chapter10/README.md` | 4 | requires the lwd library, which is not installed in the book's test environment |
-| `chapter10/README.md` | 5 | requires the lwd library, which is not installed in the book's test environment |
-| `chapter10/README.md` | 6 | requires the lwd library, which is not installed in the book's test environment |
-| `chapter10/README.md` | 7 | requires the lwd library, which is not installed in the book's test environment |
-| `chapter10/README.md` | 8 | requires the Bogue GUI library and a display |
-| `chapter10/README.md` | 9 | requires the Bogue GUI library and a display |
-| `chapter10/README.md` | 10 | opens a window; requires the Bogue GUI library and a display |
-| `chapter10/README.md` | 11 | requires the lwd library, which is not installed in the book's test environment |
 | `chapter12/README.md` | 1 | intentionally ill-typed; the error text depends on the compiler version |
 
-The eleven skipped blocks of Chapter 10 are library-specific versions (Lwd,
-Incremental, Bogue) of code whose headless equivalents in the same chapter are
-executed. They type-check against hand-written stand-ins for those libraries;
-they have not been run against the real libraries. The same holds for the Bogue
-drawing block of Chapter 6.
+## Code that needs Lwd, Incremental or Bogue
+
+The library-specific listings of Chapter 10 and the Bogue drawing code of
+Chapter 6 are includes of the compiled modules in `projects/gui/`. Those modules
+and their tests are built only where the libraries are installed; elsewhere dune
+substitutes empty stand-ins, so the core suite and CI need no graphical stack.
+With the libraries present, `dune runtest` drives the Lwd and Incremental games
+against the shared recorded trace and the seeded traces, checks the tick and
+cutoff behaviour, and renders the Bogue boards off screen with pixel checks. The
+windowed entry points (`run_bogue`, `draw_to_screen`, the two programs) and
+pointer input are compiled but not executed by any test. CI does not install the
+three libraries, so this second suite runs only on a machine that has them.
 
 ## Other non-executed blocks
 
@@ -65,7 +60,6 @@ the same rules are executed.
 Historical lecture files, alternate `README.claude.md`/`README.codex.md` drafts,
 and old standalone `Lec*.ml` and `chapter11/*.ml` examples are preserved but are
 not current book tests; several still contain defects that the chapters have
-fixed. The historical graphical executable is an explicit `gui` profile target
-with Bogue/Lwd/Incremental dependencies. It is not counted as passing the
-headless game equivalence suite; its porting requirements are in
-`projects/gui/README.md`.
+fixed. The historical graphical executable `chapter10/chapter10.ml` is an
+explicit `gui` profile target with the second edition's continuous physics; it
+is not part of either suite.

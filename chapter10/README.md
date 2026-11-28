@@ -813,24 +813,28 @@ end
 ```
 
 OCaml has two widely used implementations of this interface, with different
-priorities. Neither is a dependency of this book's test suite, so their code is
-shown without being run. `projects/gui/README.md` explains how to install them
-and build the examples.
+priorities. The book's core test suite must run without them, so the code that
+uses them, here and in the rest of the chapter, lives in compiled modules under
+`projects/gui`, and each listing is kept identical to its source. When `lwd` and
+`incremental` are installed, `dune build` compiles those modules and
+`dune runtest` runs their tests, `lwd_laws` and `incr_laws`, against the real
+libraries. Without the libraries both commands skip them.
+`projects/gui/README.md` has the details.
 
 **`Lwd` (Lightweight Reactive Documents)** was designed for *reactive trees*,
 above all user-interface trees. Its policy is *invalidate eagerly, recompute
 lazily*.
 
 - `Lwd.set` on a variable immediately marks the nodes that depend on it as
-  invalid.
+  invalid, whether or not the new value differs from the old one.
 - Values are recomputed on demand, when we sample a **root** created by
   `Lwd.observe`.
 - It tracks *liveness*. Nodes not reachable from any root are released, and a
   primitive node can carry `acquire` and `release` functions for resources such
   as subscriptions or widgets.
 
-<!-- book-skip: requires the lwd library, which is not installed in the book's test environment -->
-```ocaml skip
+<!-- $MDX file=../projects/gui/lwd_intro.ml,part=sum -->
+```ocaml
 (* Using Lwd as an incremental engine *)
 let a = Lwd.var 10
 let b = Lwd.var 32
@@ -842,10 +846,10 @@ let root = Lwd.observe sum
 let now () = Lwd.quick_sample root
 
 let () =
-  let s0 = now () in  (* 42 *)
+  let s0 = now () in
   Lwd.set a 11;
-  let s1 = now () in  (* 43 *)
-  ignore (s0, s1)
+  let s1 = now () in
+  assert (s0 = 42 && s1 = 43)
 ```
 
 **`Incremental`** (Jane Street) is a general-purpose engine built for large
@@ -858,8 +862,8 @@ graphs. Its policy is *batch the updates, then stabilize*.
   one (by default, physically equal), propagation stops there. Observers have
   hooks, and scopes manage the nodes created under a `bind`.
 
-<!-- book-skip: requires the incremental library, which is not installed in the book's test environment -->
-```ocaml skip
+<!-- $MDX file=../projects/gui/incr_intro.ml,part=sum -->
+```ocaml
 module Incr = Incremental.Make ()
 
 let a = Incr.Var.create 10
@@ -872,10 +876,10 @@ let now () =
   Incr.Observer.value_exn obs
 
 let () =
-  let s0 = now () in  (* 42 *)
+  let s0 = now () in
   Incr.Var.set a 11;
-  let s1 = now () in  (* 43 *)
-  ignore (s0, s1)
+  let s1 = now () in
+  assert (s0 = 42 && s1 = 43)
 ```
 
 Both implement self-adjusting computation. They differ because they were tuned
@@ -1814,8 +1818,8 @@ The correspondence is direct.
 
 In `Lwd` the FRP operations are thin wrappers:
 
-<!-- book-skip: requires the lwd library, which is not installed in the book's test environment -->
-```ocaml skip
+<!-- $MDX file=../projects/gui/lwd_frp.ml,part=frp -->
+```ocaml
 module LwdFrp = struct
   type 'a behavior = 'a Lwd.t
   type 'a event = 'a option Lwd.t
@@ -1837,8 +1841,8 @@ end
 Neither engine has a built-in notion of time. We supply one as a variable that
 the host updates at every step, next to the variables for user input:
 
-<!-- book-skip: requires the lwd library, which is not installed in the book's test environment -->
-```ocaml skip
+<!-- $MDX file=../projects/gui/lwd_frp.ml,part=inputs -->
+```ocaml
 let time_v : float Lwd.var = Lwd.var 0.0
 let time_b : float Lwd.t = Lwd.get time_v
 
@@ -1855,8 +1859,8 @@ An event does not persist. It belongs to one update step. The simplest
 representation is a *pulse*, a variable that the host sets to `Some v` for one
 step and back to `None` for the next:
 
-<!-- book-skip: requires the lwd library, which is not installed in the book's test environment -->
-```ocaml skip
+<!-- $MDX file=../projects/gui/lwd_frp.ml,part=pulse -->
+```ocaml
 let click_v : unit option Lwd.var = Lwd.var None
 let click_e : unit option Lwd.t = Lwd.get click_v
 ```
@@ -1951,8 +1955,8 @@ The `Lwd` versions of the standard stateful combinators follow the same
 pattern. `step` holds the latest event value, `rising_edge` takes the tick, and
 `integral` accumulates over a time signal:
 
-<!-- book-skip: requires the lwd library, which is not installed in the book's test environment -->
-```ocaml skip
+<!-- $MDX file=../projects/gui/lwd_frp.ml,part=stateful -->
+```ocaml
 (* step: hold the last event value, starting from [init] *)
 let step (init : 'a) (e : 'a option Lwd.t) : 'a Lwd.t =
   let last = ref init in
@@ -2077,8 +2081,8 @@ it, would let one observer take an occurrence away from the others.
 
 With `Lwd` the game node is the same code against a different interface:
 
-<!-- book-skip: requires the lwd library, which is not installed in the book's test environment -->
-```ocaml skip
+<!-- $MDX file=../projects/gui/lwd_game.ml,part=game -->
+```ocaml
 let tick_v : int Lwd.var = Lwd.var 0
 let input_v : Game.input Lwd.var = Lwd.var {Game.move = 0}
 
@@ -2105,6 +2109,18 @@ let advance input =                  (* one update step *)
 Treat each step as a transaction: set the input cells, advance the tick, sample
 the root. Keep the root alive for as long as the game runs, because `Lwd` may
 release nodes that no root reaches.
+
+`Lwd.set` invalidates the node even when it stores a value equal to the old
+one, so in `Lwd` a repeated input would by itself cause a recomputation. The
+tick is still what tells the node which step it is computing, and what lets it
+detect a skipped one.
+
+In the source file, `projects/gui/lwd_game.ml`, these definitions form the body
+of a functor `Make`, so that a test can create as many independent games as it
+needs. The test `lwd_laws` drives such games with the recorded inputs and with
+the hundred random sequences of Section 10.9, and compares every snapshot with
+the reference trace. It also puts the stateful combinators above through the
+edge test that we wrote for `Signal`.
 
 Compared with streams, the graph version keeps no history and needs no
 knot-tying, and it fits an imperative main loop. In exchange its stateful nodes
@@ -2444,9 +2460,20 @@ signal graph and as a direct-style script. Each has reproduced the recorded
 trace. To put them side by side we give them a common shape: a *driver* takes
 this tick's input and returns this tick's snapshot.
 
-```ocaml env=ch10
+<!-- $MDX file=../projects/gui/display.ml,part=driver -->
+```ocaml
 type driver =
   {advance : Game.input -> snapshot; close : unit -> unit}
+```
+
+The window host of Section 10.10 is compiled against this type, so it cannot be
+defined in the chapter's text alone. It belongs to the compiled module `Display`
+of `projects/gui`, which also holds the scenes of Section 10.10 and uses no
+library beyond the game. We open the module and wrap the signal graph and the
+effect script as drivers:
+
+```ocaml env=ch10
+open Display
 
 let signal_driver () =
   let update, output, _ = incremental () in
@@ -2547,9 +2574,11 @@ a logical tick happens.
 #### Scenes Are Data
 
 We describe what to draw as a value, a *scene graph*, and leave the drawing to
-an interpreter of that value:
+an interpreter of that value. These definitions are the part of `Display` that
+gave the module its name:
 
-```ocaml env=ch10
+<!-- $MDX file=../projects/gui/display.ml,part=scene -->
+```ocaml
 type color = int * int * int            (* RGB components *)
 
 type scene =
@@ -2605,11 +2634,14 @@ let () =
 ```
 
 Drawing a scene on a real window is a recursive walk. We use the `Sdl_area`
-widget of the Bogue GUI library. Bogue is not part of the book's test
-environment, so this and the following Bogue code is shown without being run.
+widget of the Bogue GUI library, in the module `Bogue_host` of `projects/gui`,
+which is compiled when Bogue is installed. An `Sdl_area` holds a queue of
+drawing commands and executes the queue whenever the area has to be rendered.
+So `draw` paints nothing itself: each `Sdl_area.draw_...` call below appends
+one command to the queue of `area`.
 
-<!-- book-skip: requires the Bogue GUI library and a display -->
-```ocaml skip
+<!-- $MDX file=../projects/gui/bogue_host.ml,part=draw -->
+```ocaml
 let draw area ~h sc =
   let open Bogue in
   let f2i = int_of_float in
@@ -2641,7 +2673,8 @@ A window gives us pointer positions and timer callbacks. The game wants one
 move per logical tick. The *input adapter* between them is a decision we must
 make explicitly. Ours: the paddle follows the pointer, one cell per tick.
 
-```ocaml env=ch10
+<!-- $MDX file=../projects/gui/display.ml,part=toward -->
+```ocaml
 let toward ~target position =
   if target < position then -1
   else if target > position then 1
@@ -2653,12 +2686,14 @@ let () =
 ```
 
 Since every interpretation is a `driver`, one host serves all of them. It keeps
-the latest snapshot in a reference. The draw callback only reads that reference.
+the latest snapshot in a reference. `redraw` only reads that reference: it
+empties the area's queue and fills it with the commands for the current scene.
 The timer callback is the only place where the game advances.
 
-<!-- book-skip: requires the Bogue GUI library and a display -->
-```ocaml skip
-let run_bogue ~(w : int) ~(h : int) (driver : driver) : unit =
+<!-- $MDX file=../projects/gui/bogue_host.ml,part=host -->
+```ocaml
+let bogue_board ?(period = 150) ~(w : int) ~(h : int)
+    (driver : driver) : Bogue.Main.board =
   let open Bogue in
   let area_widget = Widget.sdl_area ~w ~h () in
   let area = Widget.get_sdl_area area_widget in
@@ -2666,11 +2701,16 @@ let run_bogue ~(w : int) ~(h : int) (driver : driver) : unit =
   let current : snapshot ref = ref (Game.initial, []) in
   let pointer_cell = ref Game.initial.Game.paddle in
 
-  (* Drawing only observes the latest snapshot. *)
-  Sdl_area.add area (fun _renderer ->
+  (* Drawing only observes the latest snapshot. It replaces the
+     queued drawing commands by those for the current scene. *)
+  let redraw () =
+    let pw, ph = Sdl_area.drawing_size area in  (* in pixels *)
     let grey = Draw.opaque (Draw.find_color "grey") in
-    Sdl_area.fill_rectangle area ~color:grey ~w ~h (0, 0);
-    draw area ~h (scene_of_state ~w ~h (fst !current)));
+    Sdl_area.clear area;
+    Sdl_area.fill_rectangle area ~color:grey ~w:pw ~h:ph (0, 0);
+    draw area ~h:ph (scene_of_state ~w:pw ~h:ph (fst !current))
+  in
+  redraw ();
 
   (* Input adapter, part 1: remember the pointer's cell. *)
   let action _w _l ev =
@@ -2678,40 +2718,86 @@ let run_bogue ~(w : int) ~(h : int) (driver : driver) : unit =
     pointer_cell := mx * 11 / w
   in
   let connection =
-    Widget.connect area_widget area_widget action
+    Widget.connect_main area_widget area_widget action
       Trigger.pointer_motion
   in
   Widget.add_connection area_widget connection;
 
-  (* Input adapter, part 2: every 150 ms is one logical tick. *)
+  (* Input adapter, part 2: one logical tick every [period] ms. *)
   let rec tick () =
     let paddle = (fst !current).Game.paddle in
     let move = toward ~target:!pointer_cell paddle in
     current := driver.advance {Game.move};
-    Sdl_area.update area;
+    redraw ();
     Widget.update area_widget;
-    Timeout.add_ignore 150 tick
+    Timeout.add_ignore period tick
   in
-  Timeout.add_ignore 150 tick;
+  Timeout.add_ignore period tick;
 
-  let layout = Layout.resident area_widget in
-  let board = Main.of_layout layout in
-  Fun.protect ~finally:driver.close (fun () -> Main.run board)
+  Main.of_layout (Layout.resident area_widget)
+
+let run_bogue ~(w : int) ~(h : int) (driver : driver) : unit =
+  let board = bogue_board ~w ~h driver in
+  Fun.protect ~finally:driver.close
+    (fun () -> Bogue.Main.run board)
 ```
 
-Running the game in each style is then one line, outside of the test suite:
+The area measures `w` by `h` in Bogue's logical units. On a high-density
+display its drawing surface has more pixels than that, and drawing commands
+count in pixels, so `redraw` asks for `Sdl_area.drawing_size` and builds the
+scene at that size. Pointer positions arrive in logical units, which is why
+`action` divides by `w`.
 
-<!-- book-skip: opens a window; requires the Bogue GUI library and a display -->
-```ocaml skip
-let () = run_bogue ~w:660 ~h:420 (stream_driver wired_game)
-let () = run_bogue ~w:660 ~h:420 (signal_driver ())
-let () = run_bogue ~w:660 ~h:420 (effect_driver ())
+`bogue_board` builds the contents of the window. `run_bogue` opens the window
+and runs Bogue's main loop until the window closes. They are separate so that
+the host can be tested without a display: Bogue's main loop needs a screen, but
+a board can also be stepped from outside. The test `bogue_laws` gives the board
+a window of SDL's dummy video driver, which exists only in memory, and a driver
+that plays the recorded inputs. After each step it reads pixels back: the walls
+on three edges, the paddle on the bottom row under exactly the cells it covers,
+the ball's outline around the center of its cell, with row 0 at the bottom. It
+does so at display scales 1 and 2. The dummy driver has no pointer, so the
+first part of the input adapter is compiled but not exercised.
+
+The program `projects/gui/paddle.bogue.ml` runs the game in a window, with the
+interpretation chosen by name on the command line:
+
+<!-- $MDX file=../projects/gui/paddle.bogue.ml,part=launch -->
+```ocaml
+let driver_named = function
+  | "signal" -> Game_drivers.signal ()
+  | "effect" -> Game_drivers.effects ()
+  | "lwd" ->
+    let module G = Lwd_game.Make () in G.lwd_driver
+  | "incremental" ->
+    let module G = Incr_game.Make () in G.incr_driver
+  | name -> invalid_arg ("unknown driver: " ^ name)
+
+let () =
+  let name, ticks = arguments () in
+  run_bogue ~w:660 ~h:420 (limited ticks (driver_named name))
+```
+
+`Game_drivers.signal` and `Game_drivers.effects` are the project's
+`Game.incremental` and `Game.start` wrapped as drivers, in the way
+`signal_driver` and `effect_driver` wrap this chapter's versions. The other two
+drivers come from the next subsection. `arguments` reads the driver's name and
+an optional number of ticks from the command line, and `limited` wraps a driver
+so that after that many ticks its `advance` raises Bogue's `Main.Exit`, which
+ends the main loop. A driver is a value, so a policy such as "stop after twenty
+ticks" is a function from drivers to drivers and needs no change in the host.
+With Bogue, `lwd` and `incremental` installed, this opens the window:
+
+```text
+dune exec projects/gui/paddle.exe -- lwd
 ```
 
 When the window closes, `driver.close` cancels the effect script, so its
-cleanup runs. The older executable `chapter10/chapter10.ml` holds this
-chapter's earlier GUI experiments with Bogue, `Lwd` and `Incremental`.
-`projects/gui/README.md` explains how to install the libraries and build it.
+cleanup runs. The stream drivers of Section 10.9 are defined in this chapter's
+text and not in a compiled module, so the program does not offer them
+(Exercise 17). The older executable `chapter10/chapter10.ml` holds the second
+edition's GUI experiments, with different game rules. It is kept for reference
+and is not part of any test.
 
 #### An Incremental Scene Graph
 
@@ -2781,8 +2867,8 @@ matters.
 The same graph in `Lwd`, reading the game from the `snapshot_b` node of
 Section 10.7:
 
-<!-- book-skip: requires the lwd library, which is not installed in the book's test environment -->
-```ocaml skip
+<!-- $MDX file=../projects/gui/lwd_game.ml,part=scene -->
+```ocaml
 let size_v : (int * int) Lwd.var = Lwd.var (660, 420)
 let size_b : (int * int) Lwd.t = Lwd.get size_v
 
@@ -2818,8 +2904,17 @@ let lwd_driver : driver =
 `Lwd` propagates invalidation without comparing values, so here `paddle` is
 rebuilt at every tick while `walls` is not. `Incremental` applies its default
 cutoff at every node, which is enough to stop an unchanged integer such as the
-paddle position. This is the design difference of Section 10.3 showing up in a
-concrete program.
+paddle position. It is not enough for the ball. The pair of its coordinates is
+allocated anew at every tick and is never physically equal to the previous
+pair, so that node needs a structural cutoff, set with `Incr.set_cutoff`. This
+is the design difference of Section 10.3 showing up in a concrete program.
+
+`projects/gui/incr_game.ml` is the `Incremental` version of this graph, with a
+counter in each part, and the tests check the statements above. After a tick
+without a paddle move, `lwd_laws` finds the walls physically unchanged and the
+paddle built anew. `incr_laws` counts 1, 4 and 15 builds over the recorded
+trace, as for `Signal`, and at the next tick one more build of the resting
+ball, unless the structural cutoff is set.
 
 #### Timing Is a Policy
 
@@ -3047,10 +3142,12 @@ the most?
 
 #### Exercise 17: Port the Renderer
 
-**Project.** If you have a GUI library installed, run the game in a window.
-Pass the recorded trace through your driver first, verify that closing the
-window closes the script, and only then measure how many scene parts are
-rebuilt per frame. State your policy for slow rendering.
+**Project.** With the libraries of `projects/gui` installed, run the game in a
+window. Then port the host to another GUI library, or move `stream_driver` and
+`wired_game` into a compiled module so that `paddle.exe` can offer them. Pass
+the recorded trace through your driver first, verify that closing the window
+closes the script, and only then measure how many scene parts are rebuilt per
+frame. State your policy for slow rendering.
 
 #### Exercise 18: Memory Profiling
 

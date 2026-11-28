@@ -1381,32 +1381,48 @@ let () =
     (svg_of_shapes ~w ~h (draw_honeycomb ~w ~h 2 task0 solution0))
 ```
 
-**Drawing to screen.** The same list of polygons can be shown in a window. Here is a version for the *Bogue* GUI library. Bogue has no filled polygons, so this version draws the outlines of the hexagons.
+**Drawing to screen.** The same list of polygons can be shown in a window. Here is a version for the *Bogue* GUI library. Bogue has no filled polygons, so this version draws the outlines of the hexagons. The book's tests have to run without a GUI library, so this code is the compiled module `Honey_screen` of `projects/gui`, built when Bogue is installed, and the listing is kept identical to that source.
 
-<!-- book-skip: needs the Bogue GUI library and opens a window -->
-```ocaml skip
-let draw_to_screen ~w ~h curves =
+<!-- $MDX file=../projects/gui/honey_screen.ml,part=screen -->
+```ocaml
+let screen_board ~w ~h curves =
   let open Bogue in
   let area_widget = Widget.sdl_area ~w ~h () in
   let area = Widget.get_sdl_area area_widget in
+  (* The area measures w by h in Bogue's units; on a dense display
+     its drawing surface has more pixels than that *)
+  let pw, ph = Sdl_area.drawing_size area in
+  let px (x, y) = x * pw / w, y * ph / h in
   (* Queue drawing commands for when the area is rendered *)
-  Sdl_area.add area (fun _renderer ->
-    (* Draw brown background *)
-    Sdl_area.fill_rectangle area
-      ~color:(Draw.opaque (Draw.find_color "saddlebrown"))
-      ~w ~h (0, 0);
-    (* Draw each hexagon as connected line segments *)
-    List.iter (fun (points, (r, g, b)) ->
-      let color = Draw.opaque (r, g, b) in
-      let n = Array.length points in
-      for i = 0 to n - 2 do
-        let (x0, y0) = points.(i) in
-        let (x1, y1) = points.(i + 1) in
-        Sdl_area.draw_line area ~color ~thick:3 (x0, y0) (x1, y1)
-      done) curves);
-  let layout = Layout.resident area_widget in
-  let board = Main.of_layout layout in
-  Main.run board
+  (* Draw brown background *)
+  Sdl_area.fill_rectangle area
+    ~color:(Draw.opaque (Draw.find_color "saddlebrown"))
+    ~w:pw ~h:ph (0, 0);
+  (* Draw each hexagon as connected line segments *)
+  List.iter (fun (points, (r, g, b)) ->
+    let color = Draw.opaque (r, g, b) in
+    let n = Array.length points in
+    for i = 0 to n - 2 do
+      Sdl_area.draw_line area ~color ~thick:3
+        (px points.(i)) (px points.(i + 1))
+    done) curves;
+  Main.of_layout (Layout.resident area_widget)
+
+let draw_to_screen ~w ~h curves =
+  Bogue.Main.run (screen_board ~w ~h curves)
+```
+
+A Bogue drawing area keeps a queue of drawing commands and executes it whenever the window is painted. Its origin is the top-left corner and `y` grows downward, as in SVG and in our coordinates, so the points need no flip. They do need scaling: the area measures `w` by `h` in Bogue's units, and on a high-density display its drawing surface has more pixels than that.
+
+`screen_board` builds the contents of the window, and `draw_to_screen` opens the window and runs Bogue's main loop until it is closed. They are separate so that the repository's test `bogue_laws` can render the board without a screen and check, pixel by pixel, that the outlines are where the SVG picture has them. `projects/gui/README.md` explains how to run `honey_window.exe`, which shows a solution of `task0`. That program computes its polygons with a copy of `draw_honeycomb` for the task type of `projects/honey`, a project we meet in the next subsection. The copy must agree with the function above:
+
+```ocaml env=ch6
+let () =
+  let w = 800 and h = 800 in
+  let t = {Honey.honey = task0.honey; islands = 3; size = 3} in
+  assert (t = Honey_shapes.task0);
+  assert (Honey_shapes.draw_honeycomb ~w ~h 2 t solution0
+          = draw_honeycomb ~w ~h 2 task0 solution0)
 ```
 
 #### Testing Correctness

@@ -36,3 +36,12 @@ This file collects agent-discovered learnings for later curation into CLAUDE.md 
 - **Headings** use title case; exercises are `#### Exercise K: Title` with the kind (`**Practice.**`, `**Proof.**`, `**Experiment.**`, `**Project.**`) opening the text.
 
 <!-- End entry -->
+
+<!-- Entry: gui code compiled again | 2026-11-28 -->
+### Library-dependent code (Lwd, Incremental, Bogue)
+
+- The active switch may lack `bogue`, `lwd` and `incremental`; the `default` opam switch has them. Verify GUI-related changes with `opam exec --switch=default -- dune runtest --build-dir _build_gui` as well as the plain `dune runtest`.
+- That code lives in `projects/gui/` and chapters include it with `$MDX file=`; never put it back into `ocaml skip` blocks. `(optional)` works on libraries only: optional tests and programs use `(select NAME.ml from (lib -> NAME.lib.ml) (-> NAME.none.ml))`.
+- Bogue cannot run under SDL's dummy video driver through `Main.run` (it wants an OpenGL window); tests embed a software-rendered SDL window and step it with `Main.one_step`. `Sdl_area.draw_*` only queues commands, and drawing is in physical pixels (`Sdl_area.drawing_size`).
+
+<!-- End entry -->

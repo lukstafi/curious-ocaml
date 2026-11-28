@@ -19,6 +19,7 @@ depends: [
   "conf-pandoc" {with-doc}
   "odoc" {with-doc}
 ]
+depopts: ["bogue" "lwd" "incremental"]
 build: [
   ["dune" "subst"] {dev}
   [

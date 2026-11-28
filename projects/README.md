@@ -18,9 +18,12 @@ The projects separate reusable implementations from chapter-local experiments.
 | [Reactive game](reactive/README.md) | 10 | One transition and trace across three interpreters |
 | [Figure data](figures/README.md) | 3, 8, 10 | Executable data for evaluator, search, and game diagrams |
 | [Plugins](plugins/README.md) | 11 | Separately compiled dynamic extension and failure cases |
+| [GUI and incremental libraries](gui/README.md) | 6, 10 | Bogue, Lwd and Incremental code of the chapters; built and tested when those packages are installed |
 
 The second edition's larger examples that the third edition had moved here
 (symbolic differentiation, type inference, pipes and pretty printing, zippers,
 optics and codensity) are part of the chapters again: Chapters 3, 5, 7, 10 and
 12 respectively.
-[Historical GUI material](gui/README.md) has a separate dependency and porting contract.
+The [GUI project](gui/README.md) is the only one with optional dependencies:
+without `bogue`, `lwd` and `incremental` its core modules are still built and
+tested, and the rest is skipped.

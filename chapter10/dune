@@ -1,4 +1,4 @@
-(mdx (files README.md) (libraries game))
+(mdx (files README.md) (libraries game display))
 
 ; Historical GUI laboratory: explicitly opt in after installing its dependencies.
 (executable
