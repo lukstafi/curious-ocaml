@@ -1,6 +1,6 @@
 # Project: complete Honey Islands search
 
-**Prerequisites:** Chapter 6; Chapter 8 for the choice and transformer versions.
+**Prerequisites:** Chapter 6; Chapter 9 for the choice and transformer versions.
 Run `dune runtest projects/honey` from the repository root. The implementation is
 `honey.ml`, and the reference comparisons are in `laws.ml`. No GUI is required.
 
@@ -45,7 +45,7 @@ the corresponding branch represents it, and induction covers the tail. The
 pruning inequalities hold for every subset of the required cardinality. For the
 monadic and transformer versions, the list interpreter preserves both choices
 and threads each branch's state separately. An arbitrary module matching the
-signature need not satisfy that semantic claim (Chapter 8).
+signature need not satisfy that semantic claim (Chapter 9).
 
 ## Extension and acceptance criteria
 
@@ -61,5 +61,6 @@ Run `dune exec projects/honey/draw.exe -- /tmp/honey.svg` to render one solution
 `draw.ml` turns the hexagonal coordinates into polygons and writes a standalone
 SVG with a title, description and crossed-out removals. It is a separate consumer
 of the solver result and validates the result before drawing. `Fun.protect`
-closes the output channel even if rendering fails. The old Bogue screen renderer
-remains historical; this project needs no window system or GUI package.
+closes the output channel even if rendering fails. This project needs no window
+system or GUI package. Chapter 6's Bogue screen renderer is compiled in
+`projects/gui` when Bogue is installed.

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+<title id="title">The data selects the branch</title>
+<desc id="desc">A sequence diagram for evaluating fun x -&gt; y with the visitor eval_lambda. Four participants: the function eval1, the abs object, the visitor, and the var object for y. eval1 sends accept visitor to the abs object. The abs object answers by calling visitAbs self on the visitor. The visitor renames x and sends accept self to the body, the var object. The var object calls visitVar self on the visitor, which stores y as the result. Back in visitAbs the visitor stores fun x&#x27; -&gt; y as the result, and eval1 reads it.</desc>
+<rect x="0" y="0" width="1100" height="640" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The data selects the branch</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">eval1 (new_abs &quot;x&quot; (new_var &quot;y&quot;)) []</text>
+<polyline points="140,170 140,566" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<rect x="35" y="104" width="210" height="66" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="140" y="131" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">eval1</text>
+<text x="140" y="157" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">the caller</text>
+<polyline points="410,170 410,566" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<rect x="305" y="104" width="210" height="66" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="410" y="131" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">abs object</text>
+<text x="410" y="157" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">fun x -&gt; y</text>
+<polyline points="690,170 690,566" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<rect x="585" y="104" width="210" height="66" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="690" y="131" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">visitor</text>
+<text x="690" y="157" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">eval_lambda</text>
+<polyline points="960,170 960,566" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<rect x="855" y="104" width="210" height="66" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="960" y="131" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">var object</text>
+<text x="960" y="157" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">y</text>
+<polyline points="140,220 410,220" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="399.19,225.22 410.00,220.00 399.19,214.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="275.0" y="210" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">accept visitor</text>
+<circle cx="162" cy="204" r="13" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="162" y="211" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">1</text>
+<polyline points="410,272 690,272" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="679.19,277.22 690.00,272.00 679.19,266.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="550.0" y="262" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">visitAbs self</text>
+<circle cx="432" cy="256" r="13" fill="white" stroke="#99500c" stroke-width="3"/>
+<text x="432" y="263" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">2</text>
+<rect x="540" y="292" width="300" height="36" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="1"/>
+<text x="690" y="316" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">rename x to x&#x27;</text>
+<polyline points="690,372 960,372" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="949.19,377.22 960.00,372.00 949.19,366.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="825.0" y="362" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">accept self</text>
+<circle cx="712" cy="356" r="13" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="712" y="363" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">3</text>
+<polyline points="960,424 690,424" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="700.81,418.78 690.00,424.00 700.81,429.22" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="825.0" y="414" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">visitVar self</text>
+<circle cx="938" cy="408" r="13" fill="white" stroke="#99500c" stroke-width="3"/>
+<text x="938" y="415" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">4</text>
+<rect x="540" y="444" width="300" height="36" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="1"/>
+<text x="690" y="468" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">result := y</text>
+<rect x="540" y="490" width="300" height="36" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="1"/>
+<text x="690" y="514" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">result := fun x&#x27; -&gt; y</text>
+<polyline points="690,550 140,550" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="150.81,544.78 140.00,550.00 150.81,555.22" fill="none" stroke="#49616b" stroke-width="2"/>
+<text x="275.0" y="540" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">!result</text>
+<text x="40" y="602" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Each object answers accept by calling the visit method of its own kind (2 and 4):</text>
+<text x="40" y="630" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">a match in which the data, not the function, chooses the branch.</text>
+</svg>

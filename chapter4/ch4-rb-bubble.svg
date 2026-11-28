@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+<title id="title">bubble: one black moves from both children to the parent</title>
+<desc id="desc">Three columns, each with a tree before and after bubble. In all of them the left child of x is double black and the right child is a node z. Red parent, black sibling: x becomes black, the left child an ordinary black, z red; no double black is left. Black parent, black sibling: x becomes double black, the left child black, z red; the double black is one level higher. Black parent, red sibling, whose subtrees c and d have black roots: x becomes double black, the left child black, z negative black.</desc>
+<rect x="0" y="0" width="1100" height="640" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">bubble: one black moves from both children to the parent</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The left child of x is double black (a BB node or EE). Every path passes x and one child: +1 and -1.</text>
+<rect x="36" y="108" width="330" height="508" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="52" y="142" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Red parent</text>
+<polyline points="186,186 110,242" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="110,242 74,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="110,242 146,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="186,186 262,242" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="262,242 226,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="262,242 298,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="186" cy="186" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="186" y="194" fill="#99500c" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">x</text>
+<circle cx="110" cy="242" r="29" fill="white" stroke="#193442" stroke-width="3"/>
+<circle cx="110" cy="242" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="110" y="250" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle"></text>
+<text x="76" y="222" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">BB</text>
+<rect x="58" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="74" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">a</text>
+<rect x="130" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="146" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">b</text>
+<circle cx="262" cy="242" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="262" y="250" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">z</text>
+<rect x="210" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="226" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">c</text>
+<rect x="282" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="298" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">d</text>
+<polyline points="186,322 186,350" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="180.78,339.19 186.00,350.00 191.22,339.19" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="186,392 110,448" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="110,448 74,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="110,448 146,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="186,392 262,448" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="262,448 226,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="262,448 298,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="186" cy="392" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="186" y="400" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">x</text>
+<circle cx="110" cy="448" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="110" y="456" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle"></text>
+<rect x="58" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="74" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">a</text>
+<rect x="130" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="146" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">b</text>
+<circle cx="262" cy="448" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="262" y="456" fill="#99500c" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">z</text>
+<rect x="210" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="226" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">c</text>
+<rect x="282" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="298" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">d</text>
+<text x="52" y="546" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">The double black is gone.</text>
+<text x="52" y="571" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">If z has a red child,</text>
+<text x="52" y="596" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">balance repairs it.</text>
+<rect x="385" y="108" width="330" height="508" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="401" y="142" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Black parent, black sibling</text>
+<polyline points="535,186 459,242" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="459,242 423,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="459,242 495,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="535,186 611,242" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="611,242 575,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="611,242 647,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="535" cy="186" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="535" y="194" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">x</text>
+<circle cx="459" cy="242" r="29" fill="white" stroke="#193442" stroke-width="3"/>
+<circle cx="459" cy="242" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="459" y="250" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle"></text>
+<text x="425" y="222" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">BB</text>
+<rect x="407" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="423" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">a</text>
+<rect x="479" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="495" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">b</text>
+<circle cx="611" cy="242" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="611" y="250" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">z</text>
+<rect x="559" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="575" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">c</text>
+<rect x="631" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="647" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">d</text>
+<polyline points="535,322 535,350" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="529.78,339.19 535.00,350.00 540.22,339.19" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="535,392 459,448" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="459,448 423,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="459,448 495,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="535,392 611,448" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="611,448 575,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="611,448 647,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="535" cy="392" r="29" fill="white" stroke="#193442" stroke-width="3"/>
+<circle cx="535" cy="392" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="535" y="400" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">x</text>
+<text x="569" y="372" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">BB</text>
+<circle cx="459" cy="448" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="459" y="456" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle"></text>
+<rect x="407" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="423" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">a</text>
+<rect x="479" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="495" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">b</text>
+<circle cx="611" cy="448" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="611" y="456" fill="#99500c" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">z</text>
+<rect x="559" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="575" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">c</text>
+<rect x="631" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="647" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">d</text>
+<text x="401" y="546" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">The double black is one</text>
+<text x="401" y="571" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">level higher. A red child</text>
+<text x="401" y="596" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">of z lets rebalance end it.</text>
+<rect x="734" y="108" width="330" height="508" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="750" y="142" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Black parent, red sibling</text>
+<polyline points="884,186 808,242" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="808,242 772,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="808,242 844,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="884,186 960,242" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="960,242 924,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="960,242 996,298" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="884" cy="186" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="884" y="194" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">x</text>
+<circle cx="808" cy="242" r="29" fill="white" stroke="#193442" stroke-width="3"/>
+<circle cx="808" cy="242" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="808" y="250" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle"></text>
+<text x="774" y="222" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">BB</text>
+<rect x="756" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="772" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">a</text>
+<rect x="828" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="844" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">b</text>
+<circle cx="960" cy="242" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="960" y="250" fill="#99500c" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">z</text>
+<rect x="908" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="924" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">c</text>
+<rect x="980" y="282" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="996" y="305" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">d</text>
+<polyline points="884,322 884,350" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="878.78,339.19 884.00,350.00 889.22,339.19" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="884,392 808,448" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="808,448 772,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="808,448 844,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="884,392 960,448" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="960,448 924,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="960,448 996,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="884" cy="392" r="29" fill="white" stroke="#193442" stroke-width="3"/>
+<circle cx="884" cy="392" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="884" y="400" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">x</text>
+<text x="918" y="372" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">BB</text>
+<circle cx="808" cy="448" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="808" y="456" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle"></text>
+<rect x="756" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="772" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">a</text>
+<rect x="828" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="844" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">b</text>
+<circle cx="960" cy="448" r="22" fill="white" stroke="#49616b" stroke-width="3"/>
+<text x="960" y="456" fill="#49616b" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">z</text>
+<text x="988" y="428" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">NB</text>
+<rect x="908" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="924" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">c</text>
+<rect x="980" y="488" width="32" height="32" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="996" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">d</text>
+<text x="750" y="546" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">c and d have black roots.</text>
+<text x="750" y="571" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">z is negative black under a</text>
+<text x="750" y="596" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">double black: rebalance.</text>
+</svg>

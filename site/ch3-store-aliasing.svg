@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+<title id="title">Two names for one cell</title>
+<desc id="desc">Two panels show the names a, b and c and the store, before and after the assignment b := 2 in the program let a = ref 1 in let b = a in let c = ref 1 in b := 2. In both panels arrows lead from the names a and b to the same cell, at location loc1, and from the name c to a second cell, at location loc2. Before the assignment both cells contain 1: reading through a, b or c gives 1, a == b holds, a = c holds, and a == c does not. After the assignment, made through the name b, the cell at loc1 contains 2 and the cell at loc2 still contains 1: reading through a or b gives 2, reading through c gives 1, and a &lt;&gt; c. An assignment through one name of a cell is seen through every other name of it.</desc>
+<rect x="0" y="0" width="1100" height="560" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Two names for one cell</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">let a = ref 1 in let b = a in let c = ref 1 in b := 2; ...</text>
+<rect x="36" y="104" width="504" height="366" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">After the three definitions</text>
+<text x="76" y="178" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">names</text>
+<rect x="286" y="152" width="224" height="226" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="304" y="182" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">store</text>
+<text x="352" y="214" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">loc1</text>
+<rect x="352" y="222" width="120" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="412" y="253" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<text x="352" y="304" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">loc2</text>
+<rect x="352" y="312" width="120" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="412" y="343" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<rect x="76" y="190" width="64" height="44" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="108" y="220" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">a</text>
+<polyline points="140,212 348,238" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="336.63,241.84 348.00,238.00 337.93,231.48" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="76" y="254" width="64" height="44" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="108" y="284" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">b</text>
+<polyline points="140,276 348,250" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="337.93,256.52 348.00,250.00 336.63,246.16" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="76" y="312" width="64" height="44" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="108" y="342" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">c</text>
+<polyline points="140,334 348,334" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="337.19,339.22 348.00,334.00 337.19,328.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="76" y="424" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">!a = 1    !b = 1    !c = 1</text>
+<text x="76" y="454" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">a == b    a = c    not (a == c)</text>
+<rect x="560" y="104" width="504" height="366" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="582" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">After</text>
+<text x="654" y="138" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">b := 2</text>
+<text x="600" y="178" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">names</text>
+<rect x="810" y="152" width="224" height="226" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="828" y="182" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">store</text>
+<text x="876" y="214" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">loc1</text>
+<rect x="876" y="222" width="120" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="936" y="253" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<text x="876" y="304" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">loc2</text>
+<rect x="876" y="312" width="120" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="936" y="343" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<rect x="600" y="190" width="64" height="44" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="632" y="220" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">a</text>
+<polyline points="664,212 872,238" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="860.63,241.84 872.00,238.00 861.93,231.48" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="600" y="254" width="64" height="44" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="632" y="284" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">b</text>
+<polyline points="664,276 872,250" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="861.93,256.52 872.00,250.00 860.63,246.16" fill="none" stroke="#99500c" stroke-width="4"/>
+<rect x="600" y="312" width="64" height="44" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="632" y="342" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">c</text>
+<polyline points="664,334 872,334" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="861.19,339.22 872.00,334.00 861.19,328.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="600" y="424" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">!a = 2    !b = 2    !c = 1</text>
+<text x="600" y="454" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">a == b    a &lt;&gt; c</text>
+<text x="40" y="506" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">a and b hold the same location: what is assigned through one is read through the other.</text>
+<text x="40" y="534" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">c holds another location. Equal content (=) is not the same cell (==).</text>
+</svg>

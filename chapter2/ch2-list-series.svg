@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="title desc">
+<title id="title">A list type, one length at a time</title>
+<desc id="desc">Lists of length zero, one, two and three drawn as chains of cells ending in the empty list. A list of length n holds n independent elements, so there are x to the power n of them when the element type has x values. Adding up all lengths gives L = 1 + x + x squared + x cubed and so on, which is what unfolding the equation L = 1 + x L produces.</desc>
+<rect x="0" y="0" width="1100" height="560" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A list type, one length at a time</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">type &#x27;a my_list = Empty | Cons of &#x27;a * &#x27;a my_list</text>
+<text x="718" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">reads as</text>
+<text x="822" y="84" fill="#006b75" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">L = 1 + x·L</text>
+<rect x="36" y="118" width="1028" height="72" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="162" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">length 0</text>
+<rect x="190" y="131" width="46" height="46" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="213.0" y="161" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[]</text>
+<text x="520" y="162" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">one empty list</text>
+<text x="920" y="164" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">1</text>
+<rect x="36" y="202" width="1028" height="72" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="246" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">length 1</text>
+<rect x="190" y="215" width="46" height="46" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="213.0" y="246" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">x</text>
+<polyline points="236,238.0 250,238.0" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="250" y="215" width="46" height="46" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="273.0" y="245" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[]</text>
+<text x="520" y="246" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">one choice of element</text>
+<text x="920" y="248" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">x</text>
+<rect x="36" y="286" width="1028" height="72" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="330" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">length 2</text>
+<rect x="190" y="299" width="46" height="46" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="213.0" y="330" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">x</text>
+<polyline points="236,322.0 250,322.0" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="250" y="299" width="46" height="46" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="273.0" y="330" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">x</text>
+<polyline points="296,322.0 310,322.0" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="310" y="299" width="46" height="46" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="333.0" y="329" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[]</text>
+<text x="520" y="330" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">two independent choices</text>
+<text x="920" y="332" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">x²</text>
+<rect x="36" y="370" width="1028" height="72" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="414" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">length 3</text>
+<rect x="190" y="383" width="46" height="46" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="213.0" y="414" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">x</text>
+<polyline points="236,406.0 250,406.0" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="250" y="383" width="46" height="46" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="273.0" y="414" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">x</text>
+<polyline points="296,406.0 310,406.0" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="310" y="383" width="46" height="46" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="333.0" y="414" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">x</text>
+<polyline points="356,406.0 370,406.0" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="370" y="383" width="46" height="46" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="393.0" y="413" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">[]</text>
+<text x="520" y="414" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">three independent choices</text>
+<text x="920" y="416" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">x³</text>
+<text x="985" y="163" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">+</text>
+<text x="985" y="247" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">+</text>
+<text x="985" y="331" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">+</text>
+<text x="985" y="415" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">+</text>
+<text x="920" y="470" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="middle">...</text>
+<rect x="36" y="484" width="1028" height="56" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="520" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start">Unfold L = 1 + x·L repeatedly:</text>
+<text x="430" y="520" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">L = 1 + x + x² + x³ + ...</text>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 736" role="img" aria-labelledby="title desc">
+<title id="title">A trace names one path through the tree of choices</title>
+<desc id="desc">The tree of choices of monty_hall with switching. The first Sample picks the prize door A, B or C with probability one third each. Only the subtree for prize A is drawn in full; the other two have the same shape. The second Sample picks the chosen door with probability one third each. If the chosen door is the prize door A, the third Sample picks the opened door B or C with probability one half, and both leaves lose with path probability 1/18. If the chosen door is B or C, the host has one door to open, the third Sample has a single alternative, and the leaf wins with path probability 1/9. The path with trace 0, 1, 0, meaning prize A, chosen B, opened C, is highlighted. Reaching its leaf takes four runs of the model: with traces empty, 0, and 0, 1, each run stops at a Sample that the trace cannot answer, and with trace 0, 1, 0 the run returns the leaf true with likelihood 1. Over the whole tree six leaves lose with 1/18 each and six win with 1/9 each, so winning has probability 2/3.</desc>
+<rect x="0" y="0" width="1100" height="736" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A trace names one path through the tree of choices</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">monty_hall ~switch:true. A box is a Sample; an edge is one answer: index = door, probability.</text>
+<polyline points="560,152 560,184 720,184 720,218" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="732" y="209" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">1 = B, 1/3</text>
+<polyline points="560,152 560,184 910,184 910,218" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="922" y="209" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">2 = C, 1/3</text>
+<polyline points="330,262 330,300 150,300 150,340" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="162" y="331" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">0 = A, 1/3</text>
+<polyline points="330,262 330,300 510,300 510,340" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="522" y="331" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">2 = C, 1/3</text>
+<polyline points="150,384 150,414 92,414 92,452" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="104" y="443" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">0 = B, 1/2</text>
+<polyline points="150,384 150,414 208,414 208,452" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="220" y="443" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">1 = C, 1/2</text>
+<polyline points="510,384 510,414 510,414 510,452" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="522" y="443" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">0 = B, 1</text>
+<polyline points="560,152 560,184 330,184 330,218" fill="none" stroke="#006b75" stroke-width="5" stroke-linejoin="round"/>
+<text x="342" y="209" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">0 = A, 1/3</text>
+<polyline points="330,262 330,300 330,300 330,340" fill="none" stroke="#006b75" stroke-width="5" stroke-linejoin="round"/>
+<text x="342" y="331" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">1 = B, 1/3</text>
+<polyline points="330,384 330,414 330,414 330,452" fill="none" stroke="#006b75" stroke-width="5" stroke-linejoin="round"/>
+<text x="342" y="443" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">0 = C, 1</text>
+<rect x="501.0" y="108" width="118" height="44" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="560" y="138" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">prize?</text>
+<rect x="271.0" y="218" width="118" height="44" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="330" y="248" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">chosen?</text>
+<rect x="661.0" y="218" width="118" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="720" y="248" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">chosen?</text>
+<rect x="851.0" y="218" width="118" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="910" y="248" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">chosen?</text>
+<text x="815" y="292" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">same shape as the</text>
+<text x="815" y="318" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">subtree for prize A</text>
+<rect x="91.0" y="340" width="118" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="150" y="370" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">opened?</text>
+<rect x="271.0" y="340" width="118" height="44" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="330" y="370" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">opened?</text>
+<rect x="451.0" y="340" width="118" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="510" y="370" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">opened?</text>
+<rect x="42" y="452" width="100" height="70" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="92" y="480" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">lose</text>
+<text x="92" y="508" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">1/18</text>
+<rect x="158" y="452" width="100" height="70" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="208" y="480" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">lose</text>
+<text x="208" y="508" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">1/18</text>
+<rect x="280" y="452" width="100" height="70" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="4"/>
+<text x="330" y="480" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">win</text>
+<text x="330" y="508" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">1/9</text>
+<rect x="460" y="452" width="100" height="70" rx="8" fill="#e4f2f0" stroke="#bdc9cb" stroke-width="2"/>
+<text x="510" y="480" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">win</text>
+<text x="510" y="508" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">1/9</text>
+<text x="330" y="552" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">trace [0; 1; 0]</text>
+<rect x="600" y="360" width="464" height="216" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="614" y="392" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Four runs of the model reach that leaf</text>
+<text x="614" y="430" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">attempt f []</text>
+<polyline points="840,424 862,424" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="851.19,429.22 862.00,424.00 851.19,418.78" fill="none" stroke="#49616b" stroke-width="2"/>
+<text x="872" y="430" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node, 3 weights</text>
+<text x="614" y="468" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">attempt f [0]</text>
+<polyline points="840,462 862,462" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="851.19,467.22 862.00,462.00 851.19,456.78" fill="none" stroke="#49616b" stroke-width="2"/>
+<text x="872" y="468" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node, 3 weights</text>
+<text x="614" y="506" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">attempt f [0; 1]</text>
+<polyline points="840,500 862,500" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="851.19,505.22 862.00,500.00 851.19,494.78" fill="none" stroke="#49616b" stroke-width="2"/>
+<text x="872" y="506" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node, 1 weight</text>
+<text x="614" y="544" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">attempt f [0; 1; 0]</text>
+<polyline points="840,538 862,538" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="851.19,543.22 862.00,538.00 851.19,532.78" fill="none" stroke="#49616b" stroke-width="2"/>
+<text x="872" y="544" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">Leaf (true, 1.)</text>
+<rect x="36" y="598" width="1028" height="118" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="56" y="632" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Each run restarts the model and stops at the first Sample the trace cannot answer.</text>
+<text x="56" y="664" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The subtrees for prize B and prize C repeat this one, so in all there are</text>
+<text x="56" y="694" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">6 losing leaves of 1/18 and 6 winning leaves of 1/9:</text>
+<text x="646" y="695" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">P(win) = 6 × 1/9 = 2/3</text>
+</svg>

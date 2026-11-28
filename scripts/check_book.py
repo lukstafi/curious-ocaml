@@ -4,8 +4,10 @@ from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parents[1]
-paths = [root / f"chapter{i}/README.md" for i in range(1, 13)]
-paths += sorted((root / "projects").glob("*/README.md"))
+chapters = sorted(int(p.parent.name[len("chapter"):])
+                  for p in root.glob("chapter[0-9]*/README.md"))
+chapter_paths = [root / f"chapter{i}/README.md" for i in chapters]
+paths = chapter_paths + sorted((root / "projects").glob("*/README.md"))
 errors = []
 for path in paths:
     lines = path.read_text().splitlines()
@@ -33,10 +35,12 @@ for path in paths:
                 errors.append(f"{path.relative_to(root)}: missing {required}")
 first_rule = (root / "dune").read_text().split('(target old_lectures_as_book.md)')[0]
 actual = [int(i) for i in re.findall(r'\(cat chapter(\d+)/README.md\)', first_rule)]
-expected = [1, 2, 3, 5, 4, 6, 11, 7, 8, 9, 10, 12]
-if actual != expected:
-    errors.append(f"combined manuscript order {actual} differs from {expected}")
-for path in paths[:12]:
+# Chapters are numbered in reading order and every chapter is in the book.
+if actual != chapters:
+    errors.append(f"combined manuscript order {actual} differs from {chapters}")
+if chapters != list(range(1, len(chapters) + 1)):
+    errors.append(f"chapter numbers {chapters} are not consecutive from 1")
+for path in chapter_paths:
     if any(token in path.read_text() for token in ["\nRUNTIME\n", "\nTRANSITION\n", "\nBINDING\n"]):
         errors.append(f"{path}: unresolved authoring placeholder")
 if errors:

@@ -1,0 +1,9 @@
+(library
+ (name autodiff)
+ (modules autodiff)
+ (libraries expressions))
+
+(test
+ (name laws)
+ (modules laws)
+ (libraries autodiff expressions))

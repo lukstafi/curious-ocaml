@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+<title id="title">Removing a black leaf: the missing black travels to the root</title>
+<desc id="desc">Four trees. First: black 2 with black children 1 and 3; every path from the root to an empty tree counts two blacks. Second: the leaf 1 has been replaced by the double black empty tree EE, which counts one, so every path still counts two. Third: after bubble, the root 2 is double black, its left child is the ordinary empty tree and its right child 3 is red; every path still counts two. Fourth: the root is colored black; every path counts one, and the tree is a valid red-black tree of black height one.</desc>
+<rect x="0" y="0" width="1100" height="520" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Removing a black leaf: the missing black travels to the root</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Insert 1, 2, 3: three black nodes. Then remove 1. Counts: black 1, red 0, double black 2, EE 1.</text>
+<rect x="36" y="108" width="242" height="388" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="52" y="142" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">1. Before</text>
+<polyline points="157,196 99,266" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="99,266 73,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="99,266 125,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="157,196 215,266" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="215,266 189,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="215,266 241,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="157" cy="196" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="157" y="204" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<circle cx="99" cy="266" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="99" y="274" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<rect x="60" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="73" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<rect x="112" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="125" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<circle cx="215" cy="266" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="215" y="274" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<rect x="176" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="189" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<rect x="228" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="241" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<text x="52" y="412" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">Every path from the</text>
+<text x="52" y="438" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">root to an E passes</text>
+<text x="52" y="464" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">two black nodes.</text>
+<polyline points="280,266 296,266" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="285.19,271.22 296.00,266.00 285.19,260.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="298" y="108" width="242" height="388" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="314" y="142" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">2. remove_root</text>
+<polyline points="419,196 361,266" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="419,196 477,266" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="477,266 451,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="477,266 503,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="419" cy="196" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="419" y="204" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<rect x="337" y="247" width="48" height="38" rx="6" fill="white" stroke="#193442" stroke-width="2"/>
+<rect x="343" y="253" width="36" height="26" rx="4" fill="#193442" stroke="#193442" stroke-width="2"/>
+<text x="361" y="273" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">EE</text>
+<circle cx="477" cy="266" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="477" y="274" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<rect x="438" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="451" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<rect x="490" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="503" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<text x="314" y="412" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">The leaf 1 becomes EE,</text>
+<text x="314" y="438" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">which counts as one</text>
+<text x="314" y="464" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">black: still two.</text>
+<polyline points="542,266 558,266" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="547.19,271.22 558.00,266.00 547.19,260.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="560" y="108" width="242" height="388" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="576" y="142" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">3. bubble</text>
+<polyline points="681,196 623,266" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="681,196 739,266" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="739,266 713,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="739,266 765,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="681" cy="196" r="29" fill="white" stroke="#193442" stroke-width="3"/>
+<circle cx="681" cy="196" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="681" y="204" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<text x="715" y="176" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">BB</text>
+<rect x="610" y="253" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="623" y="272" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<circle cx="739" cy="266" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="739" y="274" fill="#99500c" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<rect x="700" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="713" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<rect x="752" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="765" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<text x="576" y="412" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">Each child gives up</text>
+<text x="576" y="438" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">one black, the parent</text>
+<text x="576" y="464" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">takes it: still two.</text>
+<polyline points="804,266 820,266" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="809.19,271.22 820.00,266.00 809.19,260.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="822" y="108" width="242" height="388" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="838" y="142" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">4. Black root</text>
+<polyline points="943,196 885,266" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="943,196 1001,266" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1001,266 975,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1001,266 1027,336" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="943" cy="196" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="943" y="204" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<rect x="872" y="253" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="885" y="272" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<circle cx="1001" cy="266" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="1001" y="274" fill="#99500c" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<rect x="962" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="975" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<rect x="1014" y="323" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="1027" y="342" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<text x="838" y="412" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">The root gives up one</text>
+<text x="838" y="438" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">black. Every path</text>
+<text x="838" y="464" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">now counts one.</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 690" role="img" aria-labelledby="title desc">
+<title id="title">The ready queue decides the order</title>
+<desc id="desc">The A/B program on the Threads scheduler, one row per job taken from the ready queue. At the start the queue holds main. Main forks A and B and parks itself on the promise of A; the queue is A, B. A logs A1 and yields; the queue is B, A. B logs B1 and yields; the queue is A, B. A logs A2 and finishes, and its promise moves main into the queue: B, main. B logs B2 and finishes; the queue is main. Main resumes, finds the promise of B done, and returns; the queue is empty. The logged events in order are A1, B1, A2, B2.</desc>
+<rect x="0" y="0" width="1100" height="690" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The ready queue decides the order</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">run takes the job at the front; yields and wake-ups join at the back.</text>
+<text x="52" y="126" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Job taken</text>
+<text x="176" y="126" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">What it does</text>
+<text x="598" y="126" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Logs</text>
+<text x="682" y="126" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Ready queue afterwards</text>
+<text x="930" y="126" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Parked on A</text>
+<rect x="36" y="144" width="1028" height="58" rx="8" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<text x="52" y="181" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">start</text>
+<text x="176" y="181" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">run forks the main thread</text>
+<rect x="682" y="152" width="76" height="42" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="720" y="181" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">main</text>
+<text x="930" y="181" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">-</text>
+<rect x="36" y="210" width="1028" height="58" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="52" y="218" width="76" height="42" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="90" y="247" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">main</text>
+<text x="176" y="247" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">forks A, forks B, awaits A</text>
+<rect x="682" y="218" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="720" y="247" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<rect x="766" y="218" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="804" y="247" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<rect x="930" y="218" width="76" height="42" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="968" y="247" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">main</text>
+<rect x="36" y="276" width="1028" height="58" rx="8" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="52" y="284" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="90" y="313" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<text x="176" y="313" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">logs, then yields</text>
+<text x="600" y="314" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">A1</text>
+<rect x="682" y="284" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="720" y="313" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<rect x="766" y="284" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="804" y="313" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<rect x="930" y="284" width="76" height="42" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="968" y="313" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">main</text>
+<rect x="36" y="342" width="1028" height="58" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="52" y="350" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="90" y="379" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<text x="176" y="379" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">logs, then yields</text>
+<text x="600" y="380" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">B1</text>
+<rect x="682" y="350" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="720" y="379" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<rect x="766" y="350" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="804" y="379" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<rect x="930" y="350" width="76" height="42" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="968" y="379" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">main</text>
+<rect x="36" y="408" width="1028" height="58" rx="8" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="52" y="416" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="90" y="445" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<text x="176" y="445" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">logs, finishes: A&#x27;s promise wakes main</text>
+<text x="600" y="446" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">A2</text>
+<rect x="682" y="416" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="720" y="445" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<rect x="766" y="416" width="76" height="42" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="804" y="445" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">main</text>
+<text x="930" y="445" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">-</text>
+<rect x="36" y="474" width="1028" height="58" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="52" y="482" width="76" height="42" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="90" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<text x="176" y="511" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">logs, finishes</text>
+<text x="600" y="512" fill="#99500c" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">B2</text>
+<rect x="682" y="482" width="76" height="42" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="720" y="511" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">main</text>
+<text x="930" y="511" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">-</text>
+<rect x="36" y="540" width="1028" height="58" rx="8" fill="#fffdf7" stroke="#bdc9cb" stroke-width="1"/>
+<rect x="52" y="548" width="76" height="42" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="90" y="577" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">main</text>
+<text x="176" y="577" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">B is already done; main returns</text>
+<text x="682" y="577" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">empty</text>
+<text x="930" y="577" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">-</text>
+<rect x="36" y="616" width="1028" height="54" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="56" y="651" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Read the Logs column downwards: A1, B1, A2, B2, the asserted trace.</text>
+</svg>

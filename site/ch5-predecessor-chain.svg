@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 612" role="img" aria-labelledby="title desc">
+<title id="title">Kleene&#x27;s predecessor at work: cn_pred cn3 f x</title>
+<desc id="desc">cn_pred cn3 f x is s (s (s z)) id, drawn as three nested boxes, one per link s, around a core z. Each link receives an argument h from outside, passes f to the chain inside it, and applies h to what comes back. The outer link receives id; the middle and inner links receive f; z ignores its argument and returns x. Coming back out, the inner link returns f x, the middle link returns f (f x), and the outer link applies id and returns f (f x): two applications of f, one fewer than three.</desc>
+<rect x="0" y="0" width="1100" height="612" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Kleene&#x27;s predecessor at work: cn_pred cn3 f x</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">s = λg h. h (g f)</text>
+<text x="280" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">pass f to the inner chain g, then apply h to what comes back</text>
+<text x="40" y="114" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">z = λ_. x</text>
+<text x="280" y="114" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">ignore the argument</text>
+<text x="560" y="114" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">cn3 s z id = s (s (s z)) id</text>
+<rect x="150" y="140" width="800" height="372" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="168" y="172" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">outer link s: its h is id</text>
+<rect x="264" y="210" width="572" height="256" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="282" y="242" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">middle link s: its h is f</text>
+<rect x="378" y="280" width="344" height="160" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="396" y="312" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">inner link s: its h is f</text>
+<rect x="480" y="327" width="140" height="70" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="550" y="357" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">z</text>
+<text x="550" y="384" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">returns x</text>
+<polyline points="48,362 146,362" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="135.19,367.22 146.00,362.00 135.19,356.78" fill="none" stroke="#193442" stroke-width="2"/>
+<text x="97.0" y="352" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">id</text>
+<polyline points="166,362 260,362" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="249.19,367.22 260.00,362.00 249.19,356.78" fill="none" stroke="#193442" stroke-width="2"/>
+<text x="213.0" y="352" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<polyline points="280,362 374,362" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="363.19,367.22 374.00,362.00 363.19,356.78" fill="none" stroke="#193442" stroke-width="2"/>
+<text x="327.0" y="352" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<polyline points="394,362 476,362" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="465.19,367.22 476.00,362.00 465.19,356.78" fill="none" stroke="#193442" stroke-width="2"/>
+<text x="435.0" y="352" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">f</text>
+<text x="97" y="388" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">given</text>
+<polyline points="624,362 706,362" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="695.19,367.22 706.00,362.00 695.19,356.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="665.0" y="352" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">x</text>
+<polyline points="726,362 820,362" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="809.19,367.22 820.00,362.00 809.19,356.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="773.0" y="352" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">f x</text>
+<polyline points="840,362 934,362" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="923.19,367.22 934.00,362.00 923.19,356.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="887.0" y="352" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">f (f x)</text>
+<polyline points="954,362 1052,362" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="1041.19,367.22 1052.00,362.00 1041.19,356.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="1003.0" y="352" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">f (f x)</text>
+<text x="672" y="390" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">apply f</text>
+<text x="779" y="390" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">apply f</text>
+<text x="893" y="390" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">apply id</text>
+<text x="1003" y="390" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">result</text>
+<text x="40" y="552" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Three links given f would return f (f (f x)). The outer link is given id instead,</text>
+<text x="40" y="584" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">so one application is missing: f (f x), the numeral two.</text>
+</svg>

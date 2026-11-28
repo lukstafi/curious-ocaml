@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+<title id="title">The life of a task</title>
+<desc id="desc">A state machine with four states. New: the function has not been called. Running: the task is executing. Paused: the task holds the closures resume and abort, which consume its continuation. Finished: the result is Ok or Error. Transitions: New to Running when drive takes the task from the queue for its first turn. Running to Paused at a yield or at an await of an unfinished task. Paused to Running when drive resumes it or when stop aborts it with Cancelled; in both cases the state is set to Running before the continuation is consumed. Running to Finished when the function returns or raises. New to Finished when the task is cancelled before its first turn, with Error Cancelled and without calling its function.</desc>
+<rect x="0" y="0" width="1100" height="640" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The life of a task</text>
+<path d="M 175,196 Q 550,50 925,190" fill="none" stroke="#99500c" stroke-width="3" stroke-dasharray="7 6"/>
+<polyline points="913.05,191.11 925.00,190.00 916.70,181.33" fill="none" stroke="#99500c" stroke-width="3"/>
+<rect x="292" y="96" width="516" height="34" rx="0" fill="#fffdf7" stroke="#fffdf7" stroke-width="0"/>
+<text x="550" y="120" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">cancelled before its first turn: f is never called</text>
+<rect x="60" y="196" width="230" height="104" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="175" y="230" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">New f</text>
+<text x="175" y="260" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">created, queued,</text>
+<text x="175" y="285" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">f not yet called</text>
+<rect x="435" y="196" width="230" height="104" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="550" y="230" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">Running</text>
+<text x="550" y="260" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">executing</text>
+<text x="550" y="285" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">(no stored continuation)</text>
+<rect x="810" y="196" width="230" height="104" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="925" y="230" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">Finished r</text>
+<text x="925" y="260" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">r is Ok () or</text>
+<text x="925" y="285" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Error exn</text>
+<rect x="435" y="440" width="230" height="104" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="550" y="474" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">Paused s</text>
+<text x="550" y="504" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">s holds resume and abort,</text>
+<text x="550" y="529" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">the two uses of k</text>
+<polyline points="290,248 425,248" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="414.19,253.22 425.00,248.00 414.19,242.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="358" y="236" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">first turn</text>
+<text x="358" y="274" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">drive starts f</text>
+<polyline points="665,248 800,248" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="789.19,253.22 800.00,248.00 789.19,242.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="733" y="236" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">f returns</text>
+<text x="733" y="274" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">or raises</text>
+<polyline points="500,300 500,430" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="494.78,419.19 500.00,430.00 505.22,419.19" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="484" y="352" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">yield, or await of</text>
+<text x="484" y="380" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">an unfinished task</text>
+<polyline points="600,440 600,310" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="605.22,320.81 600.00,310.00 594.78,320.81" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="618" y="338" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">state becomes Running first, then</text>
+<text x="618" y="368" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">drive calls resume: continue k</text>
+<text x="618" y="396" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">or stop calls abort: discontinue k</text>
+<text x="618" y="424" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">(cancel, failure, end of run)</text>
+<rect x="36" y="566" width="1028" height="56" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="56" y="601" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Only a Paused task owns a continuation, and both ways out empty the slot before using it.</text>
+</svg>

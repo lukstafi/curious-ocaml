@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" role="img" aria-labelledby="title desc">
+<title id="title">Open recursion, closed by a knot</title>
+<desc id="desc">The functor LEF takes a module X, the completed language, and contains three functor applications that all receive the same X: LambdaX = LF (X), LambdaFVX = LFVF (X) and ExprX = EF (X). Each sends its subterms to X.eval or X.freevars. LEF dispatches on the tags and produces the operations of the merged language. The recursive definition module rec LExpr = LEF (LExpr) feeds this result back into the parameter X.</desc>
+<rect x="0" y="0" width="1100" height="660" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Open recursion, closed by a knot</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Each sub-language is written against X, the language that exists once the knot is tied.</text>
+<rect x="190" y="110" width="560" height="400" rx="14" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="212" y="146" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">LEF (X)</text>
+<text x="338" y="146" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the merged language</text>
+<text x="712" y="146" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">subterms go to</text>
+<rect x="250" y="166" width="478" height="82" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="268" y="196" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">LambdaX = LF (X)</text>
+<text x="268" y="224" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">eval of Var, Abs, App</text>
+<text x="712" y="212" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="end">X.eval</text>
+<polyline points="118,310 150,310 190,207 250,207" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="239.19,212.22 250.00,207.00 239.19,201.78" fill="none" stroke="#99500c" stroke-width="2"/>
+<rect x="250" y="262" width="478" height="82" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="268" y="292" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">LambdaFVX = LFVF (X)</text>
+<text x="268" y="320" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">freevars of Var, Abs, App</text>
+<text x="712" y="308" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="end">X.freevars</text>
+<polyline points="118,310 150,310 190,303 250,303" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="239.19,308.22 250.00,303.00 239.19,297.78" fill="none" stroke="#99500c" stroke-width="2"/>
+<rect x="250" y="358" width="478" height="82" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="268" y="388" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">ExprX = EF (X)</text>
+<text x="268" y="416" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">both operations of Num, Add, Mult</text>
+<text x="712" y="388" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="end">X.eval</text>
+<text x="712" y="416" fill="#006b75" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="end">X.freevars</text>
+<polyline points="118,310 150,310 190,399 250,399" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="239.19,404.22 250.00,399.00 239.19,393.78" fill="none" stroke="#99500c" stroke-width="2"/>
+<text x="212" y="486" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">eval, freevars: dispatch on  #lambda | #expr</text>
+<circle cx="90" cy="310" r="28" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="90" y="317" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">X</text>
+<text x="90" y="366" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">parameter</text>
+<rect x="820" y="240" width="244" height="140" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="840" y="274" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">LExpr</text>
+<text x="840" y="306" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">exp = LExpr.exp lexpr</text>
+<text x="840" y="334" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">eval, freevars</text>
+<text x="840" y="362" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">the completed language</text>
+<polyline points="750,310 818,310" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="807.19,315.22 818.00,310.00 807.19,304.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="785" y="298" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">result</text>
+<polyline points="942,380 942,556 90,556 90,392" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="95.22,402.81 90.00,392.00 84.78,402.81" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="516" y="546" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">module rec LExpr = LEF (LExpr)</text>
+<text x="40" y="610" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Compare Section 7.8: there eval_rec was passed to eval_lambda and the knot was tied by let rec.</text>
+<text x="40" y="638" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Here the parameter is a module, and one module rec ties types and functions together.</text>
+</svg>

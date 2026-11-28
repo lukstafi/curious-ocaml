@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" role="img" aria-labelledby="title desc">
+<title id="title">A conditional under call-by-value, when m is zero</title>
+<desc id="desc">Two versions of the conditional inside pn_add, evaluated by value when m is zero, so that the condition is c_true. Unguarded, the three arguments are c_true, n, and pn_succ (f (pn_pred m) n). All arguments are evaluated before the boolean can select, and the third one calls f, which meets the same conditional again: evaluation never returns. Guarded, the branches are λ_. n and λ_. pn_succ (f (pn_pred m) n). Both are functions and therefore already values; c_true selects the first, which is applied to the identity and returns n. The function containing the recursive call is never applied.</desc>
+<rect x="0" y="0" width="1100" height="600" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A conditional under call-by-value, when m is zero</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">if_then_else (pn_is_zero m) then-branch else-branch</text>
+<text x="720" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">With m zero, the condition is c_true.</text>
+<rect x="36" y="104" width="500" height="440" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="start">Unguarded</text>
+<text x="56" y="178" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">condition</text>
+<rect x="56" y="186" width="330" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="70" y="216" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">c_true</text>
+<text x="56" y="262" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">then-branch</text>
+<rect x="56" y="270" width="330" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="70" y="300" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">n</text>
+<text x="56" y="346" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">else-branch</text>
+<rect x="56" y="354" width="380" height="46" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="70" y="384" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">pn_succ (f (pn_pred m) n)</text>
+<text x="56" y="428" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">Evaluated before c_true can select:</text>
+<text x="56" y="454" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">f runs the conditional again, with</text>
+<text x="56" y="480" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">another else-branch to evaluate first.</text>
+<polyline points="456,377 502,377 502,163 206,163" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="216.81,157.78 206.00,163.00 216.81,168.22" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="492" y="150" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="end">the same conditional again</text>
+<text x="56" y="520" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Never returns.</text>
+<rect x="564" y="104" width="500" height="440" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="584" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="start">Guarded</text>
+<text x="584" y="178" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">condition</text>
+<rect x="584" y="186" width="330" height="46" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="598" y="216" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">c_true</text>
+<text x="584" y="262" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">then-branch</text>
+<rect x="584" y="270" width="330" height="46" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="598" y="300" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">λ_. n</text>
+<text x="584" y="346" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">else-branch</text>
+<rect x="584" y="354" width="380" height="46" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="598" y="384" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">λ_. pn_succ (f (pn_pred m) n)</text>
+<text x="930" y="290" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">a function:</text>
+<text x="930" y="314" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">a value</text>
+<text x="584" y="428" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">A function too: f is not called.</text>
+<polyline points="764,232 764,266" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="758.78,255.19 764.00,266.00 769.22,255.19" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="780" y="256" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">selects</text>
+<text x="584" y="478" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">(λ_. n) identity → n</text>
+<text x="584" y="520" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Returns n.</text>
+<text x="40" y="578" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">A boolean selects between values. Wrapping a branch in a function makes it a value.</text>
+</svg>

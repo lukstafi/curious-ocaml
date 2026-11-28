@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+<title id="title">The toplevel reads first.ml one phrase at a time</title>
+<desc id="desc">The three phrases of first.ml in order. For let double x = x + x the toplevel answers val double : int -&gt; int = &lt;fun&gt;; for let answer = double 3 it answers val answer : int = 6; the assertion prints nothing. An arrow runs from the use of double in the second phrase to its definition in the first, and from the use of answer in the third phrase to its definition in the second: a phrase can use only names defined above it.</desc>
+<rect x="0" y="0" width="1100" height="520" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The toplevel reads first.ml one phrase at a time</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">At the prompt,</text>
+<text x="190" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">#use &quot;first.ml&quot;;;</text>
+<text x="432" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">processes the file from top to bottom.</text>
+<text x="58" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Phrase in first.ml</text>
+<text x="470" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">The toplevel answers</text>
+<text x="864" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Names defined</text>
+<rect x="36" y="142" width="1028" height="70" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="186" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">let double x = x + x</text>
+<text x="470" y="186" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">val double : int -&gt; int = &lt;fun&gt;</text>
+<rect x="864" y="159" width="90" height="36" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="909" y="184" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">double</text>
+<rect x="36" y="240" width="1028" height="70" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="284" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">let answer = double 3</text>
+<text x="470" y="284" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">val answer : int = 6</text>
+<rect x="864" y="257" width="90" height="36" rx="7" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="909" y="282" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">double</text>
+<rect x="962" y="257" width="90" height="36" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="1007" y="282" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">answer</text>
+<rect x="36" y="338" width="1028" height="70" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="382" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">let () = assert (answer = 6)</text>
+<text x="470" y="382" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">nothing: the assertion holds</text>
+<rect x="864" y="355" width="90" height="36" rx="7" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="909" y="380" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">double</text>
+<rect x="962" y="355" width="90" height="36" rx="7" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="1007" y="380" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">answer</text>
+<polyline points="110.8,193 190.0,193" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="269.2,264 150.4,199" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="162.38,199.61 150.40,199.00 157.37,208.77" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="110.8,291 190.0,291" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="322.0,362 150.4,297" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="162.35,295.95 150.40,297.00 158.66,305.71" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="40" y="462" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Each phrase is type-checked and evaluated before the next one is read.</text>
+<text x="40" y="494" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">So a phrase can use only the names defined above it, as the arrows show.</text>
+</svg>

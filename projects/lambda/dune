@@ -1,0 +1,13 @@
+; The term workbench of Chapter 5, built on Expressions.Lambda.
+(library
+ (name lambda_terms)
+ (modules lambda_terms)
+ (libraries expressions))
+(library
+ (name lambda_encodings)
+ (modules lambda_encodings)
+ (libraries expressions lambda_terms))
+(test
+ (name laws)
+ (modules laws)
+ (libraries expressions lambda_terms lambda_encodings))

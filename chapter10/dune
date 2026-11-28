@@ -1,9 +1,15 @@
-(mdx (files README.md) (libraries game))
+(library
+ (name sensor_model)
+ (modules sensor_model)
+ (libraries probability))
 
-; Historical GUI laboratory: explicitly opt in after installing its dependencies.
+(mdx
+ (files README.md)
+ (preludes prelude.ml)
+ (libraries teaching_effects probability filtering sensor_model))
+
 (executable
- (name chapter10)
- (public_name chapter10)
- (modules chapter10)
- (enabled_if (= %{profile} gui))
- (libraries bogue lwd incremental))
+ (name sensor_fusion)
+ (public_name sensor_fusion)
+ (modules sensor_fusion)
+ (libraries probability sensor_model))

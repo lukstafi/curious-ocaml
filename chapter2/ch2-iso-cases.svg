@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" role="img" aria-labelledby="title desc">
+<title id="title">Which trees does each match cover?</title>
+<desc id="desc">A table with one row for each of the five shapes of a btree: Tip, and a Node whose left and right children are each a Tip or a Node. The first attempt has clauses for Tip, for Node (x, Tip, Tip), for Node (x, Node (y, t1, t2), Tip) and for Node (x, Node (y, t1, t2), t3), and no clause for a node with a Tip on the left and a Node on the right. The function step1r has three clauses: Tip; Node (x, t1, Tip), which covers both shapes with a Tip on the right; and Node (x, t1, Node (y, t2, t3)), which covers both shapes with a Node on the right. They correspond to the three terms of T = 1 + x T + x squared T cubed.</desc>
+<rect x="0" y="0" width="1100" height="680" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Which trees does each match cover?</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Five shapes: Tip, or a Node whose two children are each a Tip or a Node.</text>
+<text x="46" y="120" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Shape of the tree</text>
+<text x="256" y="120" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">First attempt: one large match</text>
+<text x="674" y="120" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">step1r: look at the right child only</text>
+<rect x="36" y="134" width="190" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="131" y="184" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="middle">Tip</text>
+<rect x="240" y="134" width="404" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="256" y="172" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Tip</text>
+<text x="256" y="200" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">clause 1</text>
+<rect x="36" y="230" width="190" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<polyline points="131,254 92.15,283.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="81" y="301" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<polyline points="131,254 169.85,283.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="181" y="301" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<circle cx="131" cy="254" r="16" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="131" y="260" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">x</text>
+<rect x="240" y="230" width="404" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="256" y="268" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node (x, Tip, Tip)</text>
+<text x="256" y="296" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">clause 2</text>
+<rect x="36" y="326" width="190" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<polyline points="131,350 92.15,379.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<rect x="49" y="376" width="64" height="28" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="81" y="397" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Node</text>
+<polyline points="131,350 169.85,379.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="181" y="397" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<circle cx="131" cy="350" r="16" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="131" y="356" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">x</text>
+<rect x="240" y="326" width="404" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="256" y="364" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node (x, Node (y, t1, t2), Tip)</text>
+<text x="256" y="392" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">clause 3</text>
+<rect x="36" y="422" width="190" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<polyline points="131,446 92.15,475.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<text x="81" y="493" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<polyline points="131,446 169.85,475.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<rect x="149" y="472" width="64" height="28" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="181" y="493" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Node</text>
+<circle cx="131" cy="446" r="16" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="131" y="452" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">x</text>
+<rect x="240" y="422" width="404" height="86" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="256" y="460" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">no clause matches this shape</text>
+<text x="256" y="488" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">Warning 8: not exhaustive</text>
+<rect x="36" y="518" width="190" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<polyline points="131,542 92.15,571.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<rect x="49" y="568" width="64" height="28" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="81" y="589" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Node</text>
+<polyline points="131,542 169.85,571.53" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<rect x="149" y="568" width="64" height="28" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="181" y="589" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Node</text>
+<circle cx="131" cy="542" r="16" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="131" y="548" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">x</text>
+<rect x="240" y="518" width="404" height="86" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="256" y="556" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node (x, Node (y, t1, t2), t3)</text>
+<text x="256" y="584" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">clause 4</text>
+<rect x="658" y="134" width="406" height="86" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="674" y="184.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Tip</text>
+<text x="1046" y="184.0" fill="#006b75" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="end">1</text>
+<rect x="658" y="230" width="406" height="182" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="674" y="297.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node (x, t1, Tip)</text>
+<text x="674" y="333.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">covers both rows; its term is</text>
+<text x="674" y="361.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">step2r then asks whether t1 is a Tip.</text>
+<text x="1046" y="335.0" fill="#006b75" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="end">x·T</text>
+<rect x="658" y="422" width="406" height="182" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="674" y="489.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">Node (x, t1, Node (y, t2, t3))</text>
+<text x="674" y="525.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">covers both rows; its term is</text>
+<text x="674" y="553.0" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">The left child t1 may be any tree.</text>
+<text x="1046" y="527.0" fill="#006b75" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="end">x²·T³</text>
+<text x="40" y="640" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Three clauses, one for each term of</text>
+<text x="392" y="640" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">T = 1 + x·T + x²·T³</text>
+<text x="40" y="668" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Splitting on one child at a time leaves no shape out.</text>
+</svg>

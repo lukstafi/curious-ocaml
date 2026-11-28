@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+<title id="title">Two cooperative threads take turns</title>
+<desc id="desc">A timeline of the eleven lines printed by the two countdown threads, in order: A(5), B(4), A(4), B(3), A(3), B(2), A(2), B(1), A(1), B(0), A(0). Thread A is drawn in the upper lane and thread B in the lower lane. The first line is printed while thread A is created and the second while thread B is created; each creation stops at the first bind, which puts the rest of the thread into the job queue. The other nine lines are printed while access thread1 runs jobs from the queue, and because each bind queues the rest of its thread behind the other thread&#x27;s job, the two threads alternate.</desc>
+<rect x="0" y="0" width="1100" height="520" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Two cooperative threads take turns</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Every let* queues the rest of its thread behind the other thread&#x27;s job.</text>
+<rect x="36" y="178" width="1028" height="68" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="52" y="220" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">thread A</text>
+<rect x="36" y="278" width="1028" height="68" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="52" y="320" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">thread B</text>
+<polyline points="201.0,236 263.0,286" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="251.31,283.28 263.00,286.00 257.87,275.15" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<polyline points="283.0,288 345.0,238" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="339.87,248.85 345.00,238.00 333.31,240.72" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<polyline points="365.0,236 427.0,286" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="415.31,283.28 427.00,286.00 421.87,275.15" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<polyline points="447.0,288 509.0,238" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="503.87,248.85 509.00,238.00 497.31,240.72" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<polyline points="529.0,236 591.0,286" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="579.31,283.28 591.00,286.00 585.87,275.15" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<polyline points="611.0,288 673.0,238" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="667.87,248.85 673.00,238.00 661.31,240.72" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<polyline points="693.0,236 755.0,286" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="743.31,283.28 755.00,286.00 749.87,275.15" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<polyline points="775.0,288 837.0,238" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="831.87,248.85 837.00,238.00 825.31,240.72" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<polyline points="857.0,236 919.0,286" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="907.31,283.28 919.00,286.00 913.87,275.15" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<polyline points="939.0,288 1001.0,238" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="995.87,248.85 1001.00,238.00 989.31,240.72" fill="none" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="156.0" y="190" width="70" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="191.0" y="217.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">A(5)</text>
+<rect x="238.0" y="290" width="70" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="273.0" y="317.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">B(4)</text>
+<rect x="320.0" y="190" width="70" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="355.0" y="217.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">A(4)</text>
+<rect x="402.0" y="290" width="70" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="437.0" y="317.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">B(3)</text>
+<rect x="484.0" y="190" width="70" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="519.0" y="217.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">A(3)</text>
+<rect x="566.0" y="290" width="70" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="601.0" y="317.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">B(2)</text>
+<rect x="648.0" y="190" width="70" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="683.0" y="217.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">A(2)</text>
+<rect x="730.0" y="290" width="70" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="765.0" y="317.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">B(1)</text>
+<rect x="812.0" y="190" width="70" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="847.0" y="217.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">A(1)</text>
+<rect x="894.0" y="290" width="70" height="42" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="929.0" y="317.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">B(0)</text>
+<rect x="976.0" y="190" width="70" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="1011.0" y="217.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">A(0)</text>
+<polyline points="154,160 154,150 310,150 310,160" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="232.0" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">threads created</text>
+<polyline points="318,160 318,150 1048,150 1048,160" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="683.0" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Cooperative.access thread1</text>
+<rect x="36" y="388" width="1028" height="104" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="423" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Creating a thread runs it up to its first let*: A(5), then B(4), are printed at once.</text>
+<text x="58" y="451" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">access thread1 then runs the queued jobs in order. Each job prints one line and</text>
+<text x="58" y="479" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">queues the next job of the same thread, so the output alternates.</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" role="img" aria-labelledby="title desc">
+<title id="title">The burglary network: who depends on whom</title>
+<desc id="desc">A dependency graph of the burglary model. Burglary, with probability 0.001, and Earthquake, with probability 0.002, have no parents. Alarm depends on both: its probability is 0.001 with neither, 0.29 with an earthquake only, 0.94 with a burglary only and 0.95 with both. John calls depends on Alarm: 0.9 if the alarm rang, 0.05 otherwise. Mary calls depends on Alarm: 0.7 if it rang, 0.01 otherwise. Radio depends on Earthquake: when we heard the news it tells us whether there was one. The program draws the variables from top to bottom and guards the observed ones: the two calls and the radio.</desc>
+<rect x="0" y="0" width="1100" height="680" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The burglary network: who depends on whom</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">An arrow means: the probability of the lower variable depends on the upper one.</text>
+<rect x="80" y="112" width="270" height="82" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="215.0" y="143" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">Burglary</text>
+<text x="163.7" y="172" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">P = 0.001</text>
+<rect x="470" y="112" width="270" height="82" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="605.0" y="143" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">Earthquake</text>
+<text x="553.7" y="172" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">P = 0.002</text>
+<rect x="150" y="256" width="520" height="172" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="410.0" y="287" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">Alarm</text>
+<text x="221.9" y="316" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">no burglary, no earthquake  0.001</text>
+<text x="221.9" y="342" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">earthquake only             0.29</text>
+<text x="221.9" y="368" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">burglary only               0.94</text>
+<text x="221.9" y="394" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">both                        0.95</text>
+<rect x="60" y="498" width="330" height="112" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="225.0" y="529" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">John calls</text>
+<text x="139.5" y="558" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">alarm      0.9</text>
+<text x="139.5" y="584" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">no alarm   0.05</text>
+<rect x="430" y="498" width="330" height="112" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="595.0" y="529" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">Mary calls</text>
+<text x="509.5" y="558" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">alarm      0.7</text>
+<text x="509.5" y="584" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">no alarm   0.01</text>
+<rect x="800" y="256" width="264" height="172" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="932.0" y="287" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">Radio</text>
+<text x="932" y="316" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">None: no news heard</text>
+<text x="932" y="342" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Some b: we know</text>
+<text x="932" y="368" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">whether there was</text>
+<text x="932" y="394" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">an earthquake</text>
+<polyline points="215,194 300,250" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="288.11,248.41 300.00,250.00 293.85,239.70" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="605,194 520,250" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="526.15,239.70 520.00,250.00 531.89,248.41" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="690,194 860,250" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="848.10,251.58 860.00,250.00 851.37,241.66" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="300,428 240,492" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="243.58,480.55 240.00,492.00 251.20,487.69" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="520,428 580,492" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="568.80,487.69 580.00,492.00 576.42,480.55" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="800" y="524" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Shaded warm: observed,</text>
+<text x="800" y="552" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">so the program guards</text>
+<text x="800" y="580" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">these three variables.</text>
+<text x="40" y="652" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The program draws causes before effects: earthquake, burglary, alarm, then the calls.</text>
+</svg>

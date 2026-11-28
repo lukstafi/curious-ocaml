@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+<title id="title">Propagation shrinks the domains</title>
+<desc id="desc">A table with four rows and three columns x, y, z; each cell lists the values 1, 2, 3 with eliminated values crossed out. At the start every variable may be 1, 2 or 3. After using x &lt; y, x has lost 3 and y has lost 1. After using y &lt; z, y has also lost 3 and z has lost 1 and 2. After using x &lt; y again, x has also lost 2. One value is left for each variable: x = 1, y = 2, z = 3.</desc>
+<rect x="0" y="0" width="1100" height="520" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Propagation shrinks the domains</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">x, y, z range over {1, 2, 3}; constraints x &lt; y and y &lt; z.</text>
+<text x="470" y="128" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">x</text>
+<text x="690" y="128" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">y</text>
+<text x="910" y="128" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">z</text>
+<rect x="36" y="146" width="1028" height="72" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="190" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">start</text>
+<circle cx="414" cy="182" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="414" y="191" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<circle cx="470" cy="182" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="470" y="191" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<circle cx="526" cy="182" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="526" y="191" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<circle cx="634" cy="182" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="634" y="191" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<circle cx="690" cy="182" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="690" y="191" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<circle cx="746" cy="182" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="746" y="191" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<circle cx="854" cy="182" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="854" y="191" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<circle cx="910" cy="182" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="910" y="191" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<circle cx="966" cy="182" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="966" y="191" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<rect x="36" y="230" width="1028" height="72" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="274" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">use x &lt; y</text>
+<circle cx="414" cy="266" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="414" y="275" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<circle cx="470" cy="266" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="470" y="275" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="526" y="275" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<polyline points="510,284 542,250" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<text x="634" y="275" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">1</text>
+<polyline points="618,284 650,250" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="690" cy="266" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="690" y="275" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<circle cx="746" cy="266" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="746" y="275" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<circle cx="854" cy="266" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="854" y="275" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<circle cx="910" cy="266" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="910" y="275" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<circle cx="966" cy="266" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="966" y="275" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<rect x="36" y="314" width="1028" height="72" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="358" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">use y &lt; z</text>
+<circle cx="414" cy="350" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="414" y="359" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<circle cx="470" cy="350" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="470" y="359" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="526" y="359" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<polyline points="510,368 542,334" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="634" y="359" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">1</text>
+<polyline points="618,368 650,334" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="690" cy="350" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="690" y="359" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="746" y="359" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<polyline points="730,368 762,334" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<text x="854" y="359" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">1</text>
+<polyline points="838,368 870,334" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<text x="910" y="359" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">2</text>
+<polyline points="894,368 926,334" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="966" cy="350" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="966" y="359" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<rect x="36" y="398" width="1028" height="72" rx="10" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="58" y="442" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">use x &lt; y again</text>
+<circle cx="414" cy="434" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="414" y="443" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<text x="470" y="443" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">2</text>
+<polyline points="454,452 486,418" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<text x="526" y="443" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<polyline points="510,452 542,418" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="634" y="443" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">1</text>
+<polyline points="618,452 650,418" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="690" cy="434" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="690" y="443" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="746" y="443" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<polyline points="730,452 762,418" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="854" y="443" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">1</text>
+<polyline points="838,452 870,418" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="910" y="443" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">2</text>
+<polyline points="894,452 926,418" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="966" cy="434" r="21" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="966" y="443" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<text x="40" y="500" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Every domain is now a single value: x = 1, y = 2, z = 3, found without a guess.</text>
+</svg>

@@ -1,0 +1,8 @@
+(library
+ (name maps)
+ (modules map_sig red_black red_black_map))
+
+(test
+ (name laws)
+ (modules laws)
+ (libraries maps))

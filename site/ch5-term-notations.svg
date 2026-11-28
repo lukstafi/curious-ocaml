@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 586" role="img" aria-labelledby="title desc">
+<title id="title">Three notations, one term</title>
+<desc id="desc">Two ways to write the term λx y. x (y x) lead to the same value. With OCaml binders, lam2 (fun x y -&gt; x $ (y $ x)); as text, read &quot;fun x y -&gt; x (y x)&quot;. Both compute the indices and give the data Lam (Lam (App (Bound 1, App (Bound 0, Bound 1)))). show turns that data back into text, choosing its own names: &quot;fun a b -&gt; a (b a)&quot;. Reading that text with read gives the same data again. The names x and y are not stored anywhere.</desc>
+<rect x="0" y="0" width="1100" height="586" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Three notations, one term</text>
+<text x="40" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Two ways to write it, one way to print it</text>
+<rect x="36" y="108" width="500" height="100" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="56" y="140" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">OCaml binders</text>
+<text x="56" y="182" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">lam2 (fun x y -&gt; x $ (y $ x))</text>
+<rect x="564" y="108" width="500" height="100" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="584" y="140" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">text</text>
+<text x="584" y="182" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">read &quot;fun x y -&gt; x (y x)&quot;</text>
+<polyline points="286,208 286,290" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="280.78,279.19 286.00,290.00 291.22,279.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="300" y="258" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">computes the indices</text>
+<polyline points="814,208 814,290" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="808.78,279.19 814.00,290.00 819.22,279.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="828" y="258" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">computes the indices</text>
+<rect x="120" y="292" width="860" height="76" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="550" y="340" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">Lam (Lam (App (Bound 1, App (Bound 0, Bound 1))))</text>
+<polyline points="400,368 400,452" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="394.78,441.19 400.00,452.00 405.22,441.19" fill="none" stroke="#99500c" stroke-width="2"/>
+<text x="386" y="418" fill="#99500c" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="end">show</text>
+<text x="386" y="444" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">invents names</text>
+<polyline points="700,452 700,370" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="705.22,380.81 700.00,370.00 694.78,380.81" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="714" y="418" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">read</text>
+<text x="714" y="444" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">the same term back</text>
+<rect x="300" y="454" width="500" height="64" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="550" y="496" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">&quot;fun a b -&gt; a (b a)&quot;</text>
+<text x="40" y="560" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">The names x and y are not stored: show picks a and b.</text>
+</svg>

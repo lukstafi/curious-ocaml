@@ -4,7 +4,7 @@
 
 *Algebraic data types and some curious analogies*
 
-In this chapter, we will deepen our understanding of OCaml's type system by working through type inference examples by hand. Then we will explore algebraic data types---a cornerstone of functional programming that allows us to define rich, structured data. Along the way, we will discover a surprising and beautiful connection between these types and ordinary polynomials from high-school algebra.
+In this chapter, we will deepen our understanding of OCaml's type system by working through type inference examples by hand. Then we will explore algebraic data types, the means by which functional programs define structured data. Along the way, we will find a connection between these types and ordinary polynomials from high-school algebra.
 
 **In this chapter, you will:**
 
@@ -14,12 +14,14 @@ In this chapter, we will deepen our understanding of OCaml's type system by work
 - Differentiate types to compute “one-hole contexts” (derivatives of data structures)
 
 **Prerequisites:** functions, scope and pairs from Chapter 1.
-**Route:** Part I. This chapter's contexts return as machine frames in Chapter 3
-and as mathematical constructions in Chapter 12.
+**Route:** Part I. Chapter 4 treats type inference in full and extends
+variant types to generalized algebraic data types. This chapter's contexts
+return as machine frames in Chapter 3, as zippers in Chapter 11 and as lenses
+in Chapter 13, which also returns to the type algebra.
 
 ### 2.1 A Glimpse at Type Inference
 
-For a refresher, let us apply the type inference rules introduced in Chapter 1 to some simple examples. We will start with the identity function `fun x -> x`---perhaps the simplest possible function, yet one that reveals important aspects of polymorphism. In the derivations below, $[?]$ means “unknown (to be inferred)”.
+For a refresher, let us apply the typing rules introduced in Chapter 1 to some simple examples. We will start with the identity function `fun x -> x`---perhaps the simplest possible function, yet one that reveals important aspects of polymorphism. In the derivations below, $[?]$ means “unknown (to be inferred)”. Here we fill in the unknowns by hand; Chapter 4 shows how OCaml finds them mechanically.
 
 We begin with an incomplete derivation:
 
@@ -94,7 +96,7 @@ $$
 
 In the first case, `(+)` is a function that takes an integer and returns a function from integers to integers. In the second case, we have a function that takes a function as an argument---a *higher-order function*. The parentheses around `int -> int` are essential here; without them, the meaning would be completely different.
 
-This style of defining multi-argument functions, where each function takes one argument and returns another function expecting the remaining arguments, is called *curried form* (named after logician Haskell Curry). It enables a powerful technique called *partial application*.
+This style of defining multi-argument functions, where each function takes one argument and returns another function expecting the remaining arguments, is called *curried form* (named after logician Haskell Curry). It enables a technique called *partial application*.
 
 For example, instead of writing `(fun x -> x+1)`, we can simply write `((+) 1)`. Here we apply `(+)` to just one argument, getting back a function that adds 1 to its input. What expanded form does `((+) 1)` correspond to exactly (computationally)?
 
@@ -102,7 +104,7 @@ For example, instead of writing `(fun x -> x+1)`, we can simply write `((+) 1)`.
 
 It corresponds to `fun y -> 1 + y`. We have "baked in" the first argument, and the resulting function waits for the second.
 
-We will become more familiar with functions returning functions when we study the *lambda calculus* in a later chapter.
+Chapter 3 puts partial application to work in function composition. The optional Chapter 5 studies functions returning functions as a language of their own, the *lambda calculus*.
 
 ### 2.2 Algebraic Data Types
 
@@ -112,7 +114,7 @@ In Chapter 1, we learned about the `unit` type and variant types like:
 type int_string_choice = A of int | B of string
 ```
 
-We also covered tuple types, record types, and type definitions. Now let us explore these concepts more deeply, building up to the powerful notion of *algebraic data types*.
+We also covered tuple types, record types, and type definitions. Now let us explore these concepts more deeply, building up to the notion of *algebraic data types*.
 
 #### Variants Without Arguments
 
@@ -128,7 +130,7 @@ This defines a type with exactly three possible values---no more, no less. The c
 
 #### Recursive Type Definitions
 
-Here is where things get really interesting: type definitions can be recursive! This allows us to define data structures of arbitrary size using a finite definition:
+Type definitions can also be recursive. This allows us to define data structures of arbitrary size using a finite definition:
 
 ```ocaml env=ch2
 type int_list = Empty | Cons of int * int_list
@@ -140,7 +142,7 @@ Let us see what values inhabit `int_list`. The definition tells us there are two
 - `Cons (5, Empty)` is a list containing just 5
 - `Cons (5, Cons (7, Cons (13, Empty)))` is a list containing 5, 7, and 13.
 
-Notice how `Cons` takes an integer and another `int_list`, allowing us to chain together as many elements as we like. This recursive structure is the essence of how functional languages represent unbounded data.
+Notice how `Cons` takes an integer and another `int_list`, allowing us to chain together as many elements as we like. This recursive structure is how functional languages represent unbounded data.
 
 The built-in type `bool` really does behave like a two-constructor variant with values `true` and `false`---but note a small OCaml wrinkle: user-defined constructors must start with a capital letter, while a few built-in constructors like `true`, `false`, `[]`, and `(::)` are special-cased.
 
@@ -196,7 +198,7 @@ Only constructors and module names can start with capital letters in OCaml. Ever
 
 (As noted above, a few built-in constructors like `true`, `false`, `[]`, and `(::)` are special exceptions to the capitalization rule.)
 
-*Modules* are organizational units (like "shelves") containing related values. For example, the `List` module provides operations on lists, including `List.map` and `List.filter`. We will learn more about modules in later chapters.
+*Modules* are organizational units (like "shelves") containing related values. For example, the `List` module provides operations on lists, including `List.map` and `List.filter`. Chapter 4 introduces modules and their interfaces.
 
 #### Accessing Record Fields
 
@@ -214,7 +216,7 @@ Several syntactic shortcuts make function definitions more concise. These are wo
 
 ### 2.4 Pattern Matching
 
-Pattern matching is one of the most powerful features of OCaml and similar languages. It lets us examine the structure of data and extract components in a single, elegant construct.
+Pattern matching is the main tool for working with algebraic data in OCaml and similar languages. It lets us examine the structure of data and extract components in a single construct.
 
 Recall that we introduced `fst` and `snd` as means to access elements of a pair. But what about larger tuples? There is no built-in `thd` for the third element. The fundamental way to access any tuple---or any algebraic data type---uses the `match` construct. In fact, `fst` and `snd` can easily be defined using pattern matching:
 
@@ -252,12 +254,15 @@ The left-hand sides of `->` in `match` expressions are called **patterns**. Patt
 Patterns can be nested to arbitrary depth, allowing us to match complex structures in one go:
 
 ```ocaml env=ch2
-match Some (5, 7) with
-| None -> "sum: nothing"
-| Some (x, y) -> "sum: " ^ string_of_int (x + y)
+# match Some (5, 7) with
+  | None -> "sum: nothing"
+  | Some (x, y) -> "sum: " ^ string_of_int (x + y);;
+- : string = "sum: 12"
 ```
 
-Here `Some (x, y)` is a nested pattern: we match `Some` of *something*, and that something must be a pair, whose components we bind to `x` and `y`.
+Here `Some (x, y)` is a nested pattern: we match `Some` of *something*, and that something must be a pair, whose components we bind to `x` and `y`. The clauses are tried in order. The first pattern, `None`, is a different constructor from `Some`, so it is skipped; the second has the same shape as the value, and each variable takes the component in its position.
+
+![The value Some (5, 7) against the two patterns. A pattern matches when its constructors agree with the value's; its variables are then bound to the parts of the value in the same positions, here x to 5 and y to 7.](ch2-pattern-binding.svg){.technical-figure}
 
 #### Simple Patterns and Wildcards
 
@@ -388,6 +393,10 @@ We also need translations for some special types:
 
 - Defined types translate according to their definitions (substituting variables as necessary).
 
+For finite types the translation simply counts values. Take `bool` as $2$ and the type `color` defined earlier in this chapter, with its three constructors, as $1 + 1 + 1 = 3$. A value of the product `bool * color` holds one boolean *and* one color, so there are $2 \times 3 = 6$ of them. A value of the sum `(bool, color) choice` holds a tag with one boolean *or* one color, so there are $2 + 3 = 5$.
+
+![All values of a product type and of a sum type built from bool and color. Pairs fill a grid, one row for each boolean and one column for each color; tagged values form a single row.](ch2-sum-product-count.svg){.technical-figure}
+
 Give a name to the type being defined (representing a function of the introduced variables). For finite, nonrecursive sum-and-product types, the result is a polynomial counting possible values. Recursive types instead give equations for formal power series counting finite structures. Lists yield a rational series; trees generally yield algebraic series that are not rational. Unrestricted subtraction, division, and identities involving infinite cardinalities are not automatically type isomorphisms: justify a proposed isomorphism with inverse functions.
 
 We will use the equations to propose representations, then write conversions to check them.
@@ -420,8 +429,7 @@ This reads as: an option is either nothing (1) or something of type $x$. The two
 
 #### Example: List Type
 
-This skipped declaration recalls the list representation solely for the series
-calculation; it is not a second live definition in this environment.
+Recall the list type from earlier in the chapter:
 
 <!-- book-skip: recalled list declaration; executable list examples appear earlier -->
 ```ocaml skip
@@ -433,6 +441,8 @@ Translating (where $L$ represents the list type itself, and $x$ represents the e
 $$L = 1 + x \cdot L$$
 
 This is a recursive equation! A list is either empty ($1$) or an element times another list ($x \cdot L$). If you solve this equation algebraically, you get $L = \frac{1}{1-x} = 1 + x + x^2 + x^3 + \ldots$, which corresponds to: a list is either empty, or has one element, or has two elements, etc.
+
+![Lists of length zero to three as chains of cells. A list of length $n$ makes $n$ independent choices of an element, so it contributes the term $x^n$; adding all lengths gives the series for $L$.](ch2-list-series.svg){.technical-figure}
 
 #### Example: Binary Tree Type
 
@@ -446,9 +456,25 @@ $$T = 1 + x \cdot T \cdot T = 1 + x \cdot T^2$$
 
 A binary tree is either a tip ($1$) or a node containing a value and two subtrees ($x \cdot T^2$).
 
+Unfolding the equation term by term gives $T = 1 + x + 2x^2 + 5x^3 + \ldots$: the coefficient of $x^n$ is the number of tree shapes with $n$ nodes. A tree with $n$ nodes spends one node on the root and divides the other $n - 1$ between its left and right subtrees, which is a recurrence we can run:
+
+```ocaml env=ch2
+let rec shapes n =
+  let rec split k =  (* k nodes go left, n - 1 - k go right *)
+    if k = n then 0
+    else shapes k * shapes (n - 1 - k) + split (k + 1) in
+  if n = 0 then 1 else split 0
+
+let () =
+  assert (shapes 0 = 1 && shapes 1 = 1);
+  assert (shapes 2 = 2 && shapes 3 = 5)
+```
+
+![Tree shapes with zero to three nodes. The five shapes with three nodes are grouped by how the root divides the other two nodes between its subtrees. A shape with $n$ nodes holds $n$ integers, so it contributes $x^n$.](ch2-btree-series.svg){.technical-figure}
+
 #### Type Isomorphisms
 
-Here is the remarkable payoff: when translations of two types are equal according to the laws of high-school algebra, the types are *isomorphic*. This means there exist bijective (one-to-one and onto) functions between them---you can convert from one type to the other and back without losing any information.
+Here is the payoff: when the translations of two types can be transformed into each other by the laws of addition and multiplication, the types are *isomorphic*. This means there exist bijective (one-to-one and onto) functions between them---you can convert from one type to the other and back without losing any information.
 
 Let us play with the binary tree polynomial and see where algebra takes us:
 
@@ -553,9 +579,13 @@ let iso1 (t : btree) : repr =
 
 Each step function handles one small transformation, and the compiler verifies that our pattern matching is exhaustive. No more missed cases!
 
-#### Exercise
+The first step shows why. A non-empty tree has four shapes, according to whether each child of the root is a `Tip` or a `Node`, and the direct attempt tried to classify both children at once. `step1r` looks only at the right child, so its three clauses are exactly the three terms of $1 + x \cdot T + x^2 \cdot T^3$, and each of the last two covers both possibilities for the left child. Only afterwards does `step2r` look at the left child, and only where the right one is a `Tip`.
 
-Define `step1l`, `step2l`, `step3l`, and `iso2`.
+![The five shapes of a tree against the two matches. The direct attempt has no clause for a Tip on the left with a Node on the right. The three clauses of step1r correspond to the three terms of $1 + x \cdot T + x^2 \cdot T^3$ and leave no shape out.](ch2-iso-cases.svg){.technical-figure}
+
+#### Exercise: The Inverse Steps
+
+**Practice.** Define `step1l`, `step2l`, `step3l`, and `iso2`.
 
 
 *Hint:* Now it is straightforward---each step is simply the inverse of its corresponding forward step. The left-going functions undo what the right-going functions do.
@@ -591,7 +621,7 @@ D &= x \cdot x \cdot x = x^3 \\
 \end{aligned}
 $$
 
-We could have left it as $3 \cdot x \cdot x$, but expanding it as a sum shows the structure more clearly. The derivative $3x^2$ says: there are three ways to "point at" an `int` in a `ymd`, and each way leaves two other `int`s behind.
+We could have left it as $3 \cdot x \cdot x$, but expanding it as a sum shows the structure more clearly. The derivative $3x^2$ says: there are three ways to "point at" an `int` in a `ymd`, and each way leaves two other `int`s behind. This is the product rule of calculus, $(f \cdot g)' = f' \cdot g + f \cdot g'$, at work: differentiating a product gives one term for each factor that can hold the hole, with the other factors kept as they are. The rule returns twice later in the book: for numbers in Chapter 6, where a dual number carries a value together with its derivative, and for relations in Chapter 11, where the change of a join is assembled from the changes of its two sides.
 
 Translating the expanded form back to a type:
 
@@ -618,12 +648,22 @@ let ymd_integr n = function
   | Day (y, m) -> { year = y; month = m; day = n }
 
 let example =
-  List.map (ymd_integr 7) (ymd_deriv { year = 2012; month = 2; day = 14 })
+  List.map (ymd_integr 7)
+    (ymd_deriv { year = 2012; month = 2; day = 14 })
+
+let () =
+  assert (ymd_deriv { year = 2012; month = 2; day = 14 }
+          = [ Year (2, 14); Month (2012, 14); Day (2012, 2) ]);
+  assert (example = [ { year = 7; month = 2; day = 14 };
+                      { year = 2012; month = 7; day = 14 };
+                      { year = 2012; month = 2; day = 7 } ])
 ```
 
 The `ymd_deriv` function produces all contexts (one for each field)---it "differentiates" a record into a list of one-hole contexts. The `ymd_integr` function fills in a hole with a new value---it "integrates" by putting a value back into the context. Notice how the naming follows the calculus analogy!
 
-The example above takes the date February 14, 2012, produces three contexts (one for each field), and then fills each hole with the number 7, producing three modified dates.
+The example above takes the date February 14, 2012, produces three contexts (one for each field), and then fills each hole with the number 7, producing three modified dates. The assertions spell out both lists.
+
+![The three contexts of the record for February 14, 2012, and the records obtained by filling each hole with 7. A context keeps the two fields that were not removed, and the hole can be in any of three places.](ch2-ymd-contexts.svg){.technical-figure}
 
 #### Example: Differentiating Binary Trees
 
@@ -642,7 +682,7 @@ T &= 1 + x \cdot T^2 \\
 \end{aligned}
 $$
 
-Something interesting happened: the derivative is recursive! It refers to itself via $\frac{\partial T}{\partial x}$. This makes perfect sense when you think about it:
+Something interesting happened: the derivative is recursive! It refers to itself via $\frac{\partial T}{\partial x}$. This makes sense when you think about it:
 
 - $T \cdot T$ represents pointing at the root: the hole is at the current node, and we have the two subtrees.
 - $2 \cdot x \cdot T \cdot \frac{\partial T}{\partial x}$ represents pointing deeper in the tree: we choose left or right (the factor of 2), remember the current node's value ($x$), keep the other subtree ($T$), and then have a context in the chosen subtree ($\frac{\partial T}{\partial x}$).
@@ -659,11 +699,11 @@ type btree_deriv =
 
 The `Here` constructor means the hole is at the current position, and we have the left and right subtrees. The `Below` constructor means we go down one level, remembering which direction we went, the value at the node we passed, and the subtree we did not enter.
 
-(You might someday hear about *zippers*---they are "inverted" relative to our type. In a zipper, the hole comes first, and the context trails behind. Both representations are useful in different situations.)
+(Chapter 11 builds *zippers* on these contexts---they are "inverted" relative to our type. In a zipper, the hole comes first, and the context trails behind. Both representations are useful in different situations.)
 
-#### Exercise
+#### Exercise: Filling the Hole
 
-Write a function that takes a number and a `btree_deriv`, and builds a `btree` by putting the number into the "hole" in `btree_deriv`.
+**Practice.** Write a function that takes a number and a `btree_deriv`, and builds a `btree` by putting the number into the "hole" in `btree_deriv`.
 
 
 <details>
@@ -684,7 +724,20 @@ When we reach `Here`, we create a node with the new value `n` and the two subtre
 
 </details>
 
-#### Element holes and subtree holes are different
+A larger example shows the shape of such a context. Take the element 3 out of the tree `deep` below. The context records the way down from the root: at 1 we went left and kept the right subtree, at 2 we went right and kept the left `Tip`, and at the hole we kept its two children. Putting 3 back gives the original tree.
+
+```ocaml env=ch2
+let sibling = Node (4, Tip, Tip)
+let deep = Node (1, Node (2, Tip, Node (3, Tip, Tip)), sibling)
+let deep_context =
+  Below (LeftBranch, 1, sibling,
+    Below (RightBranch, 2, Tip, Here (Tip, Tip)))
+let () = assert (btree_integr 3 deep_context = deep)
+```
+
+![The context of the element 3 in the tree deep. Each Below records one step of the path from the root: the direction taken, the value passed, and the subtree not entered. Here keeps the two children of the hole.](ch2-btree-context-path.svg){.technical-figure}
+
+#### Element Holes and Subtree Holes Are Different
 
 The derivative above removes one **element**, leaving the node's two children.
 A **subtree** hole removes an entire tree, which may even be `Tip`. Its context
@@ -699,16 +752,21 @@ type subtree_context = frame list
 
 let rec plug subtree = function
   | [] -> subtree
-  | From_left (x, right) :: rest -> plug (Node (x, subtree, right)) rest
-  | From_right (x, left) :: rest -> plug (Node (x, left, subtree)) rest
+  | From_left (x, right) :: rest ->
+    plug (Node (x, subtree, right)) rest
+  | From_right (x, left) :: rest ->
+    plug (Node (x, left, subtree)) rest
 
 let () =
   let t = Node (1, Node (2, Tip, Tip), Tip) in
   let context = [From_left (1, Tip)] in
   assert (plug (Node (2, Tip, Tip)) context = t);
   assert (btree_integr 1 (Here (Node (2, Tip, Tip), Tip)) = t);
-  assert (btree_integr 2 (Below (LeftBranch, 1, Tip, Here (Tip, Tip))) = t);
-  assert (plug Tip [] = Tip)
+  assert (btree_integr 2
+            (Below (LeftBranch, 1, Tip, Here (Tip, Tip))) = t);
+  assert (plug Tip [] = Tip);
+  assert (plug (Node (3, Tip, Tip))
+            [From_right (2, Tip); From_left (1, sibling)] = deep)
 ```
 
 ![Removing an element keeps its two children; removing a subtree takes the children with it.](element-subtree-holes.svg){.technical-figure}
@@ -719,11 +777,18 @@ of the two children of the removed element together with such a path. Thus the
 formal derivative is $T'=T^2/(1-2aT)$. The base $T^2$ is essential: confusing
 these two holes loses the removed element's children.
 
+The frames are listed from the hole outwards, the reverse of the order of the
+`Below` steps. The last assertion removes the subtree `Node (3, Tip, Tip)` from
+`deep`: its context is `[From_right (2, Tip); From_left (1, sibling)]`, and
+`plug` uses one frame in each call.
+
+![Three calls of plug on the subtree Node (3, Tip, Tip) of deep. Each call wraps the subtree in the node recorded by the first remaining frame, so the tree grows from the hole towards the root.](ch2-plug-frames.svg){.technical-figure}
+
 **Proof exercise.** Write `focus_left` returning a subtree and context, and prove
 that plugging the pair reconstructs the original node. State what happens at
 `Tip`. **Hint:** first prove the single-frame equation, then induct on the path.
 
-#### A small isomorphism with both inverse laws
+#### A Small Isomorphism with Both Inverse Laws
 
 ```ocaml env=isomorphism
 type ('a, 'b) sum = A of 'a | B of 'b
@@ -746,9 +811,9 @@ extensional equality; OCaml's polymorphic `=` cannot compare functions.
 
 ### 2.7 Exercises
 
-#### Practice 1: Designing Valid Data Structures
+#### Exercise 1: Designing Valid Data Structures
 
-*Due to Yaron Minsky.*
+**Practice.** *Due to Yaron Minsky.*
 
 This exercise practices the principle of "making invalid states unrepresentable." Consider a datatype to store internet connection information. The time `when_initiated` marks the start of connecting and is not needed after the connection is established (it is only used to decide whether to give up trying to connect). The ping information is available for established connections but not straight away.
 
@@ -772,15 +837,16 @@ The problem with this design is that it allows many nonsensical combinations: a 
 
 Rewrite the type definitions so that the datatype will contain only reasonable combinations of information. Use separate record types for each connection state, with only the fields that make sense for that state.
 
-#### Practice / project 2: Labeled and Optional Arguments
+#### Exercise 2: Labeled and Optional Arguments
 
-In OCaml, functions can have labeled arguments and optional arguments (parameters with default values that can be omitted). This exercise explores these features.
+**Project.** In OCaml, functions can have labeled arguments and optional arguments (parameters with default values that can be omitted). This exercise explores these features.
 
 Labels can differ from the names of argument values:
 
 ```ocaml env=ch2
 let f ~meaningfulname:n = n + 1
-let _ = f ~meaningfulname:5  (* We do not need the result so we ignore it. *)
+(* We do not need the result, so we ignore it. *)
+let _ = f ~meaningfulname:5
 ```
 
 When the label and value names are the same, the syntax is shorter:
@@ -828,13 +894,13 @@ let test_foo () =
 
 1. Observe the types that functions with labeled and optional arguments have. Come up with coding style guidelines for when to use labeled arguments. When might they improve readability? When might they be overkill?
 
-2. Write a rectangle-drawing procedure that takes three optional arguments: left-upper corner, right-lower corner, and a width-height pair. It should draw a correct rectangle whenever two of the three arguments are given (since any two determine the third), and raise an exception otherwise. Use the *Bogue* library.
+2. Write a rectangle-drawing procedure that takes three optional arguments: left-upper corner, right-lower corner, and a width-height pair. It should draw a correct rectangle whenever two of the three arguments are given (since any two determine the third), and raise an exception otherwise (`invalid_arg "rectangle"` does this; Chapter 3 introduces exceptions). Use the *Bogue* library, which Chapter 12 uses as the host of its reactive programs.
 
 3. Write a function that takes an optional argument of arbitrary type and a function argument, and passes the optional argument to the function without inspecting it. This tests your understanding of how optional arguments work at the type level.
 
-#### Practice 3: Type Inference Practice
+#### Exercise 3: Type Inference Practice
 
-*From a past exam.*
+**Practice.** *From a past exam.*
 
 These exercises help you internalize how type inference works. Try to work them out by hand before checking with the OCaml toplevel.
 
@@ -846,9 +912,9 @@ These exercises help you internalize how type inference works. Try to work them 
    1. `(int -> int) -> bool`
    2. `'a option -> 'a list`
 
-#### Proof 4: Types as Exponents
+#### Exercise 4: Types as Exponents
 
-We have seen that algebraic data types can be related to analytic functions (the subset definable from polynomials via recursion)---by literally interpreting sum types (variant types) as sums and product types (tuple and record types) as products. We can extend this interpretation to function types by interpreting $a \rightarrow b$ as $b^a$ (i.e., $b$ to the power of $a$). Note that the $b^a$ notation is actually used to denote functions in set theory.
+**Proof.** We have seen that algebraic data types can be related to analytic functions (the subset definable from polynomials via recursion)---by literally interpreting sum types (variant types) as sums and product types (tuple and record types) as products. We can extend this interpretation to function types by interpreting $a \rightarrow b$ as $b^a$ (i.e., $b$ to the power of $a$). Note that the $b^a$ notation is actually used to denote functions in set theory.
 
 This interpretation makes sense: a function from a set with $a$ elements to a set with $b$ elements is choosing, for each of the $a$ inputs, one of $b$ outputs---giving $b^a$ possible functions.
 
@@ -861,9 +927,17 @@ This interpretation makes sense: a function from a set with $a$ elements to a se
    ordinary algebraic datatype: denominators such as $n!$ in an exponential
    series require a different counting convention, involving labeled structures.
 
+3. **A puzzle.** Come up with a type `'t exp` that shares with the exponential
+   function the property $\frac{\partial \exp(t)}{\partial t} = \exp(t)$,
+   reading the derivative of a type as its type of one-hole contexts: the
+   context type should be isomorphic to the type itself. *Hint:* in computer
+   science, our logarithms are mostly base 2. The analogy is being stretched
+   here, so say which steps of your argument are genuine isomorphisms and which
+   are only suggestive. The keyword for further reading is *combinatorial species*.
 
-#### Practice 5: Finding Contexts
 
-Write a function `btree_deriv_at` that takes a predicate over integers (i.e., a function `f: int -> bool`) and a `btree`, and builds a `btree_deriv` whose "hole" is in the first position for which the predicate returns true. It should return a `btree_deriv option`, with `None` if the predicate does not hold for any node.
+#### Exercise 5: Finding Contexts
+
+**Practice.** Write a function `btree_deriv_at` that takes a predicate over integers (i.e., a function `f: int -> bool`) and a `btree`, and builds a `btree_deriv` whose "hole" is in the first position for which the predicate returns true. It should return a `btree_deriv option`, with `None` if the predicate does not hold for any node.
 
 This function lets you "search" a tree and get back a context pointing to the found element. Think about what order you want to search in (pre-order, in-order, or post-order) and what "first" means in that context.

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 636" role="img" aria-labelledby="title desc">
+<title id="title">The change of a join: a product rule with its corner</title>
+<desc id="desc">A rectangle of pairs of path facts for round 3 of reach_double on the chain of four edges. Columns are the facts for the first atom path(X, Y): four old ones that span one edge, called A, and three new ones that span two edges, called delta A. Rows are the same facts for the second atom path(Y, Z), called B and delta B. A pair joins when the first path ends where the second starts. A with B has three joining pairs, concluding the paths 0 to 2, 1 to 3 and 2 to 4, which round 2 found. Delta A with B has two, concluding 0 to 3 and 1 to 4. A with delta B has two, concluding 0 to 3 and 1 to 4 again. The corner, delta A with delta B, has one, concluding 0 to 4. A naive round fires all 8. The simple semi-naive round joins delta A with all of B and all of A with delta B, and fires 6, the corner twice. The non-overlapping round joins delta A with all of B and only the old A with delta B, and fires 5.</desc>
+<rect x="0" y="0" width="1100" height="636" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The change of a join: a product rule with its corner</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Round 3 of reach_double on chain 4: which pairs of path facts join?</text>
+<rect x="230" y="196" width="248" height="184" rx="4" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<rect x="488" y="196" width="186" height="184" rx="4" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="230" y="390" width="248" height="138" rx="4" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<rect x="488" y="390" width="186" height="138" rx="4" fill="#fff0d8" stroke="#99500c" stroke-width="5"/>
+<text x="452.0" y="116" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">facts for the first atom, path(X, Y)</text>
+<text x="354" y="146" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">A: old</text>
+<text x="581.0" y="146" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">ΔA: new</text>
+<text x="261.0" y="180" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">0→1</text>
+<text x="323.0" y="180" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">1→2</text>
+<text x="385.0" y="180" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">2→3</text>
+<text x="447.0" y="180" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">3→4</text>
+<text x="519.0" y="180" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">0→2</text>
+<text x="581.0" y="180" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">1→3</text>
+<text x="643.0" y="180" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">2→4</text>
+<text x="40" y="146" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">facts for the</text>
+<text x="40" y="172" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">second atom,</text>
+<text x="40" y="198" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">path(Y, Z)</text>
+<text x="40" y="308" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">B: old</text>
+<text x="40" y="466.0" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">ΔB: new</text>
+<text x="216" y="226.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">0→1</text>
+<text x="216" y="272.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">1→2</text>
+<text x="216" y="318.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">2→3</text>
+<text x="216" y="364.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">3→4</text>
+<text x="216" y="420.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">0→2</text>
+<text x="216" y="466.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">1→3</text>
+<text x="216" y="512.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">2→4</text>
+<rect x="234" y="247" width="54" height="36" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="261.0" y="272.0" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">0→2</text>
+<rect x="234" y="441" width="54" height="36" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="261.0" y="466.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">0→3</text>
+<rect x="296" y="293" width="54" height="36" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="323.0" y="318.0" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">1→3</text>
+<rect x="296" y="487" width="54" height="36" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="323.0" y="512.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">1→4</text>
+<rect x="358" y="339" width="54" height="36" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="385.0" y="364.0" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">2→4</text>
+<rect x="492" y="293" width="54" height="36" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="519.0" y="318.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">0→3</text>
+<rect x="492" y="487" width="54" height="36" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="519.0" y="512.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">0→4</text>
+<rect x="554" y="339" width="54" height="36" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="581.0" y="364.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">1→4</text>
+<text x="466" y="226" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">A with B: 3 pairs,</text>
+<text x="466" y="252" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">fired in round 2</text>
+<text x="581.0" y="226" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">ΔA with B:</text>
+<text x="581.0" y="252" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">2 pairs</text>
+<text x="416" y="472" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">A with ΔB:</text>
+<text x="416" y="498" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">2 pairs</text>
+<text x="581.0" y="420" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">the corner,</text>
+<text x="581.0" y="446" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">ΔA with ΔB: 1</text>
+<text x="712" y="150" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">What a round fires for this rule</text>
+<text x="712" y="200" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Naive: all four regions</text>
+<text x="712" y="230" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">3 + 2 + 2 + 1 = 8</text>
+<text x="712" y="290" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Simple semi-naive:</text>
+<text x="712" y="318" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">ΔA with all of B, all of A with ΔB</text>
+<text x="712" y="348" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">(2 + 1) + (2 + 1) = 6</text>
+<text x="712" y="376" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">the corner is fired twice</text>
+<text x="712" y="436" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Non-overlapping semi-naive:</text>
+<text x="712" y="464" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">ΔA with all of B, old A with ΔB</text>
+<text x="712" y="494" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">(2 + 1) + 2 = 5</text>
+<text x="712" y="522" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">every new pair is fired once</text>
+<text x="40" y="578" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">A cell is one rule instance, labelled with the path it concludes: 0→3 stands for path(n0, n3).</text>
+<text x="40" y="608" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Shaded: the instances that use a fact of round 2. They are the change of the join.</text>
+</svg>

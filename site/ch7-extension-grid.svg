@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 664" role="img" aria-labelledby="title desc">
+<title id="title">One table of code, sliced two ways</title>
+<desc id="desc">Two copies of a table whose rows are the kinds of expression Var, Abs, App, Num, Add and Mult and whose columns are the operations eval and freevars. In the left copy, a variant type with functions, each column is one slice of code. A new operation string_of is one new slice, but a new kind Neg cuts across every existing column, so each function has to be edited. In the right copy, classes with methods, each row is one slice. A new kind Neg is one new slice, but a new operation string_of cuts across every existing row, so each class has to be edited. The expression problem asks for both a new row and a new column as new slices.</desc>
+<rect x="0" y="0" width="1100" height="664" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">One table of code, sliced two ways</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Rows are kinds of expression, columns are operations, and every cell is a piece of code.</text>
+<rect x="36" y="106" width="500" height="476" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">A variant type with functions</text>
+<text x="56" y="168" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">one slice of code per column</text>
+<text x="187.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">eval</text>
+<text x="305.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">freevars</text>
+<text x="423.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">string_of</text>
+<text x="58" y="241" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Var</text>
+<text x="58" y="281" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Abs</text>
+<text x="58" y="321" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">App</text>
+<text x="58" y="361" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Num</text>
+<text x="58" y="401" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Add</text>
+<text x="58" y="441" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Mult</text>
+<text x="58" y="481" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">Neg</text>
+<rect x="133" y="217" width="108" height="234" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<polyline points="142,254 232,254" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="142,294 232,294" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="142,334 232,334" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="142,374 232,374" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="142,414 232,414" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<rect x="251" y="217" width="108" height="234" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<polyline points="260,254 350,254" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="260,294 350,294" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="260,334 350,334" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="260,374 350,374" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="260,414 350,414" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<rect x="369" y="217" width="108" height="274" rx="9" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="423.0" y="361.0" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">new</text>
+<rect x="133" y="458" width="108" height="32" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="187.0" y="480.65" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">edit</text>
+<rect x="251" y="458" width="108" height="32" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="305.0" y="480.65" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">edit</text>
+<text x="56" y="530" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">New operation: one new function.</text>
+<text x="56" y="560" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">New kind: edit the type and every function.</text>
+<rect x="564" y="106" width="500" height="476" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="584" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Classes with methods</text>
+<text x="584" y="168" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">one slice of code per row</text>
+<text x="715.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">eval</text>
+<text x="833.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">freevars</text>
+<text x="951.0" y="202" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">string_of</text>
+<text x="586" y="241" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Var</text>
+<text x="586" y="281" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Abs</text>
+<text x="586" y="321" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">App</text>
+<text x="586" y="361" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Num</text>
+<text x="586" y="401" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Add</text>
+<text x="586" y="441" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Mult</text>
+<text x="586" y="481" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">Neg</text>
+<rect x="661" y="218" width="226" height="32" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<polyline points="774,224 774,244" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<rect x="661" y="258" width="226" height="32" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<polyline points="774,264 774,284" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<rect x="661" y="298" width="226" height="32" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<polyline points="774,304 774,324" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<rect x="661" y="338" width="226" height="32" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<polyline points="774,344 774,364" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<rect x="661" y="378" width="226" height="32" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<polyline points="774,384 774,404" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<rect x="661" y="418" width="226" height="32" rx="9" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<polyline points="774,424 774,444" fill="none" stroke="#bdc9cb" stroke-width="1" stroke-linejoin="round"/>
+<rect x="661" y="458" width="344" height="32" rx="9" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="833.0" y="481" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">new</text>
+<rect x="897" y="218" width="108" height="32" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="951.0" y="240.65" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">edit</text>
+<rect x="897" y="258" width="108" height="32" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="951.0" y="280.65" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">edit</text>
+<rect x="897" y="298" width="108" height="32" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="951.0" y="320.65" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">edit</text>
+<rect x="897" y="338" width="108" height="32" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="951.0" y="360.65" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">edit</text>
+<rect x="897" y="378" width="108" height="32" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="951.0" y="400.65" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">edit</text>
+<rect x="897" y="418" width="108" height="32" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="951.0" y="440.65" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">edit</text>
+<text x="584" y="530" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">New kind: one new class.</text>
+<text x="584" y="560" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">New operation: edit every class.</text>
+<text x="40" y="620" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The expression problem: add a row and a column, each as a new slice, with the type checker</text>
+<text x="40" y="648" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">still noticing an empty cell.</text>
+</svg>

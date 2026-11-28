@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 706" role="img" aria-labelledby="title desc">
+<title id="title">A cutoff stops a change that changes nothing</title>
+<desc id="desc">Two copies of the dependency graph of u = v / w + x * y + z, with w = 2, x = 2, y = 3, z = 2. Left, without a cutoff: v changes from 6 to 7, n0 is recomputed and is still 3, and yet n2 and u are recomputed too, giving 9 and 11 again. Right, with a cutoff node above n0: v changes from 7 to 6, n0 is recomputed and is still 3, the cutoff compares 3 with 3 and keeps its revision, and the nodes above it are not recomputed.</desc>
+<rect x="0" y="0" width="1100" height="706" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A cutoff stops a change that changes nothing</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">v changes, but n0 = v / w is 3 before and after.</text>
+<text x="1060" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">Thick boxes and arrows: the function ran again.</text>
+<rect x="36" y="106" width="505" height="470" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="140" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">set_v 7; Signal.sample u</text>
+<polyline points="302.97,253.03 349.03,206.97" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="345.08,218.30 349.03,206.97 337.70,210.92" fill="none" stroke="#99500c" stroke-width="4"/>
+<polyline points="438.06,254.06 383.94,205.94" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="373.28,409.65 298.72,290.35" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="124.04,494.85 152.96,450.15" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="151.47,462.06 152.96,450.15 142.71,456.39" fill="none" stroke="#99500c" stroke-width="4"/>
+<polyline points="207.96,494.85 179.04,450.15" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="344.04,494.85 372.96,450.15" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="427.96,494.85 399.04,450.15" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="180.4,410.8 271.6,289.2" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="269.29,300.98 271.60,289.20 260.94,294.71" fill="none" stroke="#99500c" stroke-width="4"/>
+<rect x="320.0" y="168.0" width="92" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="366" y="196.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">u = 11</text>
+<rect x="240.0" y="248.0" width="92" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="286" y="276.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">n2 = 9</text>
+<rect x="410.0" y="248.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="456" y="276.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">z = 2</text>
+<rect x="120.0" y="408.0" width="92" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="166" y="436.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">n0 = 3</text>
+<rect x="340.0" y="408.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="386" y="436.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">n1 = 6</text>
+<rect x="65.0" y="493.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="111" y="521.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">v = 7</text>
+<rect x="175.0" y="493.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="221" y="521.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">w = 2</text>
+<rect x="285.0" y="493.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="331" y="521.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">x = 2</text>
+<rect x="395.0" y="493.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="441" y="521.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">y = 3</text>
+<text x="111" y="561" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">was 6</text>
+<rect x="559" y="106" width="505" height="470" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="581" y="140" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">set_v 6; Signal.sample u&#x27;</text>
+<polyline points="825.97,253.03 872.03,206.97" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="961.06,254.06 906.94,205.94" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="896.28,409.65 821.72,290.35" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="647.04,494.85 675.96,450.15" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="674.47,462.06 675.96,450.15 665.71,456.39" fill="none" stroke="#99500c" stroke-width="4"/>
+<polyline points="730.96,494.85 702.04,450.15" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="867.04,494.85 895.96,450.15" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="950.96,494.85 922.04,450.15" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="703.4,410.8 734.6,369.2" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="732.29,380.98 734.60,369.20 723.94,374.71" fill="none" stroke="#99500c" stroke-width="4"/>
+<polyline points="763.4,330.8 794.6,289.2" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<rect x="843.0" y="168.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="889" y="196.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">u&#x27; = 11</text>
+<rect x="758.0" y="248.0" width="102" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="809" y="276.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">n2&#x27; = 9</text>
+<rect x="933.0" y="248.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="979" y="276.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">z = 2</text>
+<rect x="643.0" y="408.0" width="92" height="44" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="689" y="436.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">n0 = 3</text>
+<rect x="863.0" y="408.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="909" y="436.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">n1 = 6</text>
+<rect x="588.0" y="493.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="634" y="521.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">v = 6</text>
+<rect x="698.0" y="493.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="744" y="521.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">w = 2</text>
+<rect x="808.0" y="493.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="854" y="521.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">x = 2</text>
+<rect x="918.0" y="493.0" width="92" height="44" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="964" y="521.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">y = 3</text>
+<text x="634" y="561" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">was 7</text>
+<rect x="689.0" y="328.0" width="120" height="44" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="749" y="356.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">cutoff</text>
+<text x="58" y="612" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">recomputed () =</text>
+<text x="58" y="642" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">[&quot;n0&quot;; &quot;n2&quot;; &quot;u&quot;]</text>
+<text x="581" y="612" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">recomputed () =</text>
+<text x="581" y="642" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">[&quot;n0&quot;]</text>
+<text x="58" y="682" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Right: the cutoff compares 3 with 3, keeps its revision, and the wave stops there.</text>
+</svg>

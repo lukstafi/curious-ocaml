@@ -1,8 +1,8 @@
 # Project: inference against finite reference models
 
 Run `dune runtest projects/probability`. Build the larger application with
-`dune build chapter9/sensor_fusion.exe`. Both use `probability.ml`; there is no
-separate copied filter in the application. Chapters 8–9 explain the operations,
+`dune build chapter10/sensor_fusion.exe`. Both use `probability.ml`; there is no
+separate copied filter in the application. Chapters 9 and 10 explain the operations,
 likelihood semantics and continuation ownership.
 
 | Model | Derivation of P(true) | Regression it detects |
@@ -33,8 +33,31 @@ and sampling supports and sample counts are nonempty/positive. Impossible eviden
 returns `[]`. Continuous draws are rejected by the finite enumerator.
 
 The current application uses short float-weight traces. Underflow, extreme density
-values and accumulated rounding are outside its numerical guarantees. A project
-extension should move weights to the log domain and specify handling of all-zero
-mass, then compare ordinary-range cases to this finite oracle and add extreme
-likelihood tests. Do not interpret an underflowed total as evidence of mathematical
-impossibility.
+values and accumulated rounding are outside the guarantees of `probability.ml`.
+Do not interpret an underflowed total as evidence of mathematical impossibility.
+
+## The `filtering` library (Chapter 10, Section 10.16)
+
+`filtering` builds on `probability` without changing it:
+
+- `Hmm`: a finite hidden-Markov model (`states`, `moves`, `likelihood`), its
+  probabilistic program `model`, the exact `forward` algorithm and
+  `log_evidence`, and the six-cell `corridor` with forty `readings` and four
+  hundred `long_readings`.
+- `Tracked`: the loop of `GParticleFilter.infer` with measurements (effective
+  sample size at every pause, number of resamplings). It makes the same random
+  draws as the original; `~resample_threshold:0.0` gives likelihood weighting.
+- `Log_weights`: likelihood weighting with log-domain weights, normalized
+  relative to the largest one.
+
+`filtering_laws.ml` checks: `forward` against `Enumerate` on short prefixes;
+`Tracked.run` against `GParticleFilter.infer` under one seed; on the forty
+readings with 1000 particles and seeds 1-10, the filter within 0.1 of `forward`
+(0.04 on average) while weighting is worse on every seed (above 0.3 on
+average), the filter's effective sample size never below 15% and weighting's
+final one below 0.5%; the seed-2024 effective sample sizes drawn in
+`chapter10/figures.py`; log and plain weighting agreeing where plain weights
+do not underflow, and log weighting still answering on the four hundred
+readings, where every plain weight is zero; and, on the two-outcome model with
+posterior 0.8, resampling with no later evidence increasing the spread of the
+estimate over 200 seeds by more than half.

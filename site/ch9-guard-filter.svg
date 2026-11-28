@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc">
+<title id="title">A guard is a list with one element or none</title>
+<desc id="desc">The computation let* i = from_to 2 22 in let* () = guard (i mod 3 = 0) in return (i * 2) is laid out with one column per value of i. For i = 3, 6, 9 and 21 the guard is the one-element list [()], so the rest of the computation runs once and gives [6], [12], [18] and [42]. For the other values the guard is the empty list, so the rest does not run and that column contributes nothing. Concatenating the columns gives [6; 12; 18; 24; 30; 36; 42].</desc>
+<rect x="0" y="0" width="1100" height="500" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A guard is a list with one element or none</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">let* i = from_to 2 22 in</text>
+<text x="40" y="112" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">let* () = guard (i mod 3 = 0) in</text>
+<text x="40" y="140" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">return (i * 2)</text>
+<text x="1060" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">one column for each i</text>
+<text x="40" y="204" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">i</text>
+<text x="40" y="264" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the guard is</text>
+<text x="40" y="324" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the rest gives</text>
+<rect x="238.0" y="176" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="270.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">2</text>
+<rect x="238.0" y="236" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="270.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="238.0" y="296" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="270.0" y="323.46" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="314.0" y="176" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="346.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<rect x="314.0" y="236" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="346.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[()]</text>
+<rect x="314.0" y="296" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="346.0" y="323.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">[6]</text>
+<polyline points="346.0,278 346.0,294" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="340.78,283.19 346.00,294.00 351.22,283.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="390.0" y="176" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="422.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">4</text>
+<rect x="390.0" y="236" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="422.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="390.0" y="296" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="422.0" y="323.46" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="466.0" y="176" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="498.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">5</text>
+<rect x="466.0" y="236" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="498.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="466.0" y="296" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="498.0" y="323.46" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="542.0" y="176" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="574.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">6</text>
+<rect x="542.0" y="236" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="574.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[()]</text>
+<rect x="542.0" y="296" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="574.0" y="323.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">[12]</text>
+<polyline points="574.0,278 574.0,294" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="568.78,283.19 574.00,294.00 579.22,283.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="618.0" y="176" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="650.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">7</text>
+<rect x="618.0" y="236" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="650.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="618.0" y="296" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="650.0" y="323.46" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="694.0" y="176" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="726.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">8</text>
+<rect x="694.0" y="236" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="726.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="694.0" y="296" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="726.0" y="323.46" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="770.0" y="176" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="802.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">9</text>
+<rect x="770.0" y="236" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="802.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[()]</text>
+<rect x="770.0" y="296" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="802.0" y="323.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">[18]</text>
+<polyline points="802.0,278 802.0,294" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="796.78,283.19 802.00,294.00 807.22,283.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="878.0" y="204" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">...</text>
+<text x="878.0" y="264" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">...</text>
+<text x="878.0" y="324" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">...</text>
+<rect x="922.0" y="176" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="954.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">21</text>
+<rect x="922.0" y="236" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="954.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[()]</text>
+<rect x="922.0" y="296" width="64" height="42" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="954.0" y="323.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">[42]</text>
+<polyline points="954.0,278 954.0,294" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="948.78,283.19 954.00,294.00 959.22,283.19" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="998.0" y="176" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="1030.0" y="203.8" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">22</text>
+<rect x="998.0" y="236" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="1030.0" y="263.46" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<rect x="998.0" y="296" width="64" height="42" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="1030.0" y="323.46" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">[]</text>
+<text x="40" y="384" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Empty columns vanish when the results are concatenated:</text>
+<rect x="36" y="404" width="1028" height="64" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="444" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">multiples</text>
+<text x="190" y="444" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">=</text>
+<text x="224" y="444" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">[6; 12; 18; 24; 30; 36; 42]</text>
+</svg>

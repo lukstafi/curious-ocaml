@@ -1,5 +1,10 @@
 # Curious OCaml editorial review and third edition proposal
 
+> **Chapter numbers.** This record uses the chapter numbers of the second and
+> third editions. The fourth edition renumbered the chapters in reading order:
+> old 5 is now 4, old 4 is 5, old 11 is 7, old 7, 8 and 9 are 8, 9 and 10, old 10
+> is split into 11 and 12, and old 12 is 13.
+
 The book warrants a third edition built around **representations, interpreters, and laws**. Its distinctive strength is the way concrete OCaml programs expose mathematical structure: type derivatives become contexts, recursive programs become folds, search becomes a choice of interpretation, and continuations connect evaluation with control. Preserve that identity. A targeted structural rewrite, supported by executable examples and fewer unsupported generalizations, would add more value than a large expansion of the topic list.
 
 This review covers the introduction and all twelve current chapter READMEs at the second-edition baseline `a3aac1a`, together with relevant preludes, the build configuration, and the current sensor-fusion executable. It is a full reading and a targeted correctness audit, not a proof of every algorithm, a solution of every exercise, or a complete historical/source-attribution audit. Historical lecture files and alternate chapter drafts were not rewritten. Straightforward corrections have been applied; proposals below remain proposals unless explicitly identified as applied.

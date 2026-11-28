@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc">
+<title id="title">Composing two functions that return lists</title>
+<desc id="desc">The Kleisli composite of around and divisors applied to 5. First around 5 gives the two results 4 and 6. Then divisors is applied to each: divisors 4 is [1; 2; 4] and divisors 6 is [1; 2; 3; 6]. Finally bind concatenates the two lists in order, so K.compose divisors around 5 is [1; 2; 4; 1; 2; 3; 6].</desc>
+<rect x="0" y="0" width="1100" height="500" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Composing two functions that return lists</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">K.compose divisors around 5:</text>
+<text x="410" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">run around, then divisors on each result, then concatenate.</text>
+<rect x="83.1" y="210.0" width="53.8" height="50" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="110" y="242.59" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">5</text>
+<rect x="373.1" y="145.0" width="53.8" height="50" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="400" y="177.59" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">4</text>
+<rect x="373.1" y="275.0" width="53.8" height="50" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="400" y="307.59" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="400" text-anchor="middle">6</text>
+<rect x="656.6" y="145.0" width="146.8" height="50" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="730" y="177.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">[1; 2; 4]</text>
+<rect x="636.8" y="275.0" width="186.4" height="50" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="730" y="307.26" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="middle">[1; 2; 3; 6]</text>
+<polyline points="142.9,227 367.1,176" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="357.72,183.49 367.10,176.00 355.41,173.31" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="142.9,243 367.1,294" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="355.41,296.69 367.10,294.00 357.72,286.51" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="190" y="177" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">around</text>
+<text x="58" y="356" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">around 5 = [4; 6]</text>
+<polyline points="432.9,170 650.6,170" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="639.79,175.22 650.60,170.00 639.79,164.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<polyline points="432.9,300 630.8,300" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="619.99,305.22 630.80,300.00 619.99,294.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="530" y="156" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">divisors</text>
+<text x="530" y="286" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">divisors</text>
+<polyline points="807.4,170 960,170 960,392" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="954.78,381.19 960.00,392.00 965.22,381.19" fill="none" stroke="#193442" stroke-width="2.5"/>
+<polyline points="827.2,300 960,300" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="972" y="242" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">bind</text>
+<rect x="36" y="398" width="1028" height="80" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="446" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">[1; 2; 4] @ [1; 2; 3; 6]</text>
+<text x="400" y="446" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">=</text>
+<text x="440" y="446" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">[1; 2; 4; 1; 2; 3; 6]</text>
+<text x="1042" y="446" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">the composite at 5</text>
+</svg>

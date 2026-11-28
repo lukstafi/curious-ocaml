@@ -33,14 +33,17 @@ let next_owner = ref 0
 let run main =
   incr next_owner;
   let owner = !next_owner in
-  let queue = Queue.create () and tasks = ref [] and failure = ref None in
+  let queue = Queue.create () and tasks = ref []
+  and failure = ref None in
   let enqueue task =
     match task.state with
     | Finished _ | Running -> ()
     | New _ | Paused _ ->
-      if not task.queued then (task.queued <- true; Queue.add task queue) in
+      if not task.queued then
+        (task.queued <- true; Queue.add task queue) in
   let create f =
-    let task = {owner; state=New f; cancelled=false; queued=false; waiters=[]} in
+    let task = {owner; state=New f; cancelled=false; queued=false;
+                waiters=[]} in
     tasks := task :: !tasks; enqueue task; task in
   let finish task result =
     task.state <- Finished result;
@@ -54,9 +57,10 @@ let run main =
     match task.state with
     | Finished _ -> ()
     | New _ -> finish task (Error Cancelled)
-    | Running -> () (* Delivered at the next scheduler operation. *)
+    | Running -> () (* Delivered at the next scheduler operation *)
     | Paused continuation ->
-      task.state <- Running; (* Consume the ownership slot before resuming. *)
+      (* Consume the ownership slot before resuming. *)
+      task.state <- Running;
       continuation.abort Cancelled
   and start task f =
     match_with f () {
@@ -75,25 +79,30 @@ let run main =
         | Spawn f -> Some (fun (k : (a, unit) continuation) ->
           if task.cancelled then discontinue k Cancelled
           else let child = create f in continue k child)
-        | Cancel target -> Some (fun (k : (a, unit) continuation) ->
+        | Cancel target ->
+          Some (fun (k : (a, unit) continuation) ->
           if target.owner <> owner then
-            discontinue k (Invalid_argument "task belongs to another run")
+            discontinue k
+              (Invalid_argument "task belongs to another run")
           else if target == task || task.cancelled then begin
             task.cancelled <- true; discontinue k Cancelled
           end else (stop target; continue k ()))
         | Await target -> Some (fun (k : (a, unit) continuation) ->
           if target.owner <> owner then
-            discontinue k (Invalid_argument "task belongs to another run")
+            discontinue k
+              (Invalid_argument "task belongs to another run")
           else if task.cancelled then discontinue k Cancelled
           else
             let resume () = match target.state with
               | Finished (Ok ()) -> continue k ()
               | Finished (Error exn) -> discontinue k exn
-              | _ -> failwith "scheduler resumed an unfinished await" in
+              | _ ->
+                failwith "scheduler resumed an unfinished await" in
             (match target.state with
              | Finished _ -> resume ()
              | _ ->
-               task.state <- Paused {resume; abort=(fun exn -> discontinue k exn)};
+               let abort exn = discontinue k exn in
+               task.state <- Paused {resume; abort};
                target.waiters <- task :: target.waiters))
         | _ -> None)
     }
@@ -108,7 +117,8 @@ let run main =
       task.queued <- false;
       (match task.state with
        | New f -> task.state <- Running; start task f
-       | Paused continuation -> task.state <- Running; continuation.resume ()
+       | Paused continuation ->
+         task.state <- Running; continuation.resume ()
        | Running | Finished _ -> ());
       drive () in
   (* Scope exit cancels children, including blocked awaiters. *)

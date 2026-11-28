@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 490" role="img" aria-labelledby="title desc">
+<title id="title">Removing a node with two subtrees</title>
+<desc id="desc">Two search trees of keys. Before: root 5 with left child 3 and right child 7; 3 has left child 2 and no right child. The node 3 is the rightmost node of the left subtree of 5. After remove 5: root 3 with left child 2 and right child 7. The key 3 has replaced 5 at the root, and 2, the left child of 3, has taken the place of 3.</desc>
+<rect x="0" y="0" width="1100" height="490" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Removing a node with two subtrees</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Keys inserted in the order 5, 3, 2, 7; then remove 5. Values are not shown.</text>
+<rect x="36" y="108" width="440" height="356" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="144" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Before</text>
+<rect x="624" y="108" width="440" height="356" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="646" y="144" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">After remove 5</text>
+<polyline points="488,285 612,285" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="601.19,290.22 612.00,285.00 601.19,279.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="550" y="268" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">remove 5</text>
+<polyline points="256,196 166,276" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="256,196 346,276" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="166,276 96,356" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="166,276 222,340" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="232" y="364" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Empty</text>
+<circle cx="256" cy="196" r="26" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="256" y="204" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">5</text>
+<circle cx="166" cy="276" r="26" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="166" y="284" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<circle cx="346" cy="276" r="26" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="346" y="284" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">7</text>
+<circle cx="96" cy="356" r="26" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="96" y="364" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="296" y="190" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">to be removed</text>
+<text x="58" y="412" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">3: the rightmost node to the left of 5</text>
+<text x="58" y="442" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">2: the left child of 3</text>
+<polyline points="844,196 754,276" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="844,196 934,276" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="844" cy="196" r="26" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="844" y="204" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">3</text>
+<circle cx="754" cy="276" r="26" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="754" y="284" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<circle cx="934" cy="276" r="26" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="934" y="284" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">7</text>
+<text x="646" y="412" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">3 has replaced 5 at the root</text>
+<text x="646" y="442" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">2 has taken the place of 3</text>
+</svg>

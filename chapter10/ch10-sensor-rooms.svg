@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" role="img" aria-labelledby="title desc">
+<title id="title">Where the readings fall</title>
+<desc id="desc">A floor plan with four room centers five meters apart: Kitchen at (0, 0), Living at (5, 0), Bedroom at (0, 5) and Bathroom at (5, 5). Around each center a circle of radius one meter and a circle of radius two meters mark one and two standard deviations of the position of the robot. Four readings are marked. Reading a at (4.8, 0.2) lies inside the inner circle of Living; its exact posterior is Living above 0.999. Reading b at (0.1, -0.3) lies inside the inner circle of Kitchen; Kitchen above 0.999. Reading c at (2.5, 5.1) lies halfway between Bedroom and Bathroom, outside both outer circles; Bedroom 0.500 and Bathroom 0.500. Reading d at (2.5, 2.5) lies at the center of the house, far from every room; each room 0.250.</desc>
+<rect x="0" y="0" width="1100" height="660" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Where the readings fall</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Circles: one and two standard deviations (1 m, 2 m) of the robot around each center.</text>
+<rect x="36" y="104" width="478" height="496" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<circle cx="150" cy="488.0" r="100" fill="#fffdf7" stroke="#bdc9cb" stroke-width="3"/>
+<circle cx="150" cy="488.0" r="50" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="150" cy="488.0" r="4" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<text x="150" y="426.0" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Kitchen</text>
+<circle cx="400" cy="488.0" r="100" fill="#fffdf7" stroke="#bdc9cb" stroke-width="3"/>
+<circle cx="400" cy="488.0" r="50" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="400" cy="488.0" r="4" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<text x="400" y="426.0" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Living</text>
+<circle cx="150" cy="238.0" r="100" fill="#fffdf7" stroke="#bdc9cb" stroke-width="3"/>
+<circle cx="150" cy="238.0" r="50" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="150" cy="238.0" r="4" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<text x="150" y="176.0" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Bedroom</text>
+<circle cx="400" cy="238.0" r="100" fill="#fffdf7" stroke="#bdc9cb" stroke-width="3"/>
+<circle cx="400" cy="238.0" r="50" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<circle cx="400" cy="238.0" r="4" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<text x="400" y="176.0" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Bathroom</text>
+<polyline points="382.0,470.0 398.0,486.0" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="382.0,486.0 398.0,470.0" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<text x="374.0" y="468.0" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="end">a</text>
+<polyline points="147.0,495.0 163.0,511.0" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="147.0,511.0 163.0,495.0" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<text x="169.0" y="523.0" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">b</text>
+<polyline points="267.0,225.0 283.0,241.0" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="267.0,241.0 283.0,225.0" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<text x="275.0" y="219.0" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">c</text>
+<polyline points="267.0,355.0 283.0,371.0" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="267.0,371.0 283.0,355.0" fill="none" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<text x="275.0" y="349.0" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="middle">d</text>
+<text x="548" y="134" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Reading</text>
+<text x="760" y="134" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Exact posterior</text>
+<rect x="536" y="150" width="528" height="58" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="552" y="187" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">a</text>
+<text x="584" y="187" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">(4.8, 0.2)</text>
+<text x="760" y="187" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">Living &gt; 0.999</text>
+<rect x="536" y="218" width="528" height="58" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="552" y="255" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">b</text>
+<text x="584" y="255" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">(0.1, -0.3)</text>
+<text x="760" y="255" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">Kitchen &gt; 0.999</text>
+<rect x="536" y="286" width="528" height="86" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="552" y="323" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">c</text>
+<text x="584" y="323" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">(2.5, 5.1)</text>
+<text x="760" y="323" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">Bedroom 0.500</text>
+<text x="760" y="351" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">Bathroom 0.500</text>
+<rect x="536" y="382" width="528" height="58" rx="8" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="552" y="419" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">d</text>
+<text x="584" y="419" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">(2.5, 2.5)</text>
+<text x="760" y="419" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">0.250 for each room</text>
+<rect x="536" y="452" width="528" height="148" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="554" y="486" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">a and b lie where the prior expects</text>
+<text x="554" y="514" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the robot: many particles land near.</text>
+<text x="554" y="552" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">c and d lie 2.5 m or more from every</text>
+<text x="554" y="580" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">center: few particles land near.</text>
+<text x="40" y="636" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">That is why the sampled estimates for c and d are noisy and those for a and b are not.</text>
+</svg>

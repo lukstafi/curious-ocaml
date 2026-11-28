@@ -1,5 +1,10 @@
 # Third edition: representations, interpreters, and laws
 
+> **Chapter numbers.** This record uses the chapter numbers of the second and
+> third editions. The fourth edition renumbered the chapters in reading order:
+> old 5 is now 4, old 4 is 5, old 11 is 7, old 7, 8 and 9 are 8, 9 and 10, old 10
+> is split into 11 and 12, and old 12 is 13.
+
 This is the implementation record for the [editorial review](editorial-review-third-edition.md).
 The editable manuscript remains in `intro.md` and `chapterN/README.md`.
 The second-edition sources remain available at Git revision `69d7c71`;

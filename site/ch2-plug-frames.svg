@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="title desc">
+<title id="title">plug rebuilds the tree from the hole outwards</title>
+<desc id="desc">Three calls of plug, left to right. The first call has the subtree Node (3, Tip, Tip) and the frames From_right (2, Tip) and From_left (1, sibling). Using the first frame puts the subtree to the right of a new node 2 with a left Tip. Using the second frame puts that tree to the left of a new root 1 whose right child is sibling. The third call has no frames left and returns the whole tree. The innermost frame is first in the list.</desc>
+<rect x="0" y="0" width="1100" height="620" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">plug rebuilds the tree from the hole outwards</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">plug (Node (3, Tip, Tip)) [From_right (2, Tip); From_left (1, sibling)]</text>
+<rect x="36" y="104" width="310" height="424" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="54" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">First call</text>
+<text x="54" y="170" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">subtree</text>
+<polyline points="226,316 196.17,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="226,316 255.83,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="226" cy="316" r="22" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="226" y="323" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<text x="188" y="387" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="264" y="387" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="54" y="424" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">frames</text>
+<rect x="50" y="434" width="282" height="38" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="62" y="460" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">From_right (2, Tip)</text>
+<rect x="50" y="478" width="282" height="38" rx="7" fill="white" stroke="#bdc9cb" stroke-width="1"/>
+<text x="62" y="504" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">From_left (1, sibling)</text>
+<polyline points="354,300 387,300" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="376.19,305.22 387.00,300.00 376.19,294.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<rect x="395" y="104" width="310" height="424" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="413" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Second call</text>
+<text x="413" y="170" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">subtree</text>
+<polyline points="517,246 585.0,316.0" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="517,246 467.41,303.85" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="585,316 555.17,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="585,316 614.83,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="517" cy="246" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="517" y="253" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<text x="457" y="323" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<circle cx="585" cy="316" r="22" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="585" y="323" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<text x="547" y="387" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="623" y="387" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="413" y="424" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">frames</text>
+<rect x="409" y="434" width="282" height="38" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="421" y="460" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">From_left (1, sibling)</text>
+<polyline points="713,300 746,300" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="735.19,305.22 746.00,300.00 735.19,294.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<rect x="754" y="104" width="310" height="424" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="772" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Third call</text>
+<text x="772" y="170" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">subtree</text>
+<polyline points="936,176 876.0,246.0" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="936,176 1004.0,246.0" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="876,246 944.0,316.0" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="876,246 826.41,303.85" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="944,316 914.17,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="944,316 973.83,366.24" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="936" cy="176" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="936" y="183" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<rect x="960" y="229" width="92" height="34" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="1006" y="253" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">sibling</text>
+<circle cx="876" cy="246" r="22" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="876" y="253" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<text x="816" y="323" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<circle cx="944" cy="316" r="22" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="944" y="323" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<text x="906" y="387" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="982" y="387" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="772" y="424" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="start">frames</text>
+<text x="772" y="462" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">[]</text>
+<text x="810" y="462" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">none left:</text>
+<text x="772" y="492" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">return the subtree</text>
+<text x="40" y="566" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Each call uses the first frame: it adds one node, with the sibling the frame kept.</text>
+<text x="40" y="598" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">The frame nearest the hole comes first, the opposite order to Below.</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 392" role="img" aria-labelledby="title desc">
+<title id="title">One term, two redexes, two strategies</title>
+<desc id="desc">The term (λu.I) Ω, where I is λx.x and Ω is (λx.x x) (λx.x x), contains two redexes: the whole term, and the argument Ω. Normal order reduces the outer redex and reaches the normal form I in one step, discarding Ω unevaluated. Call-by-value must reduce the argument first, and Ω reduces only to Ω, so it returns to the same term forever.</desc>
+<rect x="0" y="0" width="1100" height="392" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">One term, two redexes, two strategies</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">I = λx.x</text>
+<text x="200" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">Ω = (λx.x x) (λx.x x)</text>
+<text x="520" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Ω has one redex, and reducing it gives Ω again.</text>
+<text x="550" y="138" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">outer redex: the whole term</text>
+<rect x="410" y="150" width="280" height="100" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="607.8" y="177" width="35.6" height="49" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="463.6" y="214" fill="#193442" font-family="Courier New, monospace" font-size="36" font-weight="700" text-anchor="start">(λu.I) Ω</text>
+<polyline points="625.6,228 625.6,276" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<text x="625.6" y="300" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">inner redex: Ω itself</text>
+<polyline points="410,200 236,200" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="246.81,194.78 236.00,200.00 246.81,205.22" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="323" y="186" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">normal order</text>
+<text x="323" y="226" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">outer redex first</text>
+<rect x="70" y="165" width="160" height="70" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="150" y="212" fill="#193442" font-family="Courier New, monospace" font-size="34" font-weight="700" text-anchor="middle">I</text>
+<text x="150" y="262" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">normal form</text>
+<text x="150" y="288" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">after 1 step</text>
+<polyline points="690,178 880,178 880,226 698,226" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="708.81,220.78 698.00,226.00 708.81,231.22" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="785" y="209" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">the same term again</text>
+<text x="896" y="182" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">call-by-value</text>
+<text x="896" y="208" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">argument first:</text>
+<text x="896" y="234" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">Ω → Ω</text>
+<text x="40" y="356" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Normal order discards Ω without looking at it. Call-by-value never gets past it.</text>
+</svg>

@@ -1,8 +1,9 @@
-(mdx
- (files README.md)
- (preludes prelude.ml)
- (libraries expressions))
+(mdx (files README.md) (libraries signal datalog))
 
-(library
- (name chapter11_examples)
- (modules ExtGADT))
+; Historical GUI laboratory: explicitly opt in after installing its dependencies.
+(executable
+ (name chapter10)
+ (public_name chapter10)
+ (modules chapter10)
+ (enabled_if (= %{profile} gui))
+ (libraries bogue lwd incremental))

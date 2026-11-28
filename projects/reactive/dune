@@ -1,2 +1,4 @@
-(library (name game) (modules game))
-(test (name laws) (modules laws) (libraries game))
+(library (name signal) (modules signal))
+(test (name signal_laws) (modules signal_laws) (libraries signal))
+(library (name game) (modules game) (libraries signal))
+(test (name laws) (modules laws) (libraries game signal))

@@ -1,5 +1,6 @@
-(** A single-domain teaching scheduler. Cancellation is cooperative: task code
-    must not swallow Cancelled indefinitely, and cleanup must not suspend. *)
+(** A single-domain teaching scheduler. Cancellation is
+    cooperative: task code must not swallow Cancelled indefinitely,
+    and cleanup must not suspend. *)
 type task
 exception Cancelled
 exception Deadlock

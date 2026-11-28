@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 690" role="img" aria-labelledby="title desc">
+<title id="title">Three behaviors over one sampled input</title>
+<desc id="desc">Six samples at times 0 to 5. The user actions are: none, mouse to (30,40), none, a resize, mouse to (50,40), none. The behavior mouse_x holds 0, 30, 30, 30, 50, 50. The event that mouse_x becomes greater than 20 occurs once, at time 1. The integral of mouse_x is 0, 0, 30, 60, 90, 140: each sample adds the rectangle that ends at it, and the height of that rectangle is the value of mouse_x at the sample before.</desc>
+<rect x="0" y="0" width="1100" height="690" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Three behaviors over one sampled input</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The scripted samples of Section 12.3, one per unit of time.</text>
+<rect x="36" y="100" width="1028" height="42" rx="6" fill="#e4f2f0" stroke="#fffdf7" stroke-width="1"/>
+<text x="54" y="128" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">time</text>
+<text x="270" y="128" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">0</text>
+<text x="420" y="128" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">1</text>
+<text x="570" y="128" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">2</text>
+<text x="720" y="128" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">3</text>
+<text x="870" y="128" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">4</text>
+<text x="1020" y="128" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">5</text>
+<rect x="36" y="148" width="1028" height="42" rx="6" fill="white" stroke="#fffdf7" stroke-width="1"/>
+<text x="54" y="176" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">user action</text>
+<text x="270" y="176" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">none</text>
+<text x="420" y="176" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">mouse (30,40)</text>
+<text x="570" y="176" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">none</text>
+<text x="720" y="176" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">resize</text>
+<text x="870" y="176" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">mouse (50,40)</text>
+<text x="1020" y="176" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">none</text>
+<rect x="36" y="196" width="1028" height="42" rx="6" fill="#e4f2f0" stroke="#fffdf7" stroke-width="1"/>
+<text x="54" y="224" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">mouse_x</text>
+<text x="270" y="224" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">0</text>
+<text x="420" y="224" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">30</text>
+<text x="570" y="224" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">30</text>
+<text x="720" y="224" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">30</text>
+<text x="870" y="224" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">50</text>
+<text x="1020" y="224" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">50</text>
+<rect x="36" y="244" width="1028" height="42" rx="6" fill="white" stroke="#fffdf7" stroke-width="1"/>
+<text x="54" y="272" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">becomes &gt; 20</text>
+<text x="270" y="272" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">None</text>
+<text x="420" y="272" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">Some ()</text>
+<text x="570" y="272" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">None</text>
+<text x="720" y="272" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">None</text>
+<text x="870" y="272" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">None</text>
+<text x="1020" y="272" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">None</text>
+<rect x="36" y="292" width="1028" height="42" rx="6" fill="#e4f2f0" stroke="#fffdf7" stroke-width="1"/>
+<text x="54" y="320" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">integral</text>
+<text x="270" y="320" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">0</text>
+<text x="420" y="320" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">0</text>
+<text x="570" y="320" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">30</text>
+<text x="720" y="320" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">60</text>
+<text x="870" y="320" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">90</text>
+<text x="1020" y="320" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">140</text>
+<text x="54" y="380" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">integral of mouse_x:</text>
+<text x="54" y="408" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the area so far</text>
+<rect x="420" y="488.0" width="150" height="72.0" rx="0" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="495.0" y="531.0" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">30 x 1</text>
+<rect x="570" y="488.0" width="150" height="72.0" rx="0" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="645.0" y="531.0" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">30 x 1</text>
+<rect x="720" y="488.0" width="150" height="72.0" rx="0" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="795.0" y="531.0" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">30 x 1</text>
+<rect x="870" y="440.0" width="150" height="120.0" rx="0" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="945.0" y="507.0" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">50 x 1</text>
+<polyline points="270,560 420,560 420,488.0 870,488.0 870,440.0 1020,440.0" fill="none" stroke="#006b75" stroke-width="5" stroke-linejoin="round"/>
+<text x="645.0" y="474.0" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">mouse_x</text>
+<polyline points="250,560 1060,560" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1049.19,565.22 1060.00,560.00 1049.19,554.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="270,554 270,566" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="270" y="592" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">t = 0</text>
+<text x="270" y="622" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">0</text>
+<polyline points="420,554 420,566" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="420" y="592" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">t = 1</text>
+<text x="420" y="622" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">0</text>
+<polyline points="570,554 570,566" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="570" y="592" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">t = 2</text>
+<text x="570" y="622" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">30</text>
+<polyline points="720,554 720,566" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="720" y="592" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">t = 3</text>
+<text x="720" y="622" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">60</text>
+<polyline points="870,554 870,566" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="870" y="592" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">t = 4</text>
+<text x="870" y="622" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">90</text>
+<polyline points="1020,554 1020,566" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="1020" y="592" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">t = 5</text>
+<text x="1020" y="622" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">140</text>
+<text x="54" y="622" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">integral</text>
+<text x="40" y="664" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">The rectangle ending at sample n has the height of mouse_x at sample n - 1: integral lags by one sample.</text>
+</svg>

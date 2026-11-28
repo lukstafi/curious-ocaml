@@ -1,9 +1,1 @@
-(mdx
- (files README.md)
- (preludes prelude.ml)
- (libraries teaching_effects probability))
-
-(executable
- (name sensor_fusion)
- (public_name sensor_fusion)
- (libraries probability teaching_effects))
+(mdx (files README.md) (preludes prelude.ml) (libraries search honey))

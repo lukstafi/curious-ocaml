@@ -1,10 +1,7 @@
-(* Chapter 7 prelude - minimal utilities *)
+(* Loaded by mdx into every environment of the chapter.
 
-(* Basic utility functions *)
-let flip f x y = f y x
-let uncurry f (x, y) = f x y
-let id x = x
+   The name supply of Section 7.2.  Precondition: the names _1, _2, ...
+   are reserved; terms and environments given to the evaluators must not
+   contain them as free variables. *)
 
-(* Numeric conversions *)
-let of_int = float_of_int
-let to_int = int_of_float
+let gensym = let n = ref 0 in fun () -> incr n; "_" ^ string_of_int !n

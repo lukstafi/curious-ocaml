@@ -1,0 +1,4 @@
+(fun a b -> b) ((fun a -> a a) (fun a -> a a))
+(fun a b -> b) ((fun a -> a a) (fun a -> a a))
+(fun a b -> b) ((fun a -> a a) (fun a -> a a))
+fun a -> a

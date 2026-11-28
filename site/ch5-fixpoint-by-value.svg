@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 590" role="img" aria-labelledby="title desc">
+<title id="title">Call-by-value: Y unfolds forever, fix stops at a function</title>
+<desc id="desc">Two reduction sequences under call-by-value. On the left, Y F reduces to W W and then to F (W W), where W is λx. F (x x). The argument W W must become a value before F is applied, but W W reduces to F (W W) again, giving F (F (W W)) and so on without end; F is never applied. On the right, fix F reduces to V V and then to λx. F (V V) x, where V is λf x. F (f f) x. That is a function, hence a value, and evaluation stops with V V waiting inside it. When an argument v arrives, F is applied to the value λx. F (V V) x and to v, and the body of F decides what happens next.</desc>
+<rect x="0" y="0" width="1100" height="590" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Call-by-value: Y unfolds forever, fix stops at a function</text>
+<rect x="36" y="100" width="500" height="420" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="138" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">Y F</text>
+<text x="166" y="138" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">where</text>
+<text x="226" y="138" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">W = λx. F (x x)</text>
+<rect x="564" y="100" width="500" height="420" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="584" y="138" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="start">fix F</text>
+<text x="694" y="138" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">where</text>
+<text x="754" y="138" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">V = λf x. F (f f) x</text>
+<text x="66" y="196" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">Y F</text>
+<text x="66" y="266" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">W W</text>
+<rect x="105.4" y="312" width="45.4" height="36" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="66" y="336" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">F (W W)</text>
+<rect x="146.8" y="382" width="45.4" height="36" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="66" y="406" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">F (F (W W))</text>
+<polyline points="86,208 86,240" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="80.78,229.19 86.00,240.00 91.22,229.19" fill="none" stroke="#49616b" stroke-width="2"/>
+<polyline points="86,278 86,310" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="80.78,299.19 86.00,310.00 91.22,299.19" fill="none" stroke="#49616b" stroke-width="2"/>
+<polyline points="86,348 86,380" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="80.78,369.19 86.00,380.00 91.22,369.19" fill="none" stroke="#49616b" stroke-width="2"/>
+<polyline points="86,418 86,450" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="80.78,439.19 86.00,450.00 91.22,439.19" fill="none" stroke="#49616b" stroke-width="2"/>
+<text x="66" y="484" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">...</text>
+<text x="290" y="322" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">argument first, but</text>
+<text x="290" y="346" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">W W is not a value</text>
+<text x="290" y="398" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">the same redex again,</text>
+<text x="290" y="422" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">one F further in</text>
+<text x="290" y="484" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">F is never applied.</text>
+<text x="594" y="196" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">fix F</text>
+<text x="594" y="266" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">V V</text>
+<polyline points="614,208 614,240" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="608.78,229.19 614.00,240.00 619.22,229.19" fill="none" stroke="#49616b" stroke-width="2"/>
+<polyline points="614,278 614,306" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="608.78,295.19 614.00,306.00 619.22,295.19" fill="none" stroke="#49616b" stroke-width="2"/>
+<rect x="582" y="310" width="226" height="44" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="3"/>
+<text x="594" y="340" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">λx. F (V V) x</text>
+<text x="836" y="326" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">a function is a value:</text>
+<text x="836" y="350" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start">evaluation stops</text>
+<text x="594" y="388" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">V V waits inside until an argument v arrives:</text>
+<polyline points="614,398 614,428" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="608.78,417.19 614.00,428.00 619.22,417.19" fill="none" stroke="#49616b" stroke-width="2"/>
+<text x="594" y="456" fill="#193442" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="start">F (λx. F (V V) x) v</text>
+<text x="594" y="496" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">F is applied to values.</text>
+<text x="40" y="558" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">The extra λx turns the recursive call into a value. Y has no such wrapper.</text>
+</svg>

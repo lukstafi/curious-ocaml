@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc">
+<title id="title">Pending work during factorial 2</title>
+<desc id="desc">A chart with one column for each of the nineteen lines of the derivation of fix F 2, numbered 0 to 18. On lines 0 to 4 only the call fix F 2 is being computed. On lines 5 to 10 the multiplication 2 * ... waits while fix F 1 is computed above it. On lines 11 to 15 both 2 * ... and 1 * ... wait while fix F 0 is computed. On line 16 that call has the value 1, on line 17 the inner product is 1 and only 2 * ... still waits, and line 18 is the result 2. The fix rule is used to reach lines 1, 7 and 13. The stack of waiting multiplications grows by one for each recursive call and shrinks as the values come back.</desc>
+<rect x="0" y="0" width="1100" height="500" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Pending work during factorial 2</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">One column per line of the derivation of fix F 2; line 0 is the start.</text>
+<rect x="56" y="104" width="34" height="26" rx="5" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="100" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the call being computed</text>
+<rect x="370" y="104" width="34" height="26" rx="5" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="414" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">a multiplication waiting for that call</text>
+<rect x="808" y="104" width="34" height="26" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="852" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">a value coming back</text>
+<rect x="58" y="284" width="256" height="58" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="70" y="321" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">computing</text>
+<text x="170" y="321" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">fix F 2</text>
+<rect x="318" y="220" width="308" height="58" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="330" y="257" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">computing</text>
+<text x="430" y="257" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">fix F 1</text>
+<rect x="630" y="156" width="256" height="58" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="642" y="193" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">computing</text>
+<text x="742" y="193" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">fix F 0</text>
+<rect x="318" y="284" width="672" height="58" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="330" y="321" fill="#99500c" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">2 * ...</text>
+<text x="430" y="321" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">waits for</text>
+<text x="514" y="321" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">fix F 1</text>
+<rect x="630" y="220" width="308" height="58" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="642" y="257" fill="#99500c" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">1 * ...</text>
+<text x="742" y="257" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">waits for</text>
+<text x="826" y="257" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">fix F 0</text>
+<rect x="890" y="156" width="48" height="58" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="914.0" y="193" fill="#006b75" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<rect x="942" y="220" width="48" height="58" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="966.0" y="257" fill="#006b75" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<rect x="994" y="284" width="48" height="58" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="1018.0" y="321" fill="#006b75" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<polyline points="56,348 1044,348" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="82.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">0</text>
+<text x="134.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">1</text>
+<text x="186.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">2</text>
+<text x="238.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">3</text>
+<text x="290.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">4</text>
+<text x="342.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">5</text>
+<text x="394.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">6</text>
+<text x="446.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">7</text>
+<text x="498.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">8</text>
+<text x="550.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">9</text>
+<text x="602.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">10</text>
+<text x="654.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">11</text>
+<text x="706.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">12</text>
+<text x="758.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">13</text>
+<text x="810.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">14</text>
+<text x="862.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">15</text>
+<text x="914.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">16</text>
+<text x="966.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">17</text>
+<text x="1018.0" y="374" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">18</text>
+<text x="134.0" y="400" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">fix</text>
+<text x="446.0" y="400" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">fix</text>
+<text x="758.0" y="400" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">fix</text>
+<text x="40" y="440" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The fix rule (lines 1, 7 and 13) unrolls one level of the recursion each time.</text>
+<text x="40" y="472" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Each multiplication waits from the start of its recursive call until that call has a value.</text>
+</svg>

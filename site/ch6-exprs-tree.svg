@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" role="img" aria-labelledby="title desc">
+<title id="title">Backtracking in exprs [1; 2; 3]</title>
+<desc id="desc">A tree of choices. The root exprs [1; 2; 3] branches on the two splits, ([1; 2], [3]) and ([1], [2; 3]). The first split branches on the four expressions for its left part, (1+2), (1-2), (1*2) and (1/2), each paired with 3; the second pairs 1 with (2+3), (2-3), (2*3) and (2/3). Each of the eight pairs branches on the four operators; the leaves under the first pair are ((1+2)+3), ((1+2)-3), ((1+2)*3) and ((1+2)/3), which eval maps to Some 6, None, Some 9 and Some 1. In all there are 32 leaves.</desc>
+<rect x="0" y="0" width="1100" height="680" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Backtracking in exprs [1; 2; 3]</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">For each split (ls, rs), for each l from ls and each r from rs, for each operator.</text>
+<rect x="430" y="108" width="240" height="48" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="550" y="139" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">exprs [1; 2; 3]</text>
+<polyline points="472.6,156 292,212" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="300.77,203.81 292.00,212.00 303.87,213.79" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="182" y="216" width="220" height="46" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="292" y="246" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">([1; 2], [3])</text>
+<polyline points="234.4,262 100,320" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="107.85,310.93 100.00,320.00 111.99,320.51" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="42" y="324" width="116" height="46" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="100" y="354" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">(1+2), 3</text>
+<polyline points="272.8,262 228,320" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="230.47,308.26 228.00,320.00 238.74,314.64" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="170" y="324" width="116" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="228" y="354" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(1-2), 3</text>
+<text x="228" y="384" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">4 leaves</text>
+<polyline points="311.2,262 356,320" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="345.26,314.64 356.00,320.00 353.53,308.26" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="298" y="324" width="116" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="356" y="354" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(1*2), 3</text>
+<text x="356" y="384" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">4 leaves</text>
+<polyline points="349.6,262 484,320" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="472.01,320.51 484.00,320.00 476.15,310.93" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="426" y="324" width="116" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="484" y="354" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(1/2), 3</text>
+<text x="484" y="384" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">4 leaves</text>
+<polyline points="627.4,156 808,212" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="796.13,213.79 808.00,212.00 799.23,203.81" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="698" y="216" width="220" height="46" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="808" y="246" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">([1], [2; 3])</text>
+<polyline points="750.4,262 616,320" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="623.85,310.93 616.00,320.00 627.99,320.51" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="558" y="324" width="116" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="616" y="354" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">1, (2+3)</text>
+<text x="616" y="384" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">4 leaves</text>
+<polyline points="788.8,262 744,320" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="746.47,308.26 744.00,320.00 754.74,314.64" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="686" y="324" width="116" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="744" y="354" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">1, (2-3)</text>
+<text x="744" y="384" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">4 leaves</text>
+<polyline points="827.2,262 872,320" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="861.26,314.64 872.00,320.00 869.53,308.26" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="814" y="324" width="116" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="872" y="354" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">1, (2*3)</text>
+<text x="872" y="384" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">4 leaves</text>
+<polyline points="865.6,262 1000,320" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="988.01,320.51 1000.00,320.00 992.15,310.93" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="942" y="324" width="116" height="74" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="1000" y="354" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">1, (2/3)</text>
+<text x="1000" y="384" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">4 leaves</text>
+<polyline points="100,370 100,418" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="100,418 112,496" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="105.20,486.11 112.00,496.00 115.52,484.53" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="44" y="500" width="136" height="82" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="112" y="530" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">((1+2)+3)</text>
+<text x="112" y="564" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Some 6</text>
+<polyline points="100,418 262,496" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="250.00,496.02 262.00,496.00 254.53,486.61" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="194" y="500" width="136" height="82" rx="8" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="262" y="530" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">((1+2)-3)</text>
+<text x="262" y="564" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">None</text>
+<polyline points="100,418 412,496" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="400.25,498.44 412.00,496.00 402.78,488.32" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="344" y="500" width="136" height="82" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="412" y="530" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">((1+2)*3)</text>
+<text x="412" y="564" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Some 9</text>
+<polyline points="100,418 562,496" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="550.48,499.35 562.00,496.00 552.21,489.05" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="494" y="500" width="136" height="82" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="562" y="530" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">((1+2)/3)</text>
+<text x="562" y="564" fill="#99500c" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Some 1</text>
+<text x="700" y="530" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">combine tries + - * / on each pair:</text>
+<text x="700" y="564" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">8 pairs × 4 operators = 32 leaves.</text>
+<text x="40" y="628" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Under each leaf: its eval. A leaf with None breaks a rule and is dropped by guard;</text>
+<text x="40" y="658" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">the fused solver never builds on a subexpression such as (1-2), which has no value.</text>
+</svg>

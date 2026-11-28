@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 480" role="img" aria-labelledby="title desc">
+<title id="title">The scope closes the file, whatever the consumer does</title>
+<desc id="desc">Six steps from left to right. Inside the scope of Scoped.with_lines: the file is opened, the consumer reads the line first, reads the line second, returns its two lines, and the channel is closed by Fun.protect. The third line of the file is never read. After the scope, calling an escaped tail raises Invalid_argument instead of reading from the closed channel.</desc>
+<rect x="0" y="0" width="1100" height="480" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The scope closes the file, whatever the consumer does</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">first_lines 2 filename</text>
+<text x="330" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">on a file with three lines</text>
+<rect x="36" y="108" width="862" height="174" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="56" y="140" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Scoped.with_lines: the consumer runs inside this scope</text>
+<text x="979" y="140" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">after the scope</text>
+<rect x="50" y="160" width="158" height="100" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="129" y="196" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">1  acquire</text>
+<text x="129" y="236" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">open_in</text>
+<rect x="220" y="160" width="158" height="100" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="299" y="196" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">2  read</text>
+<text x="299" y="236" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Some &quot;first&quot;</text>
+<rect x="390" y="160" width="158" height="100" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="469" y="196" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">3  read</text>
+<text x="469" y="236" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Some &quot;second&quot;</text>
+<rect x="560" y="160" width="158" height="100" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="639" y="196" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">4  consumer</text>
+<text x="639" y="236" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">returns</text>
+<rect x="730" y="160" width="158" height="100" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="809" y="196" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">5  close</text>
+<text x="809" y="236" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Fun.protect</text>
+<rect x="900" y="160" width="158" height="100" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="979" y="196" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">6  tail ()</text>
+<text x="979" y="236" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">raises</text>
+<text x="1058" y="306" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="end">Invalid_argument</text>
+<text x="40" y="372" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the file:</text>
+<rect x="160" y="342" width="150" height="46" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<polyline points="299,260 235,340" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="237.67,328.30 235.00,340.00 245.83,334.82" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="235" y="372" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">first</text>
+<rect x="330" y="342" width="150" height="46" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<polyline points="469,260 405,340" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="407.67,328.30 405.00,340.00 415.83,334.82" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="405" y="372" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">second</text>
+<polyline points="500,342 650,342 650,388 500,388 500,342" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="575" y="372" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">third</text>
+<text x="690" y="362" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">third is never read;</text>
+<text x="690" y="390" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the channel is closed anyway.</text>
+<text x="40" y="446" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Closing is tied to the consumer&#x27;s exit, not to the end of the file.</text>
+</svg>

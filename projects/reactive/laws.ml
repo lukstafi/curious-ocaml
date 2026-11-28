@@ -14,7 +14,8 @@ let () =
     assert (through_incremental inputs = reference);
     assert (through_effects inputs = reference)
   done;
-  let update,sample,cost = incremental () in
+  let update,output,cost = incremental () in
+  let sample () = Signal.sample output in
   update {move=1}; let first = sample () in
   assert (sample () = first && cost () = 1);
   update {move=1}; let second = sample () in

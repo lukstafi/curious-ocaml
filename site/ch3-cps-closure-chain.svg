@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 610" role="img" aria-labelledby="title desc">
+<title id="title">Continuations form a chain on the heap</title>
+<desc id="desc">On the left, small_tree: node 1 with left child node 2 and right child node 4; node 2 has a Tip on the left and node 3 on the right; nodes 3 and 4 have two Tips each. The path from node 1 through node 2 and node 3 to the left Tip under node 3 is highlighted: depth_cps is being called on that Tip. On the right, the continuation k of that call is a chain of three closures. The first was made at node 3; it is a fun dleft that holds right = Tip. Its k points to a closure made at node 2, a fun dright that holds dleft = 0. Its k points to a closure made at node 1, a fun dleft that holds right = Node (4, Tip, Tip). Its k is the initial continuation fun d -&gt; d. There is one closure for each unfinished node on the path.</desc>
+<rect x="0" y="0" width="1100" height="610" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Continuations form a chain on the heap</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">depth_cps small_tree (fun d -&gt; d)</text>
+<text x="462" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">when it reaches the left Tip under node 3</text>
+<polyline points="250,170 158.57,244.8" fill="none" stroke="#99500c" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="250,170 341.43,244.8" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="140,260 82.28,334.21" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="140,260 195.27,331.06" fill="none" stroke="#99500c" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="360,260 328.12,331.72" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="360,260 391.88,331.72" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="210,350 169.71,422.52" fill="none" stroke="#99500c" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="210,350 250.29,422.52" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="250" cy="170" r="24" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="250" y="177" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<circle cx="140" cy="260" r="24" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="140" y="267" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<circle cx="360" cy="260" r="24" fill="white" stroke="#bdc9cb" stroke-width="3"/>
+<text x="360" y="267" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">4</text>
+<text x="70" y="357" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<circle cx="210" cy="350" r="24" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="210" y="357" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<text x="320" y="357" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="400" y="357" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<rect x="130" y="422" width="60" height="36" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="160" y="447" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Tip</text>
+<text x="260" y="447" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Tip</text>
+<text x="160" y="486" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">the call in progress:</text>
+<text x="160" y="514" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">depth_cps Tip k</text>
+<text x="36" y="386" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">visited:</text>
+<text x="36" y="410" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">depth 0</text>
+<text x="500" y="128" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">k, the continuation of the call in progress</text>
+<rect x="500" y="146" width="564" height="80" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="518" y="178" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">fun dleft -&gt; ...</text>
+<text x="1046" y="178" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">made at node 3</text>
+<text x="518" y="208" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">right = Tip</text>
+<rect x="960" y="190" width="44" height="30" rx="6" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="982" y="212" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">k</text>
+<polyline points="982,220 982,252" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="976.78,241.19 982.00,252.00 987.22,241.19" fill="none" stroke="#99500c" stroke-width="3"/>
+<rect x="500" y="254" width="564" height="80" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="518" y="286" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">fun dright -&gt; ...</text>
+<text x="1046" y="286" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">made at node 2</text>
+<text x="518" y="316" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">dleft = 0</text>
+<rect x="960" y="298" width="44" height="30" rx="6" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="982" y="320" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">k</text>
+<polyline points="982,328 982,360" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="976.78,349.19 982.00,360.00 987.22,349.19" fill="none" stroke="#99500c" stroke-width="3"/>
+<rect x="500" y="362" width="564" height="80" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="518" y="394" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">fun dleft -&gt; ...</text>
+<text x="1046" y="394" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">made at node 1</text>
+<text x="518" y="424" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">right = Node (4, Tip, Tip)</text>
+<rect x="960" y="406" width="44" height="30" rx="6" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="982" y="428" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">k</text>
+<polyline points="982,436 982,468" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="976.78,457.19 982.00,468.00 987.22,457.19" fill="none" stroke="#99500c" stroke-width="3"/>
+<rect x="500" y="470" width="564" height="50" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="518" y="502" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">fun d -&gt; d</text>
+<text x="1046" y="502" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">the initial continuation</text>
+<text x="40" y="560" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">One closure for each unfinished node on the path: the chain is as long as the</text>
+<text x="40" y="588" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">stack of depth would be deep. The pending work has moved from the stack to the heap.</text>
+</svg>

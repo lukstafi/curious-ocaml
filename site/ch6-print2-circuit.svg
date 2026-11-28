@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+<title id="title">print2 as a circuit</title>
+<desc id="desc">A circuit read from left to right. Two wires enter carrying the character c and the integer i, for example &#x27;a&#x27; and 42. The first wire passes through a box Char.escaped and the second through a box string_of_int; the two boxes together are Char.escaped *** string_of_int and turn the pair into the pair of strings &quot;a&quot; and &quot;42&quot;. Both wires then enter one box, uncurry (^), which outputs &quot;a42&quot;. Composing the two stages with |- and applying curry gives print2.</desc>
+<rect x="0" y="0" width="1100" height="470" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">print2 as a circuit</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="start">print2 = curry ((Char.escaped *** string_of_int) |- uncurry (^))</text>
+<rect x="250" y="126" width="300" height="240" rx="14" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="400" y="158" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">Char.escaped *** string_of_int</text>
+<text x="60" y="178" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">c</text>
+<text x="60" y="218" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">&#x27;a&#x27;</text>
+<polyline points="84,190 272,190" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="261.19,195.22 272.00,190.00 261.19,184.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="276" y="162" width="248" height="56" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="400" y="197" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">Char.escaped</text>
+<text x="606" y="178" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">&quot;a&quot;</text>
+<text x="60" y="288" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">i</text>
+<text x="60" y="328" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">42</text>
+<polyline points="84,300 272,300" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="261.19,305.22 272.00,300.00 261.19,294.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="276" y="272" width="248" height="56" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="400" y="307" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">string_of_int</text>
+<text x="606" y="288" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">&quot;42&quot;</text>
+<polyline points="524,190 680,190 740,232" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="728.15,230.08 740.00,232.00 734.14,221.53" fill="none" stroke="#006b75" stroke-width="2"/>
+<polyline points="524,300 680,300 740,258" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="734.14,268.47 740.00,258.00 728.15,259.92" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="744" y="211" width="170" height="68" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="829" y="252" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">uncurry (^)</text>
+<polyline points="914,245 976,245" fill="none" stroke="#99500c" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="965.19,250.22 976.00,245.00 965.19,239.78" fill="none" stroke="#99500c" stroke-width="2"/>
+<text x="988" y="252" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">&quot;a42&quot;</text>
+<polyline points="170,128 170,364" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="170" y="392" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">(&#x27;a&#x27;, 42)</text>
+<polyline points="640,128 640,364" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="640" y="392" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">(&quot;a&quot;, &quot;42&quot;)</text>
+<text x="40" y="436" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">A dashed cut across the wires is a tuple of intermediate values. Forward composition joins the two stages.</text>
+</svg>

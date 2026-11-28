@@ -32,6 +32,7 @@
   mdx
   (conf-texlive :with-doc)
   (conf-pandoc :with-doc))
+ (depopts bogue lwd incremental)
  (tags
   (ocaml textbook)))
 

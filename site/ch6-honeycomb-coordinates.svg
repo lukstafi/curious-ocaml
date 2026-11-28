@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+<title id="title">Coordinates on the honeycomb</title>
+<desc id="desc">Left: a cell (x,y) and its six neighbors. In the same row are (x-2,y) and (x+2,y); in the row above, (x-1,y-1) and (x+1,y-1); in the row below, (x-1,y+1) and (x+1,y+1). Right: the board of size 2 with all 19 cells labelled. Rows run from y = -2 at the top to y = 2 at the bottom and hold 3, 4, 5, 4 and 3 cells; the middle row is (-4,0), (-2,0), (0,0), (2,0), (4,0). The six initially empty cells of task0 are dark: (-3,-1), (1,-1), (-4,0), (2,0), (-2,2), (2,2). The four cells of solution0 have a thick outline: (2,-2), (-2,0), (0,0), (1,1). The nine remaining cells form three islands of three.</desc>
+<rect x="0" y="0" width="1100" height="640" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Coordinates on the honeycomb</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">adjacent (x, y)</text>
+<polygon points="214.00,382.00 271.16,349.00 271.16,283.00 214.00,250.00 156.84,283.00 156.84,349.00" fill="#fff0d8" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<text x="214.0" y="323.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">(x,y)</text>
+<polygon points="330.32,382.00 387.47,349.00 387.47,283.00 330.32,250.00 273.16,283.00 273.16,349.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="330.32" y="323.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(x+2,y)</text>
+<polygon points="97.68,382.00 154.84,349.00 154.84,283.00 97.68,250.00 40.53,283.00 40.53,349.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="97.68" y="323.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(x-2,y)</text>
+<polygon points="155.84,281.00 213.00,248.00 213.00,182.00 155.84,149.00 98.68,182.00 98.68,248.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="155.84" y="222.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(x-1,y-1)</text>
+<polygon points="272.16,281.00 329.32,248.00 329.32,182.00 272.16,149.00 215.00,182.00 215.00,248.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="272.16" y="222.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(x+1,y-1)</text>
+<polygon points="155.84,483.00 213.00,450.00 213.00,384.00 155.84,351.00 98.68,384.00 98.68,450.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="155.84" y="424.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(x-1,y+1)</text>
+<polygon points="272.16,483.00 329.32,450.00 329.32,384.00 272.16,351.00 215.00,384.00 215.00,450.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="272.16" y="424.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(x+1,y+1)</text>
+<text x="214" y="560" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">Same row: x changes by 2.</text>
+<text x="214" y="590" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">Row above or below: x changes by 1.</text>
+<text x="470" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">board 2, with task0 and solution0</text>
+<polygon points="611.40,218.00 654.70,193.00 654.70,143.00 611.40,118.00 568.10,143.00 568.10,193.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="611.4" y="175.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(-2,-2)</text>
+<polygon points="700.00,218.00 743.30,193.00 743.30,143.00 700.00,118.00 656.70,143.00 656.70,193.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="700.0" y="175.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(0,-2)</text>
+<polygon points="567.10,295.00 610.40,270.00 610.40,220.00 567.10,195.00 523.79,220.00 523.79,270.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="567.1" y="252.0" fill="white" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(-3,-1)</text>
+<polygon points="655.70,295.00 699.00,270.00 699.00,220.00 655.70,195.00 612.40,220.00 612.40,270.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="655.7" y="252.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(-1,-1)</text>
+<polygon points="744.30,295.00 787.60,270.00 787.60,220.00 744.30,195.00 701.00,220.00 701.00,270.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="744.3" y="252.0" fill="white" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(1,-1)</text>
+<polygon points="832.90,295.00 876.21,270.00 876.21,220.00 832.90,195.00 789.60,220.00 789.60,270.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="832.9" y="252.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(3,-1)</text>
+<polygon points="522.79,372.00 566.10,347.00 566.10,297.00 522.79,272.00 479.49,297.00 479.49,347.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="522.79" y="329.0" fill="white" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(-4,0)</text>
+<polygon points="788.60,372.00 831.90,347.00 831.90,297.00 788.60,272.00 745.30,297.00 745.30,347.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="788.6" y="329.0" fill="white" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(2,0)</text>
+<polygon points="877.21,372.00 920.51,347.00 920.51,297.00 877.21,272.00 833.90,297.00 833.90,347.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="877.21" y="329.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(4,0)</text>
+<polygon points="567.10,449.00 610.40,424.00 610.40,374.00 567.10,349.00 523.79,374.00 523.79,424.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="567.1" y="406.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(-3,1)</text>
+<polygon points="655.70,449.00 699.00,424.00 699.00,374.00 655.70,349.00 612.40,374.00 612.40,424.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="655.7" y="406.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(-1,1)</text>
+<polygon points="832.90,449.00 876.21,424.00 876.21,374.00 832.90,349.00 789.60,374.00 789.60,424.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="832.9" y="406.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(3,1)</text>
+<polygon points="611.40,526.00 654.70,501.00 654.70,451.00 611.40,426.00 568.10,451.00 568.10,501.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="611.4" y="483.0" fill="white" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(-2,2)</text>
+<polygon points="700.00,526.00 743.30,501.00 743.30,451.00 700.00,426.00 656.70,451.00 656.70,501.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="700.0" y="483.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(0,2)</text>
+<polygon points="788.60,526.00 831.90,501.00 831.90,451.00 788.60,426.00 745.30,451.00 745.30,501.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="788.6" y="483.0" fill="white" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">(2,2)</text>
+<polygon points="788.60,215.00 829.31,191.50 829.31,144.50 788.60,121.00 747.90,144.50 747.90,191.50" fill="#fff0d8" stroke="#99500c" stroke-width="6" stroke-linejoin="round"/>
+<text x="788.6" y="175.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">(2,-2)</text>
+<polygon points="611.40,369.00 652.10,345.50 652.10,298.50 611.40,275.00 570.69,298.50 570.69,345.50" fill="#fff0d8" stroke="#99500c" stroke-width="6" stroke-linejoin="round"/>
+<text x="611.4" y="329.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">(-2,0)</text>
+<polygon points="700.00,369.00 740.70,345.50 740.70,298.50 700.00,275.00 659.30,298.50 659.30,345.50" fill="#fff0d8" stroke="#99500c" stroke-width="6" stroke-linejoin="round"/>
+<text x="700.0" y="329.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">(0,0)</text>
+<polygon points="744.30,446.00 785.00,422.50 785.00,375.50 744.30,352.00 703.60,375.50 703.60,422.50" fill="#fff0d8" stroke="#99500c" stroke-width="6" stroke-linejoin="round"/>
+<text x="744.3" y="406.0" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">(1,1)</text>
+<text x="1040" y="175.0" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">y = -2</text>
+<text x="1040" y="252.0" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">y = -1</text>
+<text x="1040" y="329.0" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">y = 0</text>
+<text x="1040" y="406.0" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">y = 1</text>
+<text x="1040" y="483.0" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="end">y = 2</text>
+<polygon points="484.00,586.00 496.12,579.00 496.12,565.00 484.00,558.00 471.88,565.00 471.88,579.00" fill="#193442" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<text x="506" y="579" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">initially empty</text>
+<polygon points="674.00,584.00 684.39,578.00 684.39,566.00 674.00,560.00 663.61,566.00 663.61,578.00" fill="#fff0d8" stroke="#99500c" stroke-width="4" stroke-linejoin="round"/>
+<text x="696" y="579" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">eaten in solution0</text>
+<polygon points="900.00,586.00 912.12,579.00 912.12,565.00 900.00,558.00 887.88,565.00 887.88,579.00" fill="#e4f2f0" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<text x="922" y="579" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">honey that stays</text>
+<text x="470" y="618" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">The honey that stays forms 3 islands of 3 cells.</text>
+</svg>

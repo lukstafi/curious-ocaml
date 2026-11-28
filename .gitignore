@@ -33,3 +33,6 @@ _opam/
 # Duplicate copies of pdfs/ assets (site/ copies must be tracked for GitHub Pages)
 pdfs/*.png
 pdfs/*.jpg
+
+# Per-agent build directories
+_build_*/

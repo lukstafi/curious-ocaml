@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="title desc">
+<title id="title">The six concepts of the animal table</title>
+<desc id="desc">A lattice drawn with larger sets of animals higher up. At the top: dog, cat, salmon and eagle, which share no attribute. Below it two concepts: dog, cat and eagle share legs; salmon alone has swims. Below the legs concept two more: dog and cat share legs and fur; eagle alone has legs and flies. At the bottom: no animal has all of legs, flies, swims and fur. Lines join each concept to the concepts directly below it; the salmon concept is joined only to the top and the bottom.</desc>
+<rect x="0" y="0" width="1100" height="620" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The six concepts of the animal table</text>
+<polyline points="550,158 330,220" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="550,158 850,220" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="330,296 200,370" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="330,296 540,370" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="200,446 460,520" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="540,446 550,520" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="850,296 650,520" fill="none" stroke="#193442" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="390" y="82" width="320" height="76" rx="10" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="550" y="113" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">dog, cat, salmon, eagle</text>
+<text x="550" y="142" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">share nothing</text>
+<rect x="170" y="220" width="320" height="76" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="330" y="251" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">dog, cat, eagle</text>
+<text x="330" y="280" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">share: legs</text>
+<rect x="690" y="220" width="320" height="76" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="850" y="251" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">salmon</text>
+<text x="850" y="280" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">has: swims</text>
+<rect x="40" y="370" width="320" height="76" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="200" y="401" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">dog, cat</text>
+<text x="200" y="430" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">share: legs, fur</text>
+<rect x="380" y="370" width="320" height="76" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="540" y="401" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">eagle</text>
+<text x="540" y="430" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">has: legs, flies</text>
+<rect x="390" y="520" width="320" height="76" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="550" y="551" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="middle">no animal</text>
+<text x="550" y="580" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">has all of: legs, flies, swims, fur</text>
+<text x="58" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">higher:</text>
+<text x="58" y="152" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">more animals</text>
+<text x="58" y="556" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">lower:</text>
+<text x="58" y="582" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">more shared attributes</text>
+</svg>

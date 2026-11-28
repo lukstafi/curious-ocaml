@@ -139,7 +139,8 @@ let rec names = function
     Names.add x (Names.union (names value) (names body))
 
 let fresh used x =
-  let rec loop x = if Names.mem x used then loop (x ^ "'") else x in
+  let rec loop x =
+    if Names.mem x used then loop (x ^ "'") else x in
   loop x
 
 let rec subst x replacement = function
@@ -153,7 +154,9 @@ let rec subst x replacement = function
     else if not (Names.mem y (free replacement)) then
       Let (y, value', subst x replacement body)
     else
-      let used = Names.add x (Names.union (names body) (names replacement)) in
+      let used =
+        Names.add x
+          (Names.union (names body) (names replacement)) in
       let z = fresh used y in
       let renamed = subst y (Variable z) body in
       Let (z, value', subst x replacement renamed)

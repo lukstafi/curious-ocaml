@@ -1,1 +1,1 @@
-(mdx (files README.md))
+(mdx (files README.md) (libraries signal game display))

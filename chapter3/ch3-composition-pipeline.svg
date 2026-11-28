@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" role="img" aria-labelledby="title desc">
+<title id="title">Composition builds a function; a pipeline applies one</title>
+<desc id="desc">Two stages, the function (+) 1 followed by string_of_int, are drawn twice. In the upper panel they are enclosed in one box named describe, of type int -&gt; string: composition joins the stages into a new function and nothing runs. The same function is written string_of_int -| (+) 1 with backward composition and (+) 1 |- string_of_int with forward composition. In the lower panel the value 3 enters the first stage, 4 passes to the second, and the string &quot;4&quot; leaves: the pipeline 3 |&gt; (+) 1 |&gt; string_of_int is already that string.</desc>
+<rect x="0" y="0" width="1100" height="540" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Composition builds a function; a pipeline applies one</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start">Two stages: add one, then convert to a string.</text>
+<rect x="36" y="104" width="1028" height="242" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="138" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Composition</text>
+<text x="210" y="138" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">joins the stages into one new function; nothing runs yet</text>
+<rect x="300" y="156" width="560" height="84" rx="12" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="330" y="170" width="170" height="56" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="415.0" y="206" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">(+) 1</text>
+<rect x="600" y="170" width="230" height="56" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="715.0" y="206" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">string_of_int</text>
+<polyline points="170,198 326,198" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="315.19,203.22 326.00,198.00 315.19,192.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="500,198 596,198" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="585.19,203.22 596.00,198.00 585.19,192.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="830,198 990,198" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="979.19,203.22 990.00,198.00 979.19,192.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="235" y="186" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">int</text>
+<text x="548" y="186" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">int</text>
+<text x="925" y="186" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">string</text>
+<text x="580" y="268" fill="#006b75" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">describe : int -&gt; string</text>
+<text x="58" y="302" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">string_of_int -| (+) 1</text>
+<text x="356" y="302" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">backward: the stage written last runs first</text>
+<text x="58" y="332" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">(+) 1 |- string_of_int</text>
+<text x="356" y="332" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">forward: the stages are written in running order</text>
+<rect x="36" y="362" width="1028" height="154" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="396" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">Pipeline</text>
+<text x="170" y="396" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">starts from a value and applies each stage at once</text>
+<rect x="200" y="412" width="70" height="56" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="235.0" y="448" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">3</text>
+<rect x="330" y="412" width="170" height="56" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="415.0" y="448" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">(+) 1</text>
+<rect x="600" y="412" width="230" height="56" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="715.0" y="448" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">string_of_int</text>
+<rect x="930" y="412" width="80" height="56" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="970.0" y="448" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">&quot;4&quot;</text>
+<polyline points="270,440 326,440" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="315.19,445.22 326.00,440.00 315.19,434.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<polyline points="500,440 596,440" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="585.19,445.22 596.00,440.00 585.19,434.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<polyline points="830,440 926,440" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="915.19,445.22 926.00,440.00 915.19,434.78" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="548" y="428" fill="#99500c" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">4</text>
+<text x="58" y="500" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">3 |&gt; (+) 1 |&gt; string_of_int</text>
+<text x="420" y="500" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">is the string &quot;4&quot;, not a function</text>
+</svg>

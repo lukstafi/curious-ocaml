@@ -27,7 +27,7 @@ dune build @pdfs/new_book
 ## Architecture
 
 ### Content Structure
-- `chapter1/` through `chapter11/`: Main lecture content
+- `chapter1/` through `chapter13/`: The book's chapters, numbered in reading order since the fourth edition. Lecture files keep their lecture numbers (lecture 4 is in `chapter5/`, 5 in `chapter4/`, 7-9 in `chapter8/`-`chapter10/`, 10 in `chapter11/`, 11 in `chapter7/`)
   - `functional-lectureNN.md`: Primary lecture content with embedded OCaml code
   - `lectureNN-exercises.md`: Exercise files
   - `README.md`: The translation and expansion of the lecture into a textbook chapter 
@@ -113,6 +113,8 @@ let x = 42  (* This is a margin comment *)
 The semantic highlighting commands can be stripped during extraction - they're primarily for visual presentation in TeXmacs.
 
 ## Editorial Review of the Translation
+
+The notes below use the chapter numbers of the first three editions (old 5 is now Chapter 4, old 4 is 5, old 11 is 7, old 7-9 are 8-10, old 10 is 11 and 12, old 12 is 13).
 
 ### Notes after Chapter 1 pass (2026-01-17)
 

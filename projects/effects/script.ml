@@ -1,5 +1,6 @@
-(* A monadic syntax for the same operations, interpreted by the teaching runtime.
-   Bind builds a program; it does not run an action during construction. *)
+(* A monadic syntax for the same operations, interpreted by the
+   teaching runtime. Bind builds a program; it does not run an
+   action during construction. *)
 type 'a t =
   | Return : 'a -> 'a t
   | Bind : 'b t * ('b -> 'a t) -> 'a t
@@ -20,5 +21,6 @@ let rec interpret : type a. a t -> a = function
   | Spawn m -> Runtime.spawn (fun () -> interpret m)
   | Await task -> Runtime.await task
   | Cancel task -> Runtime.cancel task
-  | Protect (m, release) -> Fun.protect ~finally:release (fun () -> interpret m)
+  | Protect (m, release) ->
+    Fun.protect ~finally:release (fun () -> interpret m)
 let run m = Runtime.run (fun () -> interpret m)

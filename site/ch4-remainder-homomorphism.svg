@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 570" role="img" aria-labelledby="title desc">
+<title id="title">The remainder map commutes with addition</title>
+<desc id="desc">A square of four boxes for p = 5 and h n = n mod p. Top left: two natural numbers m and n, here 7 and 9. Going right adds them: 16. Going down from there applies h: 1. Going down first applies h to both numbers, giving 2 and 4, and going right from there adds them modulo 5 with add_p: again 1. Both routes end at the same number, which is what it means for h to be a homomorphism for addition.</desc>
+<rect x="0" y="0" width="1100" height="570" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The remainder map commutes with addition</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">p = 5 and h n = n mod p. Start at the top left and take either route to the bottom right.</text>
+<rect x="90" y="112" width="330" height="112" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="255.0" y="154" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">m, n</text>
+<text x="255.0" y="200" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">7, 9</text>
+<rect x="680" y="112" width="330" height="112" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="845.0" y="154" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">m + n</text>
+<text x="845.0" y="200" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">16</text>
+<rect x="90" y="368" width="330" height="112" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="255.0" y="410" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">h m, h n</text>
+<text x="255.0" y="456" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">2, 4</text>
+<rect x="680" y="368" width="330" height="112" rx="12" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="845.0" y="410" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">add_p (h m) (h n)</text>
+<text x="845.0" y="456" fill="#006b75" font-family="Courier New, monospace" font-size="30" font-weight="700" text-anchor="middle">1</text>
+<polyline points="420,168 672,168" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="661.19,173.22 672.00,168.00 661.19,162.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="420,424 672,424" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="661.19,429.22 672.00,424.00 661.19,418.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="255,224 255,360" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="249.78,349.19 255.00,360.00 260.22,349.19" fill="none" stroke="#99500c" stroke-width="3"/>
+<polyline points="845,224 845,360" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="839.78,349.19 845.00,360.00 850.22,349.19" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="550" y="152" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">7 + 9 = 16</text>
+<text x="550" y="196" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">add in N</text>
+<text x="550" y="408" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">add_p 2 4 = 1</text>
+<text x="550" y="452" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="middle">add modulo 5</text>
+<text x="272" y="286" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">h 7 = 2, h 9 = 4</text>
+<text x="272" y="314" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">apply h to both</text>
+<text x="828" y="286" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="end">h 16 = 1</text>
+<text x="828" y="314" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">apply h</text>
+<rect x="36" y="500" width="1028" height="50" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="533" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The same square holds for mul_p: h (7 * 9) = h 63 = 3 = mul_p 2 4.</text>
+</svg>

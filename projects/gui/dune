@@ -1,0 +1,134 @@
+; Core modules: no GUI or incremental library. Chapters 6 and 12 link them.
+(library (name display) (modules display) (libraries game))
+(library
+ (name game_drivers)
+ (modules game_drivers)
+ (libraries signal game display))
+(library (name honey_shapes) (modules honey_shapes) (libraries honey))
+(test
+ (name laws)
+ (modules laws)
+ (libraries game display game_drivers honey honey_shapes))
+
+; The libraries below are optional: dune builds each one only when the
+; packages it names are installed, and skips it silently otherwise.
+(library
+ (name lwd_examples)
+ (wrapped false)
+ (optional)
+ (modules lwd_intro lwd_frp lwd_game)
+ (libraries lwd game display))
+(library
+ (name incr_examples)
+ (wrapped false)
+ (optional)
+ (modules incr_intro incr_game)
+ (libraries incremental game display))
+(library
+ (name bogue_examples)
+ (wrapped false)
+ (optional)
+ (modules bogue_host honey_screen)
+ (libraries bogue game display))
+
+; A test or program that needs optional libraries is selected from two
+; sources: NAME.<library>.ml when they are all available, and an empty
+; NAME.none.ml otherwise. So `dune build` and `dune runtest` succeed in a
+; switch without the libraries, where the tests have nothing to run.
+(rule
+ (targets lwd_laws.none.ml incr_laws.none.ml bogue_laws.none.ml)
+ (action
+  (progn
+   (with-stdout-to lwd_laws.none.ml (echo ""))
+   (with-stdout-to incr_laws.none.ml (echo ""))
+   (with-stdout-to bogue_laws.none.ml (echo "")))))
+(rule
+ (targets paddle.none.ml honey_window.none.ml)
+ (action
+  (progn
+   (with-stdout-to
+    paddle.none.ml
+    (echo
+     "let () = prerr_endline \"paddle: needs bogue, lwd and incremental; see projects/gui/README.md\"; exit 2\n"))
+   (with-stdout-to
+    honey_window.none.ml
+    (echo
+     "let () = prerr_endline \"honey_window: needs bogue; see projects/gui/README.md\"; exit 2\n")))))
+
+(test
+ (name lwd_laws)
+ (modules lwd_laws)
+ (libraries
+  game
+  display
+  (select
+   lwd_laws.ml
+   from
+   (lwd lwd_examples -> lwd_laws.lwd.ml)
+   (-> lwd_laws.none.ml))))
+(test
+ (name incr_laws)
+ (modules incr_laws)
+ (libraries
+  game
+  display
+  (select
+   incr_laws.ml
+   from
+   (incremental incr_examples -> incr_laws.incr.ml)
+   (-> incr_laws.none.ml))))
+
+(executable
+ (name paddle)
+ (modules paddle)
+ (libraries
+  game
+  display
+  game_drivers
+  (select
+   paddle.ml
+   from
+   (bogue bogue_examples lwd_examples incr_examples -> paddle.bogue.ml)
+   (-> paddle.none.ml))))
+(executable
+ (name honey_window)
+ (modules honey_window)
+ (libraries
+  honey
+  honey_shapes
+  (select
+   honey_window.ml
+   from
+   (bogue_examples -> honey_window.bogue.ml)
+   (-> honey_window.none.ml))))
+
+(executable
+ (name bogue_laws)
+ (modules bogue_laws)
+ (libraries
+  game
+  display
+  game_drivers
+  honey
+  honey_shapes
+  (select
+   bogue_laws.ml
+   from
+   (bogue tsdl unix bogue_examples -> bogue_laws.bogue.ml)
+   (-> bogue_laws.none.ml))))
+
+; Bogue is rendered off screen, at two display scales. The program
+; selects SDL's dummy video driver itself; nothing opens a window.
+(rule
+ (alias runtest)
+ (action
+  (setenv
+   SDL_LOGGING
+   "*=warn"
+   (with-stdout-to
+    %{null}
+    (progn
+     (setenv BOGUE_SCALE 1 (run %{exe:bogue_laws.exe} paddle))
+     (setenv BOGUE_SCALE 2 (run %{exe:bogue_laws.exe} paddle))
+     (setenv BOGUE_SCALE 1 (run %{exe:bogue_laws.exe} honey))
+     (setenv BOGUE_SCALE 2 (run %{exe:bogue_laws.exe} honey)))))))

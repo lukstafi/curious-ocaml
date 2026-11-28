@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 590" role="img" aria-labelledby="title desc">
+<title id="title">Three elements cost two tail calls</title>
+<desc id="desc">The stream s_from 0 while stake 3 reads it. The cell with head 0 exists from the start. Calling its tail thunk builds the cell with head 1, and calling that cell&#x27;s thunk builds the cell with head 2. The thunk of the third cell is never called, so a cell with head 3 is never built. Taking n elements calls at most n minus 1 tails.</desc>
+<rect x="0" y="0" width="1100" height="590" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Three elements cost two tail calls</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">stake 3 (s_from 0) = [0; 1; 2]</text>
+<rect x="60" y="120" width="64" height="56" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="124" y="120" width="250" height="56" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="92.0" y="156.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">0</text>
+<text x="249.0" y="155.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">fun () -&gt; s_from 1</text>
+<text x="390" y="155" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">built by s_from 0 itself</text>
+<polyline points="249,176 305,227" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="293.50,223.58 305.00,227.00 300.53,215.87" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="322" y="210" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">1st call</text>
+<rect x="275" y="230" width="64" height="56" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="339" y="230" width="250" height="56" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="307.0" y="266.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">1</text>
+<text x="464.0" y="265.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">fun () -&gt; s_from 2</text>
+<text x="605" y="265" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">built by the 1st call</text>
+<polyline points="464,286 520,337" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="508.50,333.58 520.00,337.00 515.53,325.87" fill="none" stroke="#006b75" stroke-width="3"/>
+<text x="537" y="320" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">2nd call</text>
+<rect x="490" y="340" width="64" height="56" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<rect x="554" y="340" width="250" height="56" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="522.0" y="376.0" fill="#193442" font-family="Courier New, monospace" font-size="24" font-weight="700" text-anchor="middle">2</text>
+<text x="679.0" y="375.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">fun () -&gt; s_from 3</text>
+<text x="820" y="375" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">built by the 2nd call</text>
+<polyline points="679,396 735,447" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="723.50,443.58 735.00,447.00 730.53,435.87" fill="none" stroke="#49616b" stroke-width="2"/>
+<text x="752" y="430" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">never called</text>
+<polyline points="705,450 1019,450 1019,506 705,506 705,450" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="769,450 769,506" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="737.0" y="486.0" fill="#49616b" font-family="Courier New, monospace" font-size="24" font-weight="400" text-anchor="middle">3</text>
+<text x="894.0" y="485.0" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">fun () -&gt; s_from 4</text>
+<text x="60" y="474" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">At the third element n = 1: stake returns</text>
+<text x="60" y="502" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">[2] and leaves the tail of that cell alone.</text>
+<text x="40" y="556" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">stake n calls at most n - 1 tails: here 2 calls for 3 elements.</text>
+</svg>

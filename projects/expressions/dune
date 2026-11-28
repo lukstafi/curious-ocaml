@@ -1,6 +1,6 @@
 (library
  (name expressions)
- (modules Expr Lambda Sexp Parser))
+ (modules Expr Lambda Sexp Parser Notation Reduction Symbolic Tracing))
 
 (test
  (name laws)
@@ -13,3 +13,18 @@
  (libraries expressions))
 
 (test (name parser_laws) (modules parser_laws) (libraries expressions))
+
+(test
+ (name notation_laws)
+ (modules notation_laws)
+ (libraries expressions))
+
+(test
+ (name reduction_laws)
+ (modules reduction_laws)
+ (libraries expressions))
+
+(test
+ (name symbolic_laws)
+ (modules symbolic_laws)
+ (libraries expressions))

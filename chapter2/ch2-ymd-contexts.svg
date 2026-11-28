@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-labelledby="title desc">
+<title id="title">Three ways to leave one field out</title>
+<desc id="desc">The record with year 2012, month 2 and day 14 gives three one-hole contexts. Year (2, 14) is the record with the year missing; filling the hole with 7 gives year 7, month 2, day 14. Month (2012, 14) has the month missing; filling it gives year 2012, month 7, day 14. Day (2012, 2) has the day missing; filling it gives year 2012, month 2, day 7. Each context holds two ints and there are three contexts, matching the derivative 3 x squared of x cubed.</desc>
+<rect x="0" y="0" width="1100" height="500" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Three ways to leave one field out</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">ymd_deriv { year = 2012; month = 2; day = 14 }</text>
+<text x="630" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">gives three contexts.</text>
+<text x="40" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">Context</text>
+<text x="330" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">The record with a hole</text>
+<text x="744" y="126" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">ymd_integr 7</text>
+<text x="898" y="126" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start">fills the hole</text>
+<text x="378" y="154" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">year</text>
+<text x="482" y="154" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">month</text>
+<text x="586" y="154" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">day</text>
+<text x="792" y="154" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">year</text>
+<text x="896" y="154" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">month</text>
+<text x="1000" y="154" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">day</text>
+<text x="40" y="200" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">Year (2, 14)</text>
+<rect x="330" y="166" width="96" height="52" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="378" y="200" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">hole</text>
+<rect x="434" y="166" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="482" y="200" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">2</text>
+<rect x="538" y="166" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="586" y="200" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">14</text>
+<rect x="744" y="166" width="96" height="52" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="792" y="200" fill="#99500c" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">7</text>
+<rect x="848" y="166" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="896" y="200" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">2</text>
+<rect x="952" y="166" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="1000" y="200" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">14</text>
+<polyline points="646,192 734,192" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="723.19,197.22 734.00,192.00 723.19,186.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="40" y="270" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">Month (2012, 14)</text>
+<rect x="330" y="236" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="378" y="270" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">2012</text>
+<rect x="434" y="236" width="96" height="52" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="482" y="270" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">hole</text>
+<rect x="538" y="236" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="586" y="270" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">14</text>
+<rect x="744" y="236" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="792" y="270" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">2012</text>
+<rect x="848" y="236" width="96" height="52" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="896" y="270" fill="#99500c" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">7</text>
+<rect x="952" y="236" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="1000" y="270" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">14</text>
+<polyline points="646,262 734,262" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="723.19,267.22 734.00,262.00 723.19,256.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<text x="40" y="340" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">Day (2012, 2)</text>
+<rect x="330" y="306" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="378" y="340" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">2012</text>
+<rect x="434" y="306" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="482" y="340" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">2</text>
+<rect x="538" y="306" width="96" height="52" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="586" y="340" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">hole</text>
+<rect x="744" y="306" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="792" y="340" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">2012</text>
+<rect x="848" y="306" width="96" height="52" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="896" y="340" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="middle">2</text>
+<rect x="952" y="306" width="96" height="52" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="1000" y="340" fill="#99500c" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">7</text>
+<polyline points="646,332 734,332" fill="none" stroke="#006b75" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="723.19,337.22 734.00,332.00 723.19,326.78" fill="none" stroke="#006b75" stroke-width="2"/>
+<rect x="36" y="392" width="1028" height="88" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="426" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Each context keeps the two other ints, and the hole can be in three places:</text>
+<text x="58" y="460" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">x·x + x·x + x·x = 3x²</text>
+<text x="350" y="460" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">which is the derivative of D = x³.</text>
+</svg>

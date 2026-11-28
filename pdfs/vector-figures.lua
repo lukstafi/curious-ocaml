@@ -20,3 +20,17 @@ function Figure(figure)
             figure, pandoc.RawBlock("latex", "\\endgroup")}
   end
 end
+
+-- Chapter headings carry their own numbers ("Chapter N: ..."), and the front
+-- matter is a chapter to LaTeX too. Give LaTeX's chapter counter the number in
+-- the heading, so that a figure in Chapter 6 is labelled 6.k. The counter is
+-- set before the heading; \chapter then steps it to N. The front matter
+-- becomes chapter 0, which keeps hyperlink targets unique.
+function Header(header)
+  if FORMAT:match("latex") and header.level == 2 then
+    local n = pandoc.utils.stringify(header):match("^Chapter (%d+):")
+    local before = n and (tonumber(n) - 1) or -1
+    return {pandoc.RawBlock("latex",
+              "\\setcounter{chapter}{" .. before .. "}"), header}
+  end
+end

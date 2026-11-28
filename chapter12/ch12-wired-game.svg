@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" role="img" aria-labelledby="title desc">
+<title id="title">The game as a wiring diagram</title>
+<desc id="desc">Signals of the wired game as boxes. Horizontal axis: xvel feeds an integral, which gives xpos, which triggers the event wall, which negates xvel. Vertical axis: yvel feeds an integral, which gives ypos; ypos triggers ceiling, and arriving at row 0 is combined with whether the paddle is under the ball to give hit or miss. The events ceiling and hit merge into ybounce, which negates yvel. The event miss makes lost true, which stops both integrals. Each feedback loop passes through an integral, which delays by one sample.</desc>
+<rect x="0" y="0" width="1100" height="760" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">The game as a wiring diagram</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Thin boxes are behaviors, thick boxes are events.</text>
+<polyline points="760.0,150 760.0,124 130.0,124 130.0,150" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="124.78,139.19 130.00,150.00 135.22,139.19" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="445.0" y="116" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">each wall event negates xvel</text>
+<rect x="40" y="150" width="180" height="60" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="130.0" y="175" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">xvel</text>
+<text x="130.0" y="199" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">starts at 1</text>
+<rect x="250" y="150" width="180" height="60" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="340.0" y="175" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">integral</text>
+<text x="340.0" y="199" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">one sample late</text>
+<rect x="460" y="150" width="180" height="60" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="550.0" y="175" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">xpos</text>
+<text x="550.0" y="199" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">5 + integral</text>
+<rect x="670" y="150" width="180" height="60" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="760.0" y="175" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">wall</text>
+<text x="760.0" y="199" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">xpos hits 0 or 10</text>
+<polyline points="220,180.0 250,180.0" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="239.19,185.22 250.00,180.00 239.19,174.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="430,180.0 460,180.0" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="449.19,185.22 460.00,180.00 449.19,174.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="640,180.0 670,180.0" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="659.19,185.22 670.00,180.00 659.19,174.78" fill="none" stroke="#193442" stroke-width="2"/>
+<rect x="40" y="270" width="180" height="60" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="130.0" y="295" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">move</text>
+<text x="130.0" y="319" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">keys a and d</text>
+<rect x="250" y="270" width="180" height="60" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="340.0" y="295" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">paddle</text>
+<text x="340.0" y="319" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">from 5, kept in 1..9</text>
+<rect x="460" y="270" width="180" height="60" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="550.0" y="295" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">under</text>
+<text x="550.0" y="319" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">|xpos - paddle| ≤ 1</text>
+<polyline points="220,300.0 250,300.0" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="239.19,305.22 250.00,300.00 239.19,294.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="430,300.0 460,300.0" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="449.19,305.22 460.00,300.00 449.19,294.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="550.0,210 550.0,270" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="544.78,259.19 550.00,270.00 555.22,259.19" fill="none" stroke="#193442" stroke-width="2"/>
+<rect x="460" y="400" width="180" height="60" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="550.0" y="425" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">arrive</text>
+<text x="550.0" y="449" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">ypos becomes 0</text>
+<polyline points="550.0,330 550.0,400" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="544.78,389.19 550.00,400.00 555.22,389.19" fill="none" stroke="#193442" stroke-width="2"/>
+<rect x="670" y="360" width="180" height="60" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="760.0" y="385" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">hit</text>
+<text x="760.0" y="409" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">arrive, under</text>
+<rect x="670" y="440" width="180" height="60" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="760.0" y="465" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">miss</text>
+<text x="760.0" y="489" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">arrive, not under</text>
+<polyline points="640,420 670,390" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="666.05,401.33 670.00,390.00 658.67,393.95" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="640,440 670,470" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="658.67,466.05 670.00,470.00 666.05,458.67" fill="none" stroke="#193442" stroke-width="2"/>
+<rect x="880" y="440" width="150" height="60" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="955.0" y="465" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">lost</text>
+<text x="955.0" y="489" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">after a miss</text>
+<polyline points="850,470 880,470" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="869.19,475.22 880.00,470.00 869.19,464.78" fill="none" stroke="#193442" stroke-width="2"/>
+<rect x="40" y="560" width="180" height="60" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="130.0" y="585" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">yvel</text>
+<text x="130.0" y="609" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">starts at -1</text>
+<rect x="250" y="560" width="180" height="60" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="340.0" y="585" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">integral</text>
+<text x="340.0" y="609" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">one sample late</text>
+<rect x="460" y="560" width="180" height="60" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="550.0" y="585" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">ypos</text>
+<text x="550.0" y="609" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">2 + integral</text>
+<rect x="670" y="560" width="180" height="60" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="760.0" y="585" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">ceiling</text>
+<text x="760.0" y="609" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">ypos becomes 6</text>
+<rect x="880" y="560" width="180" height="60" rx="10" fill="#fff0d8" stroke="#99500c" stroke-width="4"/>
+<text x="970.0" y="585" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle">ybounce</text>
+<text x="970.0" y="609" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">ceiling or hit</text>
+<polyline points="220,590.0 250,590.0" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="239.19,595.22 250.00,590.00 239.19,584.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="430,590.0 460,590.0" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="449.19,595.22 460.00,590.00 449.19,584.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="640,590.0 670,590.0" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="659.19,595.22 670.00,590.00 659.19,584.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="850,590.0 880,590.0" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="869.19,595.22 880.00,590.00 869.19,584.78" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="550.0,560 550.0,460" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="555.22,470.81 550.00,460.00 544.78,470.81" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="850,390 1052,390 1052,538 1020,538 1020,560" fill="none" stroke="#193442" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1014.78,549.19 1020.00,560.00 1025.22,549.19" fill="none" stroke="#193442" stroke-width="2"/>
+<polyline points="970.0,620 970.0,648 130.0,648 130.0,620" fill="none" stroke="#99500c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="135.22,630.81 130.00,620.00 124.78,630.81" fill="none" stroke="#99500c" stroke-width="3"/>
+<text x="550.0" y="672" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">each ybounce event negates yvel</text>
+<text x="40" y="708" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Once lost is true, both integrals add 0 and the ball stays where it fell.</text>
+<text x="40" y="738" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Every loop passes through an integral: tick n of a position uses velocities up to tick n - 1.</text>
+</svg>

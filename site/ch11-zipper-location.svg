@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="title desc">
+<title id="title">A location: the focused subtree and the way back</title>
+<desc id="desc">Left: the tree with root 4, whose left child 2 has children 1 and 3 and whose right child is 5. Going left and then right focuses the subtree 3. Right: the same tree pinned at 3. Below the pin hangs the parent 2 with its other child 1, and below that the old root 4 with its other child 5. This hanging chain is the context list [(Left_br, 2, leaf 1); (Right_br, 4, leaf 5)], nearest step first.</desc>
+<rect x="0" y="0" width="1100" height="640" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A location: the focused subtree and the way back</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="400" text-anchor="start">desc_right (desc_left {sub = t; ctx = []})</text>
+<rect x="36" y="106" width="480" height="400" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="58" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">The tree t, rooted at 4</text>
+<polyline points="257.94,225.07 204.06,284.93" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="201.48,327.12 236.5,377.15" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="294.06,225.07 347.94,284.93" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="170.52,327.12 131.48,382.88" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<rect x="220" y="369" width="72" height="72" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<circle cx="276" cy="205" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="276" y="212" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">4</text>
+<circle cx="186" cy="305" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="186" y="312" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<circle cx="366" cy="305" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="366" y="312" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">5</text>
+<circle cx="116" cy="405" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="116" y="412" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<circle cx="256" cy="405" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="256" y="412" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<text x="302" y="412" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">focus</text>
+<text x="58" y="482" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">Thick edges: the path from the focus to the root.</text>
+<rect x="546" y="106" width="518" height="400" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="568" y="140" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start">The same tree, pinned at the focus</text>
+<polyline points="700.0,234.0 700.0,268.0" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="719.63,313.54 770.37,361.46" fill="none" stroke="#006b75" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="681.5,314.66 638.5,360.34" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="809.09,399.09 850.91,440.91" fill="none" stroke="#bdc9cb" stroke-width="2" stroke-linejoin="round"/>
+<rect x="664" y="164" width="72" height="72" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<circle cx="700" cy="200" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="700" y="207" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">3</text>
+<circle cx="700" cy="295" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="700" y="302" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">2</text>
+<circle cx="620" cy="380" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="620" y="387" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">1</text>
+<circle cx="790" cy="380" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="790" y="387" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">4</text>
+<circle cx="870" cy="460" r="25" fill="white" stroke="#006b75" stroke-width="3"/>
+<text x="870" y="467" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle">5</text>
+<text x="750" y="207" fill="#99500c" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">sub</text>
+<text x="740" y="293" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">step 1: parent 2,</text>
+<text x="740" y="319" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">left sibling 1</text>
+<text x="830" y="378" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">step 2: parent 4,</text>
+<text x="830" y="404" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">right sibling 5</text>
+<rect x="36" y="528" width="1028" height="88" rx="12" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="58" y="564" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">{sub = leaf 3;</text>
+<text x="58" y="596" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start"> ctx = [(Left_br, 2, leaf 1); (Right_br, 4, leaf 5)]}</text>
+<text x="1042" y="564" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="end">nearest step first</text>
+</svg>

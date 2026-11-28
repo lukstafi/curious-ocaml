@@ -1,0 +1,2 @@
+(library (name inference) (modules inference))
+(test (name laws) (modules laws) (libraries inference))

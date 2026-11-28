@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+<title id="title">Inserting 25 into a 2-3-4 tree</title>
+<desc id="desc">Three stages. First: root with keys 10 and 20 and three children: 5, 17, and the full node 22 24 29. Second: the full node is split; 24 has moved into the root, which now holds 10 20 24, and 22 and 29 are separate children. Third: 25 is added to the node of 29, giving 25 29. In all three stages every leaf is at the same depth.</desc>
+<rect x="0" y="0" width="1100" height="470" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Inserting 25 into a 2-3-4 tree</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">25 belongs between 24 and 29, in a node that is already full.</text>
+<rect x="36" y="108" width="320" height="336" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="54" y="143" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">1. Before</text>
+<polyline points="154.0,216 88.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="196.0,216 154.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="238.0,216 262.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="154.0" y="172" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="175.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">10</text>
+<rect x="196.0" y="172" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="217.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">20</text>
+<rect x="67.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="88.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">5</text>
+<rect x="133.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="154.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">17</text>
+<rect x="199.0" y="292" width="42" height="44" rx="5" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="220.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">22</text>
+<rect x="241.0" y="292" width="42" height="44" rx="5" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="262.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">24</text>
+<rect x="283.0" y="292" width="42" height="44" rx="5" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="304.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">29</text>
+<text x="54" y="386" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">The node for 25 is full:</text>
+<text x="54" y="414" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">it already has three keys.</text>
+<polyline points="360,276 386,276" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="375.19,281.22 386.00,276.00 375.19,270.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="390" y="108" width="320" height="336" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="408" y="143" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">2. Split the full node</text>
+<polyline points="487.0,216 451.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="529.0,216 517.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="571.0,216 583.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="613.0,216 649.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="487.0" y="172" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="508.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">10</text>
+<rect x="529.0" y="172" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="550.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">20</text>
+<rect x="571.0" y="172" width="42" height="44" rx="5" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="592.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">24</text>
+<rect x="430.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="451.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">5</text>
+<rect x="496.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="517.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">17</text>
+<rect x="562.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="583.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">22</text>
+<rect x="628.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="649.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">29</text>
+<text x="408" y="386" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">24 moves up into the root;</text>
+<text x="408" y="414" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">22 and 29 become 2-nodes.</text>
+<polyline points="714,276 740,276" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="729.19,281.22 740.00,276.00 729.19,270.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="744" y="108" width="320" height="336" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="762" y="143" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">3. Insert 25</text>
+<polyline points="841.0,216 784.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="883.0,216 850.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="925.0,216 916.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="967.0,216 1003.0,292" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<rect x="841.0" y="172" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="862.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">10</text>
+<rect x="883.0" y="172" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="904.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">20</text>
+<rect x="925.0" y="172" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="946.0" y="202" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">24</text>
+<rect x="763.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="784.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">5</text>
+<rect x="829.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="850.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">17</text>
+<rect x="895.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="916.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">22</text>
+<rect x="961.0" y="292" width="42" height="44" rx="5" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="982.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">25</text>
+<rect x="1003.0" y="292" width="42" height="44" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="1024.0" y="322" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="middle">29</text>
+<text x="762" y="386" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Now 25 fits beside 29.</text>
+<text x="762" y="414" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">All leaves are still level.</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 440" role="img" aria-labelledby="title desc">
+<title id="title">Strict links forward, lazy links back</title>
+<desc id="desc">The double-linked list of 1, 2, 3 as three cells between two DLNil ends. Each cell has a lazy back link, an element and a forward link. Solid arrows go from each forward link to the next cell. Dashed arrows go from each lazy back link to the previous cell: the back link of the second cell is the suspension that produced the first cell.</desc>
+<rect x="0" y="0" width="1100" height="440" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Strict links forward, lazy links back</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="400" text-anchor="start">dllist_of_list [1; 2; 3]</text>
+<rect x="36" y="206" width="84" height="48" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="78" y="237" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">DLNil</text>
+<rect x="980" y="206" width="84" height="48" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="1022" y="237" fill="#49616b" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">DLNil</text>
+<rect x="150" y="200" width="72" height="60" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="186" y="237" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">lazy</text>
+<rect x="222" y="200" width="72" height="60" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="258" y="240" fill="#193442" font-family="Courier New, monospace" font-size="26" font-weight="700" text-anchor="middle">1</text>
+<rect x="294" y="200" width="72" height="60" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<circle cx="330" cy="230" r="6" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<polyline points="330,230 436,230" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="425.19,235.22 436.00,230.00 425.19,224.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<path d="M 186,200 Q 132.0,108 78,202" fill="none" stroke="#99500c" stroke-width="2" stroke-dasharray="7 6"/>
+<polyline points="78.86,190.03 78.00,202.00 87.91,195.23" fill="none" stroke="#99500c" stroke-width="2"/>
+<rect x="440" y="200" width="72" height="60" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="476" y="237" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">lazy</text>
+<rect x="512" y="200" width="72" height="60" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="548" y="240" fill="#193442" font-family="Courier New, monospace" font-size="26" font-weight="700" text-anchor="middle">2</text>
+<rect x="584" y="200" width="72" height="60" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<circle cx="620" cy="230" r="6" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<polyline points="620,230 726,230" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="715.19,235.22 726.00,230.00 715.19,224.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<path d="M 476,200 Q 367.0,108 258,196" fill="none" stroke="#99500c" stroke-width="2" stroke-dasharray="7 6"/>
+<polyline points="263.13,185.15 258.00,196.00 269.69,193.27" fill="none" stroke="#99500c" stroke-width="2"/>
+<rect x="730" y="200" width="72" height="60" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="766" y="237" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">lazy</text>
+<rect x="802" y="200" width="72" height="60" rx="6" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="838" y="240" fill="#193442" font-family="Courier New, monospace" font-size="26" font-weight="700" text-anchor="middle">3</text>
+<rect x="874" y="200" width="72" height="60" rx="6" fill="white" stroke="#006b75" stroke-width="2"/>
+<circle cx="910" cy="230" r="6" fill="#006b75" stroke="#006b75" stroke-width="3"/>
+<polyline points="910,230 976,230" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="965.19,235.22 976.00,230.00 965.19,224.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<path d="M 766,200 Q 657.0,108 548,196" fill="none" stroke="#99500c" stroke-width="2" stroke-dasharray="7 6"/>
+<polyline points="553.13,185.15 548.00,196.00 559.69,193.27" fill="none" stroke="#99500c" stroke-width="2"/>
+<text x="550" y="118" fill="#99500c" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">lazy back links: forced only by dlbackwards</text>
+<text x="550" y="300" fill="#006b75" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="middle">strict forward links: the rest of the list, built first</text>
+<text x="40" y="350" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">The back link stored in cell 2 is the suspension that produces cell 1.</text>
+<text x="40" y="378" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Forcing it later gives that very cell, not a copy.</text>
+<text x="40" y="416" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">No forward step forces a back link, so the construction terminates.</text>
+</svg>
