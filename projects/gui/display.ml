@@ -1,7 +1,7 @@
-(* What a display needs from Chapter 10's game: the driver
+(* What a display needs from Chapter 12's game: the driver
    interface, scenes as data, and the pointer-to-move adapter.
    Nothing here uses a GUI library, so the module is part of the
-   core build. Chapter 10 opens it and shows the marked parts. *)
+   core build. Chapter 12 opens it and shows the marked parts. *)
 
 type snapshot = Game.state * Game.event list
 

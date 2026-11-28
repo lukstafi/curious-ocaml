@@ -231,7 +231,7 @@ def machine():
 
 
 def search():
-    f=Figure(8,'search-interpretations',670,'One search tree, three observations',
+    f=Figure(9,'search-interpretations',670,'One search tree, three observations',
         'pairs 4 chooses x and y from 1,2,3 and retains x+y=4. Of nine leaves, (1,3), (2,2), and (3,1) succeed. All returns those three pairs in that order, first returns Some(1,3), and count returns 3. All other leaves fail.')
     f.text(40,83,'pairs 4: choose x, choose y, then keep x + y = 4.',22)
     f.circle(550,140,32,'x')
@@ -257,7 +257,7 @@ def search():
 
 
 def ownership():
-    f=Figure(9,'continuation-ownership',790,'A suspended continuation has one owner',
+    f=Figure(10,'continuation-ownership',790,'A suspended continuation has one owner',
         'While a task is paused, its owner stores continuation k. Before acting, the scheduler takes k and clears its ownership slot. It then either continues k with a value or discontinues k with Cancelled, never both. Resumed work may suspend with a fresh continuation. Cancellation unwinds scopes and runs non-suspending finalizers.')
     f.text(40,82,'One suspension, one consuming action. A later yield creates a fresh continuation.',21)
     f.box(250,110,620,91,'Paused: the owner stores k',('The ownership slot is occupied.',),PALE,TEAL)
@@ -279,7 +279,7 @@ def ownership():
 
 
 def game():
-    f=Figure(10,'shared-game-trace',770,'One recorded input, the same observable trace',
+    f=Figure(12,'shared-game-trace',770,'One recorded input, the same observable trace',
         'Four snapshots are selected from the common game trace: tick 2 has ball (7,0) and a paddle collision; tick 5 has (10,3) and a wall collision; tick 8 has (7,6) and a ceiling collision; tick 14 has (1,0) and a miss. Streams, incremental signals and effects all produce the entire identical fourteen-tick trace; the drawing shows only these four event ticks.')
     f.text(40,84,'Input moves: 1, 1, 0, -1, then ten zeros. Start: ball (5,2), paddle 5.',21)
     ticks=[2,5,8,14];rows=[DATA['game'][i-1] for i in ticks]

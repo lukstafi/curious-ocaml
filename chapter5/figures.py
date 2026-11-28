@@ -1,393 +1,446 @@
 # Diagrams for Chapter 5. Rendered by scripts/render_figures.py, which supplies
-# Figure, the colors and math. Labels that contain subscript digits are set in
-# a plain sans font, so they are never asked to be bold or monospace.
+# Figure, the colors and math. Every term and value shown here is established
+# by an assertion or a transcript in chapter5/README.md.
 
 
-def pill(f, cx, y, s, w, h=42):
-    """An equation in an amber box centered at cx."""
-    f.rect(cx - w / 2, y, w, h, WARM, AMBER, 10)
-    f.text(cx, y + h / 2 + 7, s, 21, anchor='middle')
+def mono(f, x, y, s, size=20, color=None, bold=False, anchor='start'):
+    f.text(x, y, s, size, color or INK, anchor, bold, True)
 
 
-def expr_node(f, cx, y, expr, typ, w, h=76):
-    """A syntax-tree node: the expression and the type asked of it."""
-    f.rect(cx - w / 2, y, w, h, 'white', TEAL, 10)
-    f.text(cx, y + 31, expr, 22, anchor='middle', bold=True, mono=True)
-    f.text(cx, y + 61, typ, 21, TEAL, anchor='middle')
+def cw(size):
+    """Width of one monospace character."""
+    return 0.6 * size
 
 
-def twice_inference():
-    f = Figure(5, 'ch5-twice-inference', 770, 'Collecting equations for twice',
-        'The syntax tree of fun f -> fun x -> f (f x). The root is asked to have '
-        'type beta0 and contributes beta0 = beta1 -> gamma1, where f : beta1. The '
-        'inner function has type gamma1 and contributes gamma1 = beta2 -> gamma2, '
-        'where x : beta2. The application f (f x) has type gamma2; its function '
-        'part f is asked for gamma3 -> gamma2, giving beta1 = gamma3 -> gamma2, '
-        'and its argument f x is asked for gamma3. In f x, f is asked for '
-        'gamma4 -> gamma3, giving beta1 = gamma4 -> gamma3, and x is asked for '
-        'gamma4, giving beta2 = gamma4. The two equations for beta1 force '
-        'gamma2, gamma3 and gamma4 to be one unknown alpha, so beta0 is '
-        '(alpha -> alpha) -> alpha -> alpha.')
-    f.text(40, 84, 'Each node shows the type asked of it. '
-           'Amber boxes are the equations it contributes.', 21)
-    # edges first, so that the boxes cover their ends
-    for a, b in [((250, 172), (250, 216)), ((250, 292), (250, 336)),
-                 ((250, 412), (140, 470)), ((250, 412), (400, 470)),
-                 ((400, 546), (300, 616)), ((400, 546), (510, 616)),
-                 ((400, 134), (430, 134)), ((400, 254), (430, 254)),
-                 ((140, 546), (140, 560)), ((300, 692), (300, 706)),
-                 ((510, 692), (510, 706))]:
+def mark(f, x, y, size, start, end, fill, stroke, pad=2):
+    """A box behind characters start..end-1 of monospace text at x; draw it first."""
+    f.rect(x + cw(size) * start - pad, y - size - 1,
+           cw(size) * (end - start) + 2 * pad, size + 13, fill, stroke, 6)
+
+
+def down(f, x, y0, y1, color=None, dashed=False):
+    f.line([(x, y0), (x, y1)], color or MUTED, 2, True, dashed)
+
+
+def two_redexes():
+    f = Figure(5, 'ch5-two-redexes', 392, 'One term, two redexes, two strategies',
+        'The term (λu.I) Ω, where I is λx.x and Ω is (λx.x x) (λx.x x), contains '
+        'two redexes: the whole term, and the argument Ω. Normal order reduces '
+        'the outer redex and reaches the normal form I in one step, discarding '
+        'Ω unevaluated. Call-by-value must reduce the argument first, and Ω '
+        'reduces only to Ω, so it returns to the same term forever.')
+    mono(f, 40, 84, 'I = λx.x', 22)
+    mono(f, 200, 84, 'Ω = (λx.x x) (λx.x x)', 22)
+    f.text(520, 84, 'Ω has one redex, and reducing it gives Ω again.', 20, MUTED)
+    f.text(550, 138, 'outer redex: the whole term', 20, TEAL, 'middle', True)
+    f.rect(410, 150, 280, 100, PALE, TEAL)
+    x0 = 550 - cw(36) * 4
+    mark(f, x0, 214, 36, 7, 8, WARM, AMBER, 7)
+    mono(f, x0, 214, '(λu.I) Ω', 36, bold=True)
+    xo = x0 + cw(36) * 7.5
+    f.line([(xo, 228), (xo, 276)], AMBER, 2)
+    f.text(xo, 300, 'inner redex: Ω itself', 20, AMBER, 'middle', True)
+    # normal order, to the left
+    f.line([(410, 200), (236, 200)], TEAL, 3, True)
+    f.text(323, 186, 'normal order', 20, TEAL, 'middle', True)
+    f.text(323, 226, 'outer redex first', 19, MUTED, 'middle')
+    f.rect(70, 165, 160, 70, 'white', TEAL)
+    mono(f, 150, 212, 'I', 34, bold=True, anchor='middle')
+    f.text(150, 262, 'normal form', 20, anchor='middle')
+    f.text(150, 288, 'after 1 step', 19, MUTED, 'middle')
+    # call-by-value, a loop to the right
+    f.line([(690, 178), (880, 178), (880, 226), (698, 226)], AMBER, 3, True)
+    f.text(785, 209, 'the same term again', 19, MUTED, 'middle')
+    f.text(896, 182, 'call-by-value', 20, AMBER, bold=True)
+    f.text(896, 208, 'argument first:', 19)
+    mono(f, 896, 234, 'Ω → Ω', 20)
+    f.text(40, 356, 'Normal order discards Ω without looking at it. '
+           'Call-by-value never gets past it.', 21, bold=True)
+    return f
+
+
+def de_bruijn():
+    f = Figure(5, 'ch5-de-bruijn-indices', 624,
+        'An index counts the lambdas between a variable and its binder',
+        'Two terms, each with an arrow from every variable occurrence to the '
+        'lambda that binds it. In λx. λy. x y x both occurrences of x jump over '
+        'λy and get index 1, and y jumps over nothing and gets index 0, so the '
+        'term is λ. λ. 1 0 1, the value Lam (Lam (App (App (Bound 1, Bound 0), '
+        'Bound 1))). In λx. x (λy. x) the first x has index 0 and the second, '
+        'under λy, has index 1: Lam (App (Bound 0, Lam (Bound 1))). The same '
+        'variable has different indices at different depths, and the names x '
+        'and y do not appear in the result.')
+    size, x0 = 36, 90
+    c = lambda i: x0 + cw(size) * (i + 0.5)
+    # first term: λx. λy. x y x
+    f.rect(36, 96, 1028, 236, 'white', LINE)
+    f.text(130, 128, 'each x jumps over one λ (λy): index 1', 19, TEAL)
+    f.curve((c(8), 216), (c(4.5), 148), (c(1), 216), TEAL, 2, True)
+    f.curve((c(12), 216), (c(6), 68), (c(0), 216), TEAL, 2, True)
+    f.curve((c(10), 262), (c(7), 320), (c(4.5), 262), AMBER, 2, True)
+    mono(f, x0, 250, 'λx. λy. x y x', size, bold=True)
+    f.text(346, 306, 'y jumps over none: index 0', 19, AMBER)
+    f.line([(420, 238), (492, 238)], MUTED, 2, True)
+    f.text(520, 150, 'indices instead of names', 20, MUTED)
+    mono(f, 520, 196, 'λ. λ. 1 0 1', 34, bold=True)
+    mono(f, 520, 242, 'Lam (Lam (App (App (Bound 1, Bound 0),', 20)
+    mono(f, 520, 268, '               Bound 1)))', 20)
+    # second term: λx. x (λy. x)
+    f.rect(36, 348, 1028, 216, 'white', LINE)
+    f.text(130, 382, 'the same x: index 0 here, index 1 under λy', 19, TEAL)
+    f.curve((c(4), 466), (c(2.5), 424), (c(1), 466), TEAL, 2, True)
+    f.curve((c(11), 466), (c(5.5), 352), (c(0), 466), TEAL, 2, True)
+    mono(f, x0, 500, 'λx. x (λy. x)', size, bold=True)
+    f.text(x0, 540, 'no λ in between: 0        λy in between: 1', 19, MUTED)
+    f.line([(420, 488), (492, 488)], MUTED, 2, True)
+    f.text(520, 406, 'one variable, two indices', 20, MUTED)
+    mono(f, 520, 452, 'λ. 0 (λ. 1)', 34, bold=True)
+    mono(f, 520, 498, 'Lam (App (Bound 0, Lam (Bound 1)))', 20)
+    f.text(40, 600, 'Renaming x or y on the left changes nothing on the right.', 21,
+           bold=True)
+    return f
+
+
+def term_notations():
+    f = Figure(5, 'ch5-term-notations', 586, 'Three notations, one term',
+        'Two ways to write the term λx y. x (y x) lead to the same value. '
+        'With OCaml binders, lam2 (fun x y -> x $ (y $ x)); as text, read '
+        '"fun x y -> x (y x)". Both compute the indices and give the data '
+        'Lam (Lam (App (Bound 1, App (Bound 0, Bound 1)))). show turns that '
+        'data back into text, choosing its own names: "fun a b -> a (b a)". '
+        'Reading that text with read gives the same data again. The names x '
+        'and y are not stored anywhere.')
+    f.text(40, 84, 'Two ways to write it, one way to print it', 21, MUTED)
+    # the two ways in
+    f.rect(36, 108, 500, 100, 'white', TEAL)
+    f.text(56, 140, 'OCaml binders', 20, TEAL, bold=True)
+    mono(f, 56, 182, 'lam2 (fun x y -> x $ (y $ x))', 21)
+    f.rect(564, 108, 500, 100, 'white', TEAL)
+    f.text(584, 140, 'text', 20, TEAL, bold=True)
+    mono(f, 584, 182, 'read "fun x y -> x (y x)"', 21)
+    down(f, 286, 208, 290, TEAL)
+    f.text(300, 258, 'computes the indices', 19, MUTED)
+    down(f, 814, 208, 290, TEAL)
+    f.text(828, 258, 'computes the indices', 19, MUTED)
+    # the data
+    f.rect(120, 292, 860, 76, PALE, TEAL)
+    mono(f, 550, 340, 'Lam (Lam (App (Bound 1, App (Bound 0, Bound 1))))',
+         21, bold=True, anchor='middle')
+    # out and back in
+    down(f, 400, 368, 452, AMBER)
+    mono(f, 386, 418, 'show', 21, AMBER, True, 'end')
+    f.text(386, 444, 'invents names', 19, MUTED, 'end')
+    f.line([(700, 452), (700, 370)], TEAL, 2, True)
+    mono(f, 714, 418, 'read', 21, TEAL, True)
+    f.text(714, 444, 'the same term back', 19, MUTED)
+    f.rect(300, 454, 500, 64, WARM, AMBER)
+    mono(f, 550, 496, '"fun a b -> a (b a)"', 23, bold=True, anchor='middle')
+    f.text(40, 560, 'The names x and y are not stored: show picks a and b.',
+           21, bold=True)
+    return f
+
+
+def pair_numeral():
+    f = Figure(5, 'ch5-pair-numeral', 486, 'The pair-encoded number three',
+        'encode_pnat 3 drawn as a chain of three pairs. The first component of '
+        'each pair is c_false; the second component is the next smaller number; '
+        'the chain ends in the identity function λx.x, which is zero. '
+        'pn_is_zero applies a number to c_true: a pair answers with its first '
+        'component c_false, and zero, being the identity, answers c_true. '
+        'pn_pred applies a number to c_false, which selects the second '
+        'component, the predecessor; on zero it returns c_false, which is not '
+        'a number.')
+    mono(f, 40, 84, 'c_pair m n = λx. x m n', 21)
+    mono(f, 400, 84, 'pn_succ n = c_pair c_false n', 21)
+    mono(f, 830, 84, 'pn0 = λx.x', 21)
+    names = ['three', 'two', 'one']
+    for i in range(3):
+        x = 70 + i * 250
+        f.text(x, 150, names[i], 21, bold=True)
+        f.rect(x, 164, 130, 58, WARM, AMBER, 8)
+        mono(f, x + 65, 200, 'c_false', 20, anchor='middle')
+        f.rect(x + 130, 164, 58, 58, 'white', TEAL, 8)
+        f.circle(x + 159, 193, 6, None, TEAL, TEAL)
+        f.line([(x + 159, 193), (x + 244, 193)], TEAL, 3, True)
+    f.text(820, 150, 'zero', 21, bold=True)
+    f.rect(820, 164, 150, 58, PALE, TEAL, 8)
+    mono(f, 895, 201, 'λx.x', 23, bold=True, anchor='middle')
+    f.text(135, 248, 'first component', 19, MUTED, 'middle')
+    f.text(260, 248, 'second', 19, MUTED, 'start')
+    for x, title, lines in [
+            (36, 'pn_is_zero n = n c_true',
+             ['A pair hands c_true its two components,',
+              'and c_true keeps the first: c_false.',
+              'Zero is the identity: it returns c_true.']),
+            (564, 'pn_pred n = n c_false',
+             ['c_false keeps the second component:',
+              'follow one arrow to the right.',
+              'On zero the result is c_false: not a number.'])]:
+        f.rect(x, 286, 500, 164, 'white', LINE)
+        mono(f, x + 20, 322, title, 21, bold=True)
+        for k, s in enumerate(lines):
+            f.text(x + 20, 360 + 30 * k, s, 20)
+    return f
+
+
+def fbox(f, x, y, fill='white', stroke=None):
+    f.rect(x, y, 44, 44, fill, stroke or TEAL, 7)
+    mono(f, x + 22, y + 30, 'f', 23, bold=True, anchor='middle')
+
+
+def run(f, x, y, n):
+    """n boxes of f in a row, joined by arrows; returns the right end."""
+    for i in range(n):
+        fbox(f, x + i * 64, y)
+        if i:
+            f.line([(x + i * 64 - 20, y + 22), (x + i * 64 - 2, y + 22)], TEAL, 2, True)
+    return x + n * 64 - 20
+
+
+def church_arithmetic():
+    f = Figure(5, 'ch5-church-arithmetic', 560, 'Church numerals: adding and multiplying repetitions',
+        'Three pipelines that start from x and pass through boxes labelled f. '
+        'cn3 f x passes x through three boxes and gives f (f (f x)). '
+        'cn_add cn2 cn3 f x is cn2 f (cn3 f x): x passes through the three '
+        'boxes of cn3 first and then through two more, five applications in '
+        'all. cn_mult cn2 cn3 f x is cn2 (cn3 f) x: the block of three boxes, '
+        'cn3 f, is itself repeated twice, six applications in all.')
+    mono(f, 40, 84, 'cn3 = λf x. f (f (f x))', 21)
+    f.text(360, 84, 'A numeral takes f and x, and applies f to x that many times.', 20, MUTED)
+    # cn3
+    mono(f, 40, 152, 'cn3 f x', 21, bold=True)
+    mono(f, 330, 153, 'x', 23, bold=True)
+    f.line([(350, 146), (376, 146)], TEAL, 2, True)
+    end = run(f, 380, 124, 3)
+    f.line([(end + 6, 146), (end + 40, 146)], TEAL, 2, True)
+    mono(f, end + 52, 153, 'f (f (f x))', 21)
+    # addition
+    f.rect(36, 196, 1028, 148, 'white', LINE)
+    mono(f, 56, 256, 'cn_add cn2 cn3 f x', 21, bold=True)
+    mono(f, 56, 286, '= cn2 f (cn3 f x)', 19, MUTED)
+    f.rect(370, 222, 192, 64, PALE, TEAL, 10)
+    f.rect(578, 222, 128, 64, WARM, AMBER, 10)
+    mono(f, 330, 261, 'x', 23, bold=True)
+    f.line([(350, 254), (376, 254)], TEAL, 2, True)
+    end = run(f, 380, 232, 3)
+    f.line([(end + 2, 254), (586, 254)], TEAL, 2, True)
+    end = run(f, 588, 232, 2)
+    f.line([(end + 12, 254), (end + 52, 254)], TEAL, 2, True)
+    f.text(end + 66, 261, '5 applications', 21, bold=True)
+    f.text(466, 318, 'cn3 f x: three first', 19, TEAL, 'middle')
+    f.text(642, 318, 'cn2 f: two more', 19, AMBER, 'middle')
+    # multiplication
+    f.rect(36, 360, 1028, 148, 'white', LINE)
+    mono(f, 56, 420, 'cn_mult cn2 cn3 f x', 21, bold=True)
+    mono(f, 56, 450, '= cn2 (cn3 f) x', 19, MUTED)
+    f.rect(370, 386, 192, 64, PALE, TEAL, 10)
+    f.rect(590, 386, 192, 64, PALE, TEAL, 10)
+    mono(f, 330, 425, 'x', 23, bold=True)
+    f.line([(350, 418), (376, 418)], TEAL, 2, True)
+    end = run(f, 380, 396, 3)
+    f.line([(end + 2, 418), (598, 418)], TEAL, 2, True)
+    end = run(f, 600, 396, 3)
+    f.line([(end + 12, 418), (end + 52, 418)], TEAL, 2, True)
+    f.text(end + 66, 425, '6 applications', 21, bold=True)
+    f.text(466, 482, 'cn3 f', 19, TEAL, 'middle')
+    f.text(686, 482, 'cn3 f again', 19, TEAL, 'middle')
+    f.text(40, 540, 'Addition joins two runs of f. Multiplication repeats a whole run.',
+           21, bold=True)
+    return f
+
+
+def predecessor_chain():
+    f = Figure(5, 'ch5-predecessor-chain', 612, 'Kleene\'s predecessor at work: cn_pred cn3 f x',
+        'cn_pred cn3 f x is s (s (s z)) id, drawn as three nested boxes, one '
+        'per link s, around a core z. Each link receives an argument h from '
+        'outside, passes f to the chain inside it, and applies h to what comes '
+        'back. The outer link receives id; the middle and inner links receive '
+        'f; z ignores its argument and returns x. Coming back out, the inner '
+        'link returns f x, the middle link returns f (f x), and the outer '
+        'link applies id and returns f (f x): two applications of f, one fewer '
+        'than three.')
+    mono(f, 40, 84, 's = λg h. h (g f)', 21, bold=True)
+    f.text(280, 84, 'pass f to the inner chain g, then apply h to what comes back', 20)
+    mono(f, 40, 114, 'z = λ_. x', 21, bold=True)
+    f.text(280, 114, 'ignore the argument', 20)
+    mono(f, 560, 114, 'cn3 s z id = s (s (s z)) id', 21)
+    y = 362
+    boxes = [(150, 140, 800, 372, 'outer link s: its h is id'),
+             (264, 210, 572, 256, 'middle link s: its h is f'),
+             (378, 280, 344, 160, 'inner link s: its h is f')]
+    for i, (x, top, w, h, label) in enumerate(boxes):
+        f.rect(x, top, w, h, ['white', PALE, 'white'][i], TEAL)
+        f.text(x + 18, top + 32, label, 20, TEAL, bold=True)
+    f.rect(480, 327, 140, 70, WARM, AMBER)
+    mono(f, 550, 357, 'z', 23, bold=True, anchor='middle')
+    f.text(550, 384, 'returns x', 19, anchor='middle')
+    # what each link is given
+    for x0, x1, label in [(48, 146, 'id'), (166, 260, 'f'), (280, 374, 'f'), (394, 476, 'f')]:
+        f.line([(x0, y), (x1, y)], INK, 2, True)
+        mono(f, (x0 + x1) / 2, y - 10, label, 21, bold=True, anchor='middle')
+    f.text(97, y + 26, 'given', 19, MUTED, 'middle')
+    # what each returns
+    for x0, x1, label in [(624, 706, 'x'), (726, 820, 'f x'), (840, 934, 'f (f x)'),
+                          (954, 1052, 'f (f x)')]:
+        f.line([(x0, y), (x1, y)], AMBER, 3, True)
+        mono(f, (x0 + x1) / 2, y - 10, label, 19, bold=True, anchor='middle')
+    f.text(672, y + 28, 'apply f', 19, MUTED, 'middle')
+    f.text(779, y + 28, 'apply f', 19, MUTED, 'middle')
+    f.text(893, y + 28, 'apply id', 19, MUTED, 'middle')
+    f.text(1003, y + 28, 'result', 19, MUTED, 'middle')
+    f.text(40, 552, 'Three links given f would return f (f (f x)). The outer link is given id '
+           'instead,', 21)
+    f.text(40, 584, 'so one application is missing: f (f x), the numeral two.', 21, bold=True)
+    return f
+
+
+def fixpoint_by_value():
+    f = Figure(5, 'ch5-fixpoint-by-value', 590,
+        'Call-by-value: Y unfolds forever, fix stops at a function',
+        'Two reduction sequences under call-by-value. On the left, Y F reduces '
+        'to W W and then to F (W W), where W is λx. F (x x). The argument W W '
+        'must become a value before F is applied, but W W reduces to F (W W) '
+        'again, giving F (F (W W)) and so on without end; F is never applied. '
+        'On the right, fix F reduces to V V and then to λx. F (V V) x, where V '
+        'is λf x. F (f f) x. That is a function, hence a value, and evaluation '
+        'stops with V V waiting inside it. When an argument v arrives, F is '
+        'applied to the value λx. F (V V) x and to v, and the body of F decides '
+        'what happens next.')
+    for left, head, where in [(36, 'Y F', 'W = λx. F (x x)'),
+                              (564, 'fix F', 'V = λf x. F (f f) x')]:
+        f.rect(left, 100, 500, 420, 'white', LINE)
+        mono(f, left + 20, 138, head, 24, bold=True)
+        f.text(left + 130, 138, 'where', 19, MUTED)
+        mono(f, left + 190, 138, where, 20)
+    # left column
+    x, size = 66, 23
+    rows = [(196, 'Y F', None), (266, 'W W', None), (336, 'F (W W)', (3, 6)),
+            (406, 'F (F (W W))', (6, 9))]
+    for y, s, hi in rows:
+        if hi: mark(f, x, y, size, hi[0], hi[1], WARM, AMBER)
+        mono(f, x, y, s, size, bold=True)
+    for y in [208, 278, 348, 418]:
+        down(f, x + 20, y, y + 32)
+    mono(f, x, 484, '...', size, bold=True)
+    f.text(290, 322, 'argument first, but', 19)
+    f.text(290, 346, 'W W is not a value', 19)
+    f.text(290, 398, 'the same redex again,', 19)
+    f.text(290, 422, 'one F further in', 19)
+    f.text(290, 484, 'F is never applied.', 20, AMBER, bold=True)
+    # right column
+    x = 594
+    mono(f, x, 196, 'fix F', size, bold=True)
+    mono(f, x, 266, 'V V', size, bold=True)
+    down(f, x + 20, 208, 240)
+    down(f, x + 20, 278, 306)
+    f.rect(x - 12, 310, 226, 44, PALE, TEAL, 8, 3)
+    mono(f, x, 340, 'λx. F (V V) x', size, bold=True)
+    f.text(836, 326, 'a function is a value:', 19)
+    f.text(836, 350, 'evaluation stops', 19, TEAL, bold=True)
+    f.text(x, 388, 'V V waits inside until an argument v arrives:', 19, MUTED)
+    down(f, x + 20, 398, 428, MUTED, True)
+    mono(f, x, 456, 'F (λx. F (V V) x) v', size, bold=True)
+    f.text(x, 496, 'F is applied to values.', 20, TEAL, bold=True)
+    f.text(40, 558, 'The extra λx turns the recursive call into a value. '
+           'Y has no such wrapper.', 21, bold=True)
+    return f
+
+
+def scott_tree():
+    f = Figure(5, 'ch5-scott-tree', 540, 'A Scott-encoded tree and the sum addtree computes',
+        'The tree node (node (leaf 3) (leaf 7)) (leaf 1) drawn with its numbers '
+        'at the leaves. Beside each inner node is the sum addtree returns '
+        'there: 10 for the left subtree and 11 for the whole tree. On the '
+        'right are the encodings: leaf n is λx y. x n and gives its number to '
+        'the first argument; node l r is λx y. y l r and gives its two '
+        'subtrees to the second argument. addtree applies the tree to two '
+        'branches: λn. n for a leaf, and λl r. cn_add (addtree l) (addtree r) '
+        'for a node. The tree itself selects the branch.')
+    mono(f, 40, 84, 'tree = node (node (leaf 3) (leaf 7)) (leaf 1)', 21)
+    f.text(640, 84, 'The numbers are Church numerals.', 20, MUTED)
+    root, left, right, l3, l7 = (236, 150), (146, 260), (336, 260), (76, 370), (216, 370)
+    for a, b in [(root, left), (root, right), (left, l3), (left, l7)]:
         f.line([a, b], MUTED, 2)
-    expr_node(f, 250, 96, 'fun f -> ...', ': β₀', 300)
-    expr_node(f, 250, 216, 'fun x -> ...', ': γ₁', 300)
-    expr_node(f, 250, 336, 'f (f x)', ': γ₂', 300)
-    expr_node(f, 140, 470, 'f', ': γ₃ → γ₂', 180)
-    expr_node(f, 400, 470, 'f x', ': γ₃', 200)
-    expr_node(f, 300, 616, 'f', ': γ₄ → γ₃', 180)
-    expr_node(f, 510, 616, 'x', ': γ₄', 150)
-    pill(f, 530, 113, 'β₀ = β₁ → γ₁', 200)
-    pill(f, 530, 233, 'γ₁ = β₂ → γ₂', 200)
-    pill(f, 140, 560, 'β₁ = γ₃ → γ₂', 196)
-    pill(f, 300, 706, 'β₁ = γ₄ → γ₃', 196)
-    pill(f, 510, 706, 'β₂ = γ₄', 140)
-    f.text(262, 201, 'below here, f : β₁', 19, MUTED)
-    f.text(262, 321, 'below here, x : β₂', 19, MUTED)
-    f.text(420, 368, 'the argument f x gets', 19, MUTED)
-    f.text(420, 392, 'the fresh unknown γ₃', 19, MUTED)
-    f.text(516, 500, 'the argument', 19, MUTED)
-    f.text(516, 524, 'x gets γ₄', 19, MUTED)
-    f.rect(676, 96, 388, 100, 'white', LINE)
-    f.text(696, 130, 'twice is the function', 21)
-    f.text(696, 168, 'fun f -> fun x -> f (f x)', 22, bold=True, mono=True)
-    f.rect(676, 216, 388, 428, 'white', LINE)
-    f.text(696, 252, 'Solving', 23, bold=True)
-    for i, (indent, s) in enumerate([
-            (0, 'Two equations mention β₁:'), (1, 'γ₃ → γ₂ = γ₄ → γ₃'),
-            (0, 'so γ₃ = γ₄ and γ₂ = γ₃.'), (0, 'Call that one unknown α.'),
-            (1, 'β₂ = α'), (1, 'β₁ = α → α'), (1, 'γ₁ = β₂ → γ₂ = α → α'),
-            (1, 'β₀ = β₁ → γ₁'), (2, '= (α → α) → α → α')]):
-        f.text(696 + 26 * indent + (12 if indent == 2 else 0), 292 + 40 * i, s, 21)
-    f.rect(676, 662, 388, 86, PALE, TEAL)
-    f.text(696, 696, 'OCaml prints α as \'a:', 21)
-    f.text(696, 730, "('a -> 'a) -> 'a -> 'a", 22, bold=True, mono=True)
+    for (x, y) in [root, left]:
+        f.rect(x - 44, y - 24, 88, 48, PALE, TEAL, 9)
+        mono(f, x, y + 7, 'node', 21, bold=True, anchor='middle')
+    for (x, y), n in [(right, 1), (l3, 3), (l7, 7)]:
+        f.rect(x - 50, y - 24, 100, 48, 'white', AMBER, 9)
+        mono(f, x, y + 7, f'leaf {n}', 21, bold=True, anchor='middle')
+    f.text(root[0] + 56, root[1] - 4, 'sum 11', 20, AMBER, bold=True)
+    f.text(left[0] - 56, left[1] - 4, 'sum 10', 20, AMBER, 'end', True)
+    f.text(40, 436, 'Beside each node: what addtree', 19, MUTED)
+    f.text(40, 460, 'returns for that subtree.', 19, MUTED)
+    x = 440
+    f.rect(x, 108, 624, 92, 'white', LINE)
+    mono(f, x + 20, 144, 'leaf n = λx y. x n', 21, bold=True)
+    f.text(x + 20, 178, 'gives its number to the first argument', 20)
+    f.rect(x, 214, 624, 92, 'white', LINE)
+    mono(f, x + 20, 250, 'node l r = λx y. y l r', 21, bold=True)
+    f.text(x + 20, 284, 'gives its two subtrees to the second argument', 20)
+    f.rect(x, 320, 624, 164, PALE, TEAL)
+    mono(f, x + 20, 356, 'addtree t =', 21, bold=True)
+    mono(f, x + 20, 388, '  t (λn. n)', 20, bold=True)
+    f.text(x + 240, 388, 'for a leaf: its number', 19, MUTED)
+    mono(f, x + 20, 420, '    (λl r. cn_add (addtree l) (addtree r))', 20, bold=True)
+    f.text(x + 68, 456, 'for a node: add the sums of the two subtrees', 19, MUTED)
+    f.text(40, 518, 'The tree selects the branch: using a Scott-encoded value is a '
+           'one-level match.', 21, bold=True)
     return f
 
 
-def seq_binary():
-    f = Figure(5, 'ch5-seq-binary', 640,
-        'A sequence is a binary number with elements attached',
-        'The value example drawn as four rows, one per constructor. One with '
-        'chunk size 1 holds element 0. One with chunk size 2 holds the pair '
-        '(1,2). Zero with chunk size 4 holds nothing. One with chunk size 8 '
-        'holds ((3,4),(5,6)),((7,8),(9,10)), followed by Nil. Bars under the '
-        'elements show the nested pairs. Each element equals its index. Read '
-        'as binary digits, least significant first, the constructors are '
-        '1, 1, 0, 1, so the sequence has 1 + 2 + 0 + 8 = 11 elements.')
-    f.text(40, 84, 'example = One (0, One ((1,2), Zero (One ((((3,4),(5,6)), '
-           '((7,8),(9,10))), Nil))))', 19, mono=True)
-    f.text(58, 126, 'constructor', 20, MUTED)
-    f.text(236, 126, 'digit × chunk size', 20, MUTED)
-    f.text(470, 126, 'elements (each one equals its index)', 20, MUTED)
-    rows = [('One', 1, [0]), ('One', 1, [1, 2]), ('Zero', 0, []),
-            ('One', 1, list(range(3, 11)))]
-    for level, (ctor, digit, elems) in enumerate(rows):
-        y, size = 140 + level * 100, 2 ** level
-        f.rect(36, y, 1028, 88, 'white', LINE, 10, 1)
-        f.text(58, y + 50, ctor, 24, bold=True, mono=True)
-        f.text(250, y + 50, f'{digit} × {size}', 24, mono=True)
-        if level == 3:
-            f.text(58, y + 76, 'then Nil', 19, MUTED, mono=True)
-        if not elems:
-            x0, x1 = 470, 470 + 4 * 62 - 6
-            f.line([(x0, y + 12), (x1, y + 12), (x1, y + 54), (x0, y + 54),
-                    (x0, y + 12)], MUTED, 2, False, True)
-            f.text((x0 + x1) / 2, y + 40, 'no chunk of size 4', 20, MUTED,
-                   anchor='middle')
-            continue
-        for i, v in enumerate(elems):
-            x = 470 + i * 62
-            f.rect(x, y + 12, 56, 42, PALE, TEAL, 6)
-            f.text(x + 28, y + 41, v, 22, anchor='middle', mono=True)
-        for j in range(level):          # bars: pairs, pairs of pairs, ...
-            group = 2 ** (j + 1)
-            for g in range(size // group):
-                x = 470 + g * group * 62
-                f.line([(x + 4, y + 62 + 8 * j),
-                        (x + group * 62 - 10, y + 62 + 8 * j)], TEAL, 3)
-    f.rect(36, 548, 1028, 64, WARM, AMBER, 10)
-    f.text(58, 588, 'Digits, least significant first: 1 1 0 1. '
-           'Length: 1 + 2 + 0 + 8 = 11.', 23, bold=True)
-    return f
-
-
-def corner(f, x, y, general, example, w=330, h=112):
-    f.rect(x, y, w, h, 'white', TEAL)
-    f.text(x + w / 2, y + 42, general, 22, anchor='middle', bold=True, mono=True)
-    f.text(x + w / 2, y + 88, example, 30, TEAL, anchor='middle', bold=True, mono=True)
-
-
-def remainder_square():
-    f = Figure(5, 'ch5-remainder-homomorphism', 570,
-        'The remainder map commutes with addition',
-        'A square of four boxes for p = 5 and h n = n mod p. Top left: two '
-        'natural numbers m and n, here 7 and 9. Going right adds them: 16. '
-        'Going down from there applies h: 1. Going down first applies h to '
-        'both numbers, giving 2 and 4, and going right from there adds them '
-        'modulo 5 with add_p: again 1. Both routes end at the same number, '
-        'which is what it means for h to be a homomorphism for addition.')
-    f.text(40, 84, 'p = 5 and h n = n mod p. Start at the top left and take '
-           'either route to the bottom right.', 21)
-    corner(f, 90, 112, 'm, n', '7, 9')
-    corner(f, 680, 112, 'm + n', '16')
-    corner(f, 90, 368, 'h m, h n', '2, 4')
-    corner(f, 680, 368, 'add_p (h m) (h n)', '1')
-    f.line([(420, 168), (672, 168)], TEAL, 3, True)
-    f.line([(420, 424), (672, 424)], TEAL, 3, True)
-    f.line([(255, 224), (255, 360)], AMBER, 3, True)
-    f.line([(845, 224), (845, 360)], AMBER, 3, True)
-    f.text(550, 152, '7 + 9 = 16', 21, anchor='middle', mono=True)
-    f.text(550, 196, 'add in N', 20, MUTED, anchor='middle')
-    f.text(550, 408, 'add_p 2 4 = 1', 21, anchor='middle', mono=True)
-    f.text(550, 452, 'add modulo 5', 20, MUTED, anchor='middle')
-    f.text(272, 286, 'h 7 = 2, h 9 = 4', 21, mono=True)
-    f.text(272, 314, 'apply h to both', 20, MUTED)
-    f.text(828, 286, 'h 16 = 1', 21, anchor='end', mono=True)
-    f.text(828, 314, 'apply h', 20, MUTED, anchor='end')
-    f.rect(36, 500, 1028, 50, WARM, AMBER, 10)
-    f.text(58, 533, 'The same square holds for mul_p: '
-           'h (7 * 9) = h 63 = 3 = mul_p 2 4.', 21)
-    return f
-
-
-def key_node(f, x, y, key, fill='white', stroke=TEAL):
-    f.circle(x, y, 26, None, fill, stroke)
-    f.text(x, y + 8, key, 24, anchor='middle', bold=True, mono=True)
-
-
-def bst_remove():
-    f = Figure(5, 'ch5-bst-remove', 490, 'Removing a node with two subtrees',
-        'Two search trees of keys. Before: root 5 with left child 3 and right '
-        'child 7; 3 has left child 2 and no right child. The node 3 is the '
-        'rightmost node of the left subtree of 5. After remove 5: root 3 with '
-        'left child 2 and right child 7. The key 3 has replaced 5 at the root, '
-        'and 2, the left child of 3, has taken the place of 3.')
-    f.text(40, 84, 'Keys inserted in the order 5, 3, 2, 7; then remove 5. '
-           'Values are not shown.', 21)
-    for left, title in [(36, 'Before'), (624, 'After remove 5')]:
-        f.rect(left, 108, 440, 356, 'white', LINE)
-        f.text(left + 22, 144, title, 23, bold=True)
-    f.line([(488, 285), (612, 285)], TEAL, 3, True)
-    f.text(550, 268, 'remove 5', 21, anchor='middle', mono=True)
-    # before
-    for a, b in [((256, 196), (166, 276)), ((256, 196), (346, 276)),
-                 ((166, 276), (96, 356))]:
-        f.line([a, b], MUTED, 2)
-    f.line([(166, 276), (222, 340)], MUTED, 2, False, True)
-    f.text(232, 364, 'Empty', 19, MUTED, anchor='middle')
-    key_node(f, 256, 196, '5', WARM, AMBER)
-    key_node(f, 166, 276, '3', PALE, TEAL)
-    key_node(f, 346, 276, '7')
-    key_node(f, 96, 356, '2', PALE, TEAL)
-    f.text(296, 190, 'to be removed', 19, AMBER)
-    f.text(58, 412, '3: the rightmost node to the left of 5', 20)
-    f.text(58, 442, '2: the left child of 3', 20)
-    # after
-    for a, b in [((844, 196), (754, 276)), ((844, 196), (934, 276))]:
-        f.line([a, b], MUTED, 2)
-    key_node(f, 844, 196, '3', PALE, TEAL)
-    key_node(f, 754, 276, '2', PALE, TEAL)
-    key_node(f, 934, 276, '7')
-    f.text(646, 412, '3 has replaced 5 at the root', 20)
-    f.text(646, 442, '2 has taken the place of 3', 20)
-    return f
-
-
-def node234(f, cx, y, keys, fills=None, w=42, h=44):
-    """A 2-3-4 node as adjacent key cells; returns the child attachment points."""
-    x0 = cx - w * len(keys) / 2
-    for i, k in enumerate(keys):
-        fill, stroke = (fills or {}).get(k, ('white', TEAL))
-        f.rect(x0 + i * w, y, w, h, fill, stroke, 5)
-        f.text(x0 + i * w + w / 2, y + 30, k, 20, anchor='middle', bold=True, mono=True)
-    return [(x0 + i * w, y + h) for i in range(len(keys) + 1)]
-
-
-def tree234(f, cx, y, root, leaves, fills, gap=24, w=42):
-    """A two-level 2-3-4 tree centered at cx."""
-    total = sum(len(l) * w for l in leaves) + gap * (len(leaves) - 1)
-    width = len(root) * w
-    attach = [(cx - width / 2 + i * w, y + 44) for i in range(len(root) + 1)]
-    x, centers = cx - total / 2, []
-    for l in leaves:
-        centers.append(x + len(l) * w / 2)
-        x += len(l) * w + gap
-    for a, c in zip(attach, centers):
-        f.line([a, (c, y + 120)], MUTED, 2)
-    node234(f, cx, y, root, fills)
-    for l, c in zip(leaves, centers):
-        node234(f, c, y + 120, l, fills)
-
-
-def insert_234():
-    f = Figure(5, 'ch5-234-insert', 470, 'Inserting 25 into a 2-3-4 tree',
-        'Three stages. First: root with keys 10 and 20 and three children: 5, '
-        '17, and the full node 22 24 29. Second: the full node is split; 24 '
-        'has moved into the root, which now holds 10 20 24, and 22 and 29 are '
-        'separate children. Third: 25 is added to the node of 29, giving '
-        '25 29. In all three stages every leaf is at the same depth.')
-    f.text(40, 84, '25 belongs between 24 and 29, in a node that is already full.', 21)
-    full, up, new = (WARM, AMBER), (WARM, AMBER), (PALE, TEAL)
-    panels = [
-        ('1. Before', ['10', '20'], [['5'], ['17'], ['22', '24', '29']],
-         {'22': full, '24': full, '29': full},
-         ['The node for 25 is full:', 'it already has three keys.']),
-        ('2. Split the full node', ['10', '20', '24'], [['5'], ['17'], ['22'], ['29']],
-         {'24': up}, ['24 moves up into the root;', '22 and 29 become 2-nodes.']),
-        ('3. Insert 25', ['10', '20', '24'], [['5'], ['17'], ['22'], ['25', '29']],
-         {'25': new}, ['Now 25 fits beside 29.', 'All leaves are still level.']),
-    ]
-    for i, (title, root, leaves, fills, notes) in enumerate(panels):
-        left = 36 + i * 354
-        f.rect(left, 108, 320, 336, 'white', LINE)
-        f.text(left + 18, 143, title, 22, bold=True)
-        tree234(f, left + 160, 172, root, leaves, fills)
-        for j, s in enumerate(notes):
-            f.text(left + 18, 386 + 28 * j, s, 20)
-        if i < 2:
-            f.line([(left + 324, 276), (left + 350, 276)], TEAL, 3, True)
-    return f
-
-
-def rb_node(f, x, y, label, black, r=22):
-    """Black nodes are dark with a white letter; red nodes are light."""
-    if black:
-        f.circle(x, y, r, None, INK, INK)
-        f.text(x, y + 8, label, 23, 'white', anchor='middle', bold=True, mono=True)
-    else:
-        f.circle(x, y, r, None, WARM, AMBER)
-        f.text(x, y + 8, label, 23, AMBER, anchor='middle', bold=True, mono=True)
-
-
-def subtree(f, x, y, label):
-    f.rect(x - 16, y - 16, 32, 32, 'white', LINE, 6)
-    f.text(x, y + 7, label, 20, anchor='middle', mono=True)
-
-
-def rb_tree(f, tree, x, y, spreads, dy=62):
-    """tree is (color, left, key, right) or the name of a subtree."""
-    nodes, edges = [], []
-
-    def place(t, x, y, depth):
-        nodes.append((t, x, y))
-        if isinstance(t, tuple):
-            s = spreads[depth]
-            for child, cx in ((t[1], x - s), (t[3], x + s)):
-                edges.append(((x, y), (cx, y + dy)))
-                place(child, cx, y + dy, depth + 1)
-    place(tree, x, y, 0)
-    for a, b in edges:
-        f.line([a, b], MUTED, 2)
-    for t, nx, ny in nodes:
-        if isinstance(t, tuple):
-            rb_node(f, nx, ny, t[2], t[0] == 'B')
+def guarded_branches():
+    f = Figure(5, 'ch5-guarded-branches', 600, 'A conditional under call-by-value, when m is zero',
+        'Two versions of the conditional inside pn_add, evaluated by value '
+        'when m is zero, so that the condition is c_true. Unguarded, the three '
+        'arguments are c_true, n, and pn_succ (f (pn_pred m) n). All arguments '
+        'are evaluated before the boolean can select, and the third one calls '
+        'f, which meets the same conditional again: evaluation never returns. '
+        'Guarded, the branches are λ_. n and λ_. pn_succ (f (pn_pred m) n). '
+        'Both are functions and therefore already values; c_true selects the '
+        'first, which is applied to the identity and returns n. The function '
+        'containing the recursive call is never applied.')
+    mono(f, 40, 84, 'if_then_else (pn_is_zero m) then-branch else-branch', 21)
+    f.text(720, 84, 'With m zero, the condition is c_true.', 20, MUTED)
+    for left, guarded in [(36, False), (564, True)]:
+        f.rect(left, 104, 500, 440, 'white', LINE)
+        f.text(left + 20, 140, 'Guarded' if guarded else 'Unguarded', 24, bold=True)
+        x = left + 20
+        # condition
+        f.text(x, 178, 'condition', 19, MUTED)
+        f.rect(x, 186, 330, 46, 'white', LINE, 8)
+        mono(f, x + 14, 216, 'c_true', 20, bold=True)
+        # then
+        f.text(x, 262, 'then-branch', 19, MUTED)
+        f.rect(x, 270, 330, 46, PALE if guarded else 'white', TEAL if guarded else LINE,
+               8, 3 if guarded else 2)
+        mono(f, x + 14, 300, 'λ_. n' if guarded else 'n', 20, bold=True)
+        # else
+        f.text(x, 346, 'else-branch', 19, MUTED)
+        f.rect(x, 354, 380, 46, PALE if guarded else WARM, TEAL if guarded else AMBER,
+               8, 3 if guarded else 2)
+        mono(f, x + 14, 384, ('λ_. ' if guarded else '') + 'pn_succ (f (pn_pred m) n)',
+             20, bold=True)
+        if guarded:
+            f.text(x + 346, 290, 'a function:', 19)
+            f.text(x + 346, 314, 'a value', 19)
+            f.text(x, 428, 'A function too: f is not called.', 19)
+            f.line([(x + 180, 232), (x + 180, 266)], TEAL, 3, True)
+            f.text(x + 196, 256, 'selects', 19, TEAL, bold=True)
+            mono(f, x, 478, '(λ_. n) identity → n', 21, bold=True)
+            f.text(x, 520, 'Returns n.', 21, TEAL, bold=True)
         else:
-            subtree(f, nx, ny, t)
-
-
-def legend(f, x, y):
-    rb_node(f, x, y, '', True, 15)
-    f.text(x + 28, y + 7, 'black node', 20)
-    rb_node(f, x, y + 42, '', False, 15)
-    f.text(x + 28, y + 49, 'red node', 20)
-
-
-def red_black_encoding():
-    f = Figure(5, 'ch5-234-red-black', 620, 'Each 2-3-4 node becomes a black node with red children',
-        'Three columns. A 2-node with key a and subtrees p, q becomes a black '
-        'node a with children p and q. A 3-node with keys a, b and subtrees p, '
-        'q, r becomes a black node a with left subtree p and a red right child '
-        'b, whose children are q and r. A 4-node with keys a, b, c and '
-        'subtrees p, q, r, s becomes a black node b with red children a and c; '
-        'a has children p and q, and c has children r and s. Every path from '
-        'the black node to a subtree passes exactly one black node.')
-    f.text(40, 84, 'Above: a node of the 2-3-4 tree with its subtrees. '
-           'Below: the same keys in a red-black tree.', 21)
-    cols = [('2-node', ['a'], 'pq'), ('3-node', ['a', 'b'], 'pqr'),
-            ('4-node', ['a', 'b', 'c'], 'pqrs')]
-    trees = [('B', 'p', 'a', 'q'),
-             ('B', 'p', 'a', ('R', 'q', 'b', 'r')),
-             ('B', ('R', 'p', 'a', 'q'), 'b', ('R', 'r', 'c', 's'))]
-    roots = [0, -36, 0]
-    for i, ((title, keys, subs), tree) in enumerate(zip(cols, trees)):
-        left = 36 + i * 349
-        cx = left + 165
-        f.rect(left, 108, 330, 420, 'white', LINE)
-        f.text(left + 18, 143, title, 23, bold=True)
-        n = len(subs)
-        xs = [cx + (j - (n - 1) / 2) * 62 for j in range(n)]
-        w = 46
-        x0 = cx - w * len(keys) / 2
-        for j, sx in enumerate(xs):
-            f.line([(x0 + j * w, 206), (sx, 252)], MUTED, 2)
-        for j, k in enumerate(keys):
-            f.rect(x0 + j * w, 162, w, 44, 'white', TEAL, 5)
-            f.text(x0 + j * w + w / 2, 192, k, 22, anchor='middle', bold=True, mono=True)
-        for sx, s in zip(xs, subs):
-            subtree(f, sx, 262, s)
-        f.line([(cx, 290), (cx, 318)], TEAL, 3, True)
-        rb_tree(f, tree, cx + roots[i], 352, [76, 40] if i else [50])
-    rb_node(f, 70, 572, '', True, 15)
-    f.text(98, 579, 'black node', 20)
-    rb_node(f, 250, 572, '', False, 15)
-    f.text(278, 579, 'red node', 20)
-    f.text(430, 565, 'From the black node, every path to a subtree', 20)
-    f.text(430, 593, 'passes that one black node and at most one red node.', 20)
+            f.text(x, 428, 'Evaluated before c_true can select:', 19)
+            f.text(x, 454, 'f runs the conditional again, with', 19)
+            f.text(x, 480, 'another else-branch to evaluate first.', 19)
+            f.line([(x + 400, 377), (x + 446, 377), (x + 446, 163), (x + 150, 163)],
+                   AMBER, 3, True)
+            f.text(x + 436, 150, 'the same conditional again', 19, AMBER, 'end', True)
+            f.text(x, 520, 'Never returns.', 21, AMBER, bold=True)
+    f.text(40, 578, 'A boolean selects between values. Wrapping a branch in a function '
+           'makes it a value.', 21, bold=True)
     return f
 
 
-def balance_cases():
-    f = Figure(5, 'ch5-red-black-balance', 880, 'The four cases of balance and their one result',
-        'Five small trees arranged as a cross. Left: black z with red left '
-        'child y, which has red left child x; subtrees a, b under x, c under '
-        'y, d under z. Top: black z with red left child x, which has red right '
-        'child y; subtrees a under x, b and c under y, d under z. Bottom: '
-        'black x with red right child z, which has red left child y; subtrees '
-        'a under x, b and c under y, d under z. Right: black x with red right '
-        'child y, which has red right child z; subtrees a under x, b under y, '
-        'c and d under z. An arrow leads from each of them to the center '
-        'tree: red y with black children x and z, where x has subtrees a and '
-        'b and z has subtrees c and d.')
-    f.text(40, 84, 'A black node with a red child and a red grandchild: '
-           'four shapes, one repair.', 21)
-    spreads = [84, 46, 26]
-    cases = {
-        'left': ('B', ('R', ('R', 'a', 'x', 'b'), 'y', 'c'), 'z', 'd'),
-        'top': ('B', ('R', 'a', 'x', ('R', 'b', 'y', 'c')), 'z', 'd'),
-        'bottom': ('B', 'a', 'x', ('R', ('R', 'b', 'y', 'c'), 'z', 'd')),
-        'right': ('B', 'a', 'x', ('R', 'b', 'y', ('R', 'c', 'z', 'd'))),
-    }
-    center = ('R', ('B', 'a', 'x', 'b'), 'y', ('B', 'c', 'z', 'd'))
-    f.rect(388, 386, 324, 196, PALE, TEAL)
-    rb_tree(f, cases['top'], 550, 150, spreads)
-    rb_tree(f, cases['left'], 215, 380, spreads)
-    rb_tree(f, cases['right'], 885, 380, spreads)
-    rb_tree(f, cases['bottom'], 550, 650, spreads)
-    rb_tree(f, center, 550, 425, [84, 46])
-    f.line([(550, 356), (550, 380)], TEAL, 3, True)
-    f.line([(550, 622), (550, 588)], TEAL, 3, True)
-    f.line([(326, 487), (382, 487)], TEAL, 3, True)
-    f.line([(774, 487), (718, 487)], TEAL, 3, True)
-    f.text(404, 157, 'top', 23, anchor='end', bold=True)
-    f.text(215, 342, 'left', 23, anchor='middle', bold=True)
-    f.text(885, 342, 'right', 23, anchor='middle', bold=True)
-    f.text(404, 657, 'bottom', 23, anchor='end', bold=True)
-    f.text(590, 420, 'center', 23, TEAL, bold=True)
-    legend(f, 70, 780)
-    f.text(740, 780, 'In all five trees x < y < z,', 20)
-    f.text(740, 808, 'and a, b, c, d keep their', 20)
-    f.text(740, 836, 'left-to-right order.', 20)
-    return f
-
-
-FIGURES = [twice_inference, seq_binary, remainder_square, bst_remove,
-           insert_234, red_black_encoding, balance_cases]
+FIGURES = [two_redexes, de_bruijn, term_notations, pair_numeral, church_arithmetic,
+           predecessor_chain, fixpoint_by_value, scott_tree, guarded_branches]

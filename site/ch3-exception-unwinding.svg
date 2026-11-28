@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" role="img" aria-labelledby="title desc">
+<title id="title">A raise discards the pending work</title>
+<desc id="desc">A chart with one row for each of the nine states, numbered 0 to 8, of the derivation of try total basket with Unknown _ -&gt; -1, where basket is tea, milk, kiwi, tea. Each row lists the layers of the expression from the outermost on the left to the part being evaluated on the right. The handler try ... with Unknown _ -&gt; -1 waits in rows 0 to 7. In row 0 total of the whole basket is computed. From row 1 the addition 3 + ... waits while total of milk, kiwi, tea is computed; from row 2 the addition 2 + ... waits while total of kiwi, tea is computed; in rows 3 and 4 the layer let p = ... in p + total [&quot;tea&quot;] waits, first for the call price &quot;kiwi&quot; prices and then with raise (Unknown &quot;kiwi&quot;) in its place. In row 5 the let is gone and the raise sits under 2 + ...; in row 6 that addition is gone; in row 7 the addition 3 + ... is gone and the raise is directly inside the try. Row 8 is the value -1 given by the handler. No addition is performed and the last item of the basket is never looked up.</desc>
+<rect x="0" y="0" width="1100" height="650" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">A raise discards the pending work</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">Each row is one state of</text>
+<text x="264" y="84" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="700" text-anchor="start">try total basket with Unknown _ -&gt; -1</text>
+<text x="712" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">, outermost layer on the left.</text>
+<rect x="56" y="104" width="34" height="26" rx="5" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="100" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">being computed</text>
+<rect x="270" y="104" width="34" height="26" rx="5" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="314" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">waiting</text>
+<rect x="414" y="104" width="34" height="26" rx="5" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="458" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">a raise on its way out</text>
+<rect x="708" y="104" width="34" height="26" rx="5" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="752" y="124" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">the value of the try</text>
+<text x="46" y="176" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">0</text>
+<text x="46" y="222" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">1</text>
+<text x="46" y="268" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">2</text>
+<text x="46" y="314" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">3</text>
+<text x="46" y="360" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">4</text>
+<text x="46" y="406" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">5</text>
+<text x="46" y="452" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">6</text>
+<text x="46" y="498" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">7</text>
+<text x="46" y="544" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">8</text>
+<rect x="56" y="149" width="200" height="362" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="68" y="176" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">try ... with</text>
+<text x="68" y="222" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">Unknown _ -&gt; -1</text>
+<text x="68" y="268" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">waits</text>
+<rect x="264" y="195" width="124" height="270" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="276" y="222" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">3 + ...</text>
+<text x="276" y="268" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">waits</text>
+<rect x="396" y="241" width="124" height="178" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="408" y="268" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">2 + ...</text>
+<text x="408" y="314" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">waits</text>
+<rect x="528" y="287" width="250" height="86" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="540" y="314" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">let p = ... in</text>
+<text x="540" y="360" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">p + total [&quot;tea&quot;]</text>
+<rect x="264" y="149" width="800" height="40" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="276" y="176" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">total [&quot;tea&quot;; &quot;milk&quot;; &quot;kiwi&quot;; &quot;tea&quot;]</text>
+<rect x="396" y="195" width="668" height="40" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="408" y="222" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">total [&quot;milk&quot;; &quot;kiwi&quot;; &quot;tea&quot;]</text>
+<rect x="528" y="241" width="536" height="40" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="540" y="268" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">total [&quot;kiwi&quot;; &quot;tea&quot;]</text>
+<rect x="786" y="287" width="278" height="40" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="798" y="314" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">price &quot;kiwi&quot; prices</text>
+<rect x="786" y="333" width="278" height="40" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="798" y="360" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">raise (Unknown &quot;kiwi&quot;)</text>
+<rect x="528" y="379" width="536" height="40" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="540" y="406" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">raise (Unknown &quot;kiwi&quot;)</text>
+<text x="806.8" y="406" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">the let is discarded</text>
+<rect x="396" y="425" width="668" height="40" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="408" y="452" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">raise (Unknown &quot;kiwi&quot;)</text>
+<text x="674.8" y="452" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">2 + ... is discarded, not performed</text>
+<rect x="264" y="471" width="800" height="40" rx="8" fill="white" stroke="#99500c" stroke-width="2"/>
+<text x="276" y="498" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">raise (Unknown &quot;kiwi&quot;)</text>
+<text x="542.8" y="498" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">3 + ... is discarded, not performed</text>
+<rect x="56" y="517" width="200" height="40" rx="8" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="68" y="544" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="start">-1</text>
+<text x="272" y="544" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">the handler matches, and its branch is the value</text>
+<text x="40" y="596" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">Each waiting layer ends when the raise reaches it. Nothing is added, and the last item</text>
+<text x="40" y="624" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">of the basket is never looked up. The raise stops at the innermost try around it.</text>
+</svg>

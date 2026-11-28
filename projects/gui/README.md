@@ -1,9 +1,10 @@
 # Project: the book's GUI and incremental-library code
 
-**Prerequisites:** Chapter 10 for the paddle game, its drivers and scenes;
-Chapter 6 for the honeycomb picture.
+**Prerequisites:** Chapter 11 (Section 11.3) for the two libraries' sum
+examples; Chapter 12 for the paddle game, its drivers and scenes; Chapter 6
+for the honeycomb picture.
 
-Chapters 6 and 10 use three libraries that the book's core tests must not
+Chapters 6, 11 and 12 use three libraries that the book's core tests must not
 depend on: [Bogue](https://github.com/sanette/bogue) for windows,
 [`lwd`](https://github.com/let-def/lwd) and
 [`incremental`](https://github.com/janestreet/incremental) for incremental
@@ -15,24 +16,24 @@ the source that is compiled and tested.
 
 | File | Needs | Contents |
 |---|---|---|
-| `display.ml` | nothing | Chapter 10's `driver` type, scene types and scene builders, `toward` |
+| `display.ml` | nothing | Chapter 12's `driver` type, scene types and scene builders, `toward` |
 | `game_drivers.ml` | nothing | `Game.incremental` and `Game.start` of `projects/reactive` as drivers |
 | `honey_shapes.ml` | nothing | Chapter 6's `draw_honeycomb` for `Honey.task`, and the chapter's task |
 | `laws.ml` | nothing | Tests of the three modules above |
-| `lwd_intro.ml` | lwd | Section 10.3: the sum example |
-| `lwd_frp.ml` | lwd | Section 10.7: `LwdFrp`, input variables, pulse, `step`, `rising_edge`, `integral` |
-| `lwd_game.ml` | lwd | Sections 10.7 and 10.10: game node, scene graph and `lwd_driver`, as a functor `Make` |
+| `lwd_intro.ml` | lwd | Section 11.3: the sum example |
+| `lwd_frp.ml` | lwd | Section 12.4: `LwdFrp`, input variables, pulse, `step`, `rising_edge`, `integral` |
+| `lwd_game.ml` | lwd | Sections 12.4 and 12.7: game node, scene graph and `lwd_driver`, as a functor `Make` |
 | `lwd_laws.lwd.ml` | lwd | Tests of the three Lwd modules |
-| `incr_intro.ml` | incremental | Section 10.3: the sum example |
+| `incr_intro.ml` | incremental | Section 11.3: the sum example |
 | `incr_game.ml` | incremental | The game and scene graph on Incremental, with build counters (not listed in the book) |
 | `incr_laws.incr.ml` | incremental | Tests of the two Incremental modules |
-| `bogue_host.ml` | bogue | Section 10.10: `draw`, `bogue_board`, `run_bogue` |
+| `bogue_host.ml` | bogue | Section 12.7: `draw`, `bogue_board`, `run_bogue` |
 | `honey_screen.ml` | bogue | Chapter 6: `screen_board`, `draw_to_screen` |
 | `bogue_laws.bogue.ml` | bogue | Off-screen rendering tests of the two Bogue modules |
 | `paddle.bogue.ml` | all three | The paddle game in a window, with a driver chosen by name |
 | `honey_window.bogue.ml` | bogue | A Honey Islands solution in a window |
 
-The first four files are part of the core build: Chapter 10 opens `Display`, and
+The first four files are part of the core build: Chapter 12 opens `Display`, and
 Chapter 6 checks `Honey_shapes.draw_honeycomb` against the function in its text.
 
 ## Building with and without the libraries
@@ -61,12 +62,12 @@ The three packages are optional dependencies (`depopts`) of `curious.opam`.
 
 `lwd_laws` and `incr_laws` run everything that needs no window.
 
-- The sum examples of Section 10.3 give 42 and then 43.
+- The sum examples of Section 11.3 give 42 and then 43.
 - The Lwd game node, `lwd_driver` and the Incremental driver reproduce
   `Game.through_stream` on the recorded inputs and on one hundred seeded random
   sequences of thirty inputs. A sample within a tick returns the cached
   snapshot, and a skipped tick raises `Invalid_argument`.
-- `rising_edge` on Lwd passes the edge test of Chapter 10. A new tick alone
+- `rising_edge` on Lwd passes the edge test of Section 12.4. A new tick alone
   invalidates the edge, and without a tick dependency the occurrence stays.
 - Lwd has no cutoff. Setting a variable to the value it already holds
   invalidates its dependents, and after a tick without a paddle move the paddle
@@ -113,6 +114,6 @@ argument closes the window after that many ticks.
 - A renderer observes snapshots and never advances the game. Pass the recorded
   trace through a new driver before drawing anything.
 
-`chapter10/chapter10.ml` is the second edition's demonstration program, with a
+`chapter11/chapter10.ml` is the second edition's demonstration program, with a
 different, continuous game. It is built only with `--profile gui` and no test
 covers it.

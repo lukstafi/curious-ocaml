@@ -1,4 +1,4 @@
-(* Section 10.3: Jane Street's Incremental. The assertion runs when
+(* Section 11.3: Jane Street's Incremental. The assertion runs when
    the module is linked into incr_laws.exe. *)
 
 (* $MDX part-begin=sum *)

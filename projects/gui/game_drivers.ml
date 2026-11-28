@@ -1,12 +1,13 @@
 (* The interpreters of projects/reactive/game.ml as drivers, for
-   programs that are compiled: Chapter 10's own signal_driver and
-   effect_driver wrap the versions defined in its text in the same
-   way. laws.ml checks both against the reference trace. *)
+   programs that are compiled. [signal] is Chapter 12's
+   signal_driver; the chapter's effect_driver wraps the [start]
+   defined in its text as [effects] wraps Game.start. laws.ml checks
+   both against the reference trace. *)
 open Display
 
 let signal () : driver =
-  let update, sample, _ = Game.incremental () in
-  {advance = (fun input -> update input; sample ());
+  let update, output, _ = Game.incremental () in
+  {advance = (fun input -> update input; Signal.sample output);
    close = ignore}
 
 let effects () : driver =

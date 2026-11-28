@@ -1,4 +1,4 @@
-(* Section 10.10: drawing scenes with Bogue and hosting a driver in
+(* Section 12.7: drawing scenes with Bogue and hosting a driver in
    a window. [bogue_board] builds the window's contents without
    opening it, so bogue_laws.ml can render it off screen. *)
 open Display

@@ -5,34 +5,37 @@
  (files ../chapter3/*.pdf))
 
 (copy_files
- (files ../chapter8/*.pdf))
-
-(copy_files
  (files ../chapter9/*.pdf))
 
 (copy_files
  (files ../chapter10/*.pdf))
 
 (copy_files
- (files ../chapter1/ch1-*.pdf))
+ (files ../chapter11/*.pdf))
 
 (copy_files
- (files ../chapter4/ch4-*.pdf))
+ (files ../chapter12/*.pdf))
+
+(copy_files
+ (files ../chapter1/ch1-*.pdf))
 
 (copy_files
  (files ../chapter5/ch5-*.pdf))
 
 (copy_files
+ (files ../chapter4/ch4-*.pdf))
+
+(copy_files
  (files ../chapter6/ch6-*.pdf))
+
+(copy_files
+ (files ../chapter8/ch8-*.pdf))
 
 (copy_files
  (files ../chapter7/ch7-*.pdf))
 
 (copy_files
- (files ../chapter11/ch11-*.pdf))
-
-(copy_files
- (files ../chapter12/ch12-*.pdf))
+ (files ../chapter13/ch13-*.pdf))
 
 (copy_files
  (files ../*.md))
@@ -64,16 +67,16 @@
  (files ../chapter3/*.jpg))
 
 (copy_files
- (files ../chapter4/*.png))
-
-(copy_files
- (files ../chapter4/*.jpg))
-
-(copy_files
  (files ../chapter5/*.png))
 
 (copy_files
  (files ../chapter5/*.jpg))
+
+(copy_files
+ (files ../chapter4/*.png))
+
+(copy_files
+ (files ../chapter4/*.jpg))
 
 (copy_files
  (files ../chapter6/*.eps))
@@ -85,15 +88,6 @@
  (files ../chapter6/*.jpg))
 
 (copy_files
- (files ../chapter7/*.eps))
-
-(copy_files
- (files ../chapter7/*.png))
-
-(copy_files
- (files ../chapter7/*.jpg))
-
-(copy_files
  (files ../chapter8/*.eps))
 
 (copy_files
@@ -103,13 +97,16 @@
  (files ../chapter8/*.jpg))
 
 (copy_files
- (files ../chapter9/*.gif))
+ (files ../chapter9/*.eps))
 
 (copy_files
  (files ../chapter9/*.png))
 
 (copy_files
  (files ../chapter9/*.jpg))
+
+(copy_files
+ (files ../chapter10/*.gif))
 
 (copy_files
  (files ../chapter10/*.png))
@@ -127,7 +124,16 @@
  (files ../chapter12/*.png))
 
 (copy_files
- (files ../chapter12/*.jpg))
+ (files ../chapter7/*.png))
+
+(copy_files
+ (files ../chapter7/*.jpg))
+
+(copy_files
+ (files ../chapter13/*.png))
+
+(copy_files
+ (files ../chapter13/*.jpg))
 
 (copy_files
  (files ../exam/*.png))
@@ -147,15 +153,16 @@
        Curious_OCaml-chapter_1.jpg
        Curious_OCaml-chapter_2.jpg
        Curious_OCaml-chapter_3.jpg
-       Curious_OCaml-chapter_4.jpg
        Curious_OCaml-chapter_5.jpg
+       Curious_OCaml-chapter_4.jpg
        Curious_OCaml-chapter_6-third-edition.png
-       Curious_OCaml-chapter_7-third-edition.png
-       Curious_OCaml-chapter_8.jpg
+       Curious_OCaml-chapter_8-third-edition.png
        Curious_OCaml-chapter_9.jpg
-       Curious_OCaml-chapter_10-third-edition.png
+       Curious_OCaml-chapter_10.jpg
        Curious_OCaml-chapter_11.jpg
-       Curious_OCaml-chapter_12.jpg
+       Curious_OCaml-chapter_12-third-edition.png
+       Curious_OCaml-chapter_7.jpg
+       Curious_OCaml-chapter_13.jpg
        chain_reaction.png
        honey0.png honey1.png
        how-froc-works-a.png

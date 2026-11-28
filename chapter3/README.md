@@ -4,9 +4,12 @@
 
 *Evaluation, recursion, and machines*
 
-**Prerequisites:** functions, variants and pattern matching from Chapters 1–2.
-**Route:** read this before Chapter 5. Chapter 4 is an optional detour; Chapter 6
-will express the evaluator below as a fold, and Chapter 11 will parse and extend it.
+**Prerequisites:** functions, variants and pattern matching from Chapters 1 and 2.
+**Route:** Part I. Chapter 4 relies on the exceptions, references and `result`
+type of this chapter, and the optional Chapter 5 on its reduction rules.
+Chapter 6 will express the evaluator below as a fold and differentiate its
+expressions a third way, by automatic differentiation; Chapter 7 will parse and
+extend the language.
 
 A program's result is only one part of its behavior. Which subexpression is computed first? What remains to be done when a recursive call returns, and where is that remaining work kept? This chapter answers these questions twice. First on paper: *reduction semantics* describes computation as rewriting an expression, step by step, until only a value is left. Then in code: we write an evaluator for a small expression language and change the way it stores its pending work (on the call stack, in an accumulator, in a continuation function, and finally in an explicit stack of frames) without changing what it computes.
 
@@ -14,6 +17,7 @@ A program's result is only one part of its behavior. Which subexpression is comp
 
 - Build functions out of functions with composition, and tell composition from a pipeline
 - Evaluate programs by hand with reduction rules
+- Use exceptions and mutable state, the first two effects, and say what each adds to those rules
 - Write an evaluator, a printer and a symbolic differentiator for one small expression language
 - Recognize tail calls and use accumulators, knowing what they save and what they do not
 - Convert a recursive function to continuation-passing style (CPS), and its continuations to a data structure
@@ -149,13 +153,13 @@ let sin''' = power (derivative 1e-5) 3 sin
 let () = assert (abs_float (sin''' pi -. 1.0) < 1e-3)
 ```
 
-Mathematically the third derivative of $\sin$ is $-\cos$, and $-\cos(\pi) = 1$. The computed value is close to 1 but not equal to it, for two different reasons. The finite difference is only an approximation of the limit, with an error that shrinks as `dx` does. And `f (x +. dx) -. f x` subtracts two nearly equal floating-point numbers, so the rounding error left in the difference is then *divided* by the small `dx`, once per derivative. A smaller `dx` is therefore not automatically better (Exercise 11). Floating-point numbers are not the real numbers; we will meet this distinction again when we simplify expressions in Section 3.4.
+Mathematically the third derivative of $\sin$ is $-\cos$, and $-\cos(\pi) = 1$. The computed value is close to 1 but not equal to it, for two different reasons. The finite difference is only an approximation of the limit, with an error that shrinks as `dx` does. And `f (x +. dx) -. f x` subtracts two nearly equal floating-point numbers, so the rounding error left in the difference is then *divided* by the small `dx`, once per derivative. A smaller `dx` is therefore not automatically better (Exercise 11). Floating-point numbers are not the real numbers; we will meet this distinction again when we simplify expressions in Section 3.5.
 
 ### 3.2 Reduction Semantics
 
 We have been writing OCaml programs and observing their results without saying precisely how those results are computed. **Reduction semantics** (a form of *operational semantics*) describes computation as a series of rewriting steps that transform an expression until it becomes a final value, much as we simplify $(1 + 2) \cdot 3$ to $3 \cdot 3$ and then to $9$ in school arithmetic.
 
-A handful of rewrite rules is enough to predict what a program computes, to see why some programs never finish, and to count the steps and the space a computation needs. The same rules, turned into code, will become the evaluators of Sections 3.3–3.7.
+A handful of rewrite rules is enough to predict what a program computes, to see why some programs never finish, and to count the steps and the space a computation needs. The same rules, turned into code, will become the evaluators of Sections 3.4–3.8.
 
 #### Expressions
 
@@ -234,9 +238,9 @@ The central operation of reduction is **substitution**. We write $a[x := v]$ for
 
 The bound occurrences stay as they are: they refer to the inner `x`, whatever the outer one is.
 
-One more precaution is needed when the substituted expression itself has free variables. Replacing `x` by `y` in `fun y -> x + y` must not produce `fun y -> y + y`, in which the binder has *captured* a variable that used to refer to something outside. Substitution is therefore **capture-avoiding**: bound variables are renamed first when necessary, giving `fun y' -> y + y'`. When we run a complete program with the rules below, every substituted value is closed (it has no free variables), so no renaming is needed. Renaming does matter as soon as we rewrite program *fragments*; we will see it happen in Section 3.3.
+One more precaution is needed when the substituted expression itself has free variables. Replacing `x` by `y` in `fun y -> x + y` must not produce `fun y -> y + y`, in which the binder has *captured* a variable that used to refer to something outside. Substitution is therefore **capture-avoiding**: bound variables are renamed first when necessary, giving `fun y' -> y + y'`. When we run a complete program with the rules below, every substituted value is closed (it has no free variables), so no renaming is needed. Renaming does matter as soon as we rewrite program *fragments*; we will see it happen in Section 3.4.
 
-**Implementation note.** Substitution is the specification, not the implementation. OCaml does not copy $v$ into every place where $x$ occurs; it keeps the value once and records the binding in an *environment* which the code consults. Section 3.3 implements both views and checks that they agree.
+**Implementation note.** Substitution is the specification, not the implementation. OCaml does not copy $v$ into every place where $x$ occurs; it keeps the value once and records the binding in an *environment* which the code consults. Section 3.4 implements both views and checks that they agree.
 
 #### Reduction Rules
 
@@ -247,7 +251,7 @@ $$
 (\texttt{fun } x \texttt{ -> } a) \; v \rightsquigarrow a[x := v]
 $$
 
-To apply a function `fun x -> a` to a value $v$, substitute $v$ for the parameter $x$ in the body $a$. The name "beta reduction" comes from the lambda calculus (optional Chapter 4). For example, `(fun x -> x + 1) 5` $\rightsquigarrow$ `5 + 1` $\rightsquigarrow$ `6`.
+To apply a function `fun x -> a` to a value $v$, substitute $v$ for the parameter $x$ in the body $a$. The name "beta reduction" comes from the lambda calculus of the optional Chapter 5. For example, `(fun x -> x + 1) 5` $\rightsquigarrow$ `5 + 1` $\rightsquigarrow$ `6`.
 
 **Let binding:**
 $$
@@ -321,7 +325,7 @@ These rules say *where* reduction may happen:
 
 There is also no rule for reducing under `fun`. Together with the requirement that arguments be values before beta reduction applies, this makes the language **strict** (call-by-value): arguments are computed before the call, and a function body is not touched until the function is called.
 
-**Evaluation order.** The rules allow a choice when both parts of an application can take a step. So does OCaml: the language does not specify in which order a function and its arguments are evaluated, and current compilers happen to evaluate arguments from right to left. For expressions without effects the choice cannot change the result. When it could, as with printing or exceptions, fix the order yourself with `let`, whose rule leaves no choice: `let a = e1 in let b = e2 in f a b` evaluates `e1` first. In the derivations below we always reduce the leftmost available redex.
+**Evaluation order.** The rules allow a choice when both parts of an application can take a step. So does OCaml: the language does not specify in which order a function and its arguments are evaluated, and current compilers happen to evaluate arguments from right to left. For expressions without effects the choice cannot change the result. When it could, as with printing or exceptions (Section 3.3 has an example), fix the order yourself with `let`, whose rule leaves no choice: `let a = e1 in let b = e2 in f a b` evaluates `e1` first. In the derivations below we always reduce the leftmost available redex.
 
 #### The `fix` Primitive
 
@@ -422,9 +426,551 @@ Three things are worth checking in this derivation.
 
 ![The nineteen lines of the derivation of factorial 2, from left to right. A multiplication starts waiting when its recursive call starts and is performed when that call has a value, so the pending work grows by one layer per call and then shrinks again.](ch3-factorial-pending-work.svg){.technical-figure}
 
-### 3.3 One Language, with a Specified Order
+### 3.3 Effects: Exceptions and Mutable State
 
-Rewriting by hand is slow and error-prone, so we now make evaluation itself a program. Full OCaml is too large to interpret in one chapter. We take a language small enough to read in one sitting, with numbers, named variables, four binary operations and local bindings, and we will use the same language again in Chapters 6, 11 and 12.
+Under the rules of Section 3.2 an expression does one thing: it reduces, and if the reduction ends, it ends in a value. Two facts followed from this, and we used both without comment. A name can be replaced by the value it is bound to; the `let` rule does nothing else. And when an expression has two redexes, the result does not depend on which of them is reduced first.
+
+OCaml also has expressions that do something besides producing a value. What they do is called an **effect**. Printing a line is an effect. This section introduces the two effects that the rest of the book relies on. An **exception** ends a computation without a value. **Mutable state** lets one expression change what a later expression will read. Each of them breaks one of the two facts above, and each needs an addition to the reduction rules. We need both soon: the evaluator of Section 3.4 raises an exception when a variable has no value, and Chapter 4 uses mutable cells to explain a rule of type inference.
+
+#### Raising an Exception
+
+What should `7 / 0` reduce to? The rule for primitives replaces `(/) 7 0` by the result of the built-in operation, and integer division by zero has no result.
+
+```ocaml env=ch3
+# 7 / 0;;
+Exception: Division_by_zero.
+```
+
+The computation has ended, and not in a value. We say that the division **raised** the exception `Division_by_zero`.
+
+An exception is itself a value, of the built-in type `exn`. This type is a variant like those of Chapter 2, with one difference: its list of constructors is open. An `exception` declaration adds a constructor to it, with arguments or without, and `raise e` raises the exception `e`.
+
+Our running example is a price list: a list of pairs, each an item's name and its price. The function `price` searches the list, and raises when the item is not there:
+
+```ocaml env=ch3
+exception Unknown of string
+
+let rec price item = function
+  | [] -> raise (Unknown item)
+  | (name, p) :: rest ->
+    if name = item then p else price item rest
+
+let prices = ["tea", 3; "milk", 2]
+```
+
+Decide what the two calls below do before reading the answers.
+
+```ocaml env=ch3
+# price "milk" prices;;
+- : int = 2
+# price "kiwi" prices;;
+Exception: Unknown "kiwi".
+```
+
+One branch of `price` raises and the other returns a price, yet all branches of a `match` must have the same type. Chapter 1 explained why this is accepted: `raise e` never returns, so the type checker lets it stand where a result of any type is expected.
+
+```ocaml env=ch3
+# raise;;
+- : exn -> 'a = <fun>
+# price;;
+- : string -> (string * 'a) list -> 'a = <fun>
+```
+
+The type of `price` does not mention `Unknown`. Chapter 1 warned that effects fall outside the reading of programs as proofs, and here the warning becomes concrete. Read as a proposition, the type claims an `'a` for every list of pairs, even for the empty list, which contains none. The type of a function that may raise promises less than it seems to: *if* the call returns, the result has the stated type. It does not promise that the call returns, and it does not say which exceptions may come instead. We can even ask `price` for a value of the empty type of Chapter 1:
+
+```ocaml env=ch3
+type void = |
+```
+
+```ocaml env=ch3
+# (price "kiwi" [] : void);;
+Exception: Unknown "kiwi".
+```
+
+The type checker accepted the annotation, or nothing would have run. No value of type `void` appeared, because there is none.
+
+#### Handling an Exception
+
+An exception that nobody handles ends the whole program. The expression `try e with p -> h` *handles* exceptions raised by `e`:
+
+- If `e` reduces to a value, that value is the value of the `try`, and the handler `h` is not used.
+- If `e` raises an exception that matches the pattern `p`, the value of the `try` is the value of `h`.
+- If `e` raises an exception that does not match, the `try` raises the same exception.
+
+A handler can have several cases, written like those of a `match`. Since a `try` produces either the value of `e` or the value of a handler, the two must have the same type.
+
+```ocaml env=ch3
+let price_or_zero item =
+  try price item prices with Unknown _ -> 0
+```
+
+Predict `price_or_zero "tea"` and `price_or_zero "kiwi"`, and then the result of handling `Unknown` around a division by zero.
+
+```ocaml env=ch3
+let () =
+  assert (price_or_zero "tea" = 3);
+  assert (price_or_zero "kiwi" = 0)
+```
+
+```ocaml env=ch3
+# try 7 / 0 with Unknown _ -> 0;;
+Exception: Division_by_zero.
+```
+
+A `try` returns the value of `e` unchanged. Often we want to continue in one way with the value and in another way after a failure. For this, a `match` may list `exception` cases among its ordinary ones:
+
+```ocaml env=ch3
+let offer item =
+  match price item prices with
+  | p -> item ^ " costs " ^ string_of_int p
+  | exception Unknown name -> "no " ^ name ^ " today"
+
+let () =
+  assert (offer "tea" = "tea costs 3");
+  assert (offer "kiwi" = "no kiwi today")
+```
+
+An `exception` case handles what the scrutinee `price item prices` raises, and nothing else: an exception raised inside a branch is not caught by the cases next to it. With `try`, the handler would have to enclose the string concatenation too, which is more than we mean to protect.
+
+#### Exceptions in the Reduction Rules
+
+Follow the division by zero through a larger expression, using the rules of Section 3.2 and one new idea: a `raise` discards whatever surrounds it.
+
+```text
+   1 + 2 * (7 / 0)
+~> 1 + 2 * raise Division_by_zero        (/)
+~> 1 + raise Division_by_zero            propagate
+~> raise Division_by_zero                propagate
+```
+
+In Section 3.2 an expression had two possible fates: it reduced to a value, or its reduction went on forever. There is now a third. Writing $v$ for an exception value, an expression may reduce to $\texttt{raise } v$, which is a final state as a value is. The rules gain three parts.
+
+**A primitive may raise.** The result of applying a primitive is a value or a `raise`: $\texttt{7 / 0} \rightsquigarrow \texttt{raise Division\_by\_zero}$.
+
+**A raise propagates.** Each evaluation context rule of Section 3.2 named a place where a subexpression may take a step. For each of them there is a propagation rule: a $\texttt{raise } v$ in that place replaces the whole expression.
+
+$$
+\begin{array}{lcl}
+(\texttt{raise } v) \; a_2 & \rightsquigarrow & \texttt{raise } v \\
+a_1 \; (\texttt{raise } v) & \rightsquigarrow & \texttt{raise } v \\
+C^n(a_1, \ldots, \texttt{raise } v, \ldots, a_n) & \rightsquigarrow & \texttt{raise } v \\
+\texttt{let } x = \texttt{raise } v \texttt{ in } a_2 & \rightsquigarrow & \texttt{raise } v \\
+\texttt{match raise } v \texttt{ with } pm & \rightsquigarrow & \texttt{raise } v
+\end{array}
+$$
+
+The derivation above used the second rule twice: `2 * raise ...` is the application of `(*) 2` to a `raise`. Where Section 3.2 has no context rule, there is no propagation rule either. A `raise` under a `fun`, in the body of a `let` or in a branch of a `match` is not being evaluated, and it does nothing until reduction brings it into one of the places above:
+
+```ocaml env=ch3
+let () = assert ((fun _ -> 1) (fun () -> 7 / 0) = 1)
+```
+
+**A handler stops the propagation.** `try` has a context rule, so that the protected expression can be reduced, and no propagation rule. In its place are the two rules that end a `try`:
+
+$$
+\begin{array}{lcll}
+\texttt{try } a \texttt{ with } pm & \rightsquigarrow & \texttt{try } a' \texttt{ with } pm & \text{if } a \rightsquigarrow a' \\
+\texttt{try } v \texttt{ with } pm & \rightsquigarrow & v & \\
+\texttt{try raise } v \texttt{ with } pm & \rightsquigarrow & \texttt{match } v \texttt{ with } pm \texttt{ | } x \texttt{ -> raise } x &
+\end{array}
+$$
+
+The last rule gives the exception value to the cases of the handler as an ordinary `match` would, with one more case at the end: if no pattern matches, the exception is raised again, now outside the `try`.
+
+Now a recursive function, so that pending work builds up before the exception arrives. `total` adds up the prices of a list of items:
+
+```ocaml env=ch3
+let rec total = function
+  | [] -> 0
+  | item :: rest ->
+    let p = price item prices in
+    p + total rest
+
+let basket = ["tea"; "milk"; "kiwi"; "tea"]
+```
+
+What is `try total basket with Unknown _ -> -1`? Reduce it by hand before reading on; `"kiwi"` is the third item. We write `~>*` for several steps at once and abbreviate the handler after the first line.
+
+```text
+    try total ["tea"; "milk"; "kiwi"; "tea"] with Unknown _ -> -1
+~>* try 3 + total ["milk"; "kiwi"; "tea"] with ...
+~>* try 3 + (2 + total ["kiwi"; "tea"]) with ...
+~>* try 3 + (2 + (let p = price "kiwi" prices in
+                  p + total ["tea"])) with ...
+~>* try 3 + (2 + (let p = raise (Unknown "kiwi") in
+                  p + total ["tea"])) with ...
+~>  try 3 + (2 + raise (Unknown "kiwi")) with ...     propagate
+~>  try 3 + raise (Unknown "kiwi") with ...           propagate
+~>  try raise (Unknown "kiwi") with Unknown _ -> -1   propagate
+~>* -1                                                handle
+```
+
+```ocaml env=ch3
+let () =
+  assert ((try total basket with Unknown _ -> -1) = -1);
+  assert (total ["tea"; "milk"; "tea"] = 8)
+```
+
+Three observations about this derivation.
+
+- When the price of `"kiwi"` was asked for, three layers of pending work surrounded the call: the addition `3 + ...`, the addition `2 + ...`, and the `let` waiting for `p`. In the derivation of `factorial 2`, the pending multiplications were performed one by one as values came back. Here the `raise` removes the layers one by one, innermost first, and none of them is performed.
+- `total ["tea"]`, the rest of the basket, was never started. It sat in the body of the discarded `let`.
+- Neither `total` nor `price` contains a `try`. The exception left both and passed through the pending work of three calls to a handler written by their caller. The scope of a variable is lexical, fixed by the program text. The handler of an exception is found *dynamically*: it is the innermost `try` among the contexts that surround the `raise` at the moment it happens.
+
+![The nine states of the derivation, from top to bottom, cut into layers. Each waiting layer lasts from the call that created it to the state in which the raise passes it. No layer is performed, and the rest of the basket is never started.](ch3-exception-unwinding.svg){.technical-figure}
+
+Section 3.5 will show that a running program keeps its pending work on a stack. Discarding it layer by layer, as the last steps of the derivation do, is called *unwinding* the stack.
+
+#### Evaluation Order Becomes Visible
+
+Section 3.2 remarked that the context rules allow a choice when both parts of an application can take a step, and that OCaml does not specify the choice either. Without effects nobody could tell. Now consider an addition whose two operands both raise:
+
+```text
+price "kiwi" prices + price "plum" prices
+```
+
+The propagation rules apply to whichever operand raises first. So the rules predict `Unknown "kiwi"` or `Unknown "plum"`, and do not say which. The toplevel currently answers:
+
+```ocaml env=ch3
+# price "kiwi" prices + price "plum" prices;;
+Exception: Unknown "plum".
+```
+
+The right operand was evaluated first. This is what the present compiler does and not something the language promises, so a program must not rely on it. The remedy is the one Section 3.2 gave. `let` has a single context rule, for the bound expression, so a chain of `let`s fixes the order:
+
+```ocaml env=ch3
+let first_failure =
+  match
+    let a = price "kiwi" prices in
+    let b = price "plum" prices in
+    a + b
+  with
+  | _ -> "none"
+  | exception Unknown name -> name
+
+let () = assert (first_failure = "kiwi")
+```
+
+`total` was written this way on purpose: its `let` asks for the price of the first item before the recursive call can start. With `price item prices + total rest` in its place, the shape of the derivation above would depend on the compiler, and so would the exception reported for a basket with two unknown items. The evaluator of Section 3.4 uses the same pattern to give its language a left-to-right order.
+
+#### Exceptions, `option` or `result`?
+
+An exception is one of three ways for a function to say that it has no ordinary result. The other two put the failure into the result, where the type shows it.
+
+The first is the `option` type of Chapter 2. The standard library's `List.assoc_opt` is our `price` with that interface. The second is the predefined type `result`:
+
+```text
+type ('a, 'e) result = Ok of 'a | Error of 'e
+```
+
+It is the two-way choice of Chapter 2 with names that say which side is the failure, and `Error` carries a description of what went wrong.
+
+```ocaml env=ch3
+let price_opt item = List.assoc_opt item prices
+
+let price_res item =
+  match price_opt item with
+  | Some p -> Ok p
+  | None -> Error ("no price for " ^ item)
+```
+
+```ocaml env=ch3
+# price_opt;;
+- : string -> int option = <fun>
+# price_res;;
+- : string -> (int, string) result = <fun>
+# price_res "kiwi";;
+- : (int, string) result = Error "no price for kiwi"
+```
+
+These types say what the type of `price` kept silent about, and they make the caller act on it: the only way to the integer is a `match`, and the `match` must also say what happens for `None` or `Error`. The cost appears where a failure is merely passed on. Here is `total` again, over `price_opt`:
+
+```ocaml env=ch3
+let rec total_opt = function
+  | [] -> Some 0
+  | item :: rest ->
+    match price_opt item with
+    | None -> None
+    | Some p ->
+      match total_opt rest with
+      | None -> None
+      | Some t -> Some (p + t)
+
+let () =
+  assert (total_opt ["tea"; "milk"; "tea"] = Some 8);
+  assert (total_opt basket = None)
+```
+
+Each `None -> None` line is a propagation rule written out by hand, at a place that an exception would have passed without a trace in the code. (Chapter 9 shows how to write such plumbing once and reuse it.)
+
+Which interface a function should have depends on what a failure means to its caller.
+
+- **`option`**: the absence of a result is an ordinary answer, and there is nothing to explain. "Is this key in the table?" has two honest answers.
+- **`result`**: a failure is an ordinary answer, and the caller will want the reason, for instance to show it to the person who typed the input.
+- **An exception**: the failure means that an *invariant* is broken, a condition the program relies on at this point, such as "the divisor is not zero" or "every item in a basket has a price". The immediate caller usually has nothing useful to do about it, and the computation should not go on with made-up data.
+
+The same event can be of either kind. If a basket comes straight from a customer, an unknown item is an ordinary answer, and `total_opt` has the right interface. If every basket is checked against the price list when it is built, an unknown item inside `total` means that our own program is wrong. Then the exception is the right choice: no caller should have to write a case for something that cannot happen, and if it happens anyway, the program stops at the place of the error.
+
+The standard library often offers both interfaces: `List.assoc` raises `Not_found` where `List.assoc_opt` returns `None`, and `int_of_string` raises `Failure` where `int_of_string_opt` returns `None`. Some exceptions are predefined for broken invariants. `invalid_arg msg` raises `Invalid_argument msg`, to reject an argument outside a function's contract; `failwith msg` raises `Failure msg`; and an `assert` whose condition is false raises `Assert_failure`. Converting between the interfaces takes one line, and belongs at the boundary where the meaning of the failure changes:
+
+```ocaml env=ch3
+let () =
+  let to_option item =
+    try Some (price item prices) with Unknown _ -> None in
+  assert (to_option "tea" = price_opt "tea");
+  assert (to_option "kiwi" = price_opt "kiwi");
+  assert (int_of_string_opt "twelve" = None);
+  assert ((try int_of_string "twelve" with Failure _ -> 0) = 0);
+  assert (try assert (1 > 2); false with Assert_failure _ -> true)
+```
+
+The opposite conversion, from `None` to a `raise`, is the first thing the evaluator of Section 3.4 does.
+
+#### References: Cells That Change
+
+Until now a name stood for one value for as long as it was in scope, and computing meant building new values from old ones. A **reference** is a value that points to a *cell*: a place that holds one value at a time and whose content can be replaced.
+
+```ocaml env=ch3
+# let cell = ref 5;;
+val cell : int ref = {contents = 5}
+# !cell;;
+- : int = 5
+# cell := !cell - 2;;
+- : unit = ()
+# !cell;;
+- : int = 3
+```
+
+There are three operations. `ref v` makes a new cell containing `v` and returns a reference to it. `!r` reads the present content of the cell that `r` points to. `r := v` replaces the content with `v`. The name `cell` has not changed its meaning: it is bound to the same reference in all four phrases. What changed is the content of the cell. The types say that a cell holds values of one type for as long as it exists:
+
+```ocaml env=ch3
+# ref;;
+- : 'a -> 'a ref = <fun>
+# (!);;
+- : 'a ref -> 'a = <fun>
+# (:=);;
+- : 'a ref -> 'a -> unit = <fun>
+```
+
+**Sequencing.** An assignment is evaluated for what it does and has nothing to return. Its type is `unit`, the type of Chapter 1 whose single value is `()`. To do one thing after another we write `a; b`: evaluate `a`, drop its value, which should be `()`, then evaluate `b`, whose value is the value of the whole. It abbreviates `let () = a in b`, so its order is that of `let`: `a` comes first, and there is no choice.
+
+```ocaml env=ch3
+let () =
+  let sold = ref 0 in
+  sold := !sold + 2;
+  sold := !sold + 1;
+  assert (!sold = 3)
+```
+
+This is the `;` that has stood between our `assert`s since Chapter 1; an `assert` that holds returns `()` as well. In a language without effects `a; b` would be pointless, since `a` could do nothing.
+
+**Mutable fields and arrays.** The toplevel printed the reference as `{contents = 5}`. A reference is a record with one field, and the field is declared `mutable`, which allows assigning to it with `<-`:
+
+```text
+type 'a ref = { mutable contents : 'a }
+```
+
+So `!r` is `r.contents`, and `r := v` is `r.contents <- v`. Our own records can have mutable fields next to ordinary ones:
+
+```ocaml env=ch3
+type shelf = { label : string; mutable stock : int }
+
+let () =
+  let shelf = { label = "tea"; stock = 5 } in
+  shelf.stock <- shelf.stock - 2;
+  assert (shelf = { label = "tea"; stock = 3 });
+  let r = ref 1 in
+  r.contents <- r.contents + 1;
+  assert (!r = 2)
+```
+
+An **array** is a row of cells of one type, numbered from 0. `[|10; 20; 30|]` creates one, `a.(i)` reads cell `i`, and `a.(i) <- v` assigns to it. The length is fixed at creation. An index outside the array is a broken invariant in the sense above, and it raises `Invalid_argument`:
+
+```ocaml env=ch3
+let () =
+  let a = [|10; 20; 30|] in
+  a.(1) <- a.(0) + a.(2);
+  assert (a = [|10; 40; 30|]);
+  assert (try a.(3) = 0 with Invalid_argument _ -> true)
+```
+
+#### Substitution Is Not Enough
+
+Here is a program of two lines. Its value is 1: the cell is created with 0, changed to 1, and read.
+
+```text
+let r = ref 0 in
+r := 1; !r
+```
+
+Now apply the `let` rule of Section 3.2 as if `ref 0` could be substituted for `r` like any other definition. The result is `ref 0 := 1; !(ref 0)`. Predict its value.
+
+```ocaml env=ch3
+let () =
+  assert ((let r = ref 0 in r := 1; !r) = 1);
+  assert ((ref 0 := 1; !(ref 0)) = 0)
+```
+
+The second program makes two cells, assigns to the first and reads the second. Replacing a name by its definition changed the answer, which could not happen in Section 3.2. Two things went wrong. `ref 0` is not a value: evaluating it *does* something, and doing it twice is not the same as doing it once. And even with a single cell, `!r` has no value of its own: it is 0 before the assignment and 1 after it. The expression alone no longer determines the result.
+
+The repair keeps substitution and adds what is missing. The state of a computation becomes a pair: the expression, and beside it a **store**, a table from *locations* to values. A location is the address of a cell. We write locations as $\ell_1, \ell_2, \ldots$ in rules and as `loc1`, `loc2` in derivations; a location is a value. Three rules use the store, written $\sigma$:
+
+$$
+\begin{array}{lcll}
+\langle \texttt{ref } v,\ \sigma \rangle & \rightsquigarrow & \langle \ell,\ \sigma[\ell \mapsto v] \rangle & \text{where } \ell \text{ is not in } \sigma \\
+\langle \texttt{!}\ell,\ \sigma \rangle & \rightsquigarrow & \langle \sigma(\ell),\ \sigma \rangle & \\
+\langle \ell \texttt{ := } v,\ \sigma \rangle & \rightsquigarrow & \langle \texttt{()},\ \sigma[\ell \mapsto v] \rangle &
+\end{array}
+$$
+
+`ref v` chooses an unused location, records `v` there, and reduces to the location. `!` looks a location up. `:=` changes the entry and reduces to `()`. Every rule of Section 3.2 still applies, to the expression, and leaves the store as it is. That includes the `let` rule. What it substitutes for `r` is now a location, and copying a location does not copy a cell:
+
+```text
+   let r = ref 0 in r := 1; !r        store: empty
+~> let r = loc1 in r := 1; !r         loc1 = 0        ref
+~> loc1 := 1; !loc1                   loc1 = 0        let
+~> (); !loc1                          loc1 = 1        :=
+~> !loc1                              loc1 = 1        ;
+~> 1                                  loc1 = 1        !
+```
+
+In Section 3.2 each line of a derivation was the whole state of the computation. Now the expression is half of it, and the order of the steps matters for a second reason: a read returns what the last write before it stored.
+
+#### Aliasing
+
+The store explains a situation that immutable values do not have. Predict the assertions below from the rules: `let b = a` substitutes a location, and each `ref 1` makes a new cell. The operator `=` compares contents; `==` asks whether two references are the same location.
+
+```ocaml env=ch3
+let () =
+  let a = ref 1 in
+  let b = a in        (* the same location as a *)
+  let c = ref 1 in    (* a new cell with equal content *)
+  assert (a == b && a = c && not (a == c));
+  b := 2;
+  assert (!a = 2 && !b = 2 && !c = 1);
+  assert (a == b && a <> c)
+```
+
+`a` and `b` are **aliases**: two names for one cell. The assignment was made through `b`, and the next read through `a` returns what it stored. `c` had the same content and was equal to `a` under `=`, yet it was a different cell from the start, and the assignment made that visible.
+
+![The store before and after b := 2. The names a and b hold the same location, so a read through a returns what was assigned through b. The name c holds another location, whose content was equal only until the assignment.](ch3-store-aliasing.svg){.technical-figure}
+
+Aliasing is the reason why state makes programs harder to reason about. What we know about an immutable value stays true for as long as its name is in scope. What we know about `!a` can be changed by an assignment anywhere in the program, through any alias, in a line that does not mention `a`.
+
+#### A Counter and a Memo Table
+
+State is easiest to live with when it is small and enclosed. Two examples show the pattern.
+
+**A counter.** `make_counter` returns a function that counts its own calls. (`incr n` is the library's name for `n := !n + 1`.)
+
+```ocaml env=ch3
+let make_counter () =
+  let n = ref 0 in
+  fun () -> incr n; !n
+```
+
+Nothing is reduced under a `fun`, so the `ref 0` in the body of `make_counter` is evaluated once per call of `make_counter`: every counter gets a cell of its own. The function that is returned holds the location of that cell. No other code can reach the cell, because `n` is not in scope anywhere else. What do two counters return when one is called twice and the other once?
+
+```ocaml env=ch3
+let () =
+  let next = make_counter () in
+  let other = make_counter () in
+  let a = next () in
+  let b = next () in
+  let c = other () in
+  assert ((a, b, c) = (1, 2, 1));
+  assert (next () <> next ())
+```
+
+The last line shows what was lost. `next ()` and `next ()` are the same expression with different values, so `next` is not a function in the sense of mathematics, and the three `let`s before it are there to fix the order of the calls.
+
+A counter can check what we have so far only read off a derivation. The derivation of `total basket` claimed that the exception spared the fourth item its lookup. Count the lookups:
+
+```ocaml env=ch3
+let () =
+  let lookups = ref 0 in
+  let rec counted = function
+    | [] -> 0
+    | item :: rest ->
+      incr lookups;
+      let p = price item prices in
+      p + counted rest in
+  assert ((try counted basket with Unknown _ -> -1) = -1);
+  assert (!lookups = 3)
+```
+
+**A memo table.** A counter also shows wasted work. Here it counts the calls of the recursive Fibonacci function:
+
+```ocaml env=ch3
+let calls = ref 0
+
+let rec fib n =
+  incr calls;
+  if n < 2 then n else fib (n - 1) + fib (n - 2)
+
+let () =
+  assert (fib 20 = 6765);
+  assert (!calls = 21891)
+```
+
+`fib 20` has 21 different subproblems, `fib 0` to `fib 20`, and it computed them 21891 times altogether. A **memo table** stores each result when it is first computed and answers later calls from the table. The standard library's `Hashtbl` is a mutable table from keys to values: `Hashtbl.create 16` makes an empty one (the number is only an initial size), `Hashtbl.add table k v` records `v` under the key `k`, and `Hashtbl.find_opt table k` returns `Some v` or `None`. A missing key is an ordinary answer here; it is the answer we expect the first time.
+
+```ocaml env=ch3
+let computed = ref 0
+let table : (int, int) Hashtbl.t = Hashtbl.create 16
+
+let rec fib_memo n =
+  match Hashtbl.find_opt table n with
+  | Some v -> v
+  | None ->
+    incr computed;
+    let v =
+      if n < 2 then n
+      else fib_memo (n - 1) + fib_memo (n - 2) in
+    Hashtbl.add table n v;
+    v
+```
+
+How often is the `None` branch taken by `fib_memo 20`? By a second call `fib_memo 20`? By `fib_memo 22` after that?
+
+```ocaml env=ch3
+let () =
+  assert (fib_memo 20 = 6765 && !computed = 21);
+  assert (fib_memo 20 = 6765 && !computed = 21);
+  assert (fib_memo 22 = 17711 && !computed = 23)
+```
+
+A caller of `fib_memo` cannot tell that there is a table, except by the time the call takes: the same argument gives the same result whatever the table holds. That is the kind of state this book uses most, an effect that stays inside. It is correct only because `fib` has no effects of its own. A memo table around `next` would return 1 forever.
+
+#### What an Exception Leaves Behind
+
+The two effects meet in one rule of thumb: an exception discards pending work, and it does not undo assignments. In the store model, propagation changes the expression and leaves the store as it is.
+
+Some work must not be discarded. A file that was opened has to be closed whether the code that uses it returns or raises. For this the library has `Fun.protect ~finally:f work`, which calls `work ()` and afterwards calls `f ()` in both cases; Chapter 8 uses it to close files. Predict the log at the end of the following program, where each note is put in front of the earlier ones.
+
+```ocaml env=ch3
+let () =
+  let log = ref [] in
+  let note s = log := s :: !log in
+  let result =
+    try
+      Fun.protect ~finally:(fun () -> note "closed") (fun () ->
+        note "opened";
+        total basket)
+    with Unknown _ -> -1 in
+  assert (result = -1);
+  assert (!log = ["closed"; "opened"])
+```
+
+The note `"opened"` was made before the `raise` and is still in the log after it. The note `"closed"` was made while the exception was on its way to the handler.
+
+#### Why This Book Stays Mostly Pure
+
+An expression without effects is called **pure**. Pure code is what the rules of Section 3.2 describe without any addition: a pure expression can be replaced by its value, tested without preparing a store, and evaluated in any order. This book therefore uses effects sparingly: exceptions for broken invariants such as an unbound variable, and state in small enclosed places such as a counter. State comes back as a subject of its own in Part III: as the cell in which a lazy value remembers its result (Chapter 8), as a store passed along without mutation (Chapter 9), as an effect interpreted by a handler (Chapter 10), and as the changing inputs of incremental and reactive programs (Chapters 11 and 12).
+
+### 3.4 One Language, with a Specified Order
+
+Rewriting by hand is slow and error-prone, so we now make evaluation itself a program. Full OCaml is too large to interpret in one chapter. We take a language small enough to read in one sitting, with numbers, named variables, four binary operations and local bindings, and we will use the same language again in Chapters 6, 7 and 13.
 
 #### Syntax
 
@@ -453,23 +999,30 @@ let lookup env x =
   | None -> raise (Unbound x)
 ```
 
-`Binary (Add, a, b)` stands for `a + b`, and `Let (x, a, b)` for `let x = a in b`. `apply` gives the four primitives their meaning: they are OCaml's floating-point operations. In particular, division by zero does not fail; it produces an infinity or NaN ("not a number").
+`Binary (Add, a, b)` stands for `a + b`, and `Let (x, a, b)` for `let x = a in b`. `apply` gives the four primitives their meaning: they are OCaml's floating-point operations. In particular, division by zero does not raise an exception as the integer division of Section 3.3 did; it produces an infinity or NaN ("not a number").
 
-An **environment** records the values of variables as a list of `(name, value)` pairs, and `lookup` finds the first pair with a given name. A variable with no binding is an error, reported by raising the exception `Unbound`. Raising an exception abandons the computation in progress; `try e with Unbound x -> ...` catches it and continues with the code after the arrow.
+An **environment** records the values of variables as a list of `(name, value)` pairs, and `lookup` finds the first pair with a given name. It is the `price` function of Section 3.3, with the change of interface made in plain sight. `List.assoc_opt` reports a missing key as `None`, an ordinary answer for a list. For the evaluator a variable with no binding is a broken invariant, since the environment is supposed to give a value to every free variable of the program, so `lookup` turns `None` into the exception `Unbound`, which carries the name of the variable. The exception also keeps failure cases out of the evaluators below; Exercise 17 writes one that returns a `result`.
 
-The definitions of this language (the syntax above, and below the evaluators `eval` and `eval_cps` and the machine) come from the module `projects/expressions/expr.ml` in the book's repository, where they are compiled and tested (`dune runtest projects/expressions`). Everything else in the chapter is defined on the spot. We open the module, and we define a few infix constructors so that expressions can be written almost like arithmetic:
+The definitions of this language (the syntax above, and below the evaluators `eval` and `eval_cps` and the machine) come from the module `projects/expressions/expr.ml` in the book's repository, where they are compiled and tested (`dune runtest projects/expressions`). The other functions that this section and the next define on these trees live in the same directory, each in a module that we open where its code first appears. The first are a few infix constructors, so that expressions can be written almost like arithmetic; they are in `projects/expressions/notation.ml`:
+
+<!-- $MDX file=../projects/expressions/notation.ml,part=constructors -->
+```ocaml
+let ( !: ) n = Number n
+let ( +: ) a b = Binary (Add, a, b)
+let ( -: ) a b = Binary (Sub, a, b)
+let ( *: ) a b = Binary (Mul, a, b)
+let ( /: ) a b = Binary (Div, a, b)
+```
+
+We open both modules and name three variables:
 
 ```ocaml env=ch3
 open Expressions.Expr
+open Expressions.Notation
 
 let x = Variable "x"
 let y = Variable "y"
 let z = Variable "z"
-let (!:) n = Number n
-let (+:) a b = Binary (Add, a, b)
-let (-:) a b = Binary (Sub, a, b)
-let ( *: ) a b = Binary (Mul, a, b)
-let (/:) a b = Binary (Div, a, b)
 
 let program = Let ("x", !:3., x *: !:4. +: !:2.)
 let () =
@@ -486,9 +1039,10 @@ An operator's precedence is decided by its first character, so `*:` binds tighte
 
 #### A Printer
 
-Constructor trees are hard to read once they grow, so we also want the opposite direction: from a tree to conventional notation. A printer must decide where parentheses are needed. The standard technique passes down a *precedence level*: the context tells a subexpression how tightly its surroundings bind, and the subexpression wraps itself in parentheses if its own operator binds less tightly.
+Constructor trees are hard to read once they grow, so we also want the opposite direction: from a tree to conventional notation. A printer must decide where parentheses are needed. The standard technique passes down a *precedence level*: the context tells a subexpression how tightly its surroundings bind, and the subexpression wraps itself in parentheses if its own operator binds less tightly. The printer is the second half of `Notation`:
 
-```ocaml env=ch3
+<!-- $MDX file=../projects/expressions/notation.ml,part=printer -->
+```ocaml
 let symbol = function
   | Add -> "+" | Sub -> "-" | Mul -> "*" | Div -> "/"
 let level = function Add | Sub -> 1 | Mul | Div -> 2
@@ -521,7 +1075,7 @@ The left operand is printed at the operator's own level and the right operand on
 - : string * string = ("(x + y) * z", "x + (y + z)")
 ```
 
-The printer keeps the parentheses in `x + (y + z)` although addition of real numbers is associative. The two trees are different expressions, and we will see in Section 3.4 that on floating-point numbers they can even have different values.
+The printer keeps the parentheses in `x + (y + z)` although addition of real numbers is associative. The two trees are different expressions, and we will see in Section 3.5 that on floating-point numbers they can even have different values.
 
 #### Evaluation with an Environment
 
@@ -555,7 +1109,7 @@ Such an evaluator is called **big-step**: one call relates an expression directl
 
 #### Left to Right
 
-The two `let` bindings in the `Binary` case are deliberate. Had we written `apply op (eval env a) (eval env b)`, the order of the two recursive calls would be left to the OCaml compiler, and the order of evaluation of *our* language would depend on how its interpreter happened to be compiled. With the `let`s, the left operand is always evaluated first. The order is observable when both operands fail:
+The two `let` bindings in the `Binary` case are the remedy of Section 3.3. Had we written `apply op (eval env a) (eval env b)`, the order of the two recursive calls would be left to the OCaml compiler, and the order of evaluation of *our* language would depend on how its interpreter happened to be compiled. With the `let`s, the left operand is always evaluated first. As in Section 3.3, the order is observable when both operands raise:
 
 ```ocaml env=ch3
 let () =
@@ -570,7 +1124,8 @@ let () =
 
 Can we see the individual steps, as in the hand derivations? For this small language the rules of Section 3.2 fit in a dozen lines. The values are the `Number`s. `reduce` performs one step on the leftmost redex and returns `None` if there is nothing to do:
 
-```ocaml env=ch3
+<!-- $MDX file=../projects/expressions/reduction.ml,part=reduce -->
+```ocaml
 let rec reduce e =
   match e with
   | Number _ | Variable _ -> None
@@ -591,23 +1146,36 @@ and in_context rebuild part =
   | None -> None
 ```
 
-The first argument of `in_context` is an expression with a hole in it, represented as a function that puts a reduced part back in its place. There are three such contexts: waiting for the left operand, waiting for the right operand next to a finished left value, and waiting for the value of a binding. Remember them; they return in Section 3.7.
+This code is the module `Reduction` (`projects/expressions/reduction.ml`), which we open:
 
-`subst v value body` is the module's implementation of $\mathit{body}[v := \mathit{value}]$. It replaces free occurrences only and renames a binder that would capture a variable. Chapter 11 reads its code; here we only watch it at work on the example of Section 3.2, replacing `y` by `x` under a binder for `x`:
+```ocaml env=ch3
+open Expressions.Reduction
+```
+
+The first argument of `in_context` is an expression with a hole in it, represented as a function that puts a reduced part back in its place. There are three such contexts: waiting for the left operand, waiting for the right operand next to a finished left value, and waiting for the value of a binding. Remember them; they return in Section 3.8.
+
+`subst v value body` is the module's implementation of $\mathit{body}[v := \mathit{value}]$. It replaces free occurrences only and renames a binder that would capture a variable. Chapter 7 reads its code; here we only watch it at work on the example of Section 3.2, replacing `y` by `x` under a binder for `x`:
 
 ```ocaml env=ch3
 # to_string (subst "y" x (Let ("x", !:5., x +: y)));;
 - : string = "let x' = 5 in x' + x"
 ```
 
-Now we can print a whole derivation:
+Now we can print a whole derivation. Printing is an effect, and `trace` puts it before the next step with the `;` of Section 3.3:
 
-```ocaml env=ch3
+<!-- $MDX file=../projects/expressions/tracing.ml,part=trace -->
+```ocaml
 let rec trace e =
   print_endline (to_string e);
   match reduce e with
   | Some e' -> trace e'
   | None -> ()
+```
+
+The functions that print traces are kept apart from the others, in the module `Tracing` (`projects/expressions/tracing.ml`):
+
+```ocaml env=ch3
+open Expressions.Tracing
 ```
 
 ```ocaml env=ch3
@@ -637,20 +1205,25 @@ Predict the derivation of `(let a = 1 + 2 in a * a) - (let b = 2 in b / 4)` befo
 
 Nothing on the right of the subtraction moves until the left operand is a number: the order of the cases in `reduce` implements the same left-to-right order that the two `let`s give `eval`.
 
-`reduce` is a **small-step** semantics, and it agrees with the big-step `eval`: repeating `reduce` until it returns `None` ends in the number that `eval` computes. When `eval` raises `Unbound`, the rewriting ends differently, in a *stuck* expression that is neither a value nor reducible, such as `x + 1`.
+`reduce` is a **small-step** semantics, and it agrees with the big-step `eval`: repeating `reduce` until it returns `None` ends in the number that `eval` computes. When `eval` raises `Unbound`, the rewriting ends differently. `reduce` has no rule that produces a `raise`, so it stops in a *stuck* expression that is neither a value nor reducible, such as `x + 1`.
 
-```ocaml env=ch3
+<!-- $MDX file=../projects/expressions/reduction.ml,part=normal_form -->
+```ocaml
 let rec normal_form e =
   match reduce e with Some e' -> normal_form e' | None -> e
+```
 
+```ocaml env=ch3
 let () =
   assert (normal_form program = Number (eval [] program));
   assert (normal_form (x +: !:1.) = x +: !:1.)   (* stuck *)
 ```
 
-The two programs organize the same work differently. `eval` never builds an intermediate expression, but while it computes a left operand, the right operand and the pending operation wait invisibly in OCaml's own call stack. `reduce` keeps everything visible in the expression, at a price: each step starts again from the root and searches for the redex. Section 3.7 constructs a third evaluator that has the advantages of both.
+The tests of `Reduction` check both claims on thousands of generated expressions, including divisions by zero, where the normal form is the same infinity or NaN that `eval` returns.
 
-### 3.4 Worked Example: Symbolic Differentiation
+The two programs organize the same work differently. `eval` never builds an intermediate expression, but while it computes a left operand, the right operand and the pending operation wait invisibly in OCaml's own call stack. `reduce` keeps everything visible in the expression, at a price: each step starts again from the root and searches for the redex. Section 3.8 constructs a third evaluator that has the advantages of both.
+
+### 3.5 Worked Example: Symbolic Differentiation
 
 A program that treats expressions as data can do more with them than compute their values. As a larger example we differentiate expressions *symbolically*: from the tree of $3x + 2y + x^2 y$ we compute the tree of its derivative with respect to $x$, without choosing any numbers for $x$ and $y$.
 
@@ -658,12 +1231,16 @@ A program that treats expressions as data can do more with them than compute the
 
 The function `deriv exp dv` follows the rules of calculus, one per constructor:
 
-```ocaml env=ch3
+<!-- $MDX file=../projects/expressions/symbolic.ml,part=expand -->
+```ocaml
 let rec expand = function
   | (Number _ | Variable _) as e -> e
   | Binary (op, a, b) -> Binary (op, expand a, expand b)
   | Let (v, value, body) -> subst v (expand value) (expand body)
+```
 
+<!-- $MDX file=../projects/expressions/symbolic.ml,part=deriv -->
+```ocaml
 let rec deriv exp dv =
   match exp with
   | Number _ -> !:0.
@@ -682,6 +1259,12 @@ let rec deriv exp dv =
 - Product: $(f \cdot g)' = f \cdot g' + f' \cdot g$.
 - Quotient: $(f / g)' = (f' \cdot g - f \cdot g') / g^2$.
 - A local binding is an abbreviation, so we differentiate what it abbreviates. `expand` removes every `Let` by substituting the bound expression for the variable. This is the `let` rule of Section 3.2 applied to a bound expression that is not a value. Such an expression has free variables, so here substitution really must avoid capture.
+
+Both functions are in the module `Symbolic` (`projects/expressions/symbolic.ml`), which we open:
+
+```ocaml env=ch3
+open Expressions.Symbolic
+```
 
 Take the polynomial from the beginning of the section, at the point $x = 1$, $y = 2$:
 
@@ -715,6 +1298,8 @@ let () =
   let symbolic = eval env (deriv example "x") in
   assert (abs_float (numerical -. symbolic) < 1e-4)
 ```
+
+Both computations end by evaluating at a point, and the symbolic one first builds a whole tree for the derivative. Chapter 6 computes the same numbers a third way, by *automatic differentiation*: it evaluates the expression once, on pairs of a value and its derivative, and builds no derivative tree.
 
 A binding is differentiated through its expansion. With $s = x \cdot x$, the expression $s \cdot s$ is $x^4$, whose derivative $4x^3$ is $32$ at $x = 2$:
 
@@ -783,9 +1368,10 @@ Constant folding alone does not get far, because the zeros and ones mostly sit n
 
 #### Watching the Recursion
 
-How does `eval` proceed through `example`? To watch it, we add printing to a copy of the evaluator: a line when a call starts, a line when it returns, indented by the depth of the call.
+How does `eval` proceed through `example`? To watch it, we add printing to a copy of the evaluator: a line when a call starts, a line when it returns, indented by the depth of the call. This copy is the second function of `Tracing`:
 
-```ocaml env=ch3
+<!-- $MDX file=../projects/expressions/tracing.ml,part=eval_traced -->
+```ocaml
 let rec eval_traced indent env e =
   Printf.printf "%seval <-- %s\n" indent (to_string e);
   let deeper = indent ^ "  " in
@@ -841,11 +1427,15 @@ Each level of indentation is a call that has started and not yet returned. The c
 
 ![The call stack at the moment eval is called on the leaf 3: four calls are in progress, one for each node on the path from the root to that leaf. Each waiting frame remembers which operand to evaluate next and which operation to perform afterwards.](ch3-eval-call-stack.svg){.technical-figure}
 
-The toplevel can produce such traces for any function defined in it, and it can be taught to display a type with a printer of our choice. Both are interactive directives:
+The toplevel can produce such traces for any function defined in it, and it can be taught to display a type with a printer of our choice. Both are interactive directives. The printer for `#install_printer` must take a formatter, and `Notation` provides one built on `to_string`:
+
+<!-- $MDX file=../projects/expressions/notation.ml,part=pp -->
+```ocaml
+let pp ppf e = Format.pp_print_string ppf (to_string e)
+```
 
 <!-- book-skip: #install_printer and #trace are interactive toplevel directives with version-dependent output -->
 ```ocaml skip
-let pp ppf e = Format.pp_print_string ppf (to_string e);;
 #install_printer pp;;    (* show values of type Expr.t with pp *)
 #trace eval_traced;;     (* print every call and return *)
 #untrace eval_traced;;
@@ -853,7 +1443,7 @@ let pp ppf e = Format.pp_print_string ppf (to_string e);;
 
 What happens when the tree is very high, so that very many calls are in progress at once?
 
-### 3.5 Tail Calls and Tail Recursion
+### 3.6 Tail Calls and Tail Recursion
 
 The call stack is a finite region of memory, and every call in progress occupies a frame in it: the place to return to and the local values still needed afterwards. A function whose recursion goes one level deeper for each element of a long list can exhaust the stack, and the program stops with a *stack overflow*. Often this can be avoided.
 
@@ -1035,13 +1625,13 @@ let () =
 
 `visit` is tail recursive, with two accumulators: the best depth seen so far and the worklist. The worklist is a heap representation of the pending visits. Since subtrees are taken from the front and their children put back at the front, the traversal is depth-first, and the length of the worklist never exceeds the height of the tree plus one. Tail recursion has removed the recursive call stack, not the need to remember where to go next.
 
-The worklist was designed for this particular function. The next section gives a method that works for every recursive function, and Section 3.7 shows that worklists and accumulators are what this method produces.
+The worklist was designed for this particular function. The next section gives a method that works for every recursive function, and Section 3.8 shows that worklists and accumulators are what this method produces.
 
 #### A Note on Lazy Languages
 
-In a **lazy** language such as Haskell, expressions are evaluated only when their values are needed, and the picture changes. There the cons operation does not evaluate its arguments; `n : unfold (n-1)` returns at once with a cell whose tail is a suspended computation (a "thunk"), and no stack is consumed until someone walks down the list. Conversely an accumulator may quietly collect a chain of unevaluated additions instead of a number. OCaml is strict, so `acc+1` is a number before the recursive call starts. Chapter 7 adds explicit laziness to OCaml.
+In a **lazy** language such as Haskell, expressions are evaluated only when their values are needed, and the picture changes. There the cons operation does not evaluate its arguments; `n : unfold (n-1)` returns at once with a cell whose tail is a suspended computation (a "thunk"), and no stack is consumed until someone walks down the list. Conversely an accumulator may quietly collect a chain of unevaluated additions instead of a number. OCaml is strict, so `acc+1` is a number before the recursive call starts. Chapter 8 adds explicit laziness to OCaml.
 
-### 3.6 Continuation-Passing Style
+### 3.7 Continuation-Passing Style
 
 There is a uniform way to make every call a tail call. In **continuation-passing style** (CPS), a function does not return its result. It receives an extra argument, a function called the **continuation**, and passes the result to it. The continuation represents "what to do next with this result": precisely the pending work that a stack frame would otherwise hold.
 
@@ -1141,9 +1731,9 @@ The `Let` case passes `k` itself to the evaluation of the body: when the body is
 
 All recursive calls are tail calls, and the continuation closures live on the heap. The length of their chain is the nesting depth of the expression at the point being evaluated, and each closure keeps alive the environment it captured. As with `depth_cps`, the stack is constant and the total memory is not.
 
-Continuations return in Chapter 9, where an effect handler receives the suspended rest of a computation as a value it can resume.
+Continuations return in Chapter 10, where an effect handler receives the suspended rest of a computation as a value it can resume.
 
-### 3.7 Defunctionalization: Closures Become Data
+### 3.8 Defunctionalization: Closures Become Data
 
 A continuation is a function, and all we can do with a function is call it. If we want to look at the pending work, count it, or save it and resume later, we need it as *data*. The transformation that turns a program's function values into a data type is called **defunctionalization**: find every `fun` that creates one of these functions, and replace it with a constructor whose fields are the variables that the function captures. One new function, playing the role of "call", says what each constructor means.
 
@@ -1170,7 +1760,7 @@ This is `count_tcall`, with the arguments in a different order. An accumulator i
 
 #### Frames and a Machine
 
-`eval_cps` has three continuation shapes, listed at the end of Section 3.6. Each becomes a constructor carrying the captured variables: `Right` records a pending right operand, `Combine` a pending operation, and `Bind` a pending body. Each continuation also captures the previous continuation `k`; instead of storing it in a field, we keep all the frames in a list, most recent first, and the empty list is the identity continuation.
+`eval_cps` has three continuation shapes, listed at the end of Section 3.7. Each becomes a constructor carrying the captured variables: `Right` records a pending right operand, `Combine` a pending operation, and `Bind` a pending body. Each continuation also captures the previous continuation `k`; instead of storing it in a field, we keep all the frames in a list, most recent first, and the empty list is the identity continuation.
 
 <!-- $MDX file=../projects/expressions/expr.ml,part=machine -->
 ```ocaml
@@ -1245,7 +1835,7 @@ let () =
 
 #### Frames Are Contexts
 
-We have met the three frames before. In `reduce` (Section 3.3) the contexts in which a step may happen were: the left operand of an operation, the right operand next to a finished left value, and the value of a binding. Those are `Right`, `Combine` and `Bind`. The frame stack as a whole is an expression with a hole, cut into layers. While the machine evaluates `2` in `(2 + 3) * 4`, the context is `(hole + 3) * 4`: its inner layer `hole + 3` is the frame `Right (Add, 3, [])` on top of the stack and the continuation that `eval_cps` creates after a left operand, and its outer layer `hole * 4` is the frame `Right (Mul, 4, [])` below. Once `2` has been returned, the inner layer becomes `2 + hole`, the frame `Combine (Add, 2)`.
+We have met the three frames before. In `reduce` (Section 3.4) the contexts in which a step may happen were: the left operand of an operation, the right operand next to a finished left value, and the value of a binding. Those are `Right`, `Combine` and `Bind`. The frame stack as a whole is an expression with a hole, cut into layers. While the machine evaluates `2` in `(2 + 3) * 4`, the context is `(hole + 3) * 4`: its inner layer `hole + 3` is the frame `Right (Add, 3, [])` on top of the stack and the continuation that `eval_cps` creates after a left operand, and its outer layer `hole * 4` is the frame `Right (Mul, 4, [])` below. Once `2` has been returned, the inner layer becomes `2 + hole`, the frame `Combine (Add, 2)`.
 
 ![The pending work at two moments of the evaluation of (2 + 3) * 4, written three ways. Layer by layer, a context with a hole, a continuation closure and a machine frame carry the same information.](ch3-context-continuation-frame.svg){.technical-figure}
 
@@ -1279,9 +1869,9 @@ Read each frame list as the nested continuation it stands for: `[]` is the ident
 
 "The same result" means the same float (two NaN results count as the same) or the same first `Unbound` error, provided the direct evaluator does not run out of stack. The project's tests (`dune runtest projects/expressions`) complement the argument by comparing the evaluators on several hundred generated expressions.
 
-### 3.8 Exercises
+### 3.9 Exercises
 
-The `btree` type is the one from Section 3.5: `type btree = Tip | Node of int * btree * btree`.
+The `btree` type is the one from Section 3.6: `type btree = Tip | Node of int * btree * btree`.
 
 #### Exercise 1: Reduction by Hand
 
@@ -1309,7 +1899,7 @@ The `btree` type is the one from Section 3.5: `type btree = Tip | Node of int * 
 
 #### Exercise 5: Expression Simplification
 
-**Project.** Write a function `simplify_expr : t -> t` on the expressions of Section 3.3 such that `simplify_expr (deriv exp dv)` looks more like what a person would write as the derivative of `exp` with respect to `dv`. Simplifications to consider:
+**Project.** Write a function `simplify_expr : t -> t` on the expressions of Section 3.4 such that `simplify_expr (deriv exp dv)` looks more like what a person would write as the derivative of `exp` with respect to `dv`. Simplifications to consider:
 
 - $0 + e = e$ and $e + 0 = e$
 - $0 \cdot e = 0$ and $e \cdot 0 = 0$
@@ -1322,7 +1912,7 @@ Proceed in steps.
 
 1. Write `simplify_once`, which makes a single pass over the tree, applying a rule wherever the *original* tree matches one. Wrap it in a general function `fixpoint` that repeats an operation until a **fixed point** is reached: given $f$ and $x$ it computes $f^n(x)$ for the first $n$ with $f^n(x) = f^{n+1}(x)$. Find an expression for which a single pass is not enough.
 2. Write a second version that simplifies the subexpressions *first* and then applies the rules to the node built from the simplified parts. Argue that for the rules above one such bottom-up pass reaches a fixed point.
-3. State the contract of your simplifier in the terms of Section 3.4: under which assumptions on the environment does `eval env (simplify_expr e)` equal `eval env e`? Test it. Compare the symbolic derivatives of three polynomials of your choice with their derivatives computed by hand, on a small grid of points that you list. Include in your tests an expression with a division by zero and one with an unbound variable for which the simplified and the original expression behave differently.
+3. State the contract of your simplifier in the terms of Section 3.5: under which assumptions on the environment does `eval env (simplify_expr e)` equal `eval env e`? Test it. Compare the symbolic derivatives of three polynomials of your choice with their derivatives computed by hand, on a small grid of points that you list. Include in your tests an expression with a division by zero and one with an unbound variable for which the simplified and the original expression behave differently.
 
 #### Exercise 6: Sorting Algorithms
 
@@ -1357,8 +1947,53 @@ Which parts of these algorithms can be written tail-recursively? Consider the he
 
 **Practice.** `depth_cps` creates two kinds of continuations. Define a `depth_frame` type with one constructor for each, and write a tail-recursive `depth_machine` that keeps a list of frames in place of the continuation. Compare your frame list with the worklist of `depth_worklist`: what does each of them remember about a subtree that has already been visited?
 
+#### Exercise 13: Propagation and the Store by Hand
+
+**Practice.** Reduce the following expressions by hand with the rules of Section 3.3, naming the rule used in each step. For the last two, write the store beside each line. Then check each result with an assertion.
+
+1. `try 1 + (match 6 / 0 with 0 -> 1 | n -> n) with Division_by_zero -> 2`
+2. `let r = ref 1 in r := !r + !r; !r * 3`
+3. `let a = ref 0 in let b = a in a := 1; b := !a + 1; !a + !b`
+
+In the second expression, can the result depend on which of the two reads in `!r + !r` happens first? Replace the first read by `(r := 5; !r)` and answer again.
+
+#### Exercise 14: Three Interfaces for One Function
+
+**Practice.** A list may have no element at a given position.
+
+1. Without the library's `List.nth`, write `nth_exn : 'a list -> int -> 'a`, which raises `Invalid_argument` for a position outside the list; `nth_opt`, which returns an `option`; and `nth_res`, which returns a `result` whose `Error` says whether the position was negative or too large.
+2. Define `nth_opt` a second time from `nth_exn`, and `nth_exn` from `nth_opt`, in one or two lines each.
+3. Say which interface fits each of these callers, and why: a program that reads the position from a person; a function that has just checked `0 <= i && i < List.length l`; a function three calls below the only place that can report the error.
+
+#### Exercise 15: The Order of Effects
+
+**Experiment.** With `let next = make_counter ()`, predict the values of `(next (), next ())`, of `[next (); next (); next ()]` and of `next () - next ()` on the assumption that everything is evaluated from left to right. Then run them, each with a fresh counter. Explain what you see with the rules of Section 3.3, and rewrite each expression so that its value is fixed by those rules and not by the compiler. Do not put the values you observed for the original expressions into a test.
+
+#### Exercise 16: A Memoizing Fixpoint
+
+**Practice.**
+
+1. Write `memoize : ('a -> 'b) -> 'a -> 'b`. It returns a function with a table of its own, created inside `memoize`, as `make_counter` returns a function with a cell of its own. The identity function on functions has the same type. What does the type leave unsaid?
+2. `let fast = memoize fib` answers the second call `fast 20` from the table. Use the counter `calls` to show that the first call still makes 21891 calls of `fib`, and explain why.
+3. Section 3.2 defined `fix`, which hands a function to itself for its recursive calls. Write `memo_fix` with the type that OCaml infers for `fix`, such that `memo_fix (fun fib n -> if n < 2 then n else fib (n - 1) + fib (n - 2))` computes each Fibonacci number once. Check the count with a counter inside the function you pass.
+4. Give a function `f` and two calls after which `memoize f` and `f` have returned different results.
+
+#### Exercise 17: An Evaluator Without Exceptions
+
+**Practice.** For the language of Section 3.4, write `eval_result : (string * float) list -> t -> (float, string) result`. It never raises: an unbound variable `v` gives `Error v`. Keep the left-to-right order, and check that `Variable "first" +: Variable "second"` gives `Error "first"`. Count the lines of your function whose only job is to pass an `Error` on. Which interface would you choose for an evaluator of expressions that a person types at a prompt, and which for one that only receives expressions that the program built itself, with every variable bound?
+
+#### Exercise 18: Failure as a Second Continuation
+
+**Practice.** In `eval_cps` (Section 3.7) a failure still travels as an OCaml exception. Write `eval_cps2 env e ok err`, which never raises: it calls the continuation `ok` with the value of `e`, or the continuation `err` with the name of an unbound variable. Every call must be a tail call.
+
+1. Which `err` does the evaluation of a right operand receive? Compare the number of steps that `eval_cps2` and the propagation rules of Section 3.3 need to discard the pending work.
+2. In a copy of the definitions, add `Default of t * t` to the syntax: `Default (a, b)` has the value of `a`, or the value of `b` if the evaluation of `a` fails. Its case in `eval_cps2` contains no `try`. Which `err` does it pass to the evaluation of `a`?
+3. A `try` in direct style therefore saves something and restores it when an exception arrives. Say what, in terms of the two continuations.
+
 **Selected answer (1.3).** The `fix` rule is used four times, for the arguments 3, 2, 1 and 0. The largest context is `3 * (2 * (1 * ...))`, three pending multiplications, just before the last `match` selects its first branch.
 
 **Selected answer (5.1).** `(0 * x) + y`. A pass that only looks at the original tree finds nothing to do at the root, since `0 * x` is not the literal `0`, and rewrites the left operand; the result `0 + y` needs a second pass. A rewrite below can create a redex above it, which is why a single top-down pass is not enough and why simplifying the parts first is.
 
 **Selected answer (7).** At `Let`, the machine first pushes `Bind ("x", body, [])` and evaluates `Number 3.` in the empty environment, so an `x` in the bound expression would be `Unbound`. After `Return (3., [Bind ...])` it evaluates the body under `[("x", 3.)]`. The multiplication returns `12.`, the addition returns `14.`, and `Return (14., [])` is final. A `Let` binding is not recursive: `Let ("x", Variable "x", ...)` cannot supply its own value.
+
+**Selected answer (13.3).** Both `let`s substitute the same location, so the expression becomes `loc1 := 1; loc1 := !loc1 + 1; !loc1 + !loc1` beside the store `loc1 = 0`. The first assignment stores 1. The second reads 1 and stores 2. Both final reads return 2, and the result is 4. Read as if `a` and `b` were two cells, the program would give 1 + 2 = 3.

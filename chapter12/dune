@@ -1,4 +1,1 @@
-(mdx
- (files README.md)
- (preludes prelude.ml)
- (libraries expressions))
+(mdx (files README.md) (libraries signal game display))

@@ -1,11 +1,11 @@
-(* Chapter 10's Lwd code run against the real library, without a
+(* Chapters 11 and 12's Lwd code run against the real library, without a
    display. Run by [dune runtest] when lwd is installed. *)
 open Display
 
 let fails_with_invalid_arg f =
   try ignore (f ()); false with Invalid_argument _ -> true
 
-(* Section 10.3: the sum example. Its own assertion ran when the
+(* Section 11.3: the sum example. Its own assertion ran when the
    module was initialized. The root keeps following the
    variables. *)
 let () =
@@ -14,7 +14,7 @@ let () =
   assert (Lwd.peek Lwd_intro.b = 0);  (* peek reads the variable *)
   assert (Lwd_intro.now () = 11)
 
-(* Claims of Sections 10.3 and 10.10 about the library. *)
+(* Claims of Sections 11.3 and 12.7 about the library. *)
 let () =
   (* No cutoff: setting a variable invalidates its dependents even
      when the value is the one it already holds, and a recomputed
@@ -55,7 +55,7 @@ let () =
   Lwd.quick_release root;              (* twice is safe *)
   assert (!released = 1)
 
-(* Section 10.7: the FRP wrappers, the input variables, a pulse. *)
+(* Section 12.4: the FRP wrappers, the input variables, a pulse. *)
 let () =
   let open Lwd_frp in
   let sample doc =
@@ -89,7 +89,7 @@ let () =
   Lwd.set click_v None;
   assert (Lwd.quick_sample clicks = None)
 
-(* Section 10.7: the stateful combinators and the logical tick. *)
+(* Section 12.4: the stateful combinators and the logical tick. *)
 let () =
   let open Lwd_frp in
   (* step holds the latest occurrence. *)
@@ -144,7 +144,7 @@ let seeded_traces f =
       {Game.move = Random.State.int rng 3 - 1}))
   done
 
-(* Sections 10.7 and 10.9: the Lwd game node against the trace. *)
+(* Sections 12.4 and 12.6: the Lwd game node against the trace. *)
 let () =
   let module G = Lwd_game.Make () in
   assert (Lwd.quick_sample G.root = (Game.initial, []));
@@ -180,7 +180,7 @@ let () =
     assert (List.map G.advance inputs
             = Game.through_stream inputs))
 
-(* Sections 10.9 and 10.10: lwd_driver and the Lwd scene graph. *)
+(* Sections 12.6 and 12.7: lwd_driver and the Lwd scene graph. *)
 let () =
   let through inputs =
     let module G = Lwd_game.Make () in

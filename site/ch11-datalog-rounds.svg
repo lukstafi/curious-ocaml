@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 716" role="img" aria-labelledby="title desc">
+<title id="title">What each round fires: naive against semi-naive</title>
+<desc id="desc">The ten paths of the chain of four edges n0 to n4, in columns grouped by the number of edges they span: four paths span one edge, three span two, two span three and one spans four. Each path is the conclusion of exactly one rule instance of reach_linear. Top: the five rounds of naive evaluation. Round k fires the instances of all paths that span at most k edges; those that span exactly k are new and the others are derived again. The rounds fire 4, 7, 9, 10 and 10 instances, 40 in all. Bottom: the five rounds of semi-naive evaluation. Round k fires only the instances of the paths that span exactly k edges, all of them new: 4, 3, 2, 1 and 0 instances, 10 in all. Both evaluations find 4, 3, 2, 1 and 0 new facts.</desc>
+<rect x="0" y="0" width="1100" height="716" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">What each round fires: naive against semi-naive</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">reach_linear on chain 4: ten paths, one rule instance each</text>
+<text x="1064" y="84" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">0→2 stands for path(n0, n2)</text>
+<text x="298.0" y="118" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">span one edge</text>
+<text x="553.0" y="118" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">span two</text>
+<text x="738.0" y="118" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">three</text>
+<text x="853.0" y="118" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">four</text>
+<text x="193.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">0→1</text>
+<text x="263.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">1→2</text>
+<text x="333.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">2→3</text>
+<text x="403.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">3→4</text>
+<text x="483.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">0→2</text>
+<text x="553.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">1→3</text>
+<text x="623.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">2→4</text>
+<text x="703.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">0→3</text>
+<text x="773.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">1→4</text>
+<text x="853.0" y="146" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">0→4</text>
+<text x="40" y="192" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Naive rounds</text>
+<text x="1064" y="192" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="end">40 firings</text>
+<text x="40" y="230" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 1</text>
+<rect x="160" y="208" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="193.0" y="229" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="230" y="208" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="263.0" y="229" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="300" y="208" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="333.0" y="229" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="370" y="208" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="403.0" y="229" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<text x="904" y="230" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">4 fired, 4 new</text>
+<text x="40" y="270" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 2</text>
+<rect x="160" y="248" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="193.0" y="269" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="230" y="248" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="263.0" y="269" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="300" y="248" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="333.0" y="269" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="370" y="248" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="403.0" y="269" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="450" y="248" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="483.0" y="269" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="520" y="248" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="553.0" y="269" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="590" y="248" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="623.0" y="269" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<text x="904" y="270" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">7 fired, 3 new</text>
+<text x="40" y="310" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 3</text>
+<rect x="160" y="288" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="193.0" y="309" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="230" y="288" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="263.0" y="309" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="300" y="288" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="333.0" y="309" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="370" y="288" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="403.0" y="309" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="450" y="288" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="483.0" y="309" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="520" y="288" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="553.0" y="309" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="590" y="288" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="623.0" y="309" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="670" y="288" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="703.0" y="309" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="740" y="288" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="773.0" y="309" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<text x="904" y="310" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">9 fired, 2 new</text>
+<text x="40" y="350" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 4</text>
+<rect x="160" y="328" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="193.0" y="349" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="230" y="328" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="263.0" y="349" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="300" y="328" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="333.0" y="349" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="370" y="328" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="403.0" y="349" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="450" y="328" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="483.0" y="349" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="520" y="328" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="553.0" y="349" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="590" y="328" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="623.0" y="349" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="670" y="328" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="703.0" y="349" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="740" y="328" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="773.0" y="349" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="820" y="328" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="853.0" y="349" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<text x="904" y="350" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">10 fired, 1 new</text>
+<text x="40" y="390" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 5</text>
+<rect x="160" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="193.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="230" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="263.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="300" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="333.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="370" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="403.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="450" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="483.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="520" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="553.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="590" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="623.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="670" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="703.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="740" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="773.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<rect x="820" y="368" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="853.0" y="389" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<text x="904" y="390" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">10 fired, 0 new</text>
+<text x="40" y="436" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Semi-naive rounds</text>
+<text x="1064" y="436" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="end">10 firings</text>
+<text x="40" y="474" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 1</text>
+<rect x="160" y="452" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="193.0" y="473" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="230" y="452" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="263.0" y="473" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="300" y="452" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="333.0" y="473" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="370" y="452" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="403.0" y="473" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<text x="904" y="474" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">4 fired, 4 new</text>
+<text x="40" y="514" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 2</text>
+<rect x="450" y="492" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="483.0" y="513" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="520" y="492" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="553.0" y="513" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="590" y="492" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="623.0" y="513" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<text x="904" y="514" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">3 fired, 3 new</text>
+<text x="40" y="554" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 3</text>
+<rect x="670" y="532" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="703.0" y="553" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<rect x="740" y="532" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="773.0" y="553" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<text x="904" y="554" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">2 fired, 2 new</text>
+<text x="40" y="594" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 4</text>
+<rect x="820" y="572" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="853.0" y="593" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<text x="904" y="594" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">1 fired, 1 new</text>
+<text x="40" y="634" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">round 5</text>
+<text x="904" y="634" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">0 fired, 0 new</text>
+<rect x="40" y="660" width="66" height="30" rx="6" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="73.0" y="681" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">new</text>
+<text x="118" y="682" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">fired, and the fact is new</text>
+<rect x="420" y="660" width="66" height="30" rx="6" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="453.0" y="681" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">again</text>
+<text x="498" y="682" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">fired, but the fact was derived in an earlier round</text>
+</svg>

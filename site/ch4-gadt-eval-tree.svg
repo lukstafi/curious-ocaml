@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" role="img" aria-labelledby="title desc">
+<title id="title">One evaluation, two index types</title>
+<desc id="desc">The expression choice = If (test, Add (Number 3., Number 4.), Number 5.) with test = Less (Number 1., Number 2.), drawn as a tree. The root If has type float exp; eval is called on it at a = float and returns 7. Its condition Less has type bool exp; eval is called at a = bool and returns true. The children of Less, Number 1. and Number 2., have type float exp and return 1. and 2. The yes branch Add has type float exp and returns 7.; its children Number 3. and Number 4. return 3. and 4. The no branch Number 5. has type float exp and is not evaluated. Along the path from the root to Number 1. the index is float, then bool, then float again.</desc>
+<rect x="0" y="0" width="1100" height="700" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">One evaluation, two index types</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">eval choice: every recursive call uses the scheme of eval at the index of the node it visits.</text>
+<polyline points="550,236 262,304" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="550,236 726,304" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="550,236 956,304" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<polyline points="262,436 146,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="262,436 378,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="726,436 610,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="726,436 842,504" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<text x="360" y="264" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">condition</text>
+<text x="612" y="292" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">yes</text>
+<text x="800" y="250" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">no</text>
+<rect x="430.0" y="104" width="240" height="132" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="550" y="134" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">If</text>
+<text x="550" y="162" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">: float exp</text>
+<rect x="440.0" y="174" width="220" height="52" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="1"/>
+<text x="550" y="195" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">eval at a = float</text>
+<text x="550" y="218" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">returns 7.</text>
+<rect x="152.0" y="304" width="220" height="132" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="262" y="334" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">Less</text>
+<text x="262" y="362" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">: bool exp</text>
+<rect x="162.0" y="374" width="200" height="52" rx="8" fill="#fff0d8" stroke="#99500c" stroke-width="1"/>
+<text x="262" y="395" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">eval at a = bool</text>
+<text x="262" y="418" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">returns true</text>
+<rect x="616.0" y="304" width="220" height="132" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="726" y="334" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">Add</text>
+<text x="726" y="362" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">: float exp</text>
+<rect x="626.0" y="374" width="200" height="52" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="1"/>
+<text x="726" y="395" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">eval at a = float</text>
+<text x="726" y="418" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">returns 7.</text>
+<rect x="852.0" y="304" width="208" height="132" rx="10" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<polyline points="852.0,304 1060.0,304 1060.0,436 852.0,436 852.0,304" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="956" y="334" fill="#49616b" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">Number 5.</text>
+<text x="956" y="362" fill="#49616b" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">: float exp</text>
+<text x="956" y="404" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">not evaluated</text>
+<rect x="36.0" y="504" width="220" height="132" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="146" y="534" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">Number 1.</text>
+<text x="146" y="562" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">: float exp</text>
+<rect x="46.0" y="574" width="200" height="52" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="1"/>
+<text x="146" y="595" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">eval at a = float</text>
+<text x="146" y="618" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">returns 1.</text>
+<rect x="268.0" y="504" width="220" height="132" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="378" y="534" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">Number 2.</text>
+<text x="378" y="562" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">: float exp</text>
+<rect x="278.0" y="574" width="200" height="52" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="1"/>
+<text x="378" y="595" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">eval at a = float</text>
+<text x="378" y="618" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">returns 2.</text>
+<rect x="500.0" y="504" width="220" height="132" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="610" y="534" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">Number 3.</text>
+<text x="610" y="562" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">: float exp</text>
+<rect x="510.0" y="574" width="200" height="52" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="1"/>
+<text x="610" y="595" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">eval at a = float</text>
+<text x="610" y="618" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">returns 3.</text>
+<rect x="732.0" y="504" width="220" height="132" rx="10" fill="white" stroke="#006b75" stroke-width="2"/>
+<text x="842" y="534" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="middle">Number 4.</text>
+<text x="842" y="562" fill="#006b75" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">: float exp</text>
+<rect x="742.0" y="574" width="200" height="52" rx="8" fill="#e4f2f0" stroke="#006b75" stroke-width="1"/>
+<text x="842" y="595" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">eval at a = float</text>
+<text x="842" y="618" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">returns 4.</text>
+<text x="40" y="676" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start">From the root to Number 1. the index is float, then bool, then float: the recursion is polymorphic.</text>
+</svg>

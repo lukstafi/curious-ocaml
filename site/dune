@@ -8,10 +8,6 @@
 
 (copy_files
  (mode promote)
- (files ../chapter8/*.svg))
-
-(copy_files
- (mode promote)
  (files ../chapter9/*.svg))
 
 (copy_files
@@ -20,11 +16,15 @@
 
 (copy_files
  (mode promote)
- (files ../chapter1/*.svg))
+ (files ../chapter11/*.svg))
 
 (copy_files
  (mode promote)
- (files ../chapter4/*.svg))
+ (files ../chapter12/*.svg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter1/*.svg))
 
 (copy_files
  (mode promote)
@@ -32,7 +32,15 @@
 
 (copy_files
  (mode promote)
+ (files ../chapter4/*.svg))
+
+(copy_files
+ (mode promote)
  (files ../chapter6/*.svg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter8/*.svg))
 
 (copy_files
  (mode promote)
@@ -40,11 +48,7 @@
 
 (copy_files
  (mode promote)
- (files ../chapter11/*.svg))
-
-(copy_files
- (mode promote)
- (files ../chapter12/*.svg))
+ (files ../chapter13/*.svg))
 
 (copy_files
  (files ../*.md))
@@ -83,19 +87,19 @@
 
 (copy_files
  (mode promote)
- (files ../chapter4/*.png))
-
-(copy_files
- (mode promote)
- (files ../chapter4/*.jpg))
-
-(copy_files
- (mode promote)
  (files ../chapter5/*.png))
 
 (copy_files
  (mode promote)
  (files ../chapter5/*.jpg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter4/*.png))
+
+(copy_files
+ (mode promote)
+ (files ../chapter4/*.jpg))
 
 (copy_files
  (mode promote)
@@ -111,18 +115,6 @@
 
 (copy_files
  (mode promote)
- (files ../chapter7/*.eps))
-
-(copy_files
- (mode promote)
- (files ../chapter7/*.png))
-
-(copy_files
- (mode promote)
- (files ../chapter7/*.jpg))
-
-(copy_files
- (mode promote)
  (files ../chapter8/*.eps))
 
 (copy_files
@@ -135,7 +127,7 @@
 
 (copy_files
  (mode promote)
- (files ../chapter9/*.gif))
+ (files ../chapter9/*.eps))
 
 (copy_files
  (mode promote)
@@ -144,6 +136,10 @@
 (copy_files
  (mode promote)
  (files ../chapter9/*.jpg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter10/*.gif))
 
 (copy_files
  (mode promote)
@@ -167,7 +163,19 @@
 
 (copy_files
  (mode promote)
- (files ../chapter12/*.jpg))
+ (files ../chapter7/*.png))
+
+(copy_files
+ (mode promote)
+ (files ../chapter7/*.jpg))
+
+(copy_files
+ (mode promote)
+ (files ../chapter13/*.png))
+
+(copy_files
+ (mode promote)
+ (files ../chapter13/*.jpg))
 
 (copy_files
  (mode promote)
@@ -177,7 +185,7 @@
  (alias new_book)
  (mode promote)
  (target new_book.html)
- (deps README.md style.css inject-toc-toggle.sh Curious_OCaml-chapter_12.jpg
+ (deps README.md style.css inject-toc-toggle.sh Curious_OCaml-chapter_13.jpg
        element-subtree-holes.svg
        evaluator-frames.svg
        search-interpretations.svg
@@ -185,8 +193,9 @@
        shared-game-trace.svg
        (glob_files ch*-*.svg)
        Curious_OCaml-chapter_6-third-edition.png
-       Curious_OCaml-chapter_7-third-edition.png
-       Curious_OCaml-chapter_10-third-edition.png)
+       Curious_OCaml-chapter_8-third-edition.png
+       Curious_OCaml-chapter_11.jpg
+       Curious_OCaml-chapter_12-third-edition.png)
  (action
   (system "sed 's/```ocaml [^`]*/```ocaml/' README.md | pandoc -s --toc --katex --css=style.css --highlight-style=tango --metadata title='Curious OCaml' --metadata subtitle='Fourth Edition' --top-level-division=part | sed 's/var macros = \\[\\];/var macros = {\"\\\\\\\\hyp\": \"\\\\\\\\substack{#1 \\\\\\\\\\\\\\\\[-0.5em] \\\\\\\\vdots \\\\\\\\\\\\\\\\ #2}\"};/' | ./inject-toc-toggle.sh > %{target}")))
 

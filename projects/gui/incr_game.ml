@@ -1,7 +1,7 @@
 (* The paddle game and its scene on Jane Street's Incremental: the
-   counterpart of lwd_game.ml. Chapter 10 compares the two engines
-   in prose; incr_laws.ml measures the difference with the counters
-   kept here. Each [Make ()] is an independent game with its own
+   counterpart of lwd_game.ml. Chapters 11 and 12 compare the
+   engines in prose; incr_laws.ml measures the difference with the
+   counters kept here. Each [Make ()] is an independent game with its own
    Incremental state. *)
 open Display
 

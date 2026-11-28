@@ -1,6 +1,6 @@
 # Project: owned cooperative tasks
 
-Run `dune runtest projects/effects`. Read Chapter 9 for the full derivation,
+Run `dune runtest projects/effects`. Read Chapter 10 for the full derivation,
 operation policies and ownership argument. `runtime.mli` is the public interface;
 `runtime.ml` implements the scheduler; `script.ml` represents the same operations
 as monadic syntax; `laws.ml` runs the shared behavioral tests.

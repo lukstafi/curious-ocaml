@@ -1,1186 +1,1867 @@
-## Chapter 5: Polymorphism and Abstract Data Types
+## Chapter 5: Functions as a Language (Optional)
 
 ![Chapter 5 illustration](Curious_OCaml-chapter_5.jpg){.chapter-image}
 
-*How OCaml finds types, and what types leave unsaid*
+*Programming in the untyped lambda calculus*
 
-**Prerequisites:** Chapters 1–3; functions, lists, patterns and lexical scope.
-**Route:** this chapter ends the main route of Part I. Sections 5.1–5.4 explain
-type inference and polymorphism; Sections 5.5–5.12 specify maps and implement
-them several times. The formal rules (5.3), polymorphic recursion (5.4) and
-red-black trees (5.12) can wait for a second reading. Continue with Chapter 6
-(folds), or first take the optional detour through Chapter 4 (lambda calculus),
-which closes Part I.
+**Prerequisites:** Chapter 3's reduction rules, including the `fix` primitive;
+variants and pattern matching from Chapter 2; Section 5.11 also uses the value
+restriction from Chapter 4. **Route:** this optional chapter closes Part I.
+Part II does not depend on it, so continue with Chapter 6 if you would rather
+keep building programs.
+
+Can functions alone represent booleans, numbers, lists and recursion? The
+untyped lambda calculus asks this question with three syntax forms: variables,
+functions and applications. In this chapter we program in that tiny language.
+We encode data as functions, obtain recursion without `let rec`, and watch how
+the choice of evaluation order decides whether a correct definition terminates.
+
+OCaml's type checker rejects many of the terms we will write, so we cannot
+simply type them in as OCaml functions. We write a small interpreter instead.
+The interpreter is ordinary typed OCaml; the language it interprets is untyped.
+Every claim of the form "this term reduces to that one" is checked by running
+it.
 
 **In this chapter, you will:**
 
-- Tell *unknowns* from *parameters* in inferred types, and see why the value restriction exists
-- Derive the type of an expression by writing down equations and solving them
-- Use parametric types, and polymorphic recursion over non-uniform types
-- Specify a data structure by equations, independently of its representation
-- Implement maps as operation logs, association lists and binary search trees, and check every implementation against one suite of laws
-- Keep search trees balanced with red-black coloring, and check the balance invariants
+- rehearse reduction by hand on a recursive program;
+- learn the syntax of the lambda calculus, its three equations, and the
+  difference between an equation and an evaluation strategy;
+- read an interpreter with capture-avoiding substitution and two strategies;
+- encode booleans, pairs, natural numbers, lists and trees as functions;
+- define recursion with fixpoint combinators, and see why strict evaluation
+  needs a different combinator and guarded branches;
+- find out which of the encodings OCaml's type system accepts.
 
-The chapter has two halves that answer two questions. The first: how does OCaml find the type of a program that carries no type annotations? The answer is an equation solver, and following it explains where polymorphic types such as `'a list -> 'a` come from. The second question starts where the first one ends. A type says what may be passed to a function and what comes back, and nothing about *which* function it is. To say that `remove` really removes a key we need equations between programs. We will write such equations for maps, hide representations behind a module signature, and run the same equations as tests against every implementation.
+**References:**
 
-### 5.1 Type Inference
+- Henk Barendregt and Erik Barendsen, "Introduction to Lambda Calculus"
+- Peter Selinger, "Lecture Notes on the Lambda Calculus"
 
-In Chapter 1 we assigned types to expressions with inference rules, and in Chapter 2 we filled in derivations by hand, writing $[?]$ for the parts not known yet. OCaml does the same work mechanically. How does it guess which types to use, and how does it find out that no correct types exist? It solves equations. The type checker reads the program, writes down the equations between types that must hold for the program to be well-typed, and solves them.
+### 5.1 Review: Computation by Hand
 
-Before the method, a prediction. What type should this function have?
+Before stripping the language down, let us use the full reduction rules of
+Chapter 3 once more, on a recursive program. Recall that those rules describe
+recursion with a primitive `fix` instead of `let rec`, and that `fun x y -> e`
+stands for `fun x -> (fun y -> e)`.
 
-```ocaml env=infer
-let twice f x = f (f x)
+The program computes the length of a two-element list. To run it we define
+`fix` in OCaml as Chapter 3 did:
+
+```ocaml env=byhand
+let fix f =
+  let rec self x = f self x in
+  self
+
+type int_list = Nil | Cons of int * int_list
+
+let program () =
+  let length =
+    fix (fun f l ->
+      match l with
+      | Nil -> 0
+      | Cons (x, xs) -> 1 + f xs) in
+  length (Cons (1, Cons (2, Nil)))
 ```
 
-The result of `f` is passed to `f` again, so `f` must return the type it accepts, and `x` must be something `f` accepts. Nothing else is required:
+We evaluate the body of `program` by hand. Before reading on, predict how many
+times `fix` will be unfolded.
 
-```ocaml env=infer
-# twice;;
-- : ('a -> 'a) -> 'a -> 'a = <fun>
+The bound expression `fix (fun f l -> ...)` is already a value: `fix` has arity
+two and has received one argument. So the first step eliminates `let`:
+
+$$\texttt{let } x = v \texttt{ in } a \rightsquigarrow a[x := v]$$
+
+```text
+fix (fun f l ->
+    match l with
+    | Nil -> 0
+    | Cons (x, xs) -> 1 + f xs) (Cons (1, Cons (2, Nil)))
 ```
 
-The same definition serves at more than one type. Below, `'a` is `int` in the first use and `bool list` in the second:
+Now `fix` has both of its arguments, and its rule applies:
 
-```ocaml env=infer
-let () =
-  assert (twice ((+) 1) 3 = 5);
-  assert (twice List.rev [true; false] = [true; false])
+$$\texttt{fix}^2 \; v_1 \; v_2 \rightsquigarrow v_1 \; (\texttt{fix}^2 \; v_1) \; v_2$$
+
+```text
+(fun f l ->
+    match l with
+    | Nil -> 0
+    | Cons (x, xs) -> 1 + f xs)
+  (fix (fun f l ->
+    match l with
+    | Nil -> 0
+    | Cons (x, xs) -> 1 + f xs))
+  (Cons (1, Cons (2, Nil)))
 ```
 
-#### Variables: Unknowns and Parameters
+The function receives itself, wrapped in `fix`, as its first argument. Function
+application substitutes a value for a parameter:
 
-Type variables play two roles during inference. A type variable is either an *unknown*, standing for one particular type that has not been determined yet, or a *parameter*, standing for any type whatsoever.
+$$(\texttt{fun } x \texttt{ -> } a) \; v \rightsquigarrow a[x := v]$$
 
-```ocaml env=infer
-# let f = List.hd;;
-val f : 'a list -> 'a = <fun>
+Two such steps, one for `f` and one for `l`, give:
+
+```text
+match Cons (1, Cons (2, Nil)) with
+| Nil -> 0
+| Cons (x, xs) -> 1 + (fix (fun f l ->
+    match l with
+    | Nil -> 0
+    | Cons (x, xs) -> 1 + f xs)) xs
 ```
 
-`List.hd` returns the first element of a list. Here `'a` is a parameter: it can become any type. When we use `f` with a list of integers, `'a` becomes `int`; with a list of strings, `'a` becomes `string`. Mathematically we write $f : \forall \alpha . \alpha \ \text{list} \rightarrow \alpha$. A type with its quantified parameters is called a *type scheme*, and $\forall$ says that the type is valid for all choices of $\alpha$.
-
-An unknown is what Chapter 2 wrote as $[?\alpha]$: "not known yet, but the same type wherever $[?\alpha]$ appears". It stands for a particular type, perhaps `float` or `int -> int`, which the equations will determine. While the checker works inside a definition, all its variables are unknowns. Parameters appear at the end, when a definition is complete and some unknowns turned out to be unconstrained. That is what happened to the `'a` of `twice`, and we will now follow it step by step.
-
-#### Type Environments
-
-The checker has to remember which names are available at each point of the program. A *type environment*, written $\Gamma$, lists the names that an expression may use because they were introduced above it (function parameters and earlier definitions), each with its type or type scheme. It is the typing counterpart of the environment in Chapter 3's evaluator: that one recorded the value of each variable in scope, this one records its type. Entering the body of `fun x -> ...` adds an entry for `x`.
-
-#### Solving Type Equations
-
-The checker asks one question again and again: what has to hold so that $e : \tau$ in environment $\Gamma$? Each answer is a set of equations between types, possibly with further questions about the parts of $e$.
-
-Let us ask it for `twice`, which is `fun f -> fun x -> f (f x)`. We know nothing about its type, so we give it a fresh unknown $\beta_0$ and ask for $\texttt{fun f -> fun x -> f (f x)} : \beta_0$ in the empty environment.
-
-1. The expression is a function, so its type is an arrow. With fresh unknowns $\beta_1$ for the parameter and $\gamma_1$ for the body: $\beta_0 = \beta_1 \rightarrow \gamma_1$. We go on to ask for $\texttt{fun x -> f (f x)} : \gamma_1$ in the environment $\{f : \beta_1\}$.
-2. A function again: $\gamma_1 = \beta_2 \rightarrow \gamma_2$, and we ask for $\texttt{f (f x)} : \gamma_2$ in $\{x : \beta_2;\ f : \beta_1\}$.
-3. An application. Let $\gamma_3$ be the unknown type of the argument `f x`. The function part must then take $\gamma_3$ to $\gamma_2$: we ask for $\texttt{f} : \gamma_3 \rightarrow \gamma_2$ and for $\texttt{f x} : \gamma_3$.
-4. The environment says $f : \beta_1$, so $\beta_1 = \gamma_3 \rightarrow \gamma_2$.
-5. `f x` is another application, with a fresh $\gamma_4$ for its argument: we ask for $\texttt{f} : \gamma_4 \rightarrow \gamma_3$ and $\texttt{x} : \gamma_4$. The environment turns these into $\beta_1 = \gamma_4 \rightarrow \gamma_3$ and $\beta_2 = \gamma_4$.
-
-We have collected five equations, one at each of the two functions and one at each of the three variable occurrences in the syntax tree:
+The first pattern has a different constructor than the value, so the branch is
+dropped:
 
 $$
 \begin{aligned}
-\beta_0 &= \beta_1 \rightarrow \gamma_1 & \gamma_1 &= \beta_2 \rightarrow \gamma_2 & \beta_2 &= \gamma_4 \\
-\beta_1 &= \gamma_3 \rightarrow \gamma_2 & \beta_1 &= \gamma_4 \rightarrow \gamma_3
+& \texttt{match } C_1^n(v_1, \ldots, v_n) \texttt{ with }
+  C_2^k(p_1, \ldots, p_k) \texttt{ -> } a \texttt{ | } pm \\
+& \quad \rightsquigarrow \texttt{match } C_1^n(v_1, \ldots, v_n) \texttt{ with } pm
+  \qquad (C_1 \neq C_2)
 \end{aligned}
 $$
 
-![The syntax tree of twice, with the type asked of each node. The amber equations are the five collected in the text; solving them leaves a single unknown.](ch5-twice-inference.svg){.technical-figure}
-
-The two equations for $\beta_1$ give $\gamma_3 \rightarrow \gamma_2 = \gamma_4 \rightarrow \gamma_3$. Two arrow types are equal exactly when their argument types are equal and their result types are equal, so $\gamma_3 = \gamma_4$ and $\gamma_2 = \gamma_3$. The unknowns $\gamma_2, \gamma_3, \gamma_4, \beta_2$ are all the same; call it $\alpha$. Substituting back, $\beta_1 = \alpha \rightarrow \alpha$, then $\gamma_1 = \alpha \rightarrow \alpha$, and finally
-
-$$\beta_0 = (\alpha \rightarrow \alpha) \rightarrow \alpha \rightarrow \alpha .$$
-
-No equation says what $\alpha$ is. That is the `'a` in the type OCaml printed.
-
-The steps we took are instances of a few general rules:
-
-- To find a type for $e$ in environment $\Gamma$, we pick a fresh unknown $\beta$ and ask for $e : \beta$ in $\Gamma$.
-
-- For a name with an ordinary type in the environment, $x : \tau_x \in \Gamma$, asking for $x : \tau$ introduces the equation $\tau_x = \tau$. For a name with a type scheme, each use gets its own copy with fresh unknowns in place of the parameters: if $f : \forall \alpha . \alpha \ \text{list} \rightarrow \alpha \in \Gamma$, then for $f : \tau$ we introduce $\gamma \ \text{list} \rightarrow \gamma = \tau$ for some fresh unknown $\gamma$.
-
-- For function application $e_1 \ e_2 : \tau$, we introduce $\beta = \tau$ and ask for $e_1 : \gamma \rightarrow \beta$ and $e_2 : \gamma$, for some fresh unknowns $\beta, \gamma$.
-
-- For a function $\text{fun} \ x \rightarrow e : \tau$, we introduce $\beta \rightarrow \gamma = \tau$ and ask for $e : \gamma$ in environment $\{x : \beta\} \cup \Gamma$, for some fresh unknowns $\beta, \gamma$.
-
-- Whenever we establish a solution $\beta = \tau_\beta$ for an unknown $\beta$, it takes effect everywhere: every other equation mentioning $\beta$ now mentions $\tau_\beta$, which may in turn make further equations solvable.
-
-Solving can fail in two ways, and both are reported as type errors. The equations may *clash*: `not 1` asks for $\texttt{bool} = \texttt{int}$, since `not : bool -> bool` and `1 : int`. Or an unknown may be required to contain itself. In `fun x -> x x`, let $x : \beta$. The application asks for $x : \gamma \rightarrow \delta$ and $x : \gamma$, that is, $\beta = \gamma \rightarrow \delta$ and $\beta = \gamma$, hence $\gamma = \gamma \rightarrow \delta$. No finite type is equal to an arrow type that has it as a part. Detecting this is called the *occurs check*, and OCaml's message says so: "the type variable `'a` occurs inside `'a -> 'b`".
-
-#### Generalization: The `let` Case
-
-One expression form is treated differently. Chapter 1 gave `let x = e1 in e2` the same typing rule as the function application `(fun x -> e2) e1`, and warned that its rules for definitions were simplified, with polymorphism left for later. Here is the difference. Compare a name introduced by `let` with a name introduced as a function parameter:
-
-```ocaml env=infer
-let pair =
-  let id = fun x -> x in
-  (id 1, id true)
-let () = assert (pair = (1, true))
-```
-
-The variant `(fun id -> (id 1, id true)) (fun x -> x)` computes the same pair when run, and it is rejected. A function parameter $\texttt{id} : \beta$ is one unknown: `id 1` requires $\beta = \texttt{int} \rightarrow \gamma_1$, `id true` requires $\beta = \texttt{bool} \rightarrow \gamma_2$, and $\texttt{int} = \texttt{bool}$ is a clash. Inside the function body the checker cannot know which arguments the function will later receive, so it cannot assume the parameter is polymorphic.
-
-With `let`, the definition is in plain sight, and the checker can finish with it before looking at its uses. For $\text{let} \ x = e_1 \ \text{in} \ e_2 : \tau$ we *first* solve the equations that we get by asking for $e_1 : \beta$, for some fresh unknown $\beta$. Say a solution $\beta = \tau_\beta$ has been found, $\alpha_1 \ldots \alpha_n \beta_1 \ldots \beta_m$ are the unknowns remaining in $\tau_\beta$, and $\alpha_1 \ldots \alpha_n$ are all of them that do not appear in $\Gamma$. Then we ask for $e_2 : \tau$ in environment $\{x : \forall \alpha_1 \ldots \alpha_n . \tau_\beta\} \cup \Gamma$. Turning leftover unknowns into parameters is called *generalization*.
-
-In the example, solving for `fun x -> x` gives $\beta = \alpha \rightarrow \alpha$ with $\alpha$ left over, so $\texttt{id} : \forall \alpha . \alpha \rightarrow \alpha$. The two uses get separate copies, $\gamma_1 \rightarrow \gamma_1$ and $\gamma_2 \rightarrow \gamma_2$, and $\gamma_1 = \texttt{int}$ does not conflict with $\gamma_2 = \texttt{bool}$.
-
-The condition "do not appear in $\Gamma$" protects unknowns that still belong to an enclosing function. In `fun x -> let y = x in y + 1`, the type of `y` is the unknown $\beta$ of `x`, which is listed in the environment. It must stay an unknown, because `y + 1` is about to determine it: $\beta = \texttt{int}$, for `x` as well.
-
-A top-level definition `let x = e` behaves like a `let` whose body is the rest of the program. The unknowns left in its type become parameters, and the toplevel prints them as `'a`, `'b`, and so on.
-
-#### Unknowns That Remain: Weak Type Variables
-
-There is one situation where an unknown survives in the type of a top-level definition. It involves mutable state, which we have avoided so far. A *reference* `ref v` is a cell holding the value `v`; `!r` reads the cell `r`, and `r := w` replaces its contents with `w`.
-
-<!-- book-skip: weak type variables are numbered differently across compiler versions and sessions -->
-```ocaml skip
-# let x = ref [];;
-val x : '_weak1 list ref = {contents = []}
-```
-
-The variable `'_weak1` is an unknown, not a parameter (older versions of OCaml printed it as `'_a`). Read it as "this will become one specific type later". The first use decides which:
-
-```ocaml env=infer
-let cell = ref []
-let () = cell := [1]
-```
-
-```ocaml env=infer
-# cell;;
-- : int list ref = {contents = [1]}
-```
-
-Why does OCaml refuse to generalize here? Suppose `x` had the scheme $\forall \alpha . \alpha \ \text{list ref}$. Each use would get its own copy of the type, while all uses share one cell:
-
-<!-- book-skip: ill-typed on purpose; this is the program the value restriction rejects -->
-```ocaml skip
-let x = ref []             (* Suppose x : 'a. 'a list ref. *)
-let () = x := [1]          (* At 'a = int: store an integer. *)
-let s = List.hd !x ^ "!"   (* At 'a = string: read a string. *)
-```
-
-The last line would treat the integer `1` as a string. To exclude this, OCaml generalizes the unknowns of a `let` definition only when the defining expression is a *syntactic value*: a constant, a `fun`, or constructors applied to values. Evaluating a value computes nothing, so it cannot create a cell. This rule is the *value restriction*. `ref []` is an application, so its unknown stays an unknown.
-
-The rule looks at the form of the expression, not at what it does, so it also affects harmless applications:
-
-<!-- book-skip: weak type variables are numbered differently across compiler versions and sessions -->
-```ocaml skip
-# let f = List.append [];;
-val f : '_weak2 list -> '_weak2 list = <fun>
-```
-
-When an unknown appears in an inferred type against our expectations, *$\eta$-expansion* helps: write `let f x = expr x` instead of `let f = expr`. The definition becomes a `fun`, which is a value:
-
-```ocaml env=infer
-# let f l = List.append [] l;;
-val f : 'a list -> 'a list = <fun>
-```
-
-OCaml generalizes slightly more than the rule above says. When the unknown occurs in the type only where values are handed out, never where they are stored or accepted, generalizing is safe even for an application. The element type of an immutable list is such a position:
-
-```ocaml env=infer
-# let e = List.rev [];;
-val e : 'a list = []
-```
-
-#### Polymorphism
-
-Definitions whose inferred types contain parameters are called *polymorphic*, informally "working with different shapes of data". `List.hd` works on lists of any element type because it never inspects the elements.
-
-This kind of polymorphism is called *parametric polymorphism*, since the types have parameters, and the same code runs at every instance. Object-oriented languages offer a different kind, *subtype polymorphism*, where the code that runs depends on the class of the object at run time. A third kind, *ad-hoc polymorphism* or overloading, lets one name stand for unrelated code at different types. OCaml has almost none of it, which is why, as Chapter 1 pointed out, integer addition is `+` and float addition is `+.`.
-
-### 5.2 Parametric Types
-
-Polymorphic functions are most useful together with polymorphic data types. Chapter 2 introduced type definitions with parameters, with two examples that we take up again: a list type of our own, and a type with two parameters whose values hold either an `'a` or a `'b`.
-
-```ocaml env=infer
-type 'a my_list = Empty | Cons of 'a * 'a my_list
-type ('a, 'b) choice = Left of 'a | Right of 'b
-```
-
-There the parameter was a way to avoid writing the same definition once per element type. Now we can say what the type checker does with it. Functions on such lists can be polymorphic:
-
-```ocaml env=infer
-# let tail l =
-    match l with
-    | Empty -> invalid_arg "tail"
-    | Cons (_, tl) -> tl;;
-val tail : 'a my_list -> 'a my_list = <fun>
-```
-
-(`invalid_arg` raises the exception `Invalid_argument` with the given message.) Nothing in the body of `tail` constrains the type of the elements, so the unknown standing for it is left over and becomes a parameter. The same `tail` works for lists of integers, of strings, or of lists.
-
-A *parametric type* like `'a my_list` is not itself a data type. It is a *family* of data types: `bool my_list`, `int my_list` and so on are different types, and a single list cannot mix elements of different types. We say that the type `int my_list` *instantiates* the parametric type `'a my_list`. Mathematically we would write the two-parameter type as $\text{choice}(\alpha, \beta)$; Chapter 2 compared OCaml's way of writing it, parameters first, with F# and Haskell.
-
-Functions on parametric types do not have to be polymorphic. The code may determine the parameters:
-
-```ocaml env=infer
-# let get_int c =
-    match c with
-    | Left i -> i
-    | Right b -> if b then 1 else 0;;
-val get_int : (int, bool) choice -> int = <fun>
-```
-
-The branch for `Right b` uses `b` as a condition, so `'b` is `bool`. It returns an integer, and both branches must have the same type, so `i` is an integer and `'a` is `int`.
-
-### 5.3 Type Inference, Formally
-
-This section restates the method of Section 5.1 as a definition that covers every expression form, including data constructors and pattern matching. The idea does not change; the notation is denser.
-
-A statement that an expression has a type in an environment is called a *type judgement*. For environment $\Gamma = \{x : \forall \alpha_1 \ldots \alpha_n . \tau_x ; \ldots\}$, expression $e$ and type $\tau$ we write
-
-$$\Gamma \vdash e : \tau$$
-
-and read it "in environment $\Gamma$, expression $e$ has type $\tau$". In the derivations of Chapter 1, assumptions about variables were attached to the places where they were made; $\Gamma$ gathers them on the left of the *turnstile* $\vdash$.
-
-In Section 5.1 we collected equations while walking through the expression, guided by informal rules. Now a function written $[\![ \cdot ]\!]$ translates the question "does $\Gamma \vdash e : \tau$ hold?" into a *constraint*, a formula that is solved afterwards. Constraints are built from three things:
-
-- an equation between types, $\tau_1 \doteq \tau_2$ (the dot marks an equation to be solved, as opposed to a definition);
-- a conjunction $C_1 \wedge C_2$: both must hold;
-- an existential quantifier $\exists \alpha . C$: there is some type for the unknown $\alpha$ that makes $C$ hold. This is how fresh unknowns are introduced, with $C$ as their scope.
-
-Some abbreviations. By $\overline{\alpha}$ or $\overline{\alpha_i}$ we denote a sequence of some length, $\alpha_1 \ldots \alpha_n$. By $\bigwedge_i \varphi_i$ we denote the conjunction $\varphi_1 \wedge \ldots \wedge \varphi_n$. $\text{FV}(\Gamma, \tau)$ is the set of type variables occurring free in $\Gamma$ or $\tau$, and $\overline{\alpha} \# \text{FV}(\Gamma, \tau)$ says that the variables $\overline{\alpha}$ are *fresh*: distinct from all of those. $\Gamma \{x : \tau\}$ is $\Gamma$ extended with an entry for $x$, replacing any earlier one. $C[\overline{\alpha} := \overline{\alpha'}]$ is $C$ with the variables $\overline{\alpha}$ renamed to $\overline{\alpha'}$.
-
-The smallest example already shows the pattern. For the identity function and an unknown $\beta$:
-
-$$[\![ \varnothing \vdash \texttt{fun x -> x} : \beta ]\!] = \exists \alpha_1 \alpha_2 . (\alpha_1 \doteq \alpha_2 \wedge \alpha_1 \rightarrow \alpha_2 \doteq \beta)$$
-
-The body `x`, asked to have type $\alpha_2$ where $x : \alpha_1$, contributes $\alpha_1 \doteq \alpha_2$; the function itself contributes $\alpha_1 \rightarrow \alpha_2 \doteq \beta$. Solving gives $\beta = \alpha_1 \rightarrow \alpha_1$.
-
-For local definitions we have to remember which constraints must hold each time the definition is used. Therefore the type schemes in the environment carry a constraint: $\Gamma = \{x : \forall \beta_1 \ldots \beta_m [\exists \alpha_1 \ldots \alpha_n . D] . \tau_x ; \ldots\}$, where $D$ is a conjunction of equations and $\alpha_1 \ldots \alpha_n$ are the variables introduced while deriving $D$. Such a scheme says: $x$ may be used at any instance of $\tau_x$ for which $D$ can be satisfied. The schemes of Section 5.1 are the special case with no constraint. A simpler shape is already sufficient, because $\tau_x$ can be moved into the equations: $\Gamma = \{x : \forall \beta [\exists \alpha_1 \ldots \alpha_n . D] . \beta ; \ldots\}$.
-
-The rules follow, one per expression form.
-
-**Variables.** Take a copy of the scheme with fresh variables, require the copied constraint, and equate the copied type with the requested one:
-
-$$[\![ \Gamma \vdash x : \tau ]\!] = \exists \overline{\beta'} \overline{\alpha'} . (D[\overline{\beta} \overline{\alpha} := \overline{\beta'} \overline{\alpha'}] \wedge \tau_x[\overline{\beta} \overline{\alpha} := \overline{\beta'} \overline{\alpha'}] \doteq \tau)$$
-
-where $\Gamma(x) = \forall \overline{\beta} [\exists \overline{\alpha} . D] . \tau_x$, $\overline{\beta'} \overline{\alpha'} \# \text{FV}(\Gamma, \tau)$. For a function parameter $x : \alpha_1$, which has no quantifier and no constraint, this is just $\alpha_1 \doteq \tau$.
-
-**Functions.** The type is an arrow from the parameter's type to the body's type:
-
-$$[\![ \Gamma \vdash \mathbf{fun} \ x \texttt{->} e : \tau ]\!] = \exists \alpha_1 \alpha_2 . ([\![ \Gamma \{x : \alpha_1\} \vdash e : \alpha_2 ]\!] \wedge \alpha_1 \rightarrow \alpha_2 \doteq \tau)$$
-
-where $\alpha_1 \alpha_2 \# \text{FV}(\Gamma, \tau)$.
-
-**Applications.** The function takes the argument's type to the requested type:
-
-$$[\![ \Gamma \vdash e_1 \ e_2 : \tau ]\!] = \exists \alpha . ([\![ \Gamma \vdash e_1 : \alpha \rightarrow \tau ]\!] \wedge [\![ \Gamma \vdash e_2 : \alpha ]\!]), \alpha \# \text{FV}(\Gamma, \tau)$$
-
-**Constructors.** Let $\Sigma$ be the collection of type definitions in scope. It gives each constructor a scheme $K : \forall \overline{\alpha} . \tau_1 \times \ldots \times \tau_n \rightarrow \varepsilon(\overline{\alpha})$, where $\varepsilon$ is the name of the data type; for instance the list constructor $(\texttt{::}) : \forall \alpha . \alpha \times \alpha \ \text{list} \rightarrow \alpha \ \text{list}$. A constructor application is typed like a use of a polymorphic function:
-
-$$[\![ \Gamma \vdash K \ e_1 \ldots e_n : \tau ]\!] = \exists \overline{\alpha'} . (\bigwedge_i [\![ \Gamma \vdash e_i : \tau_i[\overline{\alpha} := \overline{\alpha'}] ]\!] \wedge \varepsilon(\overline{\alpha'}) \doteq \tau)$$
-
-where $\overline{\alpha'} \# \text{FV}(\Gamma, \tau)$. Constants such as `1` are constructors without arguments: $[\![ \Gamma \vdash \texttt{1} : \tau ]\!] = (\texttt{int} \doteq \tau)$.
-
-**Let-expressions.** The definition must be typeable at all, and the body is checked with $x$ bound to "any type $\beta$ that satisfies the definition's constraint":
-
-$$[\![ \Gamma \vdash \mathbf{let} \ x = e_1 \ \mathbf{in} \ e_2 : \tau ]\!] = (\exists \beta . C) \wedge [\![ \Gamma \{x : \forall \beta [C] . \beta\} \vdash e_2 : \tau ]\!]$$
-
-where $C = [\![ \Gamma \vdash e_1 : \beta ]\!]$. This is generalization without solving first: by the variable rule, each use of $x$ gets its own renamed copy of $C$, and so its own unknowns. For `let id = fun x -> x in id 1`, the constraint $C$ is the one displayed above for the identity function, and the use of `id`, applied to an integer and asked for a result of type $\tau$, contributes
-
-$$\exists \beta' . (\underbrace{\exists \alpha_1 \alpha_2 . (\alpha_1 \doteq \alpha_2 \wedge \alpha_1 \rightarrow \alpha_2 \doteq \beta')}_{C[\beta := \beta']} \wedge \ \beta' \doteq \texttt{int} \rightarrow \tau),$$
-
-which is solved by $\tau = \texttt{int}$. A second use, `id true`, would get a second copy and would not interfere.
-
-**Recursive let-expressions.** The same, except that $x$ is also available inside its own definition, there with the single unknown type $\beta$:
-
-$$[\![ \Gamma \vdash \mathbf{letrec} \ x = e_1 \ \mathbf{in} \ e_2 : \tau ]\!] = (\exists \beta . C) \wedge [\![ \Gamma \{x : \forall \beta [C] . \beta\} \vdash e_2 : \tau ]\!]$$
-
-where $C = [\![ \Gamma \{x : \beta\} \vdash e_1 : \beta ]\!]$.
-
-**Pattern matching.** The matched expression gets an unknown type $\alpha_v$, and each clause must take $\alpha_v$ to the requested type:
-
-$$[\![ \Gamma \vdash \mathbf{match} \ e_v \ \mathbf{with} \ \overline{c} : \tau ]\!] = \exists \alpha_v . [\![ \Gamma \vdash e_v : \alpha_v ]\!] \bigwedge_i [\![ \Gamma, \Sigma \vdash p_i . e_i : \alpha_v \rightarrow \tau ]\!]$$
-
-where $\overline{c} = p_1 . e_1 | \ldots | p_n . e_n$, $\alpha_v \# \text{FV}(\Gamma, \tau)$.
-
-A pattern $p$ matched against a value of type $\tau_1$ contributes three things, which we write together as $[\![ \Sigma \vdash p \uparrow \tau_1 ]\!] = \exists \overline{\beta} [D] \Gamma'$: fresh unknowns $\overline{\beta}$ for the type parameters of its constructors, equations $D$ saying that $\tau_1$ is an instance of the constructors' result types, and an environment $\Gamma'$ with the types of the pattern's variables. For example,
-
-$$[\![ \Sigma \vdash \texttt{x :: tl} \uparrow \tau_1 ]\!] = \exists \beta \, [\beta \ \text{list} \doteq \tau_1] \, \{x : \beta ; \ tl : \beta \ \text{list}\} .$$
-
-A clause is then typed by checking its body in the extended environment, under the pattern's equations:
-
-$$[\![ \Gamma, \Sigma \vdash p.e : \tau_1 \rightarrow \tau_2 ]\!] = \exists \overline{\beta} . (D \wedge [\![ \Gamma \Gamma' \vdash e : \tau_2 ]\!])$$
-
-where $\exists \overline{\beta} [D] \Gamma'$ is $[\![ \Sigma \vdash p \uparrow \tau_1 ]\!]$, $\overline{\beta} \# \text{FV}(\Gamma, \tau_1, \tau_2)$.
-
-The resulting constraint is solved by *unification*. Equations between two types built with the same type constructor are replaced by equations between their corresponding arguments, as we did with the two arrow types in Section 5.1. An equation between a variable and a type that does not contain it is a solution for that variable and is substituted everywhere. Two different type constructors are a clash, and a variable equated with a type that contains it fails the occurs check. Exercise 3 asks you to implement this.
-
-These rules describe the pure core of the language. They generalize every `let`; the value restriction of Section 5.1 is an additional condition that OCaml imposes because of mutable state.
-
-### 5.4 Polymorphic Recursion
-
-The rule for recursive definitions has a limitation: inside $e_1$, the function $x$ has the single unknown type $\beta$. While the body of `let rec f = ...` is being checked, the final type of `f` is not known yet, so `f` cannot be used at two different types within its own definition.
-
-OCaml lifts the limitation when we provide the type scheme of `f` up front:
+The second pattern has the same constructor, so its variables are replaced by
+the constructor's arguments:
+
+$$
+\begin{aligned}
+& \texttt{match } C_1^n(v_1, \ldots, v_n) \texttt{ with }
+  C_1^n(x_1, \ldots, x_n) \texttt{ -> } a \texttt{ | } \ldots \\
+& \quad \rightsquigarrow a[x_1 := v_1; \ldots; x_n := v_n]
+\end{aligned}
+$$
 
 ```text
-let rec f : 'a. 'a -> 'a list = ...
+1 + (fix (fun f l ->
+    match l with
+    | Nil -> 0
+    | Cons (x, xs) -> 1 + f xs)) (Cons (2, Nil))
 ```
 
-where `'a. 'a -> 'a list` stands for $\forall \alpha . \alpha \rightarrow \alpha \ \text{list}$. Nothing needs to be guessed any more: the body is checked against the given scheme, and recursive calls may instantiate it freely.
+We are back at an application of `fix` to two values, now under `1 + ...` and
+with a shorter list. The same sequence of steps, applied to `Cons (2, Nil)`,
+leads to:
 
-Using a recursively defined function at different types within its definition is called *polymorphic recursion*. It is needed for *irregular* (also *nested* or *non-uniform*) recursive data types, in which the recursive occurrence of the type has different arguments than the type being defined.
-
-#### Example: A List Alternating Between Two Types of Elements
-
-In this type the recursive occurrence swaps the two parameters, so the elements alternate between type `'x` and type `'o`:
-
-```ocaml env=infer
-type ('x, 'o) alternating =
-  | Stop
-  | One of 'x * ('o, 'x) alternating
+```text
+1 + (1 + (fix (fun f l ->
+    match l with
+    | Nil -> 0
+    | Cons (x, xs) -> 1 + f xs)) Nil)
 ```
 
-Let us convert such a list to an ordinary list, given a function for each kind of element. What does OCaml infer without an annotation? The recursive call must swap the two functions, since the rest of the list starts with an `'o`:
+A third unfolding meets `Nil`, whose branch returns `0` without calling `f`:
 
-```ocaml env=infer
-# let rec to_list_mono x2a o2a = function
-    | Stop -> []
-    | One (x, rest) -> x2a x :: to_list_mono o2a x2a rest;;
-val to_list_mono :
-  ('a -> 'b) -> ('a -> 'b) -> ('a, 'a) alternating -> 'b list = <fun>
+```text
+1 + (1 + 0)
 ```
 
-The definition is accepted, with a type that is of little use. Inside its body `to_list_mono` has one type, and the recursive call uses it with the two function arguments exchanged. The equations then force the two element types to be equal: the result only works on `('a, 'a) alternating`. With the scheme stated up front, the recursive call is an ordinary use of a polymorphic function, at the instance with `'x` and `'o` exchanged:
+Finally the built-in addition applies twice, innermost first:
 
-```ocaml env=infer
-let rec to_list :
-    'x 'o 'a. ('x -> 'a) -> ('o -> 'a) ->
-              ('x, 'o) alternating -> 'a list =
-  fun x2a o2a ->
-    function
-    | Stop -> []
-    | One (x, rest) -> x2a x :: to_list o2a x2a rest
+$$f^n \; v_1 \; \ldots \; v_n \rightsquigarrow f(v_1, \ldots, v_n)$$
 
-let to_choice_list alt =
-  to_list (fun x -> Left x) (fun o -> Right o) alt
+The result is `2`, after three unfoldings of `fix`: one per `Cons` and one for
+`Nil`. OCaml agrees:
+
+```ocaml env=byhand
+# program ();;
+- : int = 2
 ```
 
-```ocaml env=infer
+Notice what kept this computation finite. `fix v` on its own is a value, and
+nothing happens to it until the function body applies `f` to an argument. We
+will meet the same idea again, in a language where `fix` is not a primitive.
+
+### 5.2 The Untyped Lambda Calculus
+
+The lambda calculus, introduced by Alonzo Church in the 1930s, is what remains
+of our language when we keep only functions. Three simplifications take us
+there:
+
+1. **Forget about types.** No type system restricts which terms can be
+   combined. Any function can be applied to any argument, including itself.
+2. **Keep three forms.** A term is a variable, a function, or an application.
+   There are no constructors, no primitives, no `let` and no `match`.
+   Everything else will be *encoded* using functions.
+3. **Use the traditional notation.** We write $\lambda x.a$ for `fun x -> a`,
+   and $\lambda x\,y.a$ for `fun x y -> a`.
+
+Application associates to the left: $f\,x\,y$ means $(f\,x)\,y$. A function body
+extends as far to the right as possible, so $\lambda x.f\,x$ means
+$\lambda x.(f\,x)$. In $\lambda x.a$ the variable $x$ is **bound** in $a$; a
+variable that no enclosing $\lambda$ binds is **free**. A term without free
+variables is **closed**.
+
+#### Three Equations
+
+Three equations say when two terms should be considered the same.
+
+- **Alpha.** The name of a bound variable does not matter:
+  $\lambda x.x = \lambda y.y$. Renaming must be consistent and must not put a
+  free variable under a binder of the same name.
+- **Beta.** Applying a function substitutes the argument for the parameter:
+  $(\lambda x.a_1)\,a_2 = a_1[x:=a_2]$.
+- **Eta.** A function that only passes its argument on to $f$ is $f$:
+  $\lambda x.f\,x = f$ when $x$ is not free in $f$.
+
+Substitution has to be **capture-avoiding**. Naively replacing $x$ by $y$ in
+$\lambda y.x$ would produce $\lambda y.y$, where the free $y$ we substituted has
+been *captured* by the binder. The intended result is $\lambda z.y$: rename the
+bound variable first (alpha), then substitute.
+
+Read from left to right, the beta equation is the reduction rule
+
+$$(\lambda x.a_1)\,a_2 \rightsquigarrow a_1[x:=a_2].$$
+
+A subterm of the form $(\lambda x.a_1)\,a_2$ is a **redex**, and a term without
+redexes is in **normal form**. We write $\rightsquigarrow^*$ for zero or more
+steps and $=_\beta$ for the equality generated by beta steps in either
+direction.
+
+This rule is more general than Chapter 3's function application in two ways.
+The argument $a_2$ can be any term, not only a value. And the rule may be used
+on any redex anywhere in a term, including inside a function body. Why would we
+want that? Consider
+
+$$(\lambda x.x)\,((\lambda y.y)\,z).$$
+
+This is an *open* term: $z$ is free. Chapter 3's rules must first turn the
+argument into a value, reach the application of $\lambda y.y$ to the variable
+$z$, and stop, because a variable is not a value. With beta we can reduce
+either redex, and both ways arrive at $z$. The lambda calculus reasons about
+pieces of programs, with free variables standing for the unknown rest.
+
+#### From Equations to Evaluation
+
+The equations say which terms are equal. They do not say which redex to reduce
+next, and a machine has to choose. A rule for choosing is an **evaluation
+strategy**. We will use two.
+
+- **Normal order** reduces the leftmost, outermost redex, and keeps going inside
+  function bodies until no redex is left. Arguments are substituted
+  unevaluated.
+- **Weak call-by-value** reduces an application only when its argument is
+  already a value, and never reduces inside the body of a function that has
+  not been applied. This is the strategy of Chapter 3 and of OCaml.
+
+The two can disagree about termination. Let
+
+$$I=\lambda x.x, \qquad \Omega=(\lambda x.x\,x)\,(\lambda x.x\,x).$$
+
+The only redex in $\Omega$ is $\Omega$ itself, and reducing it gives $\Omega$
+again: $\Omega \rightsquigarrow \Omega \rightsquigarrow \cdots$. Now take
+$(\lambda u.I)\,\Omega$, which ignores its argument. This term has two
+redexes: the whole term, and the argument. Normal order reduces the outer one
+and finishes with $I$ in one step. Call-by-value insists on evaluating the
+argument first, arrives at the same term again, and never finishes.
+
+![One term with two redexes. Normal order reduces the outer redex and finishes with the identity. Call-by-value reduces the argument first, which gives back the same term.](ch5-two-redexes.svg){.technical-figure}
+
+Two facts about the pure calculus, which we use without proof, make normal
+order the reference strategy for *calculating*. A term has at most one normal
+form (up to alpha), whichever redexes we choose; and if it has one, normal
+order finds it. So to check that two terms are beta-equal it is enough to
+compute both normal forms and compare.
+
+Eta needs a warning. It is an equation of the pure calculus, where the only
+thing a term can do is be applied. Under call-by-value, $\lambda x.f\,x$ is a
+value even when computing $f$ would loop, so replacing one by the other can
+change whether a program terminates. Section 5.8 depends on exactly this
+difference.
+
+### 5.3 An Interpreter for Experiments
+
+To run lambda terms, including terms that no type checker would accept, and to
+choose the strategy ourselves, we represent terms as data and write the
+reduction rules as OCaml functions. The interpreter lives in
+`projects/expressions/lambda.ml`. The helpers we build on it in this section,
+and the encodings of the sections that follow, are the modules
+`Lambda_terms` and `Lambda_encodings` in `projects/lambda`. The code shown
+below is copied from those files, and every experiment in the chapter runs on
+the compiled modules, which have their own tests.
+
+#### Names Without Accidental Capture
+
+An interpreter must implement capture-avoiding substitution, and choosing fresh
+names is the fiddly part. We can avoid choosing names at all. A **de Bruijn
+index** replaces a bound variable by a number: how many binders lie between the
+occurrence and its own binder. `Bound 0` refers to the nearest enclosing
+lambda, `Bound 1` to the next one out. Free variables keep their names.
+
+So $\lambda x.x$ is `Lam (Bound 0)`, and $\lambda x.\lambda y.x$ is
+`Lam (Lam (Bound 1))`. So is $\lambda a.\lambda b.a$: alpha-equivalent terms
+have the same representation, and comparing terms up to renaming is plain
+structural equality.
+
+Draw an arrow from each variable to its binder; the index is the number of
+lambdas the arrow jumps over. In $\lambda x.\lambda y.\,x\,y\,x$ both
+occurrences of $x$ jump over $\lambda y$ and get index 1, while $y$ gets
+index 0. In $\lambda x.\,x\,(\lambda y.x)$ the first $x$ has index 0 and the
+second, which sits under one more lambda, has index 1.
+
+![Each arrow leads from a variable to its binder, and the index counts the lambdas the arrow jumps over. One variable can have different indices at different depths, and the bound names do not appear in the result.](ch5-de-bruijn-indices.svg){.technical-figure}
+
+<!-- $MDX file=../projects/expressions/lambda.ml,part=terms -->
+```ocaml
+type t = Bound of int | Free of string | Lam of t | App of t * t
+
+let rec shift amount cutoff = function
+  | Bound k -> Bound (if k >= cutoff then k + amount else k)
+  | Free _ as x -> x
+  | Lam body -> Lam (shift amount (cutoff + 1) body)
+  | App (f, x) ->
+    App (shift amount cutoff f, shift amount cutoff x)
+
+let rec substitute index value = function
+  | Bound k as x -> if k = index then value else x
+  | Free _ as x -> x
+  | Lam body -> Lam (substitute (index + 1) (shift 1 0 value) body)
+  | App (f, x) ->
+    App (substitute index value f, substitute index value x)
+
+let beta body argument =
+  shift (-1) 0 (substitute 0 (shift 1 0 argument) body)
+```
+
+The price of indices is that the same variable has different numbers at
+different depths, so moving a term under a binder means renumbering it.
+`shift amount cutoff` adds `amount` to every index that points outside the
+term, that is, to indices of at least `cutoff`; indices below the cutoff refer
+to binders inside the term and stay as they are. Entering a lambda raises the
+cutoff by one.
+
+`substitute index value` replaces the variable numbered `index`. Under a
+lambda that variable is numbered one higher, and the replacement, now sitting
+under one more binder, is shifted up by one.
+
+`beta body argument` reduces the redex `App (Lam body, argument)`. The parameter
+is `Bound 0` in `body`. The lambda is about to disappear, so every other
+variable that pointed past it must come down by one; the argument is first
+shifted up so that this final shift leaves it unchanged.
+
+Follow `beta (Lam (Bound 1)) (Free "y")`. This is the redex
+$(\lambda x.\lambda y.x)\,y$ with a free $y$ as the argument, the case where
+naive substitution went wrong. Under the inner lambda the parameter is
+`Bound 1`, and it is replaced by `Free "y"`.
+The answer is `Lam (Free "y")`, not `Lam (Bound 0)`: a free variable never
+turns into a bound one. Chapter 7 meets the same obligation with named
+variables and fresh names.
+
+An index must be nonnegative and smaller than the number of enclosing binders.
+`well_scoped` in the source file checks this.
+
+#### Two Reduction Strategies
+
+Each strategy is a function that performs one step, or returns `None` when it
+finds nothing to do.
+
+<!-- $MDX file=../projects/expressions/lambda.ml,part=strategies -->
+```ocaml
+let rec normal_step = function
+  | App (Lam body, argument) -> Some (beta body argument)
+  | App (f, x) ->
+    (match normal_step f with
+     | Some f' -> Some (App (f', x))
+     | None -> Option.map (fun x' -> App (f, x')) (normal_step x))
+  | Lam body ->
+    Option.map (fun body -> Lam body) (normal_step body)
+  | Bound _ | Free _ -> None
+
+let rec value_step = function
+  | App (Lam body, (Lam _ as argument)) ->
+    Some (beta body argument)
+  | App ((Lam _ as f), x) ->
+    Option.map (fun x -> App (f, x)) (value_step x)
+  | App (f, x) -> Option.map (fun f -> App (f, x)) (value_step f)
+  | Bound _ | Free _ | Lam _ -> None
+
+type result = Done of t | Limit of t
+let reduce ~fuel step term =
+  if fuel < 0 then invalid_arg "negative reduction fuel";
+  let rec loop fuel term =
+    match step term with
+    | None -> Done term
+    | Some _ when fuel = 0 -> Limit term
+    | Some term -> loop (fuel - 1) term in
+  loop fuel term
+```
+
+`normal_step` tries the outermost redex first. Otherwise it looks in the
+function part, then in the argument, and it does look under `Lam`.
+
+`value_step` fires a redex only when the argument is a lambda, the only kind of
+value in this language. Otherwise it evaluates the function part and then the
+argument. A bare `Lam` is finished: the last clause never looks inside a
+function body. (OCaml leaves the order of evaluating a function and its
+argument unspecified. For terms without effects the order does not change the
+result, and the interpreter fixes one so that its traces are reproducible.)
+
+`reduce` repeats a step function. Since some terms reduce forever, it takes a
+budget of steps, the *fuel*. `Done t` means that no step applies to `t`.
+`Limit t` means that the budget ran out with work remaining; this does not
+tell us whether the term diverges or merely needed more fuel. For call-by-value
+on an open term, `Done` can also mean stuck on a free variable, so we evaluate
+only closed terms by value.
+
+Here is the example of Section 5.2, with $\Omega$ stored safely as a finite
+piece of syntax:
+
+<!-- $MDX file=../projects/lambda/lambda_terms.ml,part=first_terms -->
+```ocaml
+let identity = Lam (Bound 0)
+let self = Lam (App (Bound 0, Bound 0))
+let omega = App (self, self)
+let discarded = App (Lam identity, omega)
+```
+
+We open the interpreter and the module that holds these definitions, and run
+both strategies:
+
+```ocaml env=lambda
+open Expressions.Lambda
+open Lambda_terms
 let () =
-  let alt = One (1, One ("o", One (2, One ("oo", Stop)))) in
-  assert (to_choice_list alt
-          = [Left 1; Right "o"; Left 2; Right "oo"])
+  assert (reduce ~fuel:20 normal_step discarded = Done identity);
+  assert (match reduce ~fuel:20 value_step discarded with
+    | Limit _ -> true | Done _ -> false);
+  assert (beta (Lam (Bound 1)) (Free "y") = Lam (Free "y"))
 ```
 
-#### Example: Data-Structural Bootstrapping
+#### Writing and Reading Terms
 
-Our second example is a sequence with random access in logarithmic time, where ordinary lists need linear time. It comes from the chapter on *data-structural bootstrapping* in Chris Okasaki's "Purely Functional Data Structures".
+Counting binders by hand is error-prone for anything larger than `omega`. We
+let OCaml count. `lam (fun x -> body)` builds $\lambda x.\mathit{body}$: while
+the body is being built, the OCaml variable `x` stands for the bound variable,
+and OCaml's own scoping rules make sure every variable has a binder.
 
-```ocaml env=infer
-type 'a seq =
-  | Nil
-  | Zero of ('a * 'a) seq
-  | One of 'a * ('a * 'a) seq
+<!-- $MDX file=../projects/lambda/lambda_terms.ml,part=notation -->
+```ocaml
+(* The deepest nesting of lambdas. *)
+let rec height = function
+  | Lam body -> 1 + height body
+  | App (f, x) -> max (height f) (height x)
+  | Bound _ | Free _ -> 0
+
+(* Turn a free name into an index. *)
+let rec bind name depth = function
+  | Free x when x = name -> Bound depth
+  | (Free _ | Bound _) as term -> term
+  | Lam body -> Lam (bind name (depth + 1) body)
+  | App (f, x) -> App (bind name depth f, bind name depth x)
+
+let lam f =
+  let name = "#" ^ string_of_int (height (f (Free "#"))) in
+  Lam (bind name 0 (f (Free name)))
+let lam2 f = lam (fun x -> lam (fun y -> f x y))
+let lam3 f = lam (fun x -> lam2 (f x))
+let lam4 f = lam (fun x -> lam3 (f x))
+
+(* Application. It associates to the left and binds as loosely
+   as [=]. *)
+let ( $ ) f x = App (f, x)
 ```
 
-(From here on, `One` refers to this type and no longer to `alternating`.) The type is non-uniform: the recursive occurrences are `('a * 'a) seq`, not `'a seq`. One level down the elements are pairs, two levels down pairs of pairs, and so on. A sequence stores its elements in chunks of sizes 1, 2, 4, 8, ..., each chunk present (`One`) or absent (`Zero`):
+`lam` gives the body a temporarily free variable and then has `bind` turn that
+name into the index of the new binder: `0` at the top of the body and one more
+under each lambda crossed. The temporary name must differ from the names used
+by the lambdas built inside the body. Numbering it by the body's `height` does
+that: a lambda inside the body is at most as high as the body, so its own body
+is strictly lower. (The first call, `f (Free "#")`, only measures the height.)
 
-```ocaml env=infer
-let example =
-  One (0, One ((1,2), Zero (
-    One ((((3,4),(5,6)), ((7,8),(9,10))), Nil))))
-```
+Read `lam2 (fun x y -> ...)` as $\lambda x\,y.\ldots$ and `f $ a $ b` as the
+application $f\,a\,b$. Terms built this way are the same data as terms written
+with constructors:
 
-This sequence holds eleven elements: chunks of sizes 1, 2 and 8, and no chunk of size 4. Read the constructors as binary digits, least significant first: `One`, `One`, `Zero`, `One` is $1 + 2 + 0 + 8 = 11$.
-
-![The eleven-element sequence, one row per constructor. Read downwards, the constructors are the binary digits of the length, least significant first, and each chunk is a nest of pairs.](ch5-seq-binary.svg){.technical-figure}
-
-Adding an element at the front works like adding one to a binary number. A `Zero` digit becomes `One`. A `One` digit becomes `Zero` with a carry: the new element and the old one form a pair, which is added to the sequence of pairs.
-
-```ocaml env=infer
-let rec cons : 'a. 'a -> 'a seq -> 'a seq =
-  fun x -> function
-  | Nil -> One (x, Nil)                       (* 1+0=1 *)
-  | Zero ps -> One (x, ps)                    (* 1+...0=...1 *)
-  | One (y, ps) -> Zero (cons (x,y) ps)       (* 1+...1=[...+1]0 *)
-
-let rec lookup : 'a. int -> 'a seq -> 'a =
-  fun i s -> match i, s with
-  | _, Nil -> raise Not_found     (* Rather than returning None, *)
-  | 0, One (x, _) -> x            (* we raise an exception. *)
-  | i, One (_, ps) -> lookup (i-1) (Zero ps)
-  | i, Zero ps ->                 (* Random-access lookup works *)
-      let x, y = lookup (i / 2) ps in (* in logarithmic time, *)
-      if i mod 2 = 0 then x else y    (* much faster than lists. *)
-```
-
-`Not_found` is a predefined exception; library functions such as `List.assoc` raise it when what was asked for is not there. Both functions need the annotation. In `cons`, the recursive call adds a pair to a sequence of pairs, so it uses `cons` at the instance `('a * 'a)`. In `lookup`, the element at index `i` of `Zero ps` is one half of the pair at index `i / 2` of `ps`, and the recursive call returns that pair. Each level halves the index, so a lookup visits at most two constructors per level.
-
-```ocaml env=infer
-# cons 0 (cons 1 (cons 2 Nil));;
-- : int seq = One (0, One ((1, 2), Nil))
-```
-
-Building the eleven-element sequence by eleven `cons` operations gives exactly `example`, and every index finds its element. (The loop `for i = a to b do ... done` runs its body once for each `i` from `a` to `b`.)
-
-```ocaml env=infer
+```ocaml env=lambda
 let () =
-  let rec build i s =
-    if i < 0 then s else build (i - 1) (cons i s) in
-  assert (build 10 Nil = example);
-  for i = 0 to 10 do assert (lookup i example = i) done
+  assert (lam (fun x -> x) = identity);
+  assert (lam (fun x -> x $ x) = self);
+  assert (lam2 (fun x _y -> x) = Lam (Lam (Bound 1)));
+  assert (lam2 (fun x y -> x $ y $ x)
+          = Lam (Lam (App (App (Bound 1, Bound 0), Bound 1))));
+  assert (lam (fun x -> x $ lam (fun _y -> x))
+          = Lam (App (Bound 0, Lam (Bound 1))))
 ```
 
-### 5.5 Algebraic Specification
+To read results we print terms back in OCaml's `fun` syntax. The names chosen
+when the term was written are gone, so the printer invents some: `a` for the
+outermost binder, `b` for the next, skipping names that occur free. After `z`
+come `a1`, `b1` and so on. An index that points past all enclosing binders,
+which a well-scoped term does not contain, is printed with a `#`.
 
-We now turn to the second question of the chapter. The type of `twice`, `('a -> 'a) -> 'a -> 'a`, is also the type of `fun f x -> f x` and of `fun f x -> x`. A type narrows down what a function can be without determining it. For a data structure with several operations the gap is wider: the types of "add a key" and "remove a key" do not say that a removed key is gone. How do we describe what a data structure *is* and what it should *do*, without committing to one way of building it?
+<!-- $MDX file=../projects/lambda/lambda_terms.ml,part=show -->
+```ocaml
+let rec free_names = function
+  | Free x -> [x]
+  | Bound _ -> []
+  | Lam body -> free_names body
+  | App (f, x) -> free_names f @ free_names x
 
-Mathematics introduces a data structure, like complex numbers or strings, by specifying an *algebraic structure*. An algebraic structure consists of a set (or several sets, for so-called *multisorted* algebras) and some functions, also called operations, over this set (or sets). Think of the integers with addition and multiplication, or of strings with concatenation and character access.
+let show term =
+  let taken = free_names term in
+  (* a, b, ..., z, a1, b1, ... *)
+  let letter i =
+    String.make 1 (Char.chr (97 + i mod 26))
+    ^ (if i < 26 then "" else string_of_int (i / 26)) in
+  (* the name of binder number k: the k-th letter not taken *)
+  let rec name k i =
+    if List.mem (letter i) taken then name k (i + 1)
+    else if k = 0 then letter i
+    else name (k - 1) (i + 1) in
+  let paren wrap s = if wrap then "(" ^ s ^ ")" else s in
+  (* level 0: no parentheses; 1: function part; 2: argument *)
+  let rec go depth level = function
+    | Bound k when k >= depth -> "#" ^ string_of_int (k - depth)
+    | Bound k -> name (depth - k - 1) 0
+    | Free x -> x
+    | App (f, x) ->
+      paren (level > 1) (go depth 1 f ^ " " ^ go depth 2 x)
+    | Lam _ as term ->
+      paren (level > 0) ("fun" ^ binders depth term)
+  and binders depth = function
+    | Lam body -> " " ^ name depth 0 ^ binders (depth + 1) body
+    | body -> " -> " ^ go depth 0 body in
+  go 0 0 term
+```
 
-A *signature* is a rough description of an algebraic structure. It provides *sorts*, which are names for the sets, and names for the operations together with their arity (how many arguments, and of which sorts). A signature tells us which operations exist and not how they behave.
+`Lambda_terms` also has the inverse of `show`. The function `read` parses a
+string in this syntax and computes the indices, so a term can be typed as
+text. Its source is in the module. It is a recursive descent parser, and
+Chapter 7, when it parses the expression language of Chapter 3, explains
+how such a parser is written. Names bound by a `fun` in the text
+become indices, and all other names are free variables:
 
-An *algebraic specification* adds axioms to a signature, typically equations between expressions built from the operations. It selects the structures of that signature in which the axioms hold. For total operations and plain equations, mathematics calls such a class of structures a *variety*. Our examples below go a little beyond that: they contain operations that can fail, and some inequalities, and we will say how to read them.
+```ocaml env=lambda
+# read "fun x y -> x (y x)";;
+- : t = Lam (Lam (App (Bound 1, App (Bound 0, Bound 1))))
+# show (read "fun x y -> x (y x)");;
+- : string = "fun a b -> a (b a)"
+# read "fun x -> x y";;
+- : t = Lam (App (Bound 0, Free "y"))
+```
 
-Here is the connection to programming: algebraic structures correspond to implementations, and signatures to interfaces. We say that an algebraic structure *implements* an algebraic specification when all axioms of the specification hold in the structure. A specification may be implemented by several essentially different structures, by essentially one, or by none at all if its axioms contradict each other. For maps we will deliberately leave room for several implementations with different costs behind the same interface.
+We now have three ways to write a term and one piece of data behind them.
+`lam` and `read` both compute indices, from OCaml binders and from text.
+`show` goes back to text and has to invent names. Reading what `show` printed
+returns the term we started from:
 
-We say that an algebraic structure has no *junk* when all its elements can be built using the operations of its signature. For example, we could represent natural numbers below 5 by OCaml integers, with all operations computed modulo 5. The operations only ever produce 0 to 4. The other values of type `int`, such as `-1` and `7`, are junk in this structure.
+```ocaml env=lambda
+let () =
+  let term = Lam (Lam (App (Bound 1, App (Bound 0, Bound 1)))) in
+  assert (lam2 (fun x y -> x $ (y $ x)) = term);
+  assert (read "fun x y -> x (y x)" = term);
+  assert (show term = "fun a b -> a (b a)");
+  assert (read (show term) = term);
+  assert (read (show omega) = omega)
+```
 
-We allow parametric types as sorts. Strictly speaking, we then define a family of algebraic specifications, one for each instance of the parametric type.
+![Three notations for one term. `lam2` and `read` compute the indices; `show` prints the term with names of its own choosing, and reading that text gives the same term back.](ch5-term-notations.svg){.technical-figure}
 
-#### Algebraic Specifications: Examples
+The tests of the module check `read (show t) = t` for every well-scoped term
+up to a size bound, more than ten thousand of them, and check that `show`
+never prints two different terms alike.
 
-A specification can use an earlier specification, so larger ones are built in layers. Failure has to be specified too. In the tables below, $\text{error}$ denotes a distinguished failed result, and an operation applied to a failed argument fails. OCaml can express such a result with the `option` type; an interface that raises an exception must instead name the exception and the condition that triggers it.
+Three more helpers complete the workbench. `normal` computes a normal form and
+fails if a generous budget runs out. `by_value` evaluates by value and reports
+exhaustion as `None`. `trace` prints the first steps of a reduction.
 
-**Specification $\text{nat}_p$ (bounded natural numbers):**
+<!-- $MDX file=../projects/lambda/lambda_terms.ml,part=run -->
+```ocaml
+let normal term =
+  match reduce ~fuel:100_000 normal_step term with
+  | Done result -> result
+  | Limit _ -> failwith "normal: out of fuel"
 
-For an integer bound $p \ge 2$, this specification describes natural numbers modulo $p$, like unsigned machine integers. Range conditions below refer to the canonical representatives $0,\ldots,p-1$:
+let by_value term =
+  match reduce ~fuel:10_000 value_step term with
+  | Done value -> Some value
+  | Limit _ -> None
 
-| $\text{nat}_p$ |
-|----------------|
-| $0 : \text{nat}_p$ |
-| $\text{succ} : \text{nat}_p \rightarrow \text{nat}_p$ |
-| $+ : \text{nat}_p \rightarrow \text{nat}_p \rightarrow \text{nat}_p$ |
-| $* : \text{nat}_p \rightarrow \text{nat}_p \rightarrow \text{nat}_p$ |
-| Variables: $n, m : \text{nat}_p$ |
-| Axioms: |
-| $0 + n = n$, $n + 0 = n$ |
-| $m + \text{succ}(n) = \text{succ}(m + n)$ |
-| $0 * n = 0$, $n * 0 = 0$ |
-| $m * \text{succ}(n) = m + (m * n)$ |
-| $\underbrace{\text{succ}(\ldots\text{succ}(0))}_{k \text{ times},\ 1\le k<p} \neq 0$ |
-| $\underbrace{\text{succ}(\ldots\text{succ}(0))}_{p \text{ times}} = 0$ |
+let trace ~fuel step term =
+  let rec loop fuel term =
+    print_endline (show term);
+    if fuel > 0 then Option.iter (loop (fuel - 1)) (step term) in
+  loop fuel term
+```
 
-The first four lines of axioms define addition and multiplication by recursion on the second argument. The last two make the numbers bounded: applying $\text{succ}$ between one and $p-1$ times never gives zero, and applying it exactly $p$ times wraps around to zero.
+Here are the two strategies on $(\lambda x.x\,x)\,(I\,I)$, a term on which both
+finish:
 
-Axioms like these can be run. The structure sketched above, integers with operations modulo `p`, has only `p` elements that matter, so we can check every axiom on all of them. (`List.init n f` builds the list `[f 0; ...; f (n-1)]`, and `List.iter f xs` applies `f` to each element of `xs` for its effect.)
+```ocaml env=lambda
+let twice_used = lam (fun x -> x $ x) $ (identity $ identity)
+```
 
-```ocaml env=nat_p
-let p = 5
-let succ_p n = (n + 1) mod p
-let add_p m n = (m + n) mod p
-let mul_p m n = (m * n) mod p
+```ocaml env=lambda
+# trace ~fuel:10 normal_step twice_used;;
+(fun a -> a a) ((fun a -> a) (fun a -> a))
+(fun a -> a) (fun a -> a) ((fun a -> a) (fun a -> a))
+(fun a -> a) ((fun a -> a) (fun a -> a))
+(fun a -> a) (fun a -> a)
+fun a -> a
+- : unit = ()
+# trace ~fuel:10 value_step twice_used;;
+(fun a -> a a) ((fun a -> a) (fun a -> a))
+(fun a -> a a) (fun a -> a)
+(fun a -> a) (fun a -> a)
+fun a -> a
+- : unit = ()
+```
 
-let rec iterate k f x =
-  if k = 0 then x else iterate (k - 1) f (f x)
-let elements = List.init p (fun n -> n)      (* [0; 1; ...; p-1] *)
+Normal order copied the unevaluated argument and then had to reduce it twice.
+Call-by-value reduced it once, before copying. Section 5.12 returns to this
+difference.
+
+### 5.4 Booleans
+
+Now we program. The plan for the rest of the chapter is to rebuild, from
+functions alone, the data and control that Chapters 1–3 took from OCaml.
+There are several ways to encode each kind of data. We begin with the oldest,
+due to Church.
+
+What does a boolean do? It chooses between two alternatives. The **Church
+encoding** takes this literally and represents a truth value as a *selector*:
+
+- true selects the first of two arguments: $\mathtt{c\_true} = \lambda x\,y.x$;
+- false selects the second: $\mathtt{c\_false} = \lambda x\,y.y$.
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=booleans -->
+```ocaml
+let c_true = lam2 (fun x _y -> x)   (* select the first argument *)
+let c_false = lam2 (fun _x y -> y)  (* select the second *)
+```
+
+From here on the definitions come from `Lambda_encodings`:
+
+```ocaml env=lambda
+open Lambda_encodings
+```
+
+With selectors, conjunction needs no truth table:
+
+$$\mathtt{c\_and} = \lambda x\,y.\; x\;y\;\mathtt{c\_false}$$
+
+Apply the selector $x$ to two candidates for the answer. If $x$ is true it
+selects $y$, and the conjunction is true exactly when $y$ is. If $x$ is false
+it selects `c_false`.
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=conjunction -->
+```ocaml
+(* if x then y else false *)
+let c_and = lam2 (fun x y -> x $ y $ c_false)
+```
+
+Let us reduce $\mathtt{c\_and}\;\mathtt{c\_true}\;\mathtt{c\_true}$ by hand:
+
+$$
+\begin{aligned}
+(\lambda x\,y.\; x\;y\;\mathtt{c\_false})\;(\lambda x\,y.x)\;(\lambda x\,y.x)
+  &\rightsquigarrow^* (\lambda x\,y.x)\;(\lambda x\,y.x)\;\mathtt{c\_false} \\
+  &\rightsquigarrow^* \lambda x\,y.x
+\end{aligned}
+$$
+
+The result is `c_true`. The interpreter shows every step. Remember that it has
+renamed the variables, and that it prints nested functions with one `fun`:
+
+```ocaml env=lambda
+# trace ~fuel:10 normal_step (c_and $ c_true $ c_true);;
+(fun a b -> a b (fun c d -> d)) (fun a b -> a) (fun a b -> a)
+(fun a -> (fun b c -> b) a (fun b c -> c)) (fun a b -> a)
+(fun a b -> a) (fun a b -> a) (fun a b -> b)
+(fun a b c -> b) (fun a b -> b)
+fun a b -> a
+- : unit = ()
+```
+
+To test encodings we translate between OCaml's booleans and ours. Decoding
+compares normal forms:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=bool_codec -->
+```ocaml
+let encode_bool b = if b then c_true else c_false
+let decode_bool term =
+  let result = normal term in
+  if result = c_true then true
+  else if result = c_false then false
+  else invalid_arg "decode_bool: not a boolean"
+```
+
+```ocaml env=lambda
+let () =
+  List.iter (fun (x, y) ->
+      let encoded = c_and $ encode_bool x $ encode_bool y in
+      assert (decode_bool encoded = (x && y)))
+    [true, true; true, false; false, true; false, false]
+```
+
+One property of `&&` is missing. In OCaml, `false && e` does not evaluate `e`.
+Under call-by-value, `c_and` receives both arguments already evaluated: an
+encoded boolean selects between values, not between computations. Section 5.10
+shows what to do when that matters.
+
+Before reading on, try to define `c_or` and `c_not` (Exercise 4). Think about
+what `c_or` should return when its first argument is true, and when it is
+false.
+
+### 5.5 If-Then-Else and Pairs
+
+We have been using a conditional without naming it. An encoded boolean applied
+to two branches *is* the conditional:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=conditional -->
+```ocaml
+(* The boolean selects the branch. *)
+let if_then_else = lam3 (fun b t e -> b $ t $ e)
+```
+
+```ocaml env=lambda
+let () =
+  let yes = Free "yes" and no = Free "no" in
+  assert (normal (if_then_else $ c_true $ yes $ no) = yes);
+  assert (normal (if_then_else $ c_false $ yes $ no) = no)
+```
+
+The branches in this test are free variables. Open terms are convenient
+probes: whatever comes out, we can see which input it was.
+
+Is `if_then_else` just the identity function? By eta, yes:
+$\lambda b\,t\,e.\;b\;t\;e$ and $\lambda b.b$ are equal. They are different
+normal forms, so beta alone does not identify them, but they behave alike on
+every argument. For instance, `if_then_else $ c_true` reduces to `c_true`:
+
+```ocaml env=lambda
+# show (normal (if_then_else $ c_true));;
+- : string = "fun a b -> a"
+```
+
+#### Pairs
+
+A pair has to remember two values and hand them over on request. We make it a
+function that waits for a selector and applies it to both components:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=pairs -->
+```ocaml
+(* We couple things by passing them together. *)
+let c_pair = lam3 (fun m n x -> x $ m $ n)
+let c_first = lam (fun p -> p $ c_true)
+let c_second = lam (fun p -> p $ c_false)
+```
+
+To extract the first component we pass `c_true`, which selects the first of
+two arguments; to extract the second we pass `c_false`. By hand:
+
+$$
+\mathtt{c\_first}\;(\mathtt{c\_pair}\;a\;b)
+  \rightsquigarrow^* (\lambda x.\;x\;a\;b)\;\mathtt{c\_true}
+  \rightsquigarrow \mathtt{c\_true}\;a\;b
+  \rightsquigarrow^* a.
+$$
+
+```ocaml env=lambda
+let () =
+  let a = Free "a" and b = Free "b" in
+  assert (normal (c_first $ (c_pair $ a $ b)) = a);
+  assert (normal (c_second $ (c_pair $ a $ b)) = b)
+```
+
+Booleans and pairs follow one scheme. The encoded value does not expose
+constructors to be matched on. It *is* its own elimination: it takes the
+consumer of its contents as an argument. Larger tuples work in the same way,
+for example $\mathtt{c\_triple} = \lambda l\,m\,n\,x.\;x\;l\;m\;n$.
+
+### 5.6 Pair-Encoded Natural Numbers
+
+Numbers are the real test of whether functions can represent data. Our first
+encoding builds a number out of what we already have. Zero is the identity
+function. The successor of $n$ is a pair of `c_false` and $n$. The number is the
+depth of nesting:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=pair_numbers -->
+```ocaml
+(* Start with the identity. *)
+let pn0 = lam (fun x -> x)
+(* Stack another pair. *)
+let pn_succ = lam (fun n -> c_pair $ c_false $ n)
+
+(* Extract the nested number. *)
+let pn_pred = lam (fun x -> x $ c_false)
+(* Check for the base case. *)
+let pn_is_zero = lam (fun x -> x $ c_true)
+```
+
+So one is `c_pair c_false pn0`, two is `c_pair c_false (c_pair c_false pn0)`,
+and so on.
+
+![The pair-encoded number three. Each pair holds `c_false` and the next smaller number, and zero is the identity. Applying a number to `c_true` or to `c_false` selects the answer of `pn_is_zero` or of `pn_pred`.](ch5-pair-numeral.svg){.technical-figure}
+
+How do the two observers work? A number is applied to a selector.
+
+- A successor is a pair, so it hands its two components to the selector.
+  `c_false` selects the second component, the predecessor. `c_true` selects
+  the first component, which is `c_false`: "no, I am not zero".
+- Zero is the identity, so applying it to `c_true` returns `c_true`: "yes".
+
+`pn_pred` is meaningful only for successors. Applied to zero it returns
+`c_false`, which is not a number.
+
+For testing we convert from and to OCaml integers. The decoder asks the encoded
+number whether it is zero, and if not, counts one and continues with its
+predecessor:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=pair_number_codec -->
+```ocaml
+let rec encode_pnat n =
+  if n <= 0 then pn0 else pn_succ $ encode_pnat (n - 1)
+let rec decode_pnat term =
+  if decode_bool (pn_is_zero $ term) then 0
+  else 1 + decode_pnat (pn_pred $ term)
+```
+
+```ocaml env=lambda
+# decode_pnat (encode_pnat 5);;
+- : int = 5
+# print_endline (show (normal (encode_pnat 2)));;
+fun a -> a (fun b c -> c) (fun b -> b (fun c d -> d) (fun c -> c))
+- : unit = ()
+```
+
+The observers behave as described, on three and on zero:
+
+```ocaml env=lambda
+let () =
+  let three = encode_pnat 3 in
+  assert (not (decode_bool (pn_is_zero $ three)));
+  assert (decode_bool (pn_is_zero $ pn0));
+  assert (normal (pn_pred $ three) = normal (encode_pnat 2));
+  assert (normal (pn_pred $ pn0) = c_false)
+```
+
+The recursion in `encode_pnat` and `decode_pnat` happens in OCaml, outside
+the calculus. We cannot yet write a lambda term that adds two of these numbers,
+because addition must repeat a step a varying number of times. Section 5.8
+supplies recursion; first, a representation of numbers with repetition built
+in.
+
+### 5.7 Church Numerals
+
+Recall `power f n` from Chapter 3, which composes a function with itself $n$
+times. A **Church numeral** is that idea used as a representation: the number $n$ is
+the function that takes $f$ and $x$ and applies $f$ to $x$ $n$ times,
+$\lambda f\,x.\,f^n(x)$.
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=church_numerals -->
+```ocaml
+let cn0 = lam2 (fun _f x -> x)   (* the same term as c_false *)
+let cn1 = lam2 (fun f x -> f $ x)
+let cn2 = lam2 (fun f x -> f $ (f $ x))
+let cn3 = lam2 (fun f x -> f $ (f $ (f $ x)))
+```
+
+A numeral *is* the act of doing something $n$ times. Zero applications of $f$
+return $x$, so `cn0` and `c_false` are one and the same term. In an untyped
+language only our intentions tell a number from a boolean.
+
+The successor of $n$ applies $f$ once more:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=church_successor -->
+```ocaml
+let cn_succ = lam3 (fun n f x -> f $ (n $ f $ x))
+```
+
+Numerals are easy to produce and to read back. `church n` writes the normal
+form directly with indices, and `decode_cnat` counts the applications in a
+normal form:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=church_codec -->
+```ocaml
+let church n =
+  if n < 0 then invalid_arg "negative numeral";
+  let rec times n =
+    if n = 0 then Bound 0 else App (Bound 1, times (n - 1)) in
+  Lam (Lam (times n))
+
+let decode_cnat term =
+  let rec count = function
+    | Bound 0 -> 0
+    | App (Bound 1, rest) -> 1 + count rest
+    | _ -> invalid_arg "decode_cnat: not a numeral" in
+  match normal term with
+  | Lam (Lam body) -> count body
+  | _ -> invalid_arg "decode_cnat: not a numeral"
+```
+
+```ocaml env=lambda
+let () =
+  assert (cn3 = church 3);
+  assert (normal (cn_succ $ cn2) = cn3)
+```
+
+Now try it yourself: define addition, multiplication, a test for zero, and the
+predecessor function. The first three are within reach. The predecessor is
+hard. The story goes that even Church could not find it, and that his student
+Stephen Kleene worked it out while at the dentist. Make an attempt before
+reading on.
+
+#### Addition and Multiplication
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=church_arithmetic -->
+```ocaml
+(* Put n more f in front. *)
+let cn_add = lam4 (fun n m f x -> n $ f $ (m $ f $ x))
+(* Repeat "m of f" n times. *)
+let cn_mult = lam3 (fun n m f -> n $ (m $ f))
+```
+
+To add, apply $f$ to $x$ $m$ times, then $n$ more times. To multiply, observe
+that `m f` is the function "apply $f$ $m$ times", and repeat *that* function
+$n$ times.
+
+![Addition runs the three applications of `cn3` and then two more. Multiplication repeats the whole block `cn3 f` twice.](ch5-church-arithmetic.svg){.technical-figure}
+
+```ocaml env=lambda
+# decode_cnat (cn_add $ cn2 $ cn3);;
+- : int = 5
+# decode_cnat (cn_mult $ cn2 $ cn3);;
+- : int = 6
+# show (normal (cn_mult $ cn2 $ cn3));;
+- : string = "fun a b -> a (a (a (a (a (a b)))))"
+```
+
+For the zero test, here is a hint: what happens when a numeral iterates a
+function that always returns `c_false`, starting from `c_true`? Section 5.8
+gives the answer.
+
+#### The Predecessor
+
+A numeral only knows how to apply $f$ *more* times. There is no way to take an
+application back, so the predecessor has to arrange, in advance, for one
+application not to happen:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=church_predecessor -->
+```ocaml
+let cn_pred =
+  lam3 (fun n f x ->
+    n
+      $ lam2 (fun g h -> h $ (g $ f))  (* s: one more link *)
+      $ lam (fun _ -> x)               (* z: the start *)
+      $ lam (fun u -> u))              (* finally, the identity *)
+```
+
+The numeral $n$ does not iterate $f$ here. It iterates the function called `s`
+in the comment, starting from `z`, and builds the chain
+$s\,(s \cdots (s\,z))$ with $n$ links. Each link is a function still waiting
+for an argument $h$:
+
+- $z\,h = x$, whatever $h$ is;
+- $s\,g\,h = h\,(g\,f)$: run the inner chain $g$ with $f$, then apply $h$ to
+  the result.
+
+So a chain of $k$ links applied to $f$ computes $f^k(x)$: each link
+contributes one $f$. The predecessor applies the complete chain to the
+identity instead. The outermost link then contributes nothing, the links below
+it still receive $f$, and $n-1$ applications remain.
+
+![The chain `s (s (s z))` as nested links. Each link passes `f` inward and applies its own argument to what comes back. Only the outer link was given the identity, so two applications of `f` come out.](ch5-predecessor-chain.svg){.technical-figure}
+
+#### Tracing `cn_pred cn3`
+
+Abbreviate `fun g h -> h (g f)` as `s`, `fun _ -> x` as `z` and `fun u -> u`
+as `id`, with `f` and `x` free. Each line below is beta-equal to the previous
+one:
+
+```text
+cn_pred cn3 f x
+  = cn3 s z id          definition of cn_pred
+  = s (s (s z)) id      cn3 iterates s three times, starting from z
+  = id (s (s z) f)      the outer link receives id
+  = s (s z) f
+  = f (s z f)           this link receives f
+  = f (f (z f))         and so does this one
+  = f (f x)             z ignores its argument
+```
+
+We do not have to trust the hand calculation. Every line is a term, and all of
+them must have the same normal form:
+
+```ocaml env=lambda
+let () =
+  let f = Free "f" and x = Free "x" in
+  let s = lam2 (fun g h -> h $ (g $ f)) in
+  let z = lam (fun _ -> x) and id = identity in
+  let trace_lines = [
+    cn_pred $ cn3 $ f $ x;
+    cn3 $ s $ z $ id;
+    s $ (s $ (s $ z)) $ id;
+    id $ (s $ (s $ z) $ f);
+    s $ (s $ z) $ f;
+    f $ (s $ z $ f);
+    f $ (f $ (z $ f));
+    f $ (f $ x) ] in
+  let two_steps = f $ (f $ x) in
+  let agrees line = normal line = two_steps in
+  assert (List.for_all agrees trace_lines);
+  assert (decode_cnat (cn_pred $ cn3) = 2);
+  assert (decode_cnat (cn_pred $ cn0) = 0)
+```
+
+The predecessor of zero is zero: with no links, `z` receives the identity and
+returns `x`.
+
+There is another route to the predecessor: iterate on a pair $(k, k+1)$,
+starting from $(0, 0)$, and take the first component at the end (Exercise 4).
+Both solutions carry extra state through the iteration, and both take a number
+of steps proportional to $n$ to subtract one.
+
+### 5.8 Recursion: Fixpoint Combinators
+
+We can encode data. Can we encode recursive *computation*? The lambda calculus
+has no `let rec` and no primitive `fix`; a function has no name by which to
+call itself. Recursion comes from **fixpoint combinators**: closed terms that
+compute a fixed point of any function given to them.
+
+#### Turing's Combinator
+
+$$\Theta = A\,A \qquad\text{where}\qquad A = \lambda x\,y.\;y\,(x\,x\,y)$$
+
+Apply $\Theta$ to an arbitrary term $F$ and reduce:
+
+$$
+\Theta\,F = A\,A\,F
+  \rightsquigarrow (\lambda y.\;y\,(A\,A\,y))\,F
+  \rightsquigarrow F\,(A\,A\,F) = F\,(\Theta\,F).
+$$
+
+In two steps, $\Theta\,F \rightsquigarrow^* F\,(\Theta\,F)$. Writing $N$ for
+$\Theta\,F$, we have $N =_\beta F\,N$: the term $N$ is a fixed point of $F$.
+
+#### Curry's Combinator
+
+$$\mathbf{Y} = \lambda f.\;(\lambda x.\;f\,(x\,x))\,(\lambda x.\;f\,(x\,x))$$
+
+Write $W$ for $\lambda x.\;F\,(x\,x)$. Then
+
+$$
+\mathbf{Y}\,F \rightsquigarrow W\,W \rightsquigarrow F\,(W\,W)
+\qquad\text{and}\qquad
+F\,(\mathbf{Y}\,F) \rightsquigarrow F\,(W\,W).
+$$
+
+Both sides reduce to the same term, so $\mathbf{Y}\,F =_\beta F\,(\mathbf{Y}\,F)$.
+Unlike $\Theta\,F$, the term $\mathbf{Y}\,F$ does not *reduce* to
+$F\,(\mathbf{Y}\,F)$; the equation needs one step read backwards.
+
+#### A Combinator for Call-by-Value
+
+$$\mathtt{fix} = \lambda f'.\;(\lambda f\,x.\;f'\,(f\,f)\,x)\,(\lambda f\,x.\;f'\,(f\,f)\,x)$$
+
+Write $V$ for $\lambda f\,x.\;F\,(f\,f)\,x$. Then
+
+$$
+\mathtt{fix}\,F \rightsquigarrow V\,V
+  \rightsquigarrow \lambda x.\;F\,(V\,V)\,x
+  =_\beta \lambda x.\;F\,(\mathtt{fix}\,F)\,x
+  =_\eta F\,(\mathtt{fix}\,F).
+$$
+
+This time the fixed-point equation holds up to eta. The extra $\lambda x$ looks
+like a blemish. Under call-by-value it is what makes the combinator work.
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=fixpoints -->
+```ocaml
+let theta =
+  let a = lam2 (fun x y -> y $ (x $ x $ y)) in
+  a $ a
+let y_comb =
+  lam (fun f ->
+    let w = lam (fun x -> f $ (x $ x)) in
+    w $ w)
+let fix =
+  lam (fun f' ->
+    let v = lam2 (fun f x -> f' $ (f $ f) $ x) in
+    v $ v)
+```
+
+#### Unfolding Without End
+
+The fixed-point equation can be used from left to right forever:
+
+$$
+\Theta\,F \rightsquigarrow^* F\,(\Theta\,F)
+  \rightsquigarrow^* F\,(F\,(\Theta\,F))
+  \rightsquigarrow^* F\,(F\,(F\,(\Theta\,F)))
+  \rightsquigarrow^* \cdots
+$$
+
+The interpreter shows the same for $\mathbf{Y}$ with a free variable `F`, which
+never consumes anything:
+
+```ocaml env=lambda
+# trace ~fuel:3 normal_step (y_comb $ Free "F");;
+(fun a -> (fun b -> a (b b)) (fun b -> a (b b))) F
+(fun a -> F (a a)) (fun a -> F (a a))
+F ((fun a -> F (a a)) (fun a -> F (a a)))
+F (F ((fun a -> F (a a)) (fun a -> F (a a))))
+- : unit = ()
+```
+
+Every recursive definition made with a fixpoint combinator has such an
+infinite reduction sequence: we can always choose to unfold the recursive call
+next. The beta rule only says which terms are equal. An implementation that
+picked redexes carelessly could loop on every recursive function, so the
+strategy matters.
+
+Normal order behaves well. It reduces $F\,(\Theta\,F)$ at the outside first, and
+unfolds $\Theta\,F$ again only if the body of $F$ puts it where it is needed.
+Call-by-value does not. Before applying $F$ it must turn the argument into a
+value:
+
+$$
+\mathbf{Y}\,F \rightsquigarrow W\,W \rightsquigarrow F\,(W\,W)
+  \rightsquigarrow F\,(F\,(W\,W)) \rightsquigarrow \cdots
+$$
+
+The argument $W\,W$ never becomes a value, and $F$ is never applied.
+
+With `fix`, call-by-value stops after two steps:
+
+$$
+\mathtt{fix}\,F \rightsquigarrow V\,V \rightsquigarrow \lambda x.\;F\,(V\,V)\,x.
+$$
+
+The result is a function, and weak evaluation does not look inside it. The
+recursive call $V\,V$ waits there until the function is applied, like the
+partially applied `fix v` of Section 5.1. On an argument $v$:
+
+$$
+\begin{aligned}
+\mathtt{fix}\,F\,v
+  &\rightsquigarrow V\,V\,v \\
+  &\rightsquigarrow (\lambda x.\;F\,(V\,V)\,x)\,v \\
+  &\rightsquigarrow F\,(V\,V)\,v \\
+  &\rightsquigarrow F\,(\lambda x.\;F\,(V\,V)\,x)\,v \\
+  &\rightsquigarrow \text{the body of } F \text{ decides what happens next}
+\end{aligned}
+$$
+
+This is why the eta-expanded form is needed. In the pure calculus
+$\lambda x.\;F\,N\,x$ and $F\,N$ are equal, but only the first is a value.
+
+![Under call-by-value, `Y F` keeps reducing an argument that never becomes a value. `fix F` stops at a function, and the recursive call waits inside it until an argument arrives.](ch5-fixpoint-by-value.svg){.technical-figure}
+
+Let us check these claims on the simplest possible $F$: one that ignores the
+recursive call and returns its argument.
+
+```ocaml env=lambda
+let ignore_self = lam2 (fun _self n -> n)
+let finishes step combinator =
+  let term = combinator $ ignore_self $ identity in
+  match reduce ~fuel:1000 step term with
+  | Done result -> result = identity
+  | Limit _ -> false
+let () =
+  let all = [theta; y_comb; fix] in
+  assert (List.for_all (finishes normal_step) all);
+  assert (not (finishes value_step theta));
+  assert (not (finishes value_step y_comb));
+  assert (finishes value_step fix)
+```
+
+The budget of 1000 steps is not what tells us that $\Theta$ and $\mathbf{Y}$
+loop under call-by-value; the derivation above is. We can also check the
+derivation itself, step by step. `reduce ~fuel:k` returns `Limit t`, where `t`
+is the term after `k` steps, as long as more steps remain:
+
+```ocaml env=lambda
+let () =
+  let f = ignore_self and v0 = identity in
+  let w = lam (fun x -> f $ (x $ x)) in
+  let v = lam2 (fun g x -> f $ (g $ g) $ x) in
+  let waiting = lam (fun x -> f $ (v $ v) $ x) in
+  let after k term = reduce ~fuel:k value_step term in
+  assert (after 1 (y_comb $ f) = Limit (w $ w));
+  assert (after 2 (y_comb $ f) = Limit (f $ (w $ w)));
+  assert (after 3 (y_comb $ f) = Limit (f $ (f $ (w $ w))));
+  assert (after 1 (fix $ f) = Limit (v $ v));
+  assert (after 9 (fix $ f) = Done waiting);
+  assert (after 4 (fix $ f $ v0) = Limit (f $ waiting $ v0))
+```
+
+In OCaml we write `let rec`. Fixpoint combinators are not a replacement for it;
+they show that recursion needs no primitive, and they make the role of the
+evaluation strategy visible.
+
+#### Why "Fixpoint"?
+
+Our derivations established equations of the form $x = f(x)$. A value $x$ with
+this property is a **fixpoint** of $f$. An arithmetic function can have several
+fixpoints: $f(x) = x^2$ has $0$ and $1$. It can have none: $f(x) = x + 1$.
+
+A recursive definition is an equation of the same kind, with the defined name
+on both sides: `fact n = if n = 0 then 1 else n * fact (n - 1)`. To turn such a
+specification into a definition, we solve it for the recurring name. Rewrite
+the equation as $x = f(x)$ where $x$ is that name, and then $x = \mathtt{fix}\,f$.
+In the lambda calculus, unlike in arithmetic, *every* $f$ has a fixpoint,
+because the combinators accept any term.
+
+#### Deriving Factorial
+
+Let us go through the process for the factorial of a Church numeral. We drop
+the prefix `cn_` and shorten `if_then_else` to `if_t_e`:
+
+$$
+\begin{aligned}
+\mathtt{fact}\;n &= \mathtt{if\_t\_e}\;(\mathtt{is\_zero}\;n)\;\mathtt{cn1}\;
+  (\mathtt{mult}\;n\;(\mathtt{fact}\;(\mathtt{pred}\;n))) \\
+\mathtt{fact} &= \lambda n.\;\mathtt{if\_t\_e}\;(\mathtt{is\_zero}\;n)\;\mathtt{cn1}\;
+  (\mathtt{mult}\;n\;(\mathtt{fact}\;(\mathtt{pred}\;n))) \\
+\mathtt{fact} &= (\lambda f\,n.\;\mathtt{if\_t\_e}\;(\mathtt{is\_zero}\;n)\;\mathtt{cn1}\;
+  (\mathtt{mult}\;n\;(f\;(\mathtt{pred}\;n))))\;\mathtt{fact} \\
+\mathtt{fact} &= \mathtt{fix}\;(\lambda f\,n.\;\mathtt{if\_t\_e}\;(\mathtt{is\_zero}\;n)\;\mathtt{cn1}\;
+  (\mathtt{mult}\;n\;(f\;(\mathtt{pred}\;n))))
+\end{aligned}
+$$
+
+The first line is the specification. The second moves the parameter to the
+right. The third abstracts the recursive occurrence as a parameter $f$, which
+gives the shape $x = F\,x$. The last line is a definition: its right-hand side
+is a closed term in which `fact` no longer occurs.
+
+It needs the zero test, which follows the hint of Section 5.7:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=factorial -->
+```ocaml
+let cn_is_zero = lam (fun n -> n $ lam (fun _ -> c_false) $ c_true)
+
+let fact =
+  fix $ lam2 (fun f n ->
+    if_then_else $ (cn_is_zero $ n)
+      $ cn1
+      $ (cn_mult $ n $ (f $ (cn_pred $ n))))
+```
+
+```ocaml env=lambda
+# decode_cnat (fact $ cn3);;
+- : int = 6
+```
+
+`decode_cnat` uses normal order, and under normal order this definition works
+with any of the three combinators. Under call-by-value it loops even with
+`fix`, for a reason that has nothing to do with the combinator. Section 5.10
+finds the reason and repairs it.
+
+### 5.9 Lists and Trees: Scott Encodings
+
+With numbers and recursion available, we can encode the recursive datatypes of
+Chapter 2. The scheme is the one behind booleans and pairs: a value takes one
+argument per variant, and applies the argument for its own variant to its
+fields.
+
+A list is either empty or an element followed by another list. Two variants,
+so two arguments:
+
+- $\mathtt{cons}\;h\;t = \lambda x\,y.\;x\;h\;t$ applies the first argument to
+  the head and the tail;
+- $\mathtt{nil} = \lambda x\,y.\;y$ returns the second argument.
+
+A function that adds up a list of Church numerals satisfies
+
+$$\mathtt{addlist}\;l = l\;(\lambda h\,t.\;\mathtt{cn\_add}\;h\;(\mathtt{addlist}\;t))\;\mathtt{cn0},$$
+
+and solving for the recurring name as in Section 5.8 gives a definition:
+
+$$\mathtt{addlist} = \mathtt{fix}\;(\lambda f\,l.\;l\;(\lambda h\,t.\;\mathtt{cn\_add}\;h\;(f\;t))\;\mathtt{cn0}).$$
+
+For trees, let us keep the elements in the leaves this time:
+
+- $\mathtt{leaf}\;n = \lambda x\,y.\;x\;n$ applies the first argument to the
+  element;
+- $\mathtt{node}\;l\;r = \lambda x\,y.\;y\;l\;r$ applies the second argument to
+  the two subtrees.
+
+$$\mathtt{addtree} = \mathtt{fix}\;(\lambda f\,t.\;t\;(\lambda n.n)\;(\lambda l\,r.\;\mathtt{cn\_add}\;(f\;l)\;(f\;r)))$$
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=lists_and_trees -->
+```ocaml
+let nil = lam2 (fun _x y -> y)
+let cons = lam4 (fun h t x _y -> x $ h $ t)
+let addlist =
+  fix $ lam2 (fun f l ->
+    l $ lam2 (fun h t -> cn_add $ h $ (f $ t)) $ cn0)
+
+let leaf = lam3 (fun n x _y -> x $ n)
+let node = lam4 (fun l r _x y -> y $ l $ r)
+let addtree =
+  fix $ lam2 (fun f t ->
+    t $ lam (fun n -> n)
+      $ lam2 (fun l r -> cn_add $ (f $ l) $ (f $ r)))
+```
+
+```ocaml env=lambda
+let numbers = cons $ cn1 $ (cons $ cn2 $ (cons $ church 7 $ nil))
+let subtree = node $ (leaf $ cn3) $ (leaf $ church 7)
+let tree = node $ subtree $ (leaf $ cn1)
+```
+
+```ocaml env=lambda
+# decode_cnat (addlist $ numbers);;
+- : int = 10
+# decode_cnat (addtree $ subtree);;
+- : int = 10
+# decode_cnat (addtree $ tree);;
+- : int = 11
+```
+
+`addtree` hands the tree two branches, and the tree picks one. A leaf calls
+the first branch with its number. A node calls the second with its two
+subtrees, whose sums are then added: 10 for `subtree`, 11 for `tree`.
+
+![The tree `node (node (leaf 3) (leaf 7)) (leaf 1)` and its encoding. A leaf calls the first branch with its number, and a node calls the second with its two subtrees. The sums 10 and 11 are what `addtree` returns at the two nodes.](ch5-scott-tree.svg){.technical-figure}
+
+#### The General Pattern
+
+Look back at the encodings of booleans, pairs, lists and trees. A variant type
+with $n$ variants becomes functions of $n$ arguments. If the $k$-th variant
+$C_k$ has $m_k$ fields, the term $c_k$ that encodes it is
+
+$$C_k(v_1, \ldots, v_{m_k}) \;\sim\; c_k\;v_1 \ldots v_{m_k} = \lambda x_1 \ldots x_n.\;x_k\;v_1 \ldots v_{m_k}.$$
+
+Using such a value is a one-level `match`: the $k$-th argument is the branch
+for the $k$-th variant, and it receives the fields. A missing branch is
+impossible, since the value takes all $n$ arguments. This is the **Scott
+encoding** of a datatype.
+
+Natural numbers are a datatype too, `type nat = Zero | Succ of nat`, and the
+pattern applies to them:
+
+$$\mathit{zero}=\lambda z\,s.\;z,\qquad \mathit{succ}=\lambda n.\;\lambda z\,s.\;s\;n.$$
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=scott_numerals -->
+```ocaml
+let scott_zero = lam2 (fun z _s -> z)
+let scott_succ = lam3 (fun n _z s -> s $ n)
+let scott_pred = lam (fun n -> n $ scott_zero $ identity)
+```
+
+```ocaml env=lambda
+let () =
+  let one = scott_succ $ scott_zero in
+  assert (scott_succ = Lam (Lam (Lam (App (Bound 0, Bound 2)))));
+  assert (normal (scott_pred $ one) = scott_zero);
+  assert (normal (scott_pred $ (scott_succ $ one)) = normal one);
+  assert (normal (scott_pred $ scott_zero) = scott_zero)
+```
+
+The predecessor is a case analysis: zero maps to zero, and a successor hands
+over the number it contains. It takes a constant number of steps. The
+pair-encoded numbers of Section 5.6 are a variation on the same idea.
+
+#### Church Versus Scott
+
+The two families of encodings answer different questions.
+
+- A **Scott**-encoded value performs *one step of case analysis*. It gives
+  the immediate fields to the branch for its variant, and the fields are
+  again encoded values. Processing a whole structure needs recursion, hence
+  `fix` in `addlist`.
+- A **Church**-encoded value performs the *whole recursion*: it is its own
+  fold. A Church numeral iterates $f$; a Church list combines its elements with
+  a function supplied by the caller. Summing needs no `fix`, but taking a
+  structure apart one layer at a time, as in the predecessor, takes work.
+
+For types without recursive fields, such as booleans and pairs, the two
+encodings coincide. Here is the Church list for comparison:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=church_lists -->
+```ocaml
+let ch_nil = lam2 (fun _c n -> n)
+let ch_cons = lam4 (fun h t c n -> c $ h $ (t $ c $ n))
+let ch_sum = lam (fun l -> l $ cn_add $ cn0)    (* no fix needed *)
+```
+
+```ocaml env=lambda
+let () =
+  let ch_numbers = ch_cons $ cn1 $ (ch_cons $ cn2 $ ch_nil) in
+  assert (decode_cnat (ch_sum $ ch_numbers) = 3)
+```
+
+Chapter 6 studies folds over ordinary OCaml lists and trees; a Church encoding
+is what remains when the fold is all we keep.
+
+### 5.10 Looping Recursion
+
+Everything so far was checked with normal order. OCaml evaluates by value, and
+there a correct definition can still loop. Let us define addition for the
+pair-encoded numbers:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=pair_addition -->
+```ocaml
+let pn_add =
+  fix $ lam3 (fun f m n ->
+    if_then_else $ (pn_is_zero $ m)
+      $ n
+      $ (pn_succ $ (f $ (pn_pred $ m) $ n)))
+```
+
+```ocaml env=lambda
+let pn3 = encode_pnat 3
+```
+
+Under normal order it computes $3 + 3$. By value, with the combinator made for
+call-by-value, it runs out of fuel:
+
+```ocaml env=lambda
+# decode_pnat (pn_add $ pn3 $ pn3);;
+- : int = 6
+# by_value (pn_add $ pn3 $ pn3);;
+- : t option = None
+```
+
+What went wrong? Nothing, as far as the equations are concerned. But
+call-by-value computes arguments before calling a function, and the branches
+of `if_then_else` are arguments. The "else" branch
+`pn_succ (f (pn_pred m) n)` is evaluated whatever `pn_is_zero m` returns. When
+`m` is zero it makes a recursive call, which evaluates its own "else" branch,
+and so on forever.
+
+Why did `addlist` and `addtree` not have this problem? Check that they run by
+value:
+
+```ocaml env=lambda
+let () =
+  let sum = by_value (addlist $ numbers) in
+  let total = by_value (addtree $ tree) in
+  match sum, total with
+  | Some sum, Some total ->
+    assert (decode_cnat sum = 10 && decode_cnat total = 11)
+  | _ -> assert false
+```
+
+Look at where their recursive calls are. In
+`fun h t -> cn_add h (f t)` the call `f t` is inside a function, and weak
+evaluation does not enter a function until it is applied. The list decides
+whether to apply it: `nil` never does. The recursive call is **guarded**.
+
+To avoid looping recursion under call-by-value, guard every recursive call.
+For a conditional, wrap each branch in a function of an unused argument, let
+the boolean select one of these functions, and apply the selected one to a
+dummy value:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=guarded_addition -->
+```ocaml
+let pn_add_guarded =
+  fix $ lam3 (fun f m n ->
+    if_then_else $ (pn_is_zero $ m)
+      $ lam (fun _ -> n)
+      $ lam (fun _ -> pn_succ $ (f $ (pn_pred $ m) $ n))
+      $ identity)
+
+let add_by_value m n =
+  let term = pn_add_guarded $ encode_pnat m $ encode_pnat n in
+  match by_value term with
+  | Some value -> decode_pnat value
+  | None -> failwith "out of fuel"
+```
+
+```ocaml env=lambda
+# add_by_value 0 3;;
+- : int = 3
+# add_by_value 3 3;;
+- : int = 6
+# add_by_value 3 7;;
+- : int = 10
+```
+
+When `m` is zero, the first function is selected and applied, and the
+recursive call inside the second is never evaluated. The dummy argument is the
+identity because the pure calculus has no unit value; any closed term would do.
+
+![The conditional of `pn_add` when `m` is zero. Unguarded, the else-branch is evaluated before the boolean selects, and it calls `f` again. Guarded, both branches are functions, and only the selected one is applied.](ch5-guarded-branches.svg){.technical-figure}
+
+The factorial is repaired in the same way:
+
+<!-- $MDX file=../projects/lambda/lambda_encodings.ml,part=guarded_factorial -->
+```ocaml
+let fact_guarded =
+  fix $ lam2 (fun f n ->
+    if_then_else $ (cn_is_zero $ n)
+      $ lam (fun _ -> cn1)
+      $ lam (fun _ -> cn_mult $ n $ (f $ (cn_pred $ n)))
+      $ identity)
+```
+
+```ocaml env=lambda
+let () =
+  assert (by_value (fact $ cn3) = None);
+  match by_value (fact_guarded $ cn3) with
+  | Some value -> assert (decode_cnat value = 6)
+  | None -> assert false
+```
+
+The value computed here is a function, and weak evaluation leaves its body
+unreduced. `decode_cnat` finishes the job with normal order before counting.
+
+#### The Same Trap in OCaml
+
+Nothing in this section is special to the interpreter. OCaml is strict, and an
+encoded conditional written as an OCaml function receives both branches
+already evaluated. In OCaml we guard with `fun () -> ...` and apply the
+selected branch to `()`:
+
+```ocaml env=typed
+let c_true x _ = x
+let c_false _ y = y
+let rec sum_to n =
+  (if n = 0 then c_true else c_false)
+    (fun () -> 0)
+    (fun () -> n + sum_to (n - 1))
+    ()
+let () = assert (sum_to 4 = 10)
+```
+
+Delete the two `fun () ->` and the final `()`, and `sum_to 4` never returns:
+OCaml reports a stack overflow.
+
+OCaml's own `if` and `match` need no such care. They are not functions, and
+they evaluate only the selected branch. A recursive call in a branch of `match`
+is guarded, provided that some branch makes no recursive call.
+
+### 5.11 Typing the Encodings in OCaml
+
+The last example wrote Church booleans directly as OCaml functions. How far
+does that go? Booleans and pairs are accepted as they are:
+
+```ocaml env=typed
+let c_and x y = x y c_false
+let decode_bool b = b true false
+let c_pair m n = fun x -> x m n
+let c_first p = p c_true
+let c_second p = p c_false
 
 let () =
-  List.iter (fun n ->
-    assert (add_p 0 n = n && add_p n 0 = n);
-    assert (mul_p 0 n = 0 && mul_p n 0 = 0);
-    List.iter (fun m ->
-      assert (add_p m (succ_p n) = succ_p (add_p m n));
-      assert (mul_p m (succ_p n) = add_p m (mul_p m n)))
-      elements)
-    elements;
-  List.iter (fun k ->
-    assert (iterate k succ_p 0 <> 0)) [1; 2; 3; 4];
-  assert (iterate p succ_p 0 = 0)
+  assert (decode_bool (c_and c_true c_true));
+  assert (not (decode_bool (c_and c_true c_false)));
+  assert (c_first (c_pair 1 "one") = 1);
+  assert (c_second (c_pair 1 "one") = "one")
 ```
 
-**Specification $\text{string}_p$ (bounded strings):**
+The inferred types are worth reading:
 
-This specification describes strings of length strictly less than $p$. Its operations are partial: concatenation fails when the result would be too long, and indexing fails outside the string.
-
-| $\text{string}_p$ |
-|-------------------|
-| uses $\text{char}$, $\text{nat}_p$ |
-| `""` $: \text{string}_p$ |
-| `"c"` $: \text{char} \rightarrow \text{string}_p$ |
-| $\hat{\ } : \text{string}_p \rightarrow \text{string}_p \rightarrow \text{string}_p$ |
-| $\cdot[\cdot] : \text{string}_p \rightarrow \text{nat}_p \rightarrow \text{char}$ |
-| Variables: $s : \text{string}_p$, $c, c_1, \ldots, c_p : \text{char}$, $n : \text{nat}_p$ |
-| Axioms: |
-| `""` $\hat{\ } s = s$, $s \hat{\ }$ `""` $= s$ |
-| $\underbrace{\text{``}c_1\text{''} \hat{\ } (\ldots \hat{\ } \text{``}c_p\text{''})}_{p \text{ times}} = \text{error}$ |
-| $r \hat{\ } (s \hat{\ } t) = (r \hat{\ } s) \hat{\ } t$ |
-| $(\text{``}c\text{''} \hat{\ } s)[0] = c$ |
-| $(\text{``}c\text{''} \hat{\ } s)[\text{succ}(n)] = s[n]$ |
-| `""`$[n] = \text{error}$ |
-
-The axioms say that the empty string is an identity for concatenation, that concatenating $p$ characters exceeds the length limit, that concatenation is associative, and that indexing works by stripping characters from the front. The two indexing equations with a prefixed character apply when the concatenation succeeds. The successor-index equation additionally requires $n < p-1$, so that $\text{succ}(n)$ does not wrap around to zero.
-
-The associativity axiom deserves a second look: it has to hold when some of the concatenations fail, too. To check that, we write the partial operations with `option` results, and a helper `and_then` that passes a successful result on and propagates a failure. With a small bound and a two-letter alphabet, all inputs can be enumerated. (`List.concat_map f xs` applies `f` to each element and concatenates the resulting lists.)
-
-```ocaml env=bounded_strings
-let bound = 4
-let concat a b =
-  if String.length a + String.length b >= bound then None
-  else Some (a ^ b)
-let index s i =
-  if i < 0 || i >= String.length s then None else Some s.[i]
-let and_then r f = match r with None -> None | Some x -> f x
-
-(* All strings over the letters a, b of length at most n. *)
-let rec strings n =
-  if n = 0 then [""] else
-  let shorter = strings (n - 1) in
-  let extend c = List.map ((^) c) shorter in
-  "" :: List.concat_map extend ["a"; "b"]
-
-let () =
-  let inputs = strings (bound - 1) in
-  List.iter (fun a ->
-    assert (concat "" a = Some a && concat a "" = Some a);
-    List.iter (fun c ->         (* The two indexing equations. *)
-      match concat c a with
-      | None -> ()
-      | Some ca ->
-          assert (index ca 0 = Some c.[0]);
-          for n = 0 to bound - 2 do
-            assert (index ca (n + 1) = index a n)
-          done) ["a"; "b"];
-    List.iter (fun b ->         (* Associativity, with failure. *)
-      List.iter (fun c ->
-        assert (and_then (concat a b) (fun ab -> concat ab c)
-                = and_then (concat b c) (fun bc -> concat a bc)))
-        inputs)
-      inputs)
-    inputs;
-  for n = 0 to bound - 1 do assert (index "" n = None) done;
-  assert (concat "b" "ab" = Some "bab");
-  let four_characters =
-    and_then (concat "a" "b") (fun s ->
-      and_then (concat "b" s) (fun s -> concat "a" s)) in
-  assert (four_characters = None)
+```ocaml env=typed
+# c_true;;
+- : 'a -> 'b -> 'a = <fun>
+# c_and;;
+- : ('a -> ('b -> 'c -> 'c) -> 'd) -> 'a -> 'd = <fun>
+# c_pair;;
+- : 'a -> 'b -> ('a -> 'b -> 'c) -> 'c = <fun>
 ```
 
-The last two assertions are the length axiom for $p = 4$: three characters fit, a fourth does not. Why does associativity survive failure? Exercise 10 asks for the argument.
+There is no type of encoded booleans here. `c_and` accepts anything that can
+be applied to `y` and to `c_false`. And a pair's type mentions `'c`, the
+result type of whatever selector the pair will be given. That causes trouble
+as soon as a pair is named. After `let p = c_pair 1 "one"`, the type of `p` is
+not polymorphic, because `c_pair 1 "one"` is an application and the value
+restriction of Chapter 4 applies. The first use, `c_first p`, fixes `'c` to
+`int`, and `c_second p` is then rejected.
 
-### 5.6 Homomorphisms
+Church numerals written as plain functions have the same weakness. Each
+definition type-checks, but a function that uses its numeral argument twice,
+say to decode it and to decode its predecessor, is rejected: the parameter
+would have to iterate over integers in one place and over the predecessor's
+chain of functions in another, and a function parameter has a single type.
+The honest type of a Church numeral says that it iterates at *every* type.
+OCaml can express that with a polymorphic record field:
 
-When do two structures of the same signature "behave the same"? The mathematical answer uses *homomorphisms*, mappings between algebraic structures that preserve the operations.
+```ocaml env=typed
+type church = { iter : 'a. ('a -> 'a) -> 'a -> 'a }
 
-An example first. The natural numbers $\mathbb{N}$ with $0$, $\text{succ}$, $+$ and $*$ form a structure with the signature of $\text{nat}_p$. (They satisfy every axiom except the last.) The numbers $\{0, \ldots, p-1\}$ with operations modulo $p$ form another. The remainder function $h(n) = n \bmod p$ maps the first to the second, and it does not matter whether we compute before or after mapping: $h(m + n) = h(m) +_p h(n)$, and likewise for the other operations. With $p = 5$, for instance, $7 + 9 = 16$ has remainder $1$, and so does the sum of the remainders $2$ and $4$.
+let zero = { iter = fun _ x -> x }
+let succ n = { iter = fun f x -> f (n.iter f x) }
+let mult n m = { iter = fun f -> n.iter (m.iter f) }
+let pred n =
+  { iter = fun f x ->
+      n.iter (fun g h -> h (g f)) (fun _ -> x) (fun u -> u) }
+let is_zero n = n.iter (fun _ -> false) true
+let to_int n = n.iter (fun k -> k + 1) 0
 
-```ocaml env=nat_p
-let h n = n mod p
-let () =
-  let samples = List.init 30 (fun n -> n) in
-  assert (h 0 = 0);
-  List.iter (fun m ->
-    assert (h (m + 1) = succ_p (h m));
-    List.iter (fun n ->
-      assert (h (m + n) = add_p (h m) (h n));
-      assert (h (m * n) = mul_p (h m) (h n))) samples) samples
+let rec fact n =
+  if is_zero n then succ zero else mult n (fact (pred n))
+let () = assert (to_int (fact (succ (succ (succ zero)))) = 6)
 ```
 
-![Adding and then taking the remainder gives the same number as taking remainders and then adding modulo 5. A homomorphism is a map for which every such square commutes.](ch5-remainder-homomorphism.svg){.technical-figure}
+This is Kleene's predecessor, unchanged, with a type.
 
-In general, a *homomorphism* from algebraic structure $(A, \{f^A, g^A, \ldots\})$ to $(B, \{f^B, g^B, \ldots\})$ is a function $h : A \rightarrow B$ such that:
+Scott encodings need more: the type of a Scott list mentions itself. A record
+type may be recursive, and that is enough:
 
-- $h(f^A(a_1, \ldots, a_{n_f})) = f^B(h(a_1), \ldots, h(a_{n_f}))$ for all $(a_1, \ldots, a_{n_f})$
-- $h(g^A(a_1, \ldots, a_{n_g})) = g^B(h(a_1), \ldots, h(a_{n_g}))$ for all $(a_1, \ldots, a_{n_g})$
-- and so on for all operations.
+```ocaml env=typed
+type 'a scott_list =
+  { case : 'r. ('a -> 'a scott_list -> 'r) -> 'r -> 'r }
 
-Two algebraic structures are *isomorphic* if there are homomorphisms $h_1 : A \rightarrow B$, $h_2 : B \rightarrow A$ from one to the other and back that compose to the identity in both orders: $\forall (b \in B) \ h_1(h_2(b)) = b$ and $\forall (a \in A) \ h_2(h_1(a)) = a$. Isomorphic structures differ only in the names of their elements. The remainder function is not part of an isomorphism: a homomorphism $g$ back to $\mathbb{N}$ would have to satisfy $g(0) = 0$ and $g(\text{succ}(x)) = g(x) + 1$, and $p$ applications of $\text{succ}$ to $0$ give $0$ again, which $g$ would have to send to both $0$ and $p$.
-
-An algebraic specification all of whose implementations without junk are isomorphic is called *monomorphic*. Such a specification pins the structure down completely; only the names of the elements are left open. $\text{nat}_p$ is monomorphic: without junk, every element is some number of $\text{succ}$ applied to $0$, the last two axioms say that there are exactly $p$ different ones, and the remaining axioms determine every sum and product.
-
-We usually put into a specification only the axioms that matter to us, so that implementations have room for optimization. The resulting specifications are often not monomorphic, and that is intended: a specification that is not monomorphic admits different implementations with different performance.
-
-### 5.7 Example: Maps
-
-One example will occupy us for the rest of the chapter. A *map* (also called dictionary or associative array) associates keys with values. Python's dictionaries, Java's `HashMap` and OCaml's `Map` module are maps.
-
-Here is an algebraic specification of maps:
-
-| $(\alpha, \beta) \ \text{map}$ |
-|--------------------------------|
-| uses $\text{bool}$, type parameters $\alpha, \beta$ |
-| $\text{empty} : (\alpha, \beta) \ \text{map}$ |
-| $\text{member} : \alpha \rightarrow (\alpha, \beta) \ \text{map} \rightarrow \text{bool}$ |
-| $\text{add} : \alpha \rightarrow \beta \rightarrow (\alpha, \beta) \ \text{map} \rightarrow (\alpha, \beta) \ \text{map}$ |
-| $\text{remove} : \alpha \rightarrow (\alpha, \beta) \ \text{map} \rightarrow (\alpha, \beta) \ \text{map}$ |
-| $\text{find} : \alpha \rightarrow (\alpha, \beta) \ \text{map} \rightarrow \beta$ |
-| Variables: $k, k_2 : \alpha$, $v, v_2 : \beta$, $m : (\alpha, \beta) \ \text{map}$ |
-| Axioms: |
-| $\text{member}(k, \text{empty}) = \text{false}$ |
-| $\text{member}(k, \text{add}(k, v, m)) = \text{true}$ |
-| $\text{member}(k, \text{remove}(k, m)) = \text{false}$ |
-| $\text{member}(k, \text{add}(k_2, v, m)) = \text{true} \wedge k \neq k_2 \Leftrightarrow \text{member}(k, m) = \text{true} \wedge k \neq k_2$ |
-| $\text{member}(k, \text{remove}(k_2, m)) = \text{true} \wedge k \neq k_2 \Leftrightarrow \text{member}(k, m) = \text{true} \wedge k \neq k_2$ |
-| $\text{find}(k, \text{add}(k, v, m)) = v$ |
-| $\text{find}(k, \text{remove}(k, m)) = \text{error}$, $\text{find}(k, \text{empty}) = \text{error}$ |
-| $\text{find}(k, \text{add}(k_2, v_2, m)) = v \wedge k \neq k_2 \Leftrightarrow \text{find}(k, m) = v \wedge k \neq k_2$ |
-| $\text{find}(k, \text{remove}(k_2, m)) = v \wedge k \neq k_2 \Leftrightarrow \text{find}(k, m) = v \wedge k \neq k_2$ |
-| $\text{remove}(k, \text{empty}) = \text{empty}$ |
-
-Adding a key with a value makes that key findable, removing a key makes it unfindable, and operations on one key do not disturb the others. The axioms with $\Leftrightarrow$ express the last point. Read the fourth one as: for $k \neq k_2$, the key $k$ is a member of $\text{add}(k_2, v, m)$ exactly when it is a member of $m$.
-
-Two reading conventions. First, $\text{find}$ is partial: $\text{error}$ is the failed result, and the equations about values $v$ concern successful lookups. Second, the last axiom is the only one that equates two maps. We read it as *observational equality*: two maps are equal when every $\text{member}$ and $\text{find}$ gives the same answer on both. A specification should not force two maps to be the same value inside the computer when no user of the operations can tell them apart.
-
-The specification says nothing about *how* a map is represented, only *what* its operations must answer.
-
-### 5.8 Modules and Interfaces (Signatures): Syntax
-
-How do we express an algebraic specification in OCaml? Part of it goes into the *module system*. In the ML family of languages, a structure is a collection of type and value definitions between `struct` and `end`; it is given a name by a **module** binding. Signatures are the types of modules, written between `sig` and `end`. From outside a structure, we refer to its components with the dot notation `Module.value` that we have been using for `List.hd`.
-
-Module names and module type names have to start with a capital letter. By convention, module types are often written in all capitals, and the central type of a signature, the one the signature is "about", is named `t`.
-
-Here is the signature part of our map specification, and a first module with that signature. It uses the standard library's functions for *association lists*, lists of key-value pairs. The environment of Chapter 3's evaluator was such a list, from variable names to values.
-
-```ocaml env=ch5
-module type MAP = sig
-  type ('a, 'b) t
-  val empty : ('a, 'b) t
-  val member : 'a -> ('a, 'b) t -> bool
-  val add : 'a -> 'b -> ('a, 'b) t -> ('a, 'b) t
-  val remove : 'a -> ('a, 'b) t -> ('a, 'b) t
-  val find : 'a -> ('a, 'b) t -> 'b
-end
-
-module CounterexampleListMap : MAP = struct
-  type ('a, 'b) t = ('a * 'b) list
-  let empty = []
-  let member = List.mem_assoc
-  let add k v m = (k, v)::m
-  let remove = List.remove_assoc
-  let find = List.assoc
-end
+let nil = { case = fun _ y -> y }
+let cons h t = { case = fun x _ -> x h t }
+let rec sum l = l.case (fun h t -> h + sum t) 0
+let () = assert (sum (cons 1 (cons 2 (cons 7 nil))) = 10)
 ```
 
-The annotation `: MAP` does two things. It checks that the structure provides every item of the signature with a type at least as general as required. And it hides everything else: outside the module, `('a, 'b) CounterexampleListMap.t` is an *abstract* type. We cannot see that it is a list, so we cannot apply list functions to a map, and the only way to obtain or inspect a map is through the five operations. A type whose representation is hidden behind its operations is an *abstract data type*.
+What about the fixpoint combinators? They rest on self-application, and
+`fun x -> x x` is not typable: `x` would need a type `'a` that equals
+`'a -> 'b`, and OCaml rejects such a cyclic type. Again a declared recursive
+type makes the cycle explicit. A value of type `'a self` is a function that
+accepts values of its own type:
 
-What the annotation does not do is check the axioms. The module's name gives the verdict away, so before reading on, find the axiom it violates. Hint: `add` puts a new pair in front without looking at the rest, and `List.remove_assoc` removes the first pair with the given key.
+```ocaml env=typed
+type 'a self = Roll of ('a self -> 'a)
+let unroll (Roll f) = f
 
-```ocaml env=ch5
-module C = CounterexampleListMap        (* A shorter name. *)
-let () =
-  let m = C.add 1 "new" (C.add 1 "old" C.empty) in
-  assert (C.find 1 m = "new");
-  let m = C.remove 1 m in
-  assert (C.member 1 m);                (* The axiom says false. *)
-  assert (C.find 1 m = "old")           (* The axiom says error. *)
+let fix f =
+  let v x a = f (unroll x x) a in    (* fun f x -> f' (f f) x *)
+  v (Roll v)
+
+let fact =
+  fix (fun self n -> if n = 0 then 1 else n * self (n - 1))
+let () = assert (fact 5 = 120)
 ```
 
-Adding the same key twice creates two pairs; removing the key deletes only the newer one, and the older binding comes back. The module matches the signature and violates $\text{member}(k, \text{remove}(k, m)) = \text{false}$. The type checker enforces the signature and the abstraction. The axioms are our responsibility: we will meet them again as tests in Section 5.11 and as proof obligations in the exercises.
+This is the call-by-value `fix` of Section 5.8, and it defines a recursive
+function without `let rec`. The self-application `x x` has become
+`unroll x x`.
 
-Two decisions in this interface should be stated. A missing key makes `find` raise the exception `Not_found`; that is how we render $\text{find}(\ldots) = \text{error}$. And the signature is polymorphic in the key type, with no comparison function in sight. This is only possible because of the polymorphic comparisons that Chapter 1 mentioned: equality `=` and ordering `<` work on values of most types. They fail on functions, and on some types they do not behave like the equality one has in mind (the float `nan` is not equal to itself). The standard library's maps avoid the problem by asking for the key type together with its comparison function, as we will see in Section 5.11. We keep the simple signature for this chapter, and test our maps with integer keys.
+OCaml can also be told to accept cyclic types without a declaration, with the
+compiler flag `-rectypes` or the toplevel directive `#rectypes`:
 
-### 5.9 Implementing Maps: Association Lists
-
-Let us now build correct implementations, starting with the most direct one. It may not be what you expect:
-
-```ocaml env=ch5
-module TrivialMap : MAP = struct
-  type ('a, 'b) t =
-    | Empty
-    | Add of 'a * 'b * ('a, 'b) t
-    | Remove of 'a * ('a, 'b) t
-
-  let empty = Empty
-
-  let rec member k m =
-    match m with
-    | Empty -> false
-    | Add (k2, _, _) when k = k2 -> true
-    | Remove (k2, _) when k = k2 -> false
-    | Add (_, _, m2) -> member k m2
-    | Remove (_, m2) -> member k m2
-
-  let add k v m = Add (k, v, m)
-  let remove k m = Remove (k, m)
-
-  let rec find k m =
-    match m with
-    | Empty -> raise Not_found
-    | Add (k2, v, _) when k = k2 -> v
-    | Remove (k2, _) when k = k2 -> raise Not_found
-    | Add (_, _, m2) -> find k m2
-    | Remove (_, m2) -> find k m2
-end
+<!-- book-skip: #rectypes changes the type checker for the rest of the session -->
+```ocaml skip
+# #rectypes;;
+# fun x -> x x;;
+- : ('a -> 'b as 'a) -> 'b = <fun>
 ```
 
-This implementation records the operations as a log: the data structure is the history of everything that was done to it. `add` and `remove` take constant time, since they prepend one node. `member` and `find` replay the history from the most recent entry backwards, and take $O(n)$ time, where $n$ is the number of operations performed, not the number of keys present.
+With the flag on, the fixpoint combinators and the Scott encodings are
+accepted as plain OCaml functions. The flag is off by default for a reason:
+programs that are plainly mistakes, such as applying a function to itself by
+accident, become well-typed, and the error surfaces far from its cause. Use it
+for experiments like these, not in programs you intend to keep.
 
-Compare the code with the specification: each clause of `member` and `find` is one axiom, read from left to right. One axiom needs care. Is $\text{remove}(k, \text{empty}) = \text{empty}$ satisfied? `remove 1 Empty` is `Remove (1, Empty)`, a different value from `Empty`. But no `member` or `find` can tell the two apart, and observational equality is how we agreed to read that axiom.
+A last resort would be `Obj.magic`, which converts a value to any type without
+checking anything. It switches type safety off, and a wrong use crashes the
+program or corrupts memory. We have not needed it. When a language is
+untyped, the honest way to run it from OCaml is the one we took: represent its
+terms as data and interpret them.
 
-Here is a more conventional implementation based on association lists, without the `Remove` constructor:
+### 5.12 What a Step Costs
 
-```ocaml env=ch5
-module MyListMap : MAP = struct
-  type ('a, 'b) t = Empty | Add of 'a * 'b * ('a, 'b) t
+We have been counting beta steps. Section 5.3 showed that normal order can
+take more of them than call-by-value, because it copies an unevaluated
+argument and then evaluates each copy. The factorial makes the gap concrete:
 
-  let empty = Empty
-
-  let rec member k m =
-    match m with
-    | Empty -> false
-    | Add (k2, _, _) when k = k2 -> true
-    | Add (_, _, m2) -> member k m2
-
-  let rec add k v m =
-    match m with
-    | Empty -> Add (k, v, Empty)
-    | Add (k2, _, m) when k = k2 -> Add (k, v, m)
-    | Add (k2, v2, m) -> Add (k2, v2, add k v m)
-
-  let rec remove k m =
-    match m with
-    | Empty -> Empty
-    | Add (k2, _, m) when k = k2 -> m
-    | Add (k2, v, m) -> Add (k2, v, remove k m)
-
-  let rec find k m =
-    match m with
-    | Empty -> raise Not_found
-    | Add (k2, v, _) when k = k2 -> v
-    | Add (_, _, m2) -> find k m2
-end
+<!-- $MDX file=../projects/lambda/lambda_terms.ml,part=count -->
+```ocaml
+let count step term =
+  let rec loop n term =
+    match step term with
+    | None -> n
+    | Some next -> loop (n + 1) next in
+  loop 0 term
 ```
 
-This implementation maintains an *invariant*: each key appears at most once in the list. `add` replaces the value of an existing key instead of creating a duplicate. Under the invariant, stopping at the first match is correct for `remove`; the counterexample stopped there too, with duplicates still behind it. All operations take $O(n)$ time in the worst case, with $n$ now the number of keys present.
-
-The invariant is where junk and abstraction meet. The type `('a, 'b) MyListMap.t` has values that violate the invariant, such as `Add (1, "new", Add (1, "old", Empty))`. They are junk: `empty`, `add` and `remove` never produce them. On such a value `remove` would misbehave just like the counterexample. Because the signature hides the representation, no code outside the module can build one, and inside the module we only have to check that each operation preserves the invariant.
-
-We can also compare the two modules as algebraic structures. Replaying a log with the operations of `MyListMap` is a homomorphism from the logs to the unique-key lists: it sends `empty` to `empty`, commutes with `add` and `remove`, and preserves the answers of `member` and `find`. No homomorphism goes back. In `MyListMap`, adding a binding that is already present changes nothing: with `x = add k v m`, the list `add k v x` is the same value as `x`. A homomorphism $g$ would have to send it to the log `add k v (g x)`, which is one entry longer than `g x`. So here are two implementations without junk (for `MyListMap`, counting only the lists that satisfy the invariant) that are not isomorphic, although no client can tell them apart. With its last axiom read observationally, the map specification is not monomorphic.
-
-### 5.10 Implementing Maps: Binary Search Trees
-
-Can we do better than linear time? Binary search trees are binary trees with elements stored at the interior nodes, such that the elements to the left of a node are smaller than the element at the node, and the elements to the right are bigger. For maps, the elements are key-value pairs, compared by their keys alone.
-
-The ordering lets a search "divide and conquer": comparing the wanted key with the key at a node tells us which of the two subtrees can be ignored. Operations cost $O(h)$, where $h$ is the height of the tree. Keys inserted in random order give an expected height of $O(\log n)$. Each step discards one subtree, but that subtree need not contain half of the elements: in the worst case, when the keys are inserted in sorted order, the tree degenerates into a list and operations take $O(n)$.
-
-We define the structure in two steps. `BTree` is the structure with its representation visible, and `BTreeMap` is the same structure seen through the signature. Clients use `BTreeMap` and cannot see trees; our own tests may use `BTree` and look at their shapes.
-
-```ocaml env=ch5
-module BTree = struct
-  type ('a, 'b) t = Empty | T of ('a, 'b) t * 'a * 'b * ('a, 'b) t
-
-  let empty = Empty
-
-  (* "Divide and conquer" search through the tree. *)
-  let rec member k m =
-    match m with
-    | Empty -> false
-    | T (_, k2, _, _) when k = k2 -> true
-    | T (m1, k2, _, _) when k < k2 -> member k m1
-    | T (_, _, _, m2) -> member k m2
-
-  (* Searches the tree in the same way as member
-     but copies every node along the way. *)
-  let rec add k v m =
-    match m with
-    | Empty -> T (Empty, k, v, Empty)
-    | T (m1, k2, _, m2) when k = k2 -> T (m1, k, v, m2)
-    | T (m1, k2, v2, m2) when k < k2 -> T (add k v m1, k2, v2, m2)
-    | T (m1, k2, v2, m2) -> T (m1, k2, v2, add k v m2)
-
-  (* A helper function, not part of the "exported" signature. *)
-  let rec split_rightmost m =
-    match m with
-    | Empty -> raise Not_found
-    | T (m1, k, v, Empty) ->  (* The largest node, bottom right: *)
-        k, v, m1              (* its left subtree replaces it. *)
-    | T (m1, k, v, m2) ->
-        let rk, rv, rm = split_rightmost m2 in
-        rk, rv, T (m1, k, v, rm)
-
-  let rec remove k m =
-    match m with
-    | Empty -> Empty
-    | T (m1, k2, _, Empty) when k = k2 -> m1
-    | T (Empty, k2, _, m2) when k = k2 -> m2
-    | T (m1, k2, _, m2) when k = k2 ->
-        let rk, rv, rm = split_rightmost m1 in
-        T (rm, rk, rv, m2)
-    | T (m1, k2, v, m2) when k < k2 -> T (remove k m1, k2, v, m2)
-    | T (m1, k2, v, m2) -> T (m1, k2, v, remove k m2)
-
-  let rec find k m =
-    match m with
-    | Empty -> raise Not_found
-    | T (_, k2, v, _) when k = k2 -> v
-    | T (m1, k2, _, _) when k < k2 -> find k m1
-    | T (_, _, _, m2) -> find k m2
-end
-
-module BTreeMap : MAP = BTree
+```ocaml env=lambda
+# count normal_step twice_used, count value_step twice_used;;
+- : int * int = (4, 3)
+# count normal_step (fact $ cn3),
+  count value_step (fact_guarded $ cn3);;
+- : int * int = (710, 121)
+# Option.map (count normal_step) (by_value (fact_guarded $ cn3));;
+- : int option = Some 178
 ```
 
-`member` and `find` compare the wanted key with the key at the current node and continue in the appropriate subtree. `add` follows the same path and builds a new copy of every node on it, since our data structures are immutable. The subtrees off the path are shared between the old and the new tree.
+The 710 steps of normal order reach a normal form. The 121 steps by value stop
+at a function whose body has not been reduced, and the last line shows that
+finishing the job takes 178 more. That is 299 steps against 710, and the
+difference is repeated work. Chapter 8 presents call-by-need, which passes
+arguments unevaluated like normal order but evaluates each at most once.
 
-`remove` is harder. A node without a left or without a right subtree is replaced by its other subtree. A node with two subtrees has to be replaced by an element that keeps the ordering intact, and `split_rightmost` finds one: the rightmost, hence largest, element of the left subtree. It is smaller than everything in the right subtree and larger than everything else in the left subtree. That rightmost node has no right child, but it may have a left child, and `split_rightmost` puts that child in its place. A version that drops the child, or that expects the rightmost node to be a leaf, passes many tests, so we check this shape specifically. Inserting 5, 3, 2, 7 in this order makes 3 the rightmost node of the root's left subtree, with left child 2. Removing 5 must move 3 to the root and put 2 where 3 was. (`let open BTree in` makes the components of `BTree` available without the prefix.)
-
-```ocaml env=ch5
-let () =
-  let open BTree in
-  let add k m = add k (string_of_int k) m in
-  let leaf k = T (Empty, k, string_of_int k, Empty) in
-  let before = add 7 (add 2 (add 3 (add 5 empty))) in
-  assert (before = T (T (leaf 2, 3, "3", Empty), 5, "5", leaf 7));
-  assert (remove 5 before = T (leaf 2, 3, "3", leaf 7))
-```
-
-![Removing 5 from the tree built by inserting 5, 3, 2, 7. The rightmost node of the left subtree, 3, moves to the root, and its left child 2 takes its place.](ch5-bst-remove.svg){.technical-figure}
-
-Through the sealed module the same history shows only what a client can observe: 5 is gone and the other three keys are still found.
-
-```ocaml env=ch5
-let () =
-  let add k m = BTreeMap.add k (string_of_int k) m in
-  let m = add 7 (add 2 (add 3 (add 5 BTreeMap.empty))) in
-  let m = BTreeMap.remove 5 m in
-  assert (not (BTreeMap.member 5 m));
-  List.iter (fun k ->
-    assert (BTreeMap.find k m = string_of_int k)) [2; 3; 7]
-```
-
-### 5.11 One Law Suite for Every Map
-
-We now have three implementations that are meant to satisfy the same axioms, and one that does not. Testing each by hand would repeat the same checks with a different module name. We would like to write the checks once, for *any* module with signature `MAP`.
-
-A *functor* is a module parameterized by another module, a function from modules to modules. The definition `module F (M : S) = struct ... end` may use the components of `M` that the signature `S` promises, and nothing else. Applying it, `module A = F (B)`, yields the structure with `B` in place of `M`.
-
-The functor below turns the axioms of Section 5.7 into assertions. Maps are abstract, so it compares them through observations: `find_opt` turns the `Not_found` failure into `None`, so that failed and successful lookups can be compared by `=`.
-
-```ocaml env=ch5
-module Map_laws (M : MAP) = struct
-  let keys = [0; 1; 2; 3; 4; 5; 6; 7]
-  let find_opt k m = try Some (M.find k m) with Not_found -> None
-  let observe m = List.map (fun k -> find_opt k m) keys
-
-  let check m =                   (* The axioms, for one map m. *)
-    List.iter (fun k ->
-      assert (M.member k m = (find_opt k m <> None));
-      let added = M.add k "new" (M.add k "old" m) in
-      assert (M.member k added);
-      assert (find_opt k added = Some "new");
-      assert (not (M.member k (M.remove k added)));
-      assert (find_opt k (M.remove k added) = None);
-      List.iter (fun j ->
-        if j <> k then begin      (* Other keys are undisturbed. *)
-          assert (M.member j (M.add k "new" m) = M.member j m);
-          assert (M.member j (M.remove k m) = M.member j m);
-          assert (find_opt j (M.add k "new" m) = find_opt j m);
-          assert (find_opt j (M.remove k m) = find_opt j m)
-        end) keys) keys
-
-  let run () =
-    assert (observe M.empty = List.map (fun _ -> None) keys);
-    List.iter (fun k -> assert (not (M.member k M.empty))) keys;
-    assert (observe (M.remove 1 M.empty) = observe M.empty);
-    let rec histories depth m = (* Maps built in <= depth steps. *)
-      check m;
-      if depth > 0 then
-        List.iter (fun k ->
-          histories (depth - 1) (M.add k (string_of_int k) m);
-          histories (depth - 1) (M.remove k m)) [1; 2; 3] in
-    histories 3 M.empty
-end
-
-module Log_laws = Map_laws (TrivialMap)
-module List_laws = Map_laws (MyListMap)
-module Tree_laws = Map_laws (BTreeMap)
-let () = Log_laws.run (); List_laws.run (); Tree_laws.run ()
-```
-
-`check` adds the same key twice before removing it, the history that defeated the counterexample. Its first assertion, that `member` agrees with `find`, is not among the axioms; it follows from them for every map built by the operations, and it is cheap to test. `run` checks the axioms about `empty` and then calls `check` on every map that can be built from `empty` by at most three additions and removals of the keys 1, 2, 3.
-
-The suite does catch the counterexample: an assertion fails, which raises the exception `Assert_failure`.
-
-```ocaml env=ch5
-module Counterexample_laws = Map_laws (CounterexampleListMap)
-let () =
-  let caught =
-    try Counterexample_laws.run (); false
-    with Assert_failure _ -> true in
-  assert caught
-```
-
-What have we established? The three implementations agree with the axioms on a few hundred small maps over three keys. That is evidence, not proof, and it has blind spots: the tree shape of the deletion test in Section 5.10 needs four insertions, more than these histories contain. A proof has a different structure. State the invariant of the representation (unique keys; the search-tree ordering), show that `empty` satisfies it and that `add` and `remove` preserve it, and then show that under the invariant each operation answers as the axioms demand. Exercise 7 does one step of this for `BTreeMap`. Tests and proofs complement each other: the tests are cheap and run again after every change, and the proof covers all inputs.
-
-The standard library builds its maps with a functor, too. `Map.Make` takes a module providing the key type and a `compare` function for it, such as the library module `Int`, and returns a map module specialized to those keys. This puts the ordering of keys into the interface, where our `MAP` relied on polymorphic comparison.
-
-```ocaml env=ch5
-module IntMap = Map.Make (Int)
-let () =
-  let m = IntMap.add 1 "new" (IntMap.add 1 "old" IntMap.empty) in
-  assert (IntMap.find 1 m = "new");
-  assert (not (IntMap.mem 1 (IntMap.remove 1 m)))
-```
-
-### 5.12 Implementing Maps: Red-Black Trees
-
-This section is based on Wikipedia's [Red-black tree article](http://en.wikipedia.org/wiki/Red-black_tree), Chris Okasaki's "Purely Functional Data Structures" and Matt Might's blog post on [red-black tree deletion](https://matt.might.net/articles/red-black-delete/).
-
-Binary search trees are good when we encounter keys in random order, because the cost of operations is limited by the depth of the tree, which is then small relative to the number of nodes. But a tree can grow unbalanced: some path has sibling subtrees of very different sizes, and the depth becomes large. If keys arrive in sorted order, each insertion adds a node at the bottom of one long chain.
-
-To remedy this, we *rebalance* the tree while building it, that is, while adding elements. In *red-black trees* we achieve balance by:
-
-1. Remembering one of two colors (red or black) with each node
-2. Keeping the same number of black nodes on every path from the root to a leaf
-3. Not allowing a red node to have a red child
-
-Together these rules bound the depth by twice the depth of a perfectly balanced tree with the same number of nodes. The number of black nodes on a path from the root to a leaf, the *black height*, is the same for all such paths, and red nodes can only occur between black ones, so the longest path has at most twice as many nodes as the shortest.
-
-#### B-trees of Order 4 (2-3-4 Trees)
-
-The coloring rules look arbitrary until we see where they come from: 2-3-4 trees, also known as B-trees of order 4.
-
-How can a tree be perfectly balanced when the number of its elements is not of the form $2^k - 1$? By allowing nodes of variable width. **2-3-4 trees** store from 1 to 3 elements in each node and have 2 to 4 subtrees correspondingly:
-
-- A **2-node** contains one element and has two children
-- A **3-node** contains two elements and has three children
-- A **4-node** contains three elements and has four children
-
-To insert an element, we descend toward the leaf position where it belongs. When we meet a full node (a 4-node) on the way, we split it: its middle element moves up into the parent, and the two remaining elements become separate 2-nodes. All leaves stay at the same depth.
-
-For example, take a tree whose root holds 10 and 20 and has three children: a node with 5, a node with 17, and a full node with 22, 24 and 29. To insert 25 we descend to the rightmost child, and it is full. We move its middle element 24 up into the root and split the rest into two 2-nodes, one with 22 and one with 29. The root now holds 10, 20 and 24, and 25 has room: it joins 29 in the last node.
-
-![Inserting 25 into a 2-3-4 tree. The full node on the way is split first, its middle key 24 moving up; every leaf stays at the same depth.](ch5-234-insert.svg){.technical-figure}
-
-Red-black trees are a way to represent 2-3-4 trees as binary trees with one element per node. We color the middle element of a 4-node, or the first element of a 2-node or 3-node, black, and make it the parent of its neighbor elements, which are colored red. The red elements in turn become the parents of the original subtrees. A 2-node becomes a black node alone, a 3-node a black node with one red child, and a 4-node a black node with two red children. So a black node together with its red children stands for one node of the 2-3-4 tree. Black height is the depth of the 2-3-4 tree, which explains the second rule; a red node with a red child would not correspond to any 2-3-4 node, which explains the third.
-
-![A 2-node, a 3-node and a 4-node, each above its red-black encoding. The black node stands for the 2-3-4 node; its red children are the other keys of the same node.](ch5-234-red-black.svg){.technical-figure}
-
-#### Red-Black Trees, Without Deletion
-
-Red-black trees maintain two invariants on top of the search-tree ordering:
-
-**Invariant 1.** No red node has a red child.
-
-**Invariant 2.** Every path from the root to an empty node contains the same number of black nodes.
-
-For simplicity, we implement red-black tree based *sets* rather than maps, and leave out deletion. (A map stores a value beside each element, as `BTreeMap` does.) The implementation proceeds almost exactly as for unbalanced binary search trees; we only add code that restores the invariants after an insertion.
-
-In Okasaki's approach, the balance is restored at each step of constructing a node on the way back up from the insertion. It is then enough to check *locally*, around the root of the subtree just built, whether a violation has occurred. Deletion needs more cases; one understandable implementation introduces additional colors, as described in Matt Might's post.
-
-```ocaml env=rb
-type color = R | B
-type 'a t = E | T of color * 'a t * 'a * 'a t
-
-let empty = E
-
-let rec member x m =   (* Like in unbalanced binary search tree. *)
-  match m with
-  | E -> false
-  | T (_, _, y, _) when x = y -> true
-  | T (_, a, y, _) when x < y -> member x a
-  | T (_, _, _, b) -> member x b
-
-let balance = function               (* Restoring invariants. *)
-  | B, T (R, T (R,a,x,b), y, c), z, d  (* In the figure: left, *)
-  | B, T (R, a, x, T (R,b,y,c)), z, d  (* top, *)
-  | B, a, x, T (R, T (R,b,y,c), z, d)  (* bottom, *)
-  | B, a, x, T (R, b, y, T (R,c,z,d))  (* right, *)
-      -> T (R, T (B,a,x,b), y, T (B,c,z,d))    (* center tree. *)
-  | color, a, x, b ->                  (* Red-red violation is *)
-      T (color, a, x, b)               (* allowed for now. *)
-
-let insert x s =
-  (* Like in unbalanced binary search tree,
-     but fix violation above created node. *)
-  let rec ins = function
-    | E -> T (R, E, x, E)
-    | T (color, a, y, b) as s ->
-        if x < y then balance (color, ins a, y, b)
-        else if x > y then balance (color, a, y, ins b)
-        else s
-  in
-  (* We could still have red-red violation at root,
-     fixed by coloring it black. *)
-  match ins s with
-  | T (_, a, y, b) -> T (B, a, y, b)
-  | E -> failwith "insert: impossible"
-```
-
-![The four ways a black node can have a red child with a red grandchild, named as in the comments of balance. Each is rebuilt into the center tree: red y with black children x and z.](ch5-red-black-balance.svg){.technical-figure}
-
-(`failwith` raises the exception `Failure` with the given message; here it marks a case that cannot occur, since `ins` never returns an empty tree.) A new node is created red. That keeps Invariant 2, since no path gains a black node, but it may violate Invariant 1 when the parent is red, too. `balance` repairs the violation one level higher, at the black grandparent. Its four cases are the four positions of a red child with a red grandchild:
-
-- *left*: a red left child with a red left grandchild
-- *top*: a red left child with a red right grandchild
-- *bottom*: a red right child with a red left grandchild
-- *right*: a red right child with a red right grandchild
-
-The names are those of the code comments, and they say where each case is drawn in the figure. In each case the three elements involved are $x < y < z$ and the four subtrees hanging off them are `a`, `b`, `c`, `d` in left-to-right order. All four cases are rebuilt into the same *center* tree: the middle element `y` at the root, colored red, with black children `x` and `z` holding the four subtrees. The ordering is preserved, every path through the fragment still contains exactly one black node, and the red-red violation is gone. In terms of 2-3-4 trees, this is the split of a 4-node whose middle element moves up.
-
-We can run the four cases. The subtrees are four distinct one-node trees, so the assertions also check that none of them is misplaced:
-
-```ocaml env=rb
-let () =
-  let leaf k = T (B, E, k, E) in
-  let a, b, c, d = leaf 1, leaf 3, leaf 5, leaf 7 in
-  let x, y, z = 2, 4, 6 in
-  let center = T (R, T (B,a,x,b), y, T (B,c,z,d)) in
-  let rebuilt t = assert (balance t = center) in
-  rebuilt (B, T (R, T (R,a,x,b), y, c), z, d);        (* left *)
-  rebuilt (B, T (R, a, x, T (R,b,y,c)), z, d);        (* top *)
-  rebuilt (B, a, x, T (R, T (R,b,y,c), z, d));        (* bottom *)
-  rebuilt (B, a, x, T (R, b, y, T (R,c,z,d)))         (* right *)
-```
-
-The new red root `y` may in turn have a red parent. That violation is repaired by the call to `balance` one level further up, which is why `insert` calls `balance` after every recursive step. At the very top there is no further level, and the root is colored black. Every path starts at the root, so all paths gain the same number of black nodes (one or none) and Invariant 2 is kept.
-
-The invariants can be checked by a function separate from the implementation. `check_red_black` verifies the ordering, the two invariants and the black root, and we run it after every insertion of three input sequences: ascending and descending, which ruin an unbalanced tree, and one with repetitions.
-
-```ocaml env=rb
-let check_red_black tree =
-  let is_red = function T (R, _, _, _) -> true | _ -> false in
-  (* The black height of a subtree, elements between lo and hi. *)
-  let rec black_height lo hi = function
-    | E -> 0
-    | T (color, left, x, right) ->
-        assert (match lo with None -> true | Some l -> l < x);
-        assert (match hi with None -> true | Some h -> x < h);
-        assert (color = B || not (is_red left || is_red right));
-        let a = black_height lo (Some x) left in
-        let b = black_height (Some x) hi right in
-        assert (a = b);
-        if color = B then a + 1 else a in
-  assert (not (is_red tree));
-  ignore (black_height None None tree)
-
-let () =
-  let rec test tree = function
-    | [] -> tree
-    | x :: xs ->
-        let tree = insert x tree in
-        check_red_black tree;
-        test tree xs in
-  let ascending = List.init 100 (fun i -> i) in
-  let tree = test empty ascending in
-  List.iter (fun x -> assert (member x tree)) ascending;
-  assert (not (member 100 tree));
-  ignore (test empty (List.init 100 (fun i -> 99 - i)));
-  ignore (test empty [3; 1; 4; 1; 5; 9; 2; 6; 5])
-```
+A beta step is also not a unit of work. Substitution copies the argument into
+every occurrence of the parameter and renumbers it on the way, and each call of
+a step function searches the term for a redex from the root. A step on a large
+term costs more than a step on a small one. Real implementations do not
+substitute. Like the evaluators of Chapter 3, they keep an *environment* that maps
+variables to values, and represent a function by a *closure*: its code together
+with the environment in which it was created. Exercise 11 builds such an
+evaluator for lambda terms.
 
 ### 5.13 Exercises
 
-#### Exercise 1: Type Equation Solving
+For every encoding you define, test it as the chapter does: encode some inputs,
+apply your term, and decode or compare normal forms.
 
-**Practice.** Derive the equations and solve them to find the type for:
+#### Exercise 1: Indices by Hand
 
-```ocaml env=ex
-let cadr l = List.hd (List.tl l) in
-cadr (1::2::[]), cadr (true::false::[])
+**Practice.** Write $\lambda x.\lambda y.\;y\;x$ with de Bruijn indices. Then
+write $\lambda x.\;x\;(\lambda y.\;x\;y)$, and check both answers against `lam`.
+
+*Selected answer (first term).* `Lam (Lam (App (Bound 0, Bound 1)))`.
+
+#### Exercise 2: Why Substitution Shifts
+
+**Proof.** Explain why `substitute` shifts the replacement when it enters a
+lambda. Give a well-scoped term whose reduction would capture a variable if
+that shift were omitted.
+
+#### Exercise 3: Two Strategies, One Term
+
+**Experiment.** Evaluate the same term with `normal_step` and `value_step`.
+Find one closed term on which the results differ only inside a function body,
+and one with a discarded argument that loops. When `reduce` returns `Limit`,
+report the run as inconclusive: running out of fuel is not a proof of
+divergence.
+
+#### Exercise 4: Core Encodings
+
+**Practice.** Define and test terms for:
+
+1. `c_or` and `c_not`;
+2. exponentiation of Church numerals;
+3. a predecessor for Church numerals that iterates on pairs: start from
+   $(0, 0)$ and map $(j, k)$ to $(k, k+1)$;
+4. a predicate that tells whether a Church numeral is even;
+5. multiplication of pair-encoded natural numbers;
+6. the factorial $n!$ of a pair-encoded natural number;
+7. the length of a Scott-encoded list, as a Church numeral;
+8. `cn_max`, the maximum of two Church numerals;
+9. the depth of a tree, as a Church numeral.
+
+State for each recursive definition whether it also runs under `value_step`,
+and guard it if it does not.
+
+#### Exercise 5: Hand-Reduce a Factorial
+
+**Practice.** Compute `fact cn2` by hand, using the equations of Sections 5.7
+and 5.8 as single steps: $\mathtt{fix}\,F\,v = F\,(\mathtt{fix}\,F)\,v$,
+$\mathtt{is\_zero}\;\mathtt{cn0} = \mathtt{c\_true}$, and so on. Which strategy
+did your calculation follow?
+
+#### Exercise 6: A Fixpoint of the Successor
+
+**Experiment.** What does `fix $ lam (fun x -> cn_succ $ x)` mean? Is there a
+numeral $x$ with $x = \mathtt{cn\_succ}\;x$? Predict what `by_value` and
+`normal` do with this term, then try it, and try applying it to two free
+variables `f` and `x` with a small budget for `trace`.
+
+*Selected answer.* No numeral is its own successor, but the term exists. By
+value it stops at once, at a function. Applied to `f` and `x` it unfolds to
+`f (f (f ...))` without end, so it has no normal form.
+
+#### Exercise 7: Numeral-Like Terms
+
+**Proof.** Construct lambda terms $m_0, m_1, \ldots$ such that for all $n$
+
+$$
+\begin{aligned}
+m_0 &=_\beta x \\
+m_{n+1} &=_\beta m_{n+2}\;m_n.
+\end{aligned}
+$$
+
+#### Exercise 8: Scott Numerals
+
+**Practice.** Write the Scott numerals zero to three and check `scott_pred` on
+zero and on three. Define addition for Scott numerals with `fix`. Does your
+definition run under `value_step`? Using `count`, compare the number of steps
+the predecessor takes on Scott and on Church numerals of a few sizes. How do
+the two counts grow?
+
+#### Exercise 9: Encodings with Types
+
+**Practice.** In the style of Section 5.11, give `add` and exponentiation for
+the record type `church`. Then define a Scott-encoded binary tree with elements
+in the leaves as a recursive record type, and a function that sums its leaves.
+
+#### Exercise 10: State-Passing Loops
+
+**Practice.** Imperative loops can be expressed as functions that pass the
+state along explicitly. Write higher-order functions that represent:
+
+1. `for`...`to`...
+2. `for`...`downto`...
+3. `while`...`do`...
+4. `do`...`while`...
+5. `repeat`...`until`...
+
+Do not build lambda terms for this exercise. Write ordinary OCaml with the
+built-in `int` and `bool`, use `let rec` instead of `fix`, and do not use
+OCaml's imperative features.
+
+- For (1), write `let rec for_to f beg_i end_i s = ...`, where `f` takes the
+  index `i`, ranging from `beg_i` to `end_i`, and the state `s` at that step,
+  and returns the state at the next step. `for_to` returns the state after the
+  last step.
+- For (3), write `let rec while_do p f s = ...`, where both `p` and `f` take
+  the state `s` at a given step. If `p s` is true, `f s` computes the state at
+  the next step. `while_do` returns the state after the last step.
+
+A version written with OCaml's imperative features states precisely what
+each of your functions must compute. It uses the references of Chapter 3's
+section on exceptions and mutable state (`ref v` makes a cell, `!r` reads it,
+`r := v` replaces its content), together with OCaml's `for` and `while` loops:
+
+```ocaml env=loops
+(* (1) *)
+let for_to f beg_i end_i s =
+  let s = ref s in
+  for i = beg_i to end_i do
+    s := f i !s
+  done;
+  !s
+
+(* (2) *)
+let for_downto f beg_i end_i s =
+  let s = ref s in
+  for i = beg_i downto end_i do
+    s := f i !s
+  done;
+  !s
+
+(* (3) *)
+let while_do p f s =
+  let s = ref s in
+  while p !s do
+    s := f !s
+  done;
+  !s
+
+(* (4) *)
+let do_while p f s =
+  let s = ref (f s) in
+  while p !s do
+    s := f !s
+  done;
+  !s
+
+(* (5) *)
+let repeat_until p f s =
+  let s = ref (f s) in
+  while not (p !s) do
+    s := f !s
+  done;
+  !s
+
+let () =
+  assert (for_to (fun i s -> s + i) 1 4 0 = 10);
+  assert (for_downto (fun i s -> i :: s) 3 1 [] = [1; 2; 3]);
+  assert (while_do (fun s -> s < 100) (fun s -> 2 * s) 1 = 128);
+  assert (do_while (fun s -> s < 0) (fun s -> s + 1) 0 = 1);
+  assert (repeat_until (fun s -> s > 2) (fun s -> s + 1) 0 = 3)
 ```
 
-in environment $\Gamma = \{ \text{List.hd} : \forall \alpha . \alpha \ \text{list} \rightarrow \alpha ; \text{List.tl} : \forall \alpha . \alpha \ \text{list} \rightarrow \alpha \ \text{list} \}$. You can take "shortcuts" if it is too many equations to write down.
+Your functions should pass the same assertions.
 
-#### Exercise 2: Equations with and without Solutions
+#### Exercise 11: An Environment Machine
 
-**Practice.** Derive the type of `fun f g x -> f (g x)` by the method of Section 5.1. Then write down the equations for `fun f -> f f` and for `fun x -> (x + 1, x ^ "!")`, and explain for each how solving fails. Why can no recursive equation such as $\gamma = \gamma \rightarrow \delta$ be solved by a finite type?
-
-#### Exercise 3: Unification
-
-**Project.** *Terms* $t_1, t_2, \ldots \in T(\Sigma, X)$ are built out of variables $x, y, \ldots \in X$ and function symbols $f, g, \ldots \in \Sigma$ the way you build values out of functions:
-
-- $X \subset T(\Sigma, X)$: variables are terms; $X$ is usually an infinite set,
-- for terms $t_1, \ldots, t_n \in T(\Sigma, X)$ and a function symbol $f \in \Sigma_n$ of arity $n$, $f(t_1, \ldots, t_n) \in T(\Sigma, X)$: bigger terms arise from applying function symbols to smaller terms; $\Sigma = \dot{\cup}_n \Sigma_n$ is called a signature.
-
-In OCaml, we can define terms as `type term = V of string | T of string * term list`, where for example `V "x"` is the variable $x$ and `T ("f", [V "x"; V "y"])` is the term $f(x, y)$. Types are terms, with type constructors such as $\rightarrow$ and $\text{list}$ as the function symbols.
-
-By *substitutions* $\sigma, \rho, \ldots$ we mean finite sets of variable-term pairs, which we can write as $\{x_1 \mapsto t_1, \ldots, x_k \mapsto t_k\}$ or $[x_1 := t_1; \ldots; x_k := t_k]$, but also functions from terms to terms $\sigma : T(\Sigma, X) \rightarrow T(\Sigma, X)$ related to the pairs as follows: if $\sigma = \{x_1 \mapsto t_1, \ldots, x_k \mapsto t_k\}$, then
-
-- $\sigma(x_i) = t_i$ for $x_i \in \{x_1, \ldots, x_k\}$,
-- $\sigma(x) = x$ for $x \in X \setminus \{x_1, \ldots, x_k\}$,
-- $\sigma(f(t_1, \ldots, t_n)) = f(\sigma(t_1), \ldots, \sigma(t_n))$.
-
-In OCaml, we can define substitutions $\sigma$ as `type subst = (string * term) list`, together with a function `apply : subst -> term -> term` which computes $\sigma(\cdot)$.
-
-We say that a substitution $\sigma$ is *more general* than all substitutions $\rho \circ \sigma$, where $(\rho \circ \sigma)(x) = \rho(\sigma(x))$. In type inference, we are interested in most general solutions: the less general type judgement $\texttt{List.hd} : \text{int list} \rightarrow \text{int}$, although valid, is less useful than $\texttt{List.hd} : \forall \alpha . \alpha \ \text{list} \rightarrow \alpha$, because it limits the usage of `List.hd`.
-
-A *unification problem* is a finite set of equations $S = \{s_1 =^? t_1, \ldots, s_n =^? t_n\}$, which we can also write as $s_1 \doteq t_1 \wedge \ldots \wedge s_n \doteq t_n$. A solution, or *unifier* of $S$, is a substitution $\sigma$ such that $\sigma(s_i) = \sigma(t_i)$ for $i = 1, \ldots, n$. A *most general unifier*, or *MGU*, is a most general such substitution.
-
-A substitution is *idempotent* when $\sigma = \sigma \circ \sigma$. If $\sigma = \{x_1 \mapsto t_1, \ldots, x_k \mapsto t_k\}$, then $\sigma$ is idempotent exactly when no $t_i$ contains any of the variables $\{x_1, \ldots, x_k\}$.
-
-1. Implement an algorithm that, given a set of equations represented as a list of pairs of terms, computes an idempotent most general unifier of the equations. Your tests should show that it rejects a clash of function symbols, a mismatch of arities, and an equation that fails the occurs check, and that every result is idempotent.
-
-2. (*) (Ex. 4.22 in Franz Baader and Tobias Nipkow, "Term Rewriting and All That", p. 82.) Modify the implementation of unification to achieve linear space complexity by working with what could be called iterated substitutions. For example, the solution to $\{x =^? f(y), y =^? g(z), z =^? a\}$ should be represented as the variable-term pairs $(x, f(y)), (y, g(z)), (z, a)$. (Hint: iterated substitutions should be unfolded lazily, i.e. only so far that either a non-variable term or the end of the instantiation chain is found.)
-
-3. Use your unifier to infer types for the expressions of Section 5.1: variables, `fun` and application. Keep the unknowns of one use of a polymorphic name distinct from those of another use.
-
-#### Exercise 4: The Size of a Sequence
-
-**Practice.** Write `size : 'a seq -> int` for the sequences of Section 5.4, in time proportional to the number of constructors rather than to the number of elements. Why does it need a polymorphic-recursion annotation? Then write `to_list : 'a seq -> 'a list`. Hint: generalize to a function that also takes `'a -> 'b list`.
-
-#### Exercise 5: Algebraic Specifications and Junk
-
-**Practice.**
-
-1. What does it mean that an implementation has junk (as an algebraic structure for a given signature)? Is it bad?
-2. Define a monomorphic algebraic specification (other than, but similar to, $\text{nat}_p$ or $\text{string}_p$) for some useful data type.
-3. Discuss an example of a (monomorphic) algebraic specification where it would be useful to drop some axioms (giving up monomorphicity) to allow more efficient implementations.
-
-#### Exercise 6: Map Specification Audit
-
-**Practice.**
-
-1. `CounterexampleListMap` violates one axiom of the map specification, as the text showed. Go through the remaining axioms: which hold, and which others fail? Here is the definition of `List.remove_assoc`; `compare a x` equals `0` if and only if `a = x`.
-
-   ```ocaml env=ex
-   let rec remove_assoc x = function
-     | [] -> []
-     | (a, b as pair) :: l ->
-         if compare a x = 0 then l
-         else pair :: remove_assoc x l
-   ```
-
-   Then repair the module in two different ways, changing only `add` or only `remove`. Instantiate `Map_laws` with each repair, and state its invariant and the cost of its operations.
-
-2. Trick question: what is the computational complexity of `CounterexampleListMap` or `TrivialMap`?
-
-3. (*) The implementation `MyListMap` is inefficient: it performs a lot of copying and is not tail-recursive. Optimize it (without changing the type definition).
-
-4. Add (and specify) $\text{isEmpty} : (\alpha, \beta) \ \text{map} \rightarrow \text{bool}$ to the example algebraic specification of maps without increasing the burden on its implementations (i.e. without affecting implementations of other operations). Hint: equational reasoning might be not enough; consider an equivalence relation $\approx$ meaning "have the same keys", defined and used just in the axioms of the specification.
-
-#### Exercise 7: Deletion Preserves the Ordering
-
-**Proof.** Show that `BTreeMap.remove` preserves the binary-search ordering invariant. In the two-child case, explain why the left child of the rightmost node must be retained and why it may be put in that node's place.
-
-#### Exercise 8: The Smallest Counterexample
-
-**Experiment.** Add a deliberate bug to one of the map implementations and find the shortest sequence of operations on which `Map_laws` fails. Report the operation sequence, not the internal nodes. Can you plant a bug that the suite misses? What would you add to the suite to catch it?
-
-#### Exercise 9: Queue ADT Design
-
-**Project.** Design an algebraic specification and write a signature for first-in-first-out queues, with the removing operation typed `take : 'a t -> ('a * 'a t) option`. Provide two implementations: one straightforward using a list, and another one using two lists: one for freshly added elements providing efficient queueing of new elements, and a "reversed" one for efficient popping of old elements. Write a law functor for your signature and run both implementations through it. For the two-list queue, distinguish the worst-case cost of a single operation from the cost averaged over a sequence of operations.
-
-#### Exercise 10: Partial Associativity
-
-**Proof.** Prove that bounded-string concatenation is associative including its failure cases: for all $r, s, t$, either both sides of $r \hat{\ } (s \hat{\ } t) = (r \hat{\ } s) \hat{\ } t$ fail or both succeed with the same string. Hint: if the sum of the three lengths is below the bound, both intermediate sums are too; otherwise both complete expressions fail.
-
-#### Exercise 11: Set ADT Design
-
-**Project.** Design an algebraic specification and write a signature for sets. Provide two implementations: one straightforward using a list, and another one using a map into the unit type. To allow for a more complete specification of sets here, augment the maps ADT with generally useful operations that you find necessary or convenient for a map-based implementation of sets.
-
-#### Exercise 12: Efficient Set Operations
-
-**Practice.**
-
-1. (Ex. 2.2 in Chris Okasaki, "Purely Functional Data Structures") In the worst case, `member` performs approximately $2d$ comparisons, where $d$ is the depth of the tree. Rewrite `member` to take no more than $d + 1$ comparisons by keeping track of a candidate element that *might* be equal to the query element (say, the last element for which $<$ returned false) and checking for equality only when you hit the bottom of the tree.
-
-2. (Ex. 3.10 in Chris Okasaki, "Purely Functional Data Structures") The `balance` function currently performs several unnecessary tests: when e.g. `ins` recurses on the left child, there are no violations on the right child.
-   - Split `balance` into `lbalance` and `rbalance` that test for violations of the left resp. right child only. Replace calls to `balance` appropriately.
-   - One of the remaining tests on grandchildren is also unnecessary. Rewrite `ins` so that it never tests the color of nodes not on the search path.
-
-   Run `check_red_black` on your versions.
-
-#### Exercise 13: Maps with an Explicit Ordering
-
-**Project.** Write a functor that takes a module with a key type and a comparison function, and returns a binary-search-tree map for those keys. State the contract the comparison must satisfy (a total order) and show what goes wrong when it does not. Adapt the law suite, and test it with a key type that is not `int`.
-
-#### Exercise 14: AVL Map Implementation
-
-**Project.** (*) Implement maps (i.e. write a module for the map signature) based on AVL trees. See `http://en.wikipedia.org/wiki/AVL_tree`. Check your module with `Map_laws`, and write an invariant checker in the style of `check_red_black`.
-
-**Selected answer (6.1, the repairs).** Replace an existing binding on insertion, or remove *all* matching bindings on removal. The first repair maintains a unique-key invariant, and it is `MyListMap`. The second allows duplicate keys inside the list and still meets the lookup and removal axioms, because `find` and `member` only ever see the newest binding of a key and `remove` leaves none behind. Under observational equality both are legitimate, different representations.
+**Project.** Build an environment-and-closure interpreter for closed lambda
+terms. State its strategy. Compare its results with `value_step` on terminating
+terms, after converting closures back to terms. Count how much syntax
+`value_step` copies on a factorial and how many environment entries your
+interpreter creates instead. Include a test in which an inner binder shadows an
+outer one.

@@ -1,4 +1,4 @@
-(* Chapter 10's Bogue host and Chapter 6's screen drawing, rendered
+(* Chapter 12's Bogue host and Chapter 6's screen drawing, rendered
    off screen and checked pixel by pixel.
 
    Bogue's own main loop, Main.run, creates an OpenGL window, which
@@ -49,7 +49,7 @@ let offscreen ~w ~h board frame =
    with Main.Exit -> ());
   Sdl.destroy_window window
 
-(* Chapter 10: the recorded game, replayed in the window. The host
+(* Chapter 12: the recorded game, replayed in the window. The host
    asks for moves that follow the pointer; this driver plays the
    recorded moves instead, then leaves the main loop. *)
 let paddle () =

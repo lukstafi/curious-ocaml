@@ -1,742 +1,2784 @@
-## Chapter 9: Algebraic Effects and Their Handlers
+## Chapter 9: Monads
 
 ![Chapter 9 illustration](Curious_OCaml-chapter_9.jpg){.chapter-image}
 
-**Prerequisites:** Chapter 3's continuations, Chapter 5's type inference and
-interfaces, Chapter 11's typed expressions (GADTs), and Chapter 8's monads,
-probability models and cooperative threads. **Route:** Part III. The compiled
-projects are `projects/effects` (the scheduler) and `projects/probability`
-(inference, shared with Chapter 8).
+**Prerequisites:** Chapter 3 (exceptions, `result` and the store), Chapter 4
+(modules, signatures and functors), Chapter 6 (folds, Countdown and Honey
+Islands) and Chapter 8 (lazy values and lazy lists). The parser combinators
+of Chapter 7 return as an instance.
+**Route:** Part III. Chapter 10 changes how operations are represented, using
+OCaml effects; the shared probability project spans both chapters. Chapter 13
+reads the monad laws as the laws of a category.
 
-Chapter 8 described a computation with side effects as a value: a monadic
-program built with `let*` and handed to an interpreter. OCaml 5 offers a second
-way to separate a program from the meaning of its operations. The program
-*performs* an operation ("give me the current state", "let another task run",
-"draw a random number") with an ordinary function call. A *handler* installed
-around the program receives the operation together with a *continuation*: the
-suspended rest of the computation. The handler decides what the operation
-means, and whether and when the rest runs.
+Chapter 6 wrote backtracking searches as nested calls of `concat_map`. This
+chapter names the pattern behind them. A *monad* is a type of computations
+together with two operations: `return`, which makes a computation out of a plain
+value, and `bind`, which runs one computation and feeds its result to the next.
+Lists of alternatives are one example. Delayed values, computations that may
+fail, computations that read and write a store, weighted outcomes and
+cooperative threads are others.
 
-We learn the mechanism on small handlers first. Then we use it twice at a
-larger scale. A scheduler for cooperative threads raises the question of who
-owns a suspended computation and how it is cancelled. A family of interpreters
-for probabilistic programs runs one model by rejection sampling, by importance
-sampling, by exact enumeration and by a particle filter.
+We start from list comprehensions and OCaml's binding operators, state the laws
+that `bind` and `return` have to satisfy, and add failure and choice to obtain
+*monad-plus*. A search program asks for alternatives and rejects some results:
+does it want all answers, the first successful answer, or only their count? We
+describe a search once and interpret it in three ways, and we find that a type
+signature alone does not make two interpretations equivalent. The second half
+of the chapter builds monads as modules: the lazy, list, exception and state
+monads, a monad transformer that combines state with backtracking, probability
+as weighted choice, and a small library of cooperative threads.
 
-The syntax in this chapter requires OCaml 5.3 or later. The
-[OCaml manual's chapter on effect handlers](https://ocaml.org/manual/5.3/effects.html)
-is the reference for everything we use.
+The material draws on Jeff Newbern's "All About Monads", Martin Erwig and Steve
+Kollmansberger's "Probabilistic Functional Programming in Haskell", and Jérôme
+Vouillon's "Lwt: a Cooperative Thread Library".
 
-### 9.1 From Monads to Effects
+### 9.1 List Comprehensions
 
-In Chapter 8, the body of a cooperative thread was written in a monad. Every
-step was sequenced with `let*`, including the steps that have nothing to do
-with threads, and each bind was a point where the scheduler could switch to
-another thread:
+Chapter 6 solved the Countdown problem by brute force: generate every
+expression over the chosen numbers, then keep those that evaluate to the
+target. We reuse its definitions: the expression type with `Val` and `App`,
+`eval`, `split ns` (all ways of cutting a list into two nonempty parts) and
+`choices ns` (all orderings of all nonempty selections from `ns`). The
+generator looked like this:
 
-<!-- book-skip: uses the thread monad of Chapter 8, which is not loaded here -->
+```ocaml env=list
+let combine l r =
+  List.map (fun o -> App (o, l, r)) [Add; Sub; Mul; Div]
+
+let rec exprs = function
+  | [] -> []
+  | [n] -> [Val n]
+  | ns ->
+      split ns |-> (fun (ls, rs) ->
+      exprs ls |-> (fun l ->
+      exprs rs |-> (fun r ->
+      combine l r)))
+```
+
+Each `|->` opens another callback. Written with `|->` throughout, the
+generate-and-test scheme nests in the same way:
+
+```ocaml env=list
+let guard p e = if p e then [e] else []
+
+let solutions ns n =
+  choices ns |-> (fun ns' ->
+  exprs ns' |->
+    guard (fun e -> eval e = Some n))
+```
+
+The operator `|->` is `concat_map` with its arguments swapped:
+
+```ocaml env=list
+let ( |-> ) x f = concat_map f x
+```
+
+"For each element of a list, compute a list of results, and concatenate the
+results" is common enough that several languages have a notation for it. *List
+comprehensions* come from Miranda, the precursor of Haskell, and read almost
+like set-builder notation:
+
+```text
+[i * 2 | i <- from_to 2 22; i mod 3 = 0]
+```
+
+Read it as "the list of `i * 2`, for each `i` drawn from `from_to 2 22`, where
+`i mod 3 = 0`". The part `i <- from_to 2 22` is a *generator*; the condition
+after it is a *guard* that filters the elements. Three translation rules give
+the notation its meaning:
+
+- `[expr | ]` translates to `[expr]`: with nothing left to draw, we have one
+  result.
+- `[expr | v <- generator; more]` translates to
+  `generator |-> (fun v -> [expr | more])`: draw each `v`, then continue.
+- `[expr | condition; more]` translates to
+  `if condition then [expr | more] else []`: continue only if the condition
+  holds.
+
+OCaml has no list comprehension syntax. A few syntax extensions provided one,
+but none became standard. Read the comprehensions in this section as
+pseudo-code; Section 9.2 gives the runnable equivalents.
+
+#### Revisiting Countdown with List Comprehensions
+
+Here is the expression generator again. Compare it with the nested version
+above:
+
+```text
+let rec exprs = function
+  | [] -> []
+  | [n] -> [Val n]
+  | ns ->
+      [App (o, l, r) | (ls, rs) <- split ns;
+       l <- exprs ls; r <- exprs rs;
+       o <- [Add; Sub; Mul; Div]]
+```
+
+We split the numbers, build an expression from each part, and try each
+operator. The generate-and-test scheme becomes:
+
+```text
+let solutions ns n =
+  [e | ns' <- choices ns;
+   e <- exprs ns'; eval e = Some n]
+```
+
+The guard `eval e = Some n` drops the expressions that do not evaluate to the
+target.
+
+#### More List Comprehension Examples
+
+Comprehensions suit combinatorial enumeration. All subsequences of a list:
+
+```text
+let rec subseqs l =
+  match l with
+  | [] -> [[]]
+  | x::xs -> [ys | px <- subseqs xs; ys <- [px; x::px]]
+```
+
+For each subsequence `px` of the tail there are two subsequences of the whole
+list: `px` itself, and `px` with `x` in front.
+
+Permutations by insertion put an element at every possible position:
+
+```text
+let rec insert x = function
+  | [] -> [[x]]
+  | y::ys' as ys ->
+      (x::ys) :: [y::zs | zs <- insert x ys']
+
+let rec ins_perms = function
+  | [] -> [[]]
+  | x::xs -> [zs | ys <- ins_perms xs; zs <- insert x ys]
+```
+
+`insert x ys` lists all the ways of inserting `x` into `ys`; `ins_perms`
+permutes the tail and then inserts the head everywhere.
+
+Permutations by selection repeatedly choose which element comes first:
+
+```text
+let rec select = function
+  | [] -> []
+  | [x] -> [x, []]
+  | x::xs -> (x, xs) :: [y, x::ys | y, ys <- select xs]
+
+let rec sel_perms = function
+  | [] -> [[]]
+  | xs -> [x::ys | x, xs' <- select xs; ys <- sel_perms xs']
+```
+
+`select xs` lists all the ways of picking one element of `xs`, each paired
+with the remaining elements.
+
+### 9.2 Generalized Comprehensions: Binding Operators
+
+Chapter 7 defined an operator `let*` for its parsers, so that a sequence of
+parsing steps could be written without nested functions. That was one use of
+a general mechanism. Since version 4.08, OCaml lets us define **binding
+operators**: `let*`, `let+`, `and*`, `and+` and their variants with other
+operator characters. They replace older external syntax extensions such as
+the Camlp4-based `pa_monad`. A binding operator is an ordinary function with
+a special name; the compiler rewrites
+
+```text
+let* x = e in body       into       ( let* ) e (fun x -> body)
+```
+
+so by choosing the function we choose what "binding `x` to the result of `e`"
+means. For lists we choose `concat_map`:
+
+```ocaml env=list
+let ( let* ) x f = concat_map f x  (* bind: sequence two steps *)
+let ( let+ ) x f = List.map f x   (* map: apply a pure function *)
+let ( and* ) x y =                (* pair independent bindings *)
+  concat_map (fun a -> List.map (fun b -> (a, b)) y) x
+let ( and+ ) = ( and* )
+let return x = [x]                (* a computation: one result *)
+let fail = []                     (* a computation: no results *)
+```
+
+`let*` sequences computations where each step can produce several results.
+`let+` is for a last step that produces exactly one result per input, so its
+body is a plain value rather than a list. `and*` combines bindings that do not
+depend on each other; this definition computes their Cartesian product. The
+word "and" does not make anything run concurrently.
+
+```ocaml env=list
+let () =
+  let products =
+    let* x = [1; 2] and* y = [10; 100] in
+    return (x * y) in
+  assert (products = [10; 100; 20; 200]);
+  let doubled = let+ x = [1; 2; 3] in 2 * x in
+  assert (doubled = [2; 4; 6])
+```
+
+With these operators the expression generator needs neither callbacks nor
+comprehension syntax:
+
+```ocaml env=list
+let rec exprs = function
+  | [] -> []
+  | [n] -> [Val n]
+  | ns ->
+      let* (ls, rs) = split ns in
+      let* l = exprs ls in
+      let* r = exprs rs in
+      let* o = [Add; Sub; Mul; Div] in
+      [App (o, l, r)]
+```
+
+Each `let*` binds the variable on its left to each value produced on its
+right, in turn, and the rest of the expression runs once per value.
+
+A comprehension lets us write a bare condition between generators. There is no
+such form of `let*`: the right-hand side of every `let*` has to be a list, and
+a condition is a boolean. The type checker rejects this attempt:
+
+<!-- book-skip: intentionally ill-typed, the right-hand side is a bool -->
 ```ocaml skip
-let rec loop s n =
-  let* () = return (Printf.printf "-- %s(%d)\n%!" s n) in
-  if n > 0 then loop s (n-1)
-  else return ()
+let solutions ns n =
+  let* ns' = choices ns in
+  let* e = exprs ns' in
+  let* () = eval e = Some n in    (* Error: a bool, not a list *)
+  [e]
 ```
 
-A monad is infectious. Once a function is monadic its callers are monadic too,
-and a plain function such as `Printf.printf` has to be wrapped in `return`
-before it can take part. With effects, the same loop is ordinary OCaml:
+We can decide at the end whether to return anything:
 
-<!-- book-skip: `yield` is defined together with the scheduler in Section 9.6 -->
-```ocaml skip
-let rec loop s n =
-  Printf.printf "-- %s(%d)\n%!" s n;
-  yield ();   (* an effect, written as a normal call *)
-  if n > 0 then loop s (n - 1)
+```ocaml env=list
+let solutions ns n =
+  let* ns' = choices ns in
+  let* e = exprs ns' in
+  if eval e = Some n then [e] else []
 ```
 
-The thread now asks to be suspended by calling `yield ()`. Three things have
-changed.
+That works for a final test, but a condition in the middle of a computation,
+or several conditions, would bury the rest of the code in `if` expressions.
+What we want is a list that stands for the outcome of the test:
 
-1. **Direct style.** An effect looks like a function call, not like a bind.
-2. **No infection.** Code that performs no effects, like `Printf.printf`, is
-   used unchanged, and so is code that merely calls a function that performs
-   them.
-3. **Separation of concerns.** The program says *which* operations occur. A
-   handler, possibly far away on the call stack, decides *what they mean*.
-
-#### A First Example
-
-The smallest useful effect asks its surroundings for a string:
-
-```ocaml env=effects
-type _ Effect.t += Ask : string Effect.t
-
-let greeting () = "Hello, " ^ Effect.perform Ask
-
-let answer () =
-  match greeting () with
-  | text -> text
-  | effect Ask, k -> Effect.Deep.continue k "reader"
-
-let () = assert (answer () = "Hello, reader")
+```ocaml env=list
+let guard p = if p then [()] else []
 ```
 
-The first line declares an operation `Ask` whose result is a `string`. The
-function `greeting` performs it in the middle of a concatenation. At that
-moment `greeting` stops, and control moves to the nearest enclosing handler
-that has a case for `Ask`: the branch `effect Ask, k` in `answer`. The variable
-`k` is the continuation. It stands for everything `greeting` still had to do:
-take a string, put `"Hello, "` in front of it, and return. Calling
-`Effect.Deep.continue k "reader"` resumes `greeting` as if `Effect.perform Ask`
-had returned `"reader"`. When `greeting` finally returns, the ordinary branch
-`text -> text` receives its value. On the call stack, the frame of `greeting`
-sits above the frame of the handler. `perform` lifts it off as `k`, and
-`continue` puts the same frame back.
+When `p` holds, `guard p` is a list with one element, the unit value. When it
+does not, the list is empty. Now a condition is a binding like any other:
 
-![The call stack of answer () at three moments. Performing Ask detaches the frame of greeting, with its pending concatenation, as the continuation k. Continuing k puts the frame back with the hole filled.](ch9-perform-continue.svg){.technical-figure}
-
-The program does not know where the name comes from. A different handler gives
-the same program a different meaning, and can also post-process its result:
-
-```ocaml env=effects
-let shout () =
-  match greeting () with
-  | text -> String.uppercase_ascii text
-  | effect Ask, k -> Effect.Deep.continue k "world"
-
-let () = assert (shout () = "HELLO, WORLD")
+```ocaml env=list
+let solutions ns n =
+  let* ns' = choices ns in
+  let* e = exprs ns' in
+  let* () = guard (eval e = Some n) in
+  [e]
 ```
 
-What if nobody handles the operation? The type of `greeting` is
-`unit -> string`; it does not mention `Ask`. OCaml does not track in types
-which effects a function may perform, so a missing handler is found only at
-run time, as the exception `Effect.Unhandled`:
+Before reading on, work out what `let* () = [()] in rest` and
+`let* () = [] in rest` evaluate to, using the definition of `let*`. In the
+first case `rest` runs once, for the single element `()`. In the second case
+there is no element to run it for, so the result is `[]`: that branch of the
+search produces nothing. For the comprehension that opened Section 9.1, the
+guard is `[()]` for the seven multiples of three between 2 and 22 and `[]`
+for the fourteen other numbers, so the body runs seven times.
 
-```ocaml env=effects
+![The opening comprehension of Section 9.1, one column per value of i. Where the guard is a one-element list, the rest of the computation runs once. Where it is the empty list, nothing runs, and the empty results vanish when the columns are concatenated.](ch9-guard-filter.svg){.technical-figure}
+
+The check below looks for $2 \times (3 + 4)$ among
+the ways of making 14 from 2, 3 and 4.
+
+```ocaml env=list
 let () =
-  match greeting () with
-  | _ -> assert false
-  | exception Effect.Unhandled Ask -> ()
+  let found = solutions [2; 3; 4] 14 in
+  let two_by_seven = App (Mul, Val 2, App (Add, Val 3, Val 4)) in
+  assert (List.mem two_by_seven found);
+  assert (List.for_all (fun e -> eval e = Some 14) found)
 ```
 
-#### Effects and Exceptions
+The remaining comprehensions of Section 9.1 translate the same way. Try one
+or two yourself before comparing with the versions below, which run.
+`from_to a b` is the list of integers from `a` to `b`.
 
-The handler syntax resembles `try ... with` on purpose. Performing an effect is
-like raising an exception: both search the call stack for the nearest handler
-with a matching case. The difference is what happens to the code between the
-handler and the place where the search started. An exception discards it:
+```ocaml env=list
+let multiples =
+  let* i = from_to 2 22 in
+  let* () = guard (i mod 3 = 0) in
+  return (i * 2)
 
-```ocaml env=effects
-exception Missing_name
+let rec subseqs l =
+  match l with
+  | [] -> [[]]
+  | x::xs ->
+      let* px = subseqs xs in
+      let* ys = [px; x::px] in
+      return ys
 
-let greeting_exn () = "Hello, " ^ raise Missing_name
+let rec insert x = function
+  | [] -> [[x]]
+  | y::ys' as ys ->
+      (x::ys) :: (let+ zs = insert x ys' in y::zs)
 
-let fallback () =
-  try greeting_exn () with Missing_name -> "Hello, nobody"
+let rec ins_perms = function
+  | [] -> [[]]
+  | x::xs ->
+      let* ys = ins_perms xs in
+      insert x ys
 
-let () = assert (fallback () = "Hello, nobody")
-```
+let rec select = function
+  | [] -> []
+  | [x] -> [x, []]
+  | x::xs -> (x, xs) :: (let+ y, ys = select xs in y, x::ys)
 
-The handler in `fallback` had to rebuild the whole greeting, because the
-pending concatenation was thrown away together with the stack of
-`greeting_exn`. `raise` never returns. `perform` can return, because the
-handler receives the discarded part as a value and may run it.
-
-| | Exception | Effect |
-|---|---|---|
-| Declaration | `exception E of t` extends `exn` | `type _ Effect.t += E : t -> r Effect.t` |
-| Signalling | `raise (E x)` never returns | `perform (E x)` returns an `r` when resumed |
-| Handling | `try ... with E x -> ...` | `match ... with effect (E x), k -> ...` |
-| Rest of the computation | discarded | given to the handler as `k` |
-| No handler | uncaught exception | `Effect.Unhandled` |
-
-An exception is the special case of an effect whose handler never resumes.
-
-#### Effects and Monads
-
-Compare the handler with a monadic bind. In `let* name = ask in rest`, the
-function `fun name -> rest` is passed to `bind` explicitly: it is the
-continuation of `ask`, written by the programmer. With an effect, the
-continuation is not written anywhere. The runtime finds it on the call stack
-and hands it to the handler as `k`. Two consequences follow.
-
-A monadic type such as `'a t` records that a computation uses the monad's
-operations, and a program cannot run them without an interpreter for `t`. An
-effectful function has an ordinary type, and forgetting the handler is a
-run-time error.
-
-A monadic continuation is an ordinary function, which an interpreter may call
-any number of times; Chapter 8's list monad calls it once per alternative. An
-effect continuation is a piece of the stack and may be resumed *at most once*.
-Section 9.5 turns this restriction into a discipline, and the probabilistic
-interpreters at the end of the chapter work around it.
-
-### 9.2 Operations Have Result Types
-
-`Ask : string Effect.t` declared an operation together with the type of its
-result, and the handler was then obliged to continue `k` with a string. The
-type `Effect.t` can express this because it is a *generalized algebraic
-datatype* (GADT). Chapter 11 introduced GADTs with a typed expression
-language. This section recalls that example and adds what Chapter 11 did not
-need: the cases that an index type rules out, existential type variables, and
-the place of refinement in Chapter 5's type inference. Then we return to
-`Effect.t`.
-
-#### Typed Expressions, Recalled
-
-In a GADT each constructor is declared with its full type and chooses the
-type parameter of its result. Here is the closed type `exp` of Chapter 11
-again:
-
-```ocaml env=gadt
-type _ exp =
-  | Number : float -> float exp
-  | Add : float exp * float exp -> float exp
-  | Less : float exp * float exp -> bool exp
-  | If : bool exp * 'a exp * 'a exp -> 'a exp
-```
-
-`Add` accepts only expressions that produce floats, and `If` needs a
-condition that produces a Boolean. The evaluator returns a value of the type
-that the index of its argument promises:
-
-```ocaml env=gadt
-let rec eval : type a. a exp -> a = function
-  | Number n -> n                         (* here a = float *)
-  | Add (e1, e2) -> eval e1 +. eval e2    (* here a = float *)
-  | Less (e1, e2) -> eval e1 < eval e2    (* here a = bool *)
-  | If (condition, yes, no) ->
-      if eval condition then eval yes else eval no
+let rec sel_perms = function
+  | [] -> [[]]
+  | xs ->
+      let* x, xs' = select xs in
+      let+ ys = sel_perms xs' in
+      x::ys
 
 let () =
-  let test = Less (Number 1., Number 2.) in
-  assert (eval test = true);
-  assert (eval (If (test, Number 3., Number 4.)) = 3.)
+  assert (multiples = [6; 12; 18; 24; 30; 36; 42]);
+  assert (subseqs [1; 2] = [[]; [1]; [2]; [1; 2]]);
+  assert (insert 0 [1; 2] = [[0; 1; 2]; [1; 0; 2]; [1; 2; 0]]);
+  assert (sel_perms [1; 2; 3]
+          = [[1;2;3]; [1;3;2]; [2;1;3];
+             [2;3;1]; [3;1;2]; [3;2;1]]);
+  assert (List.sort compare (ins_perms [1; 2; 3])
+          = sel_perms [1; 2; 3])
 ```
 
-The annotation `type a. a exp -> a` introduces `a` as a *locally abstract
-type*, which the checker refines in each branch. The argument has type
-`a exp`. In the first branch it was built by `Number`, which only builds
-values of type `float exp`, so in that branch `a = float`, and `n`, a
-`float`, is an acceptable value of the result type `a`. In the `Less` branch
-the same result type `a` is `bool`. One call of `eval` on the expression of
-the assertion visits nodes of both types: the recursive call on the condition
-returns a `bool`, and the one on the chosen branch a `float`.
+### 9.3 Monads
 
-![The expression of the assertion as a tree. Each node has its own index type, and eval returns a value of that type: a Boolean at the condition, floats elsewhere. The else-branch is never evaluated.](ch9-gadt-eval-tree.svg){.technical-figure}
+Nothing in the previous section depended on lists except the definitions of
+`let*` and `return`. A **monad** is a type constructor `'a monad` (in a module
+we will call it `'a Monad.t`) with two operations:
 
-#### Cases That Types Rule Out
+- `return : 'a -> 'a monad` turns a plain value into a computation that does
+  nothing except deliver that value.
+- `bind : 'a monad -> ('a -> 'b monad) -> 'b monad` runs a computation that
+  produces an `'a` and passes the result to a function that builds the next
+  computation. The combined computation produces a `'b`.
 
-Chapter 11 went on to *extensible* GADTs, where every match needs a catch-all
-case because new constructors may appear. For a closed GADT the checker can
-do the opposite and *remove* cases. A function on `float exp` need not
-mention `Less`, and the exhaustiveness checker agrees, because a `Less` node
-can never have type `float exp`:
+A value of type `'a monad` is not an `'a`. It is a computation which, when
+carried out, yields results of type `'a`: none, one or many of them for lists,
+and other things for the monads later in this chapter. The parsers of
+Chapter 7 were a monad already: `'a parser` with its `return` and its
+sequencing operator `>>=`. `bind` is often written
+as an infix operator `>>=`, and `let*` is the same function under a third name:
 
-```ocaml env=gadt
-let rec size : float exp -> int = function
-  | Number _ -> 1
-  | Add (e1, e2) -> size e1 + size e2
-  | If (_, yes, no) -> 1 + max (size yes) (size no)
+```ocaml env=list
+let bind a b = concat_map b a
+let return x = [x]
+let ( let* ) = bind
+let ( >>= ) a b = bind a b
 
+let solutions ns n =
+  let* ns' = choices ns in
+  let* e = exprs ns' in
+  let* () = guard (eval e = Some n) in
+  return e
+```
+
+`guard` can be written with `return` and the empty computation, without
+mentioning lists:
+
+```ocaml env=list
+let fail = []
+let guard p = if p then return () else fail
+```
+
+A step that fails stops its branch, because `bind` never calls the
+continuation. A step that returns `()` calls it once and changes nothing
+else. The unit value is a dummy: all that matters is whether there is a
+result.
+
+Binding a result that we do not need is common. We write `let* () = ...` when
+the result is unit and `let* _ = ...` otherwise. In operator notation there is
+a companion to `>>=` that ignores the result:
+
+```ocaml env=list
+let ( >> ) m f = m >>= (fun _ -> f)
+```
+
+`m >> f` performs `m` for its effect on the computation (here: how many times
+the rest is repeated) and then continues with `f`.
+
+#### The Binding Operator Syntax
+
+For reference, binding operators are rewritten as follows:
+
+| Source | Translation |
+|--------|-------------|
+| `let* x = exp in body` | `( let* ) exp (fun x -> body)` |
+| `let+ x = exp in body` | `( let+ ) exp (fun x -> body)` |
+| `let* () = exp in body` | `( let* ) exp (fun () -> body)` |
+| `let* x = e1 and* y = e2 in body` | `( let* ) (( and* ) e1 e2) (fun (x, y) -> body)` |
+
+The operators have to be in scope where they are used, with any definition we
+like. By convention `let*` is a monad's `bind`, `let+` is its `map` with the
+arguments swapped, and `and*`/`and+` build a pair.
+
+The left-hand side of a binding is a pattern. If the pattern can fail to
+match, as in `let* Some x = e in body`, the compiler warns that the function
+`fun (Some x) -> body` is not exhaustive, and a `None` raises `Match_failure`
+at run time. Bind a variable and match on it explicitly when the other cases
+need handling.
+
+### 9.4 Monad Laws
+
+A type with operations named `bind` and `return` is a monad only if the
+operations satisfy three laws:
+
+$$
+\begin{aligned}
+\text{bind}\ (\text{return}\ a)\ f &\approx f\ a & \text{(left identity)} \\
+\text{bind}\ a\ (\lambda x.\text{return}\ x) &\approx a & \text{(right identity)} \\
+\text{bind}\ (\text{bind}\ a\ (\lambda x.b))\ (\lambda y.c) &\approx \text{bind}\ a\ (\lambda x.\text{bind}\ b\ (\lambda y.c)) & \text{(associativity)}
+\end{aligned}
+$$
+
+In `let*` notation they say that three ways of rearranging a program do not
+change its meaning:
+
+- **Left identity.** `let* x = return a in f x` can be replaced by `f a`:
+  `return` adds no effect of its own.
+- **Right identity.** `let* x = m in return x` can be replaced by `m`.
+- **Associativity.** `let* y = (let* x = a in b) in c` can be replaced by
+  `let* x = a in let* y = b in c`, provided `x` does not occur in `c`. A
+  sequence of steps means the same however we group it, so we may extract a
+  group of steps into a helper function, or inline one.
+
+The symbol $\approx$ needs a decision: when do two computations count as the
+same? The laws are stated relative to that chosen *observational equality*.
+For the list monad we compare lists with `=`, so the order of the results and
+the number of times each occurs both matter. For the search trees of Section
+9.6 we will compare what an interpreter returns, and two different trees can
+then be equal. For computations that are functions, such as the state monad,
+equality means equal results for every argument.
+
+For lists, left identity is a calculation:
+`bind (return a) f` = `concat_map f [a]` = `f a @ []` = `f a`. Right identity
+holds because `concat_map (fun x -> [x])` rebuilds its argument. Associativity
+follows by induction on the list `a`, using the fact that `concat_map f`
+distributes over `@`. A test on a few inputs is weaker than the proof, but it
+catches mistakes:
+
+```ocaml env=list
 let () =
-  let test = Less (Number 1., Number 2.) in
-  let choice = If (test, Number 2., Number 3.) in
-  assert (size (Add (Number 1., choice)) = 3)
+  let f x = [x; x + 10] in
+  let g x = if x mod 2 = 0 then [] else [x + 1] in
+  List.iter (fun m ->
+      assert (bind m return = m);
+      assert (bind (bind m f) g = bind m (fun x -> bind (f x) g)))
+    [[]; [1]; [1; 2; 3]];
+  List.iter (fun x -> assert (bind (return x) f = f x)) [1; 2; 3];
+  assert (bind [1; 2; 3] f = [1; 11; 2; 12; 3; 13]);
+  assert (bind (bind [1; 2; 3] f) g = [2; 12; 4; 14])
 ```
 
-#### Existential Types in GADTs
+The last two assertions trace one instance of associativity. Grouped to the
+left, `f` turns the three elements into six and `g` then yields four results from them.
+Grouped to the right, each element goes through `f` and `g` by itself, and
+the three partial results are concatenated.
 
-A constructor may mention a type variable in its arguments that does not occur
-in its result. Such a variable is *existential*: some type was used when the
-value was built, but the type of the value no longer says which.
+![Both sides of the associativity law for the list monad, with the values of the test. Sending the whole list through f and then through g, or sending each element through both, ends in the same list.](ch9-bind-associativity.svg){.technical-figure}
 
-```ocaml env=gadt
-type printable =
-  | Printable : { value : 'a; print : 'a -> string } -> printable
+The laws speak about results. They do not say that the two sides allocate the
+same memory, take the same time, or behave alike on a computation that never
+finishes.
+
+### 9.5 Monoid Laws and Monad-Plus
+
+The list monad has structure beyond `bind` and `return`: there is a
+computation with no results, and two computations can be combined into one
+that has the results of both. That structure is a **monoid**. A monoid has
+
+- `mzero : 'a monoid`, an identity element (the empty container), and
+- `mplus : 'a monoid -> 'a monoid -> 'a monoid`, a combining operation
+  (concatenation),
+
+subject to the monoid laws:
+
+$$
+\begin{aligned}
+\text{mplus}\ \text{mzero}\ a &\approx a & \text{(left identity)} \\
+\text{mplus}\ a\ \text{mzero} &\approx a & \text{(right identity)} \\
+\text{mplus}\ a\ (\text{mplus}\ b\ c) &\approx \text{mplus}\ (\text{mplus}\ a\ b)\ c & \text{(associativity)}
+\end{aligned}
+$$
+
+We write `fail` for `mzero` and infix `++` for `mplus`. For lists, `mzero` is
+`[]` and `mplus` is `@`. For the parsers of Chapter 7, `mzero` is the parser
+`fail` and `mplus` is the choice `<|>`, apart from the suspension around its
+second argument.
+
+A monad that is also a monoid is called a **monad-plus**, after Haskell's
+`MonadPlus`. Two more laws relate the "addition" `mplus` to the
+"multiplication" `bind`:
+
+$$
+\begin{aligned}
+\text{bind}\ \text{mzero}\ f &\approx \text{mzero} \\
+\text{bind}\ m\ (\lambda x.\text{mzero}) &\approx \text{mzero}
+\end{aligned}
+$$
+
+`mzero` behaves like zero in arithmetic, where $0 \times x = 0$ and
+$x \times 0 = 0$: a computation that starts by failing fails, and so does one
+whose every continuation fails.
+
+With $\oplus$ for `mplus`, $\mathbf{0}$ for `mzero`, $\triangleright$ for
+`bind` and $\mathbf{1}$ for `return`, the laws so far are:
+
+$$
+\begin{aligned}
+\mathbf{0} \oplus a &\approx a \\
+a \oplus \mathbf{0} &\approx a \\
+a \oplus (b \oplus c) &\approx (a \oplus b) \oplus c \\
+\mathbf{1}\ x \triangleright f &\approx f\ x \\
+a \triangleright \lambda x.\mathbf{1}\ x &\approx a \\
+(a \triangleright \lambda x.b) \triangleright \lambda y.c &\approx a \triangleright (\lambda x.b \triangleright \lambda y.c) \\
+\mathbf{0} \triangleright f &\approx \mathbf{0} \\
+a \triangleright (\lambda x.\mathbf{0}) &\approx \mathbf{0}
+\end{aligned}
+$$
+
+Arithmetic has one more law connecting addition and multiplication:
+$(a + b) \times c = a \times c + b \times c$. Its counterpart here is **left
+distribution**:
+
+$$
+(a \oplus b) \triangleright f \approx (a \triangleright f) \oplus (b \triangleright f)
+$$
+
+It says that continuing after a choice is the same as making the choice
+between the two continued computations. Lists satisfy it, because
+`concat_map f (a @ b) = concat_map f a @ concat_map f b`. It does not follow
+from the eight laws above, and Section 9.6 shows a monad-plus where it fails.
+
+The list instance adds two definitions to `bind` and `return`, and every
+monad-plus derives `fail`, `++` and `guard` from its four primitives in the
+same way:
+
+```ocaml env=list
+let mzero = []
+let mplus = ( @ )
+
+let fail = mzero
+let ( ++ ) = mplus
+let guard p = if p then return () else fail
 ```
 
-Any value can be packed together with a function that knows how to print it,
-and values of different types then fit into one list:
+`guard` returns the unit of the "multiplication" on success and the zero on
+failure, which is why it works in any monad-plus, not only for lists.
 
-```ocaml env=gadt
-let examples = [
-  Printable { value = 42; print = string_of_int };
-  Printable { value = "hello"; print = Fun.id };
-  Printable { value = [1; 2; 3]; print = fun l ->
-      "[" ^ String.concat "; " (List.map string_of_int l) ^ "]" }
-]
+### 9.6 Backtracking: Computation with Choice
 
-let print_all items =
-  List.map (fun (Printable { value; print }) -> print value) items
+In Countdown, `fail` ends a branch that cannot lead to a solution. `mplus`
+does the opposite: it opens two branches. A computation `mplus a b` is a
+**choice point**: continue as `a`, or continue as `b`.
 
-let () = assert (print_all examples = ["42"; "hello"; "[1; 2; 3]"])
-```
+The Honey Islands puzzle of Chapter 6 is made of such choices. A task lists
+the cells of a hexagonal board that contain honey, a number of islands and an
+island size. The solver has to choose cells to eat so that the cells it keeps
+form exactly that many connected groups, each of the given size. Chapter 6's
+reference solver tried every set of cells. As a computation with choice
+points, it decides "keep or eat" cell by cell and checks the board at the
+end. The compiled module `Honey` in `projects/honey/` supplies the board
+geometry and the checker `Honey.valid t eaten`.
 
-Inside the pattern, `print value` is well typed because both fields refer to
-the same unknown type. We cannot return `value` itself out of the match: its
-type has no name outside.
-
-#### Connection to Type Inference
-
-Chapter 5 generated type constraints from a program. A pattern $p$ matched
-against a value of type $\tau_1$ contributes
-$[\![ \Sigma \vdash p \uparrow \tau_1 ]\!] = \exists \overline{\beta} [D] \Gamma'$:
-fresh unknowns $\overline{\beta}$, equations $D$ saying that $\tau_1$ is an
-instance of the constructor's result type, and an environment $\Gamma'$ for
-the pattern's variables. A clause $p.e$ was then typed by
-
-$$[\![ \Gamma, \Sigma \vdash p.e : \tau_1 \rightarrow \tau_2 ]\!] = \exists \overline{\beta} . (D \wedge [\![ \Gamma \Gamma' \vdash e : \tau_2 ]\!])$$
-
-In this rule the equations $D$ are *obligations*. Unification discharges them
-by choosing the unknowns $\overline{\beta}$ and the unknowns in $\tau_1$.
-
-In `eval` that reading fails. The matched value has type `a exp`, and `a` is
-not an unknown: the annotation says that `eval` must work for every `a`. For
-the pattern `Number n`, the equations $D$ are
-$\text{float exp} \doteq a \ \text{exp}$, that is $a \doteq \text{float}$,
-and no choice of unknowns makes the parameter `a` equal to `float`. But this
-equation does not need solving. When the clause runs, the value *was* built
-by `Number`, so the equation holds. For a GADT the pattern's equations are
-*assumptions* under which the body is checked, and the clause contributes an
-implication:
-
-$$[\![ \Gamma, \Sigma \vdash p.e : \tau_1 \rightarrow \tau_2 ]\!] = \forall \overline{\beta} . (D \Rightarrow [\![ \Gamma \Gamma' \vdash e : \tau_2 ]\!])$$
-
-For the `Number n` clause of `eval`:
-
-- the pattern gives $D = (a \doteq \text{float})$ and
-  $\Gamma' = \{n : \text{float}\}$;
-- the constraint is $(a \doteq \text{float}) \Rightarrow [\![ n : \text{float} \vdash n : a ]\!]$;
-- under the assumption $a \doteq \text{float}$, the body `n : float` has the
-  required type $a$.
-
-Each branch is checked under its own assumptions, which is why different
-branches of one match can return values of different types. The quantifier
-$\forall \overline{\beta}$ accounts for existential types as well. In the
-pattern `Printable { value; print }`, $\beta$ is the unknown type of `value`.
-The body must be well typed for every $\beta$, so it may apply `print` to
-`value`, but it cannot return a value whose type mentions $\beta$.
-
-In general, the equations that only determine unknowns are still solved as in
-Chapter 5, and those that constrain a parameter such as `a` are assumed.
-Solving constraints with implications is harder than solving equations, and
-OCaml asks for the `type a.` annotation instead of guessing where refinement
-is intended.
-
-#### GADTs and Effects
-
-The standard library declares `type _ Effect.t = ..`. This is an extensible
-GADT, like `type _ expr = ..` in Chapter 11: constructors can be added
-anywhere in a program with `+=`, the way `exception` declarations add
-constructors to `exn`, and each new constructor states the type its operation
-returns:
-
-```ocaml env=effects
-type _ Effect.t +=
-  | Get : int Effect.t           (* returns an int *)
-  | Put : int -> unit Effect.t   (* takes an int, returns unit *)
-```
-
-Matching on an effect in a handler refines the type of the continuation, just
-as matching on `Number` refined the result type of `eval`:
-
-```ocaml env=effects
-let with_constant_state f =
-  match f () with
-  | result -> result
-  | effect Get, k -> Effect.Deep.continue k 42
-      (* k expects an int, because Get : int Effect.t *)
-  | effect (Put _), k -> Effect.Deep.continue k ()
-      (* k expects unit, because Put _ : unit Effect.t *)
-
-let () =
-  let program () =
-    Effect.perform (Put 1);
-    Effect.perform Get + 1 in
-  assert (with_constant_state program = 43)
-```
-
-Writing `Effect.Deep.continue k "hello"` in the `Get` branch is a type error.
-An effect constructor is a typed request, not a tag in an untyped message
-channel.
-
-### 9.3 Performing and Handling Effects
-
-#### Performing
-
-`Effect.perform` takes an operation of type `'a Effect.t` and returns an `'a`.
-It is customary to wrap each operation in a function:
-
-```ocaml env=effects
-let get () = Effect.perform Get
-let put n = Effect.perform (Put n)
-```
-
-Now `get : unit -> int` and `put : int -> unit` look like the interface of a
-mutable cell, although no cell exists yet.
-
-Two restrictions are easy to trip over. The `Effect` module is still marked
-unstable in the standard library, so details may change between OCaml
-releases. And a handler does not reach across a call from C back into OCaml:
-an effect performed inside such a callback must be handled inside it.
-
-#### Handling
-
-A handler is a `match ... with` or `try ... with` that has `effect` cases. Use
-`try` when the result of the computation is returned unchanged:
-
-```ocaml env=effects
-let () =
-  let state = ref 0 in
-  let result =
-    try put 10; get () + get () with
-    | effect Get, k -> Effect.Deep.continue k !state
-    | effect (Put n), k -> state := n; Effect.Deep.continue k ()
+```ocaml env=list
+let find_to_eat (t : Honey.task) =
+  let rec visit eaten = function
+    | [] ->
+        let* () = guard (Honey.valid t eaten) in
+        return (List.rev eaten)
+    | cell :: rest ->
+        let choose_keep = visit eaten rest in
+        let choose_eat = visit (cell :: eaten) rest in
+        mplus choose_keep choose_eat           (* Choice point! *)
   in
-  assert (result = 20)
+  visit [] t.honey
 ```
 
-Here the handler finally supplies a cell. `put 10` stores into it and each
-`get ()` reads it.
+On Chapter 6's board with honey only at `(-4,0)`, `(2,0)` and `(4,0)`, the
+one way to leave a single island of size two is to eat the lonely cell:
 
-The pattern `effect E, k` matches when the computation performs `E`. The
-continuation has type `(a, b) Effect.Deep.continuation`, where `a` is the
-result type of the operation and `b` is the type of the whole handled
-expression. A handler can do three things with it:
-
-- **continue**: `Effect.Deep.continue k v` resumes the computation, and `v`
-  becomes the value of `perform`;
-- **discontinue**: `Effect.Deep.discontinue k exn` resumes it by raising `exn`
-  at the `perform`, so that the computation unwinds through its own exception
-  handlers and cleanup code;
-- **store** `k` in a data structure and do one of the two later. Schedulers
-  work this way.
-
-A `match` handler has three kinds of cases: ordinary patterns for the value the
-computation returns, `exception` patterns for exceptions it raises, and
-`effect` patterns for operations it performs.
-
-`continue` is itself an expression with a value: the value of the handled
-expression once the resumed computation has finished. A handler can therefore
-do work *after* the rest of the computation. Here an operation `Emit` outputs
-an integer, and the handler collects all outputs into a list:
-
-```ocaml env=effects
-type _ Effect.t += Emit : int -> unit Effect.t
-
-let collect f =
-  match f () with
-  | () -> []
-  | effect (Emit x), k -> x :: Effect.Deep.continue k ()
-
+```ocaml env=list
 let () =
-  let countdown () =
-    for i = 3 downto 1 do Effect.perform (Emit i) done in
-  assert (collect countdown = [3; 2; 1])
+  let lonely =
+    Honey.{honey = [-4,0; 2,0; 4,0]; size = 2; islands = 1} in
+  assert (find_to_eat lonely = [[(-4, 0)]])
 ```
 
-When `countdown` emits 3, the handler resumes it and waits. The resumed loop
-emits 2, which is handled the same way, and so on, until the loop returns `()`
-and the value case answers `[]`. Then the pending conses run from the inside
-out. This works because the handler stays installed while the continuation
-runs, a point we return to under "Deep and Shallow Handlers".
+The solver never mentions backtracking. It says "keep or eat", and the list
+monad explores both: `mplus` concatenates the answers of the two branches, and
+`bind` continues after a choice once per alternative.
 
-#### The Handler as a Record
+#### A Small Language of Search
 
-The `effect` syntax is shorthand for a call to `Effect.Deep.match_with` with a
-record of three functions. We will read a scheduler written in that form, so
-here is the state handler again:
+The list monad commits us to one way of running a search: compute every
+answer, in order. Sometimes we want only the first answer, or only the number
+of answers. To leave that decision open, we can make the search itself a data
+structure and decide afterwards how to consume it.
 
-```ocaml env=effects
-let run_state : type b. int -> (unit -> b) -> b = fun init f ->
-  let state = ref init in
-  Effect.Deep.match_with f () {
-    retc = (fun result -> result);   (* the computation returned *)
-    exnc = raise;                    (* the computation raised *)
-    effc = (fun (type a) (operation : a Effect.t) ->
-      match operation with
-      | Get -> Some (fun (k : (a, b) Effect.Deep.continuation) ->
-          Effect.Deep.continue k !state)
-      | Put n -> Some (fun (k : (a, b) Effect.Deep.continuation) ->
-          state := n; Effect.Deep.continue k ())
-      | _ -> None) }
+<!-- $MDX file=../projects/choices/search.ml,part=language -->
+```ocaml
+type 'a t = Return of 'a | Fail | Choice of 'a t list
+let return x = Return x
+let rec bind m f = match m with
+  | Return x -> f x
+  | Fail -> Fail
+  | Choice branches ->
+    Choice (List.map (fun m -> bind m f) branches)
+let ( let* ) = bind
+let choose xs = Choice (List.map return xs)
+let guard b = if b then return () else Fail
+```
 
+`Return` supplies an answer, `Fail` supplies none, and `Choice` records
+alternatives. `bind m f` replaces each successful leaf of `m` by the next
+search `f x`, so a search is a finite tree whose leaves are answers and
+failures. The tree is built eagerly, all branches at once; a delayed
+representation in the style of Chapter 8 would build branches on demand.
+
+<!-- $MDX file=../projects/choices/search.ml,part=model -->
+```ocaml
+let pairs target =
+  let* x = choose [1;2;3] in
+  let* y = choose [1;2;3] in
+  let* () = guard (x + y = target) in
+  return (x,y)
+```
+
+This is the same program text we would write for lists, and the only thing
+that changed is the definition of `let*` in scope. Ordinary `let` still means
+ordinary OCaml evaluation.
+
+#### Three Interpretations of the Same Tree
+
+<!-- $MDX file=../projects/choices/search.ml,part=interpreters -->
+```ocaml
+let rec all = function
+  | Return x -> [x]
+  | Fail -> []
+  | Choice branches -> List.concat_map all branches
+
+let rec first = function
+  | Return x -> Some x
+  | Fail -> None
+  | Choice branches ->
+    let rec loop = function
+      | [] -> None
+      | m::ms ->
+        match first m with None -> loop ms | answer -> answer in
+    loop branches
+
+let rec count = function
+  | Return _ -> 1
+  | Fail -> 0
+  | Choice branches ->
+    List.fold_left (fun n m -> n + count m) 0 branches
+```
+
+Predict the three results for `pairs 4` before checking them. The tree has
+nine leaves, one for each pair `(x, y)`.
+
+```ocaml env=search
 let () =
-  let program () = put (get () + 1); get () in
-  assert (run_state 1 program = 2)
+  assert (Search.all (Search.pairs 4) = [1,3; 2,2; 3,1]);
+  assert (Search.first (Search.pairs 4) = Some (1,3));
+  assert (Search.count (Search.pairs 4) = 3);
+  assert (Search.first (Search.pairs 9) = None)
 ```
 
-`retc` and `exnc` are the value and exception cases. `effc` receives the
-operation and answers `None` ("not mine, ask the next handler outward") or
-`Some` function that takes the continuation. Both annotations are locally
-abstract types as in Section 9.2. `b` names the result type of the handled
-computation. `a` is the result type of the operation: matching `operation`
-against `Get` refines `a` to `int`, which is what lets `continue k !state`
-type-check.
+![The nine leaves of pairs 4, with three successes. All, first, and count observe the same tree in different ways.](search-interpretations.svg){.technical-figure}
 
-#### Deep and Shallow Handlers
+The interpreters are folds over the search tree, in the sense of Chapter 6.
+`all` keeps the successful leaves in left-to-right order, with repetitions.
+`first` returns the leftmost successful leaf: it walks past the failed leaves
+`(1,1)` and `(1,2)` before it finds `(1,3)`. `count` counts successful leaves,
+including repeated answers. For finite searches the three agree in this
+sense:
 
-OCaml provides two kinds of handlers, in `Effect.Deep` and `Effect.Shallow`.
+```text
+first m = List.nth_opt (all m) 0
+count m = List.length (all m)
+```
 
-- A **deep** handler stays installed when it resumes a continuation.
-  Operations performed after the resumption reach the same handler.
-- A **shallow** handler handles one operation. The continuation it receives
-  runs without it, and the code that resumes the continuation chooses a
-  handler for the next operation.
+`projects/choices/laws.ml` tests these equations, and the monad laws, on a
+range of trees. The observational equality of Section 9.4 is "equal `all`
+results" here. It identifies trees that differ as data: a choice between
+`Fail` and `m` is not the tree `m`, and `bind m (fun _ -> Fail)` is a tree
+full of `Fail` leaves rather than the single leaf `Fail`, but `all` cannot
+tell them apart, so the monoid and zero laws hold.
 
-Shallow handlers allow the interpretation to change from one operation to the
-next, at the price of more bookkeeping. This chapter uses deep handlers
-throughout.
+The list monad of the earlier sections is the `all` interpretation applied
+ahead of time. Interpreting a `bind` of trees gives the list `bind` of the
+interpretations:
 
-### 9.4 State with Effects
+```ocaml env=search
+let () =
+  let m = Search.choose [1; 2; 3] in
+  let f x = Search.choose [x; 10 * x] in
+  let all_f x = Search.all (f x) in
+  assert (Search.all (Search.bind m f)
+          = List.concat_map all_f (Search.all m))
+```
 
-The handler for `Get` and `Put` can be packaged as a function that runs any
-computation with a private cell:
+#### A Signature Does Not Certify Backtracking
 
-```ocaml env=effects
-module State = struct
-  type _ Effect.t +=
-    | SGet : int Effect.t
-    | SPut : int -> unit Effect.t
+Could we get `first` without building a tree, by choosing a different
+monad-plus? The option type looks like the right candidate: `None` for
+failure, `Some x` for an answer, and a choice that takes its left argument if
+that succeeded. It is a lawful monad, and `None` and this `plus` satisfy the
+monoid laws and both zero laws. Left distribution fails:
 
-  let get () = Effect.perform SGet
-  let put n = Effect.perform (SPut n)
+```ocaml env=choice_laws
+let plus a b = match a with Some _ -> a | None -> b
+let f x = if x = 2 then Some x else None
+let () =
+  let left = Option.bind (plus (Some 1) (Some 2)) f in
+  let right =
+    plus (Option.bind (Some 1) f) (Option.bind (Some 2) f) in
+  assert (left = None && right = Some 2)
+```
 
-  let run : type a. int -> (unit -> a) -> a = fun init f ->
-    let state = ref init in
-    try f () with
-    | effect SGet, k -> Effect.Deep.continue k !state
-    | effect (SPut n), k -> state := n; Effect.Deep.continue k ()
+On the left, `plus` committed to `Some 1` and discarded the alternative before
+`f` rejected 1. A search that makes a choice and tests it later needs the
+alternative to still be there. `Search.first` has it, because the whole tree
+exists before `first` looks for a success:
+
+```ocaml env=search
+let () =
+  let m =
+    Search.bind (Search.choose [1; 2])
+      (fun x -> if x = 2 then Search.return x else Search.Fail) in
+  assert (Search.first m = Some 2)
+```
+
+So an implementation of `return`, `bind`, `mzero` and `mplus` with the right
+types, even one that satisfies the monoid and zero laws, is not enough to run
+a backtracking algorithm. The algorithm relies on left distribution, and we
+have to check that law for the instance we use. Chapter 7 made the same
+point about one instance when it said that `p <|> q` enumerates the parses of
+both alternatives and does not commit to `p`: that is what lets a later step
+of the grammar reject the first parse and still see the second.
+
+Other plausible laws also depend on the chosen equality. List choice is
+neither commutative nor idempotent when order and multiplicity are observed:
+`[1] @ [2]` differs from `[2] @ [1]`, and `[1] @ [1]` from `[1]`. Right
+distribution,
+$a \triangleright (\lambda x.\,f\,x \oplus g\,x) \approx (a \triangleright f) \oplus (a \triangleright g)$,
+changes the order of results: with `a = [1; 2]`, `f x = [x]` and
+`g x = [10 * x]` the left side is `[1; 10; 2; 20]` and the right side is
+`[1; 2; 10; 20]`. An interpreter that returns a set forgets those
+differences; a probability interpreter (Section 9.13) depends on the
+multiplicities. When an optimization rearranges a search, name the law it
+uses and the equality under which that law holds.
+
+### 9.7 Monad Flavors
+
+Monad-plus is a monad with two extra operations. Other useful monads come
+about the same way: start from `return` and `bind`, and add the operations
+that characterize one kind of computation. Here are the common flavors.
+
+Some of them need an extra type parameter, such as the type of the store in a
+monad with state. That type usually stays fixed throughout a computation, so
+we keep writing `'a monad` and treat the store type as a parameter of the
+whole module, rather than writing `('s, 'a) monad`.
+
+**Monads with access:**
+
+```text
+access : 'a monad -> 'a
+```
+
+`access` extracts the value of a computation. Not every monad has it; some can
+only be *run* at the top level of a program. Example: the lazy monad, where
+`access` is `Lazy.force`.
+
+**Monad-plus (non-deterministic computation):**
+
+```text
+mzero : 'a monad
+mplus : 'a monad -> 'a monad -> 'a monad
+```
+
+Failure and choice, as in the previous two sections.
+
+**Monads with state (parameterized by a type `store`):**
+
+```text
+get : store monad
+put : store -> unit monad
+```
+
+`get` reads a piece of state that is threaded through the computation, and
+`put` replaces it. Section 9.11 implements the standard state monad. Two
+relatives restrict it:
+
+- The **writer monad** can only add to the state: `tell` appends to a log and
+  `listen` reads the log produced by a sub-computation.
+- The **reader monad** can only read it: `ask` returns an environment, and
+  `local` runs a sub-computation in a modified environment:
+
+```text
+local : (store -> store) -> 'a monad -> 'a monad
+```
+
+**Exception or error monads (parameterized by a type `excn`):**
+
+```text
+throw : excn -> 'a monad
+catch : 'a monad -> (excn -> 'a monad) -> 'a monad
+```
+
+`throw` abandons the rest of the computation with an error value; `catch`
+supplies a handler that takes over if its first argument threw.
+
+**Continuation monad:**
+
+```text
+callCC : (('a -> 'b monad) -> 'a monad) -> 'a monad
+```
+
+`callCC` hands the computation its own continuation, "the rest of the
+program", as a function it may call or ignore. Chapter 3 passed such
+continuations by hand, in continuation-passing style. We do not cover the
+monad here; Chapter 10 obtains continuations from effect handlers instead.
+
+**Probabilistic computation:**
+
+```text
+choose : float -> 'a monad -> 'a monad -> 'a monad
+```
+
+`choose p a b` behaves as `a` with probability `p` and as `b` with probability
+`1 - p`. Writing it $a \oplus_p b$, it satisfies these laws (the third
+requires $p + q - pq \neq 0$):
+
+$$
+\begin{aligned}
+a \oplus_0 b &\approx b \\
+a \oplus_p b &\approx b \oplus_{1-p} a \\
+a \oplus_p (b \oplus_q c) &\approx (a \oplus_{\frac{p}{p+q-pq}} b) \oplus_{p+q-pq} c \\
+a \oplus_p a &\approx a
+\end{aligned}
+$$
+
+They are the weighted versions of the monoid laws: a branch with probability
+zero disappears, and regrouping a three-way choice has to keep the probability
+of each branch. Unlike list choice, this one is commutative (up to swapping
+the weights) and idempotent, because a distribution has no order.
+
+**Parallel computation (a monad with access and a parallel bind):**
+
+```text
+parallel :
+  'a monad -> 'b monad -> ('a -> 'b -> 'c monad) -> 'c monad
+```
+
+`parallel a b f` lets `a` and `b` make progress independently and continues
+with both results. Example: lightweight threads, as in the Lwt library and in
+Section 9.14.
+
+### 9.8 Interlude: The Module System
+
+To define `guard` once for every monad-plus, and to write a solver that works
+with any of them, we need code that is parameterized by a monad. OCaml's
+module system provides that. Chapter 4 introduced it; this section collects
+the features the rest of the chapter uses.
+
+A **structure** `struct ... end` packages type definitions and values. A
+**signature** `sig ... end` is the type of a structure: it lists what the
+structure provides. Modules are named with `module ModuleName = ...` or
+`module ModuleName : MODULE_TYPE = ...`, and signatures with
+`module type MODULE_TYPE = ...`. A source file `source.ml` defines a module
+`Source`, and `source.mli`, if present, gives its signature. Inside an
+expression, `let module M = ... in ...` defines a local module.
+
+`open Module` makes the contents of a module visible without qualification;
+`Module.(expr)` and `let open Module in expr` do the same for one expression.
+The module `Stdlib` is opened initially. `include Module` copies the contents
+of a module into the structure being defined, and `include MODULE_TYPE` does
+the same for signatures.
+
+A **functor** is a function from modules to modules:
+
+```text
+module Funct = functor (Arg : sig ... end) -> struct ... end
+(* or, equivalently: *)
+module Funct (Arg : sig ... end) = struct ... end
+```
+
+Functors can take several arguments and can return functors. Functor
+application always uses parentheses: `Funct (struct ... end)`.
+
+A signature can be refined. `MODULE_TYPE with type t = int` is `MODULE_TYPE`
+with the abstract type `t` revealed to be `int`. The variant with `:=`
+substitutes the type and removes its declaration: in
+`MODULE_TYPE with type 'a t := 'a monad`, every `'a t` is rewritten to
+`'a monad` and the signature no longer contains a type `t`. We use it to
+include two signatures that would otherwise both declare `t`.
+
+Finally, a module can be packed into an ordinary value, a **first-class
+module**, and passed to a function:
+
+```ocaml env=ch9
+module type T = sig val g : int -> int end
+
+let f mod_v x =
+  let module M = (val mod_v : T) in
+  M.g x
+(* val f : (module T) -> int -> int *)
+
+let square = f (module struct let g i = i * i end : T)
+let () = assert (square 7 = 49)
+```
+
+### 9.9 The Two Metaphors
+
+Two pictures help with monads. Neither is a definition, and each fits some
+monads better than others.
+
+#### Monads as Containers
+
+The first picture is a sealed box. We can put a value into a box with
+`return`. We can operate on the contents, but the result stays in a box: there
+is no general function of type `'a monad -> 'a`.
+
+`lift` applies an ordinary function to the contents:
+
+```ocaml env=list
+let lift f m =
+  let* x = m in
+  return (f x)
+(* val lift : ('a -> 'b) -> 'a monad -> 'b monad *)
+```
+
+A box inside a box can be flattened by `join`, which removes one layer and
+still leaves us inside a box:
+
+```ocaml env=list
+let join m =
+  let* x = m in
+  x
+(* val join : 'a monad monad -> 'a monad *)
+```
+
+For lists, `lift` is `List.map` and `join` is `List.concat`:
+
+```ocaml env=list
+let () =
+  assert (lift succ [1; 2; 3] = [2; 3; 4]);
+  assert (join [[1]; []; [2; 3]] = [1; 2; 3]);
+  let f x = [x; 10 * x] in
+  assert (lift f [1; 2] = [[1; 10]; [2; 20]]);
+  assert (join (lift f [1; 2]) = [1; 10; 2; 20])
+```
+
+In the last two assertions `f` itself returns a box. Lifting it gives a
+box of boxes, `[[1; 10]; [2; 20]]`, and `join` removes the inner walls.
+
+![The list 1, 2 as a box of values. Lifting a function that returns lists gives a box of boxes, and join flattens it. Every stage is a box: no step takes a value out of the monad.](ch9-lift-join.svg){.technical-figure}
+
+A monad-plus box is a collection: empty for failure, one element for success,
+several elements for several answers. A monad with access lets us take the
+element out. Other monads provide a `run` operation that shows what the box
+is made of. For the state monad, `run` gives a function from the initial state
+to the result and the final state.
+
+#### Monads as Computation
+
+The second picture is an assembly line. Each `let*` is a station that takes
+what the previous station produced and passes something on:
+
+<!-- book-skip: schematic, the worker functions are not defined -->
+```ocaml skip
+let assembly_line w =
+  let* c = make_chopsticks w in    (* Worker makes chopsticks *)
+  let* c' = polish_chopsticks c in (* Worker polishes them *)
+  let* c'' = wrap_chopsticks c' in (* Worker wraps them *)
+  return c''                       (* Final product goes out *)
+```
+
+The monad decides what happens between stations. For lists: do the rest once
+for each element. For state: hand the current store to the next station. For
+exceptions: if a station failed, skip the remaining ones.
+
+Any expression can be spread over a monad in this way. For lambda-terms the
+translation is:
+
+$$
+\begin{aligned}
+[\![ N ]\!] &= \text{return}\ N & \text{(constant)} \\
+[\![ x ]\!] &= \text{return}\ x & \text{(variable)} \\
+[\![ \lambda x.a ]\!] &= \text{return}\ (\lambda x.[\![ a ]\!]) & \text{(function)} \\
+[\![ \text{let}\ x = a\ \text{in}\ b ]\!] &= \text{bind}\ [\![ a ]\!]\ (\lambda x.[\![ b ]\!]) & \text{(local definition)} \\
+[\![ a\ b ]\!] &= \text{bind}\ [\![ a ]\!]\ (\lambda v_a.\text{bind}\ [\![ b ]\!]\ (\lambda v_b.v_a\ v_b)) & \text{(application)}
+\end{aligned}
+$$
+
+The translation inserts a `bind` wherever control passes from one
+subexpression to the next. Once a program is written in this form, the monad
+can observe or change what happens at each of those points (count steps, log
+them, pass a store along, try alternatives) without any change to the program
+text. This is how state, exceptions and non-determinism are expressed in a
+language of pure functions.
+
+### 9.10 Monad Classes
+
+We now express "a monad" as a signature, and "the operations every monad
+has" as a functor. The minimal signature has the type and the two operations:
+
+```ocaml env=ch9
+module type MONAD = sig
+  type 'a t
+  val return : 'a -> 'a t
+  val bind : 'a t -> ('a -> 'b t) -> 'b t
 end
 ```
 
-A stateful computation is written against `get` and `put` only:
+(We could equally start from `return`, `lift` and `join`; Exercise 5 asks for
+`bind` in terms of those.) Given just these two operations, a functor can
+define a whole library that works for any monad:
 
-```ocaml env=effects
-let counter () =
-  let open State in
-  for _ = 1 to 5 do
-    put (get () + 1)
-  done;
-  get ()
+```ocaml env=ch9
+module type MONAD_OPS = sig
+  type 'a monad
+  include MONAD with type 'a t := 'a monad
+  val ( let* ) : 'a monad -> ('a -> 'b monad) -> 'b monad
+  val ( let+ ) : 'a monad -> ('a -> 'b) -> 'b monad
+  val ( >>= ) : 'a monad -> ('a -> 'b monad) -> 'b monad
+  val foldM : ('a -> 'b -> 'a monad) -> 'a -> 'b list -> 'a monad
+  val whenM : bool -> unit monad -> unit monad
+  val lift : ('a -> 'b) -> 'a monad -> 'b monad
+  val ( >>| ) : 'a monad -> ('a -> 'b) -> 'b monad
+  val join : 'a monad monad -> 'a monad
+  val ( >=> ) :
+    ('a -> 'b monad) -> ('b -> 'c monad) -> 'a -> 'c monad
+end
 
-let () = assert (State.run 0 counter = 5)
+module MonadOps (M : MONAD) = struct
+  open M
+  type 'a monad = 'a t
+  let run x = x
+  let ( let* ) a b = bind a b
+  let ( let+ ) a f = bind a (fun x -> return (f x))
+  let ( >>= ) a b = bind a b
+  let rec foldM f a = function
+    | [] -> return a
+    | x::xs ->
+        let* a' = f a x in
+        foldM f a' xs
+  let whenM p s = if p then s else return ()
+  let lift f m =
+    let* x = m in
+    return (f x)
+  let ( >>| ) a b = lift b a
+  let join m =
+    let* x = m in
+    x
+  let ( >=> ) f g = fun x ->
+    let* y = f x in
+    g y
+end
 ```
 
-`counter` describes *which* state operations happen. `State.run` decides *how*
-they are implemented, here with a reference that no other code can see.
-Another handler could log every `put`, keep a history for undo, or forbid
-writes, and `counter` would not change.
+`foldM` is a left fold whose step function is a computation; `whenM` performs
+a computation only if a condition holds; `>>|` is `lift` with its arguments
+swapped. The operator `>=>` composes two functions that return computations.
+In terms of it the monad laws take a compact form: `return >=> f` and
+`f >=> return` are both `f`, and `>=>` is associative. These are the laws of
+a category whose arrows are functions returning computations; Chapter 13
+studies it as the Kleisli category of the monad.
 
-Handlers nest like `try` blocks: an operation goes to the innermost handler
-that has a case for it. Each `State.run` therefore owns a separate cell:
+We want users of a monad to go through its operations, so the final module
+keeps the type `'a monad` abstract. The function `run` is the one door out of
+the abstraction: it reveals the representation.
 
-```ocaml env=effects
+```ocaml env=ch9
+module Monad (M : MONAD) : sig
+  include MONAD_OPS
+  val run : 'a monad -> 'a M.t
+end = struct
+  include M
+  include MonadOps(M)
+end
+```
+
+`Monad` takes a minimal implementation `M` and returns the full-featured
+module. We will follow this pattern for every flavor.
+
+#### Monad-Plus Classes
+
+A monad-plus implementation supplies `mzero` and `mplus` in addition to
+`return` and `bind`, and gets `fail`, `++`, `guard` and `msum_map` on top of
+the monad operations:
+
+```ocaml env=ch9
+module type MONAD_PLUS = sig
+  include MONAD
+  val mzero : 'a t
+  val mplus : 'a t -> 'a t -> 'a t
+end
+
+module type MONAD_PLUS_OPS = sig
+  include MONAD_OPS
+  val mzero : 'a monad
+  val mplus : 'a monad -> 'a monad -> 'a monad
+  val fail : 'a monad
+  val ( ++ ) : 'a monad -> 'a monad -> 'a monad
+  val guard : bool -> unit monad
+  val msum_map : ('a -> 'b monad) -> 'a list -> 'b monad
+end
+
+module MonadPlusOps (M : MONAD_PLUS) = struct
+  open M
+  include MonadOps(M)
+  let fail = mzero
+  let ( ++ ) a b = mplus a b
+  let guard p = if p then return () else fail
+  let msum_map f l = List.fold_right
+    (fun a acc -> mplus (f a) acc) l mzero
+end
+
+module MonadPlus (M : MONAD_PLUS) : sig
+  include MONAD_PLUS_OPS
+  val run : 'a monad -> 'a M.t
+end = struct
+  include M
+  include MonadPlusOps(M)
+end
+```
+
+`msum_map f l` is the choice between `f x` for every `x` in `l`.
+
+The signature `MONAD_PLUS` records types, not laws. Section 9.6 showed that a
+well-typed instance can break the law a search depends on, so for the
+instances below we ask each time whether they support backtracking.
+
+Computations with state get a signature of their own, to be included in the
+state monads:
+
+```ocaml env=ch9
+module type STATE = sig
+  type store
+  type 'a t
+  val get : store t
+  val put : store -> unit t
+end
+```
+
+### 9.11 Monad Instances
+
+#### The Lazy Monad
+
+If writing `lazy` and `Lazy.force` throughout a program feels heavy, a monad
+can place them for us:
+
+```ocaml env=ch9
+module LazyM = Monad (struct
+  type 'a t = 'a Lazy.t
+  let bind a b = lazy (Lazy.force (b (Lazy.force a)))
+  let return a = lazy a
+end)
+
+let laccess m = Lazy.force (LazyM.run m)
+```
+
+`bind a b` builds a suspension. Forcing it forces `a`, passes the value to
+`b`, and forces the suspension that `b` returns. Nothing after a `let*` runs
+until somebody calls `laccess`, and then it runs once, since `Lazy.t`
+remembers its value (Chapter 8):
+
+```ocaml env=ch9
 let () =
-  let total =
-    State.run 1 (fun () ->
-      let inner = State.run 10 (fun () ->
-        State.put (State.get () + 1);
-        State.get ()) in
-      inner + State.get ()) in
-  assert (total = 12)
+  let ran = ref 0 in
+  let m =
+    LazyM.(let* x = return 20 in
+           incr ran;
+           return (x + 1)) in
+  assert (!ran = 0);                     (* nothing has run yet *)
+  assert (laccess m = 21 && laccess m = 21);
+  assert (!ran = 1)                      (* and it ran only once *)
 ```
 
-The inner computation saw 10 and stored 11. The outer cell still holds 1.
+#### The List Monad
 
-### 9.5 Consume a Continuation Exactly Once
+The list monad is our monad-plus for non-deterministic computation. We name
+the implementation structure, because we will need it again:
 
-A handler may store a continuation and return without resuming it. This is the
-basis of everything that follows, and it comes with an obligation.
+```ocaml env=ch9
+module ListPlus = struct
+  type 'a t = 'a list
+  let bind a b = concat_map b a
+  let return a = [a]
+  let mzero = []
+  let mplus = List.append
+end
 
-OCaml continuations are *one-shot*. A continuation is the suspended stack
-itself, not a copy of it, and resuming it uses it up. A second resumption
-raises `Effect.Continuation_already_resumed`:
+module ListM = MonadPlus (ListPlus)
+```
 
-```ocaml env=ownership
-type _ Effect.t += Pause : unit Effect.t
+It satisfies the monad laws, the monoid laws, both zero laws and left
+distribution (Sections 9.4 and 9.5).
+
+#### Backtracking Parameterized by Monad-Plus
+
+Now we can write the Countdown solver once, for any `MONAD_PLUS_OPS`. Every
+place where Chapter 6 produced a list of alternatives becomes a computation
+in the monad, so `insert`, `choices` and `split` are rewritten with `return`
+and `++`. The validity test is the stricter one from Chapter 6, called
+`strict` there, which drops symmetric and trivial operations.
+
+```ocaml env=ch9
+module Countdown (M : MONAD_PLUS_OPS) = struct
+  open M  (* Open the module to make monad operations visible *)
+
+  let rec insert x = function  (* All operations that introduce *)
+    | [] -> return [x]        (* choice must happen in the monad *)
+    | y::ys as xs ->
+        return (x::xs) ++
+        (let* xys = insert x ys in return (y::xys))
+
+  let rec choices = function
+    | [] -> return []
+    | x::xs ->           (* Choosing which numbers in what order *)
+        let* cxs = choices xs in
+        return cxs ++ insert x cxs  (* and now with or without x *)
+
+  type op = Add | Sub | Mul | Div
+
+  let apply op x y =
+    match op with
+    | Add -> x + y
+    | Sub -> x - y
+    | Mul -> x * y
+    | Div -> x / y
+
+  let valid op x y =
+    match op with
+    | Add -> x <= y
+    | Sub -> x > y
+    | Mul -> x <= y && x <> 1 && y <> 1
+    | Div -> x mod y = 0 && y <> 1
+
+  type expr = Val of int | App of op * expr * expr
+
+  let op2str = function
+    | Add -> "+" | Sub -> "-" | Mul -> "*" | Div -> "/"
+
+  let rec expr2str = function  (* Solutions are given as strings *)
+    | Val n -> string_of_int n
+    | App (op, l, r) ->
+        "(" ^ expr2str l ^ op2str op ^ expr2str r ^ ")"
+
+  let combine (l, x) (r, y) o =  (* Try out an operator *)
+    let* () = guard (valid o x y) in
+    return (App (o, l, r), apply o x y)
+
+  let split l =   (* Another choice: which numbers on which side *)
+    let rec aux lhs = function
+      | [] | [_] -> fail        (* Both arguments need numbers *)
+      | [y; z] -> return (List.rev (y::lhs), [z])
+      | hd::rhs ->
+          let lhs = hd::lhs in
+          return (List.rev lhs, rhs)
+            ++ aux lhs rhs in
+    aux [] l
+
+  let rec results = function  (* Build possible expressions once *)
+    | [] -> fail              (* numbers have been picked *)
+    | [n] ->
+        let* () = guard (n > 0) in
+        return (Val n, n)
+    | ns ->
+        let* (ls, rs) = split ns in
+        let* lx = results ls in
+        let* ly = results rs in  (* Collect the solutions *)
+        msum_map (combine lx ly)  (* for each operator *)
+          [Add; Sub; Mul; Div]
+
+  let solutions ns n =  (* Solve the problem: *)
+    let* ns' = choices ns in    (* pick numbers and their order, *)
+    let* (e, m) = results ns' in  (* build possible expressions, *)
+    let* () = guard (m = n) in  (* check that we hit the target, *)
+    return (expr2str e)         (* "print" the solution *)
+end
+```
+
+`insert` has one alternative per position, so inserting into a two-element
+list gives three results. With the stricter validity test, the solver reports
+each way of making 14 once:
+
+```ocaml env=ch9
+module ListCountdown = Countdown (ListM)
 
 let () =
-  match Effect.perform Pause with
-  | () -> ()
-  | effect Pause, k ->
-      Effect.Deep.continue k ();
-      (match Effect.Deep.continue k () with
-       | () -> assert false
-       | exception Effect.Continuation_already_resumed -> ())
+  assert (ListM.run (ListCountdown.insert 0 [1; 2])
+          = [[0; 1; 2]; [1; 0; 2]; [1; 2; 0]]);
+  assert (ListM.run (ListCountdown.solutions [2; 3; 4] 14)
+          = ["(2*(3+4))"; "(2+(3*4))"])
 ```
 
-Resuming twice is detected. Resuming *never* is not, and is worse. A suspended
-computation may be in the middle of a `Fun.protect`, holding a file or a lock
-whose release code runs only when the computation returns or raises. If the
-handler simply forgets `k`, that code never runs.
+#### Understanding Laziness
 
-So a stored continuation has an *owner*: the one place responsible for
-eventually consuming it, with `continue` if the computation should go on or
-with `discontinue` if it should be abandoned. Discontinuing is how an
-abandoned computation gets to clean up:
+What if we want one solution and not all of them? With the list monad the
+whole list of solutions is computed even if we only look at its head. For the
+full-size puzzle of Chapter 6 that is a noticeable amount of work. The
+transcript below is from one machine and is not run when the book is tested;
+your times will differ.
 
-```ocaml env=ownership
-exception Stop
+```ocaml env=ch9
+let time f =
+  let tbeg = Sys.time () in
+  let res = f () in
+  let tend = Sys.time () in
+  tend -. tbeg, res
+```
 
-let saved : (unit, unit) Effect.Deep.continuation option ref =
-  ref None
-let released = ref 0
+<!-- book-skip: timing output varies between machines and runs -->
+```ocaml skip
+# let test1 () =
+    ListM.run (ListCountdown.solutions [1;3;7;10;25;50] 765);;
+# let t1, sol1 = time test1;;
+val t1 : float = 2.2856600284576416
+val sol1 : string list =
+  ["((25-(3+7))*(1+50))"; "(((25-3)-7)*(1+50))"; ...]
+```
+
+To measure something reproducible, we count instead of timing. The functor
+`Counting` wraps a monad-plus so that a global counter goes up every time a
+`bind` passes a value to its continuation, which is one unit of search work:
+
+```ocaml env=ch9
+let steps = ref 0
+
+module Counting (M : MONAD_PLUS) = struct
+  include M
+  let bind m f = M.bind m (fun x -> incr steps; f x)
+end
+
+let count_steps f =
+  steps := 0;
+  let res = f () in
+  !steps, res
+```
+
+With lists, all of the work happens before we see the first solution of a
+five-number puzzle:
+
+```ocaml env=ch9
+module CountedList = MonadPlus (Counting (ListPlus))
+module CountedListCountdown = Countdown (CountedList)
+
+let puzzle solutions = solutions [1; 3; 7; 10; 25] 100
 
 let () =
-  (match Fun.protect ~finally:(fun () -> incr released)
-     (fun () -> Effect.perform Pause) with
-   | () -> ()
-   | effect Pause, k -> saved := Some k);
-  assert (!released = 0);   (* suspended inside Fun.protect *)
-  let k = Option.get !saved in
-  saved := None;   (* empty the owner's slot before resuming *)
-  (try Effect.Deep.discontinue k Stop with Stop -> ());
-  assert (!released = 1)
+  let n, sols =
+    count_steps (fun () ->
+      CountedList.run (puzzle CountedListCountdown.solutions)) in
+  assert (List.length sols = 9 && List.hd sols = "((3+7)*10)");
+  assert (n = 74_208)
 ```
 
-The handler stores `k` in the slot `saved` and returns, so the `match` ends
-while the protected computation is still suspended. Later the owner takes `k`
-out of the slot and discontinues it. `Stop` is raised at the `perform`,
-travels through `Fun.protect`, which runs the release function, and leaves the
+Laziness should help. Our first attempt uses the lazy lists of Chapter 8,
+the type `llist`, where the tail of a list is suspended but its head is not.
+Chapter 8 called them *odd* lazy lists. We give them an append and a `concat_map`
+with the same argument types as the list versions.
+
+```ocaml env=ch9
+type 'a llist = LNil | LCons of 'a * 'a llist Lazy.t
+
+let rec ltake n = function
+  | LCons (a, _) when n = 1 -> [a]
+  | LCons (a, l) when n > 1 -> a :: ltake (n-1) (Lazy.force l)
+  | _ -> []
+
+let rec lappend l1 l2 =
+  match l1 with
+  | LNil -> l2
+  | LCons (hd, tl) ->
+      LCons (hd, lazy (lappend (Lazy.force tl) l2))
+
+let rec lconcat_map f = function
+  | LNil -> LNil
+  | LCons (a, lazy l) ->
+      lappend (f a) (lconcat_map f l)
+
+module LListPlus = struct
+  type 'a t = 'a llist
+  let bind a b = lconcat_map b a
+  let return a = LCons (a, lazy LNil)
+  let mzero = LNil
+  let mplus = lappend
+end
+
+module LListM = MonadPlus (LListPlus)
+```
+
+Predict how many steps it takes to build the lazy list of solutions, before
+we take any element from it.
+
+```ocaml env=ch9
+module CountedLList = MonadPlus (Counting (LListPlus))
+module CountedLListCountdown = Countdown (CountedLList)
+
+let () =
+  let n, sols =
+    count_steps (fun () ->
+      CountedLList.run (puzzle CountedLListCountdown.solutions)) in
+  assert (n = 74_208);                 (* All the work, up front *)
+  let n', first = count_steps (fun () -> ltake 1 sols) in
+  assert (n' = 0 && first = ["((3+7)*10)"]);
+  let n'', all = count_steps (fun () -> ltake max_int sols) in
+  assert (n'' = 0 && List.length all = 9)
+```
+
+All 74,208 steps happen while the list is being built; taking the first
+solution afterwards costs nothing. (On the six-number puzzle above, building
+this list took 2.5 seconds, slightly more than the plain list.) Two things
+force the work. An `'a llist` value is `LNil` or `LCons`, so merely producing
+one means knowing whether there is a first element: `mplus a b` receives both
+arguments already evaluated that far, and each choice computes the first
+candidate of every alternative. And `lconcat_map` passes its recursive call
+as an argument to `lappend`. OCaml evaluates arguments before a call, so the
+recursion walks the entire list of candidates, forcing every tail, before
+the first `lappend` starts.
+
+The parsers of Chapter 7 used this same type and still produced their first
+parse on demand. They could because their `lappend` and their choice `<|>`
+took the second argument as a suspension, and their `lconcat_map` suspended
+its recursive call. That removes the second cause. It also changes the type
+of choice, so it does not fit `MONAD_PLUS`, whose `mplus` takes two ordinary
+arguments; an exercise of Chapter 7 asks you to compare the two designs.
+We look for a list type that is lazy enough with the ordinary signature.
+
+If storing all candidates is the problem, perhaps we should store only one.
+The option monad is a monad-plus:
+
+```ocaml env=ch9
+module OptionPlus = struct
+  type 'a t = 'a option
+  let bind a b =
+    match a with None -> None | Some x -> b x
+  let return a = Some a
+  let mzero = None
+  let mplus a b = match a with None -> b | Some _ -> a
+end
+
+module OptionM = MonadPlus (OptionPlus)
+module OptCountdown = Countdown (OptionM)
+
+let () =
+  assert (OptionM.run (puzzle OptCountdown.solutions) = None)
+```
+
+It very quickly computes nothing. This is the counterexample of Section 9.6
+at work: the first alternative of `choices` is the empty selection of
+numbers, `mplus` commits to it, `results` cannot build an expression from no
+numbers, and there is no alternative left to fall back on. `OptionM`
+(Haskell's `Maybe` monad) suits computations that may fail, where a failure
+is final. Its `mplus` means "use the second if the first failed already",
+which is not search.
+
+Our lazy lists were not lazy enough. We need the whole list to be a
+suspension, including the decision whether it is empty. These are the *even*
+lazy lists of Chapter 8, its `elist`, here with constructors of their own:
+
+```ocaml env=ch9
+type 'a lazy_list = 'a lazy_list_ Lazy.t
+and 'a lazy_list_ = LazNil | LazCons of 'a * 'a lazy_list
+
+let rec laztake n l =
+  if n <= 0 then [] else
+  match Lazy.force l with
+  | LazCons (a, tail) -> a :: laztake (n-1) tail
+  | LazNil -> []
+
+let rec append_aux l1 l2 =
+  match l1 with
+  | lazy LazNil -> Lazy.force l2
+  | lazy (LazCons (hd, tl)) ->
+      LazCons (hd, lazy (append_aux tl l2))
+
+let lazappend l1 l2 = lazy (append_aux l1 l2)
+
+let rec concat_map_aux f = function
+  | lazy LazNil -> LazNil
+  | lazy (LazCons (a, l)) ->
+      append_aux (f a) (lazy (concat_map_aux f l))
+
+let lazconcat_map f l = lazy (concat_map_aux f l)
+
+module LazyListPlus = struct
+  type 'a t = 'a lazy_list
+  let bind a b = lazconcat_map b a
+  let return a = lazy (LazCons (a, lazy LazNil))
+  let mzero = lazy LazNil
+  let mplus = lazappend
+end
+
+module LazyListM = MonadPlus (LazyListPlus)
+```
+
+Now building the list of solutions does no search at all, and each solution
+costs only the work needed to reach it:
+
+```ocaml env=ch9
+module CountedLazyList = MonadPlus (Counting (LazyListPlus))
+module CountedLazyCountdown = Countdown (CountedLazyList)
+
+let () =
+  let n0, sols =
+    count_steps (fun () ->
+      CountedLazyList.run
+        (puzzle CountedLazyCountdown.solutions)) in
+  let n1, first = count_steps (fun () -> laztake 1 sols) in
+  let n3, _ = count_steps (fun () -> laztake 3 sols) in
+  let n_all, all = count_steps (fun () -> laztake max_int sols) in
+  assert (n0 = 0 && first = ["((3+7)*10)"]);
+  assert (n1 = 616);                  (* the first solution *)
+  assert (n1 + n3 = 3_763);           (* the first three *)
+  assert (n1 + n3 + n_all = 74_208);  (* all nine: the same work *)
+  assert (List.length all = 9)
+```
+
+The first solution takes 616 steps out of 74,208. The counts add up because a
+forced suspension is not computed again: `laztake 3` reuses the first
+solution, and taking everything finishes the remaining work. On the
+six-number puzzle the first solution arrived after 0.37 seconds, against 2.3
+seconds for all solutions with plain lists. Computing all 49 solutions lazily
+took about 4 seconds there: the number of steps is the same as for lists, and
+each step pays for allocating and forcing suspensions.
+
+The even lazy list satisfies the same laws as the list monad, including left
+distribution, when we compare the lists of elements. It is the `all`
+interpreter of Section 9.6 computed on demand, and the `first` interpreter is
+its head. So we choose the monad by what we want from a search: plain lists
+when we need every answer, even lazy lists when we may stop early.
+
+![An odd lazy list has its first cell computed as soon as it exists; an even lazy list is a suspension from the outside in. The counted steps for the five-number puzzle show the consequence: all three lists do the same total work, and only the even lazy list delivers a first solution after 616 steps.](ch9-odd-even-lazy-lists.svg){.technical-figure}
+
+#### The Exception Monad
+
+OCaml has built-in exceptions, which are efficient and flexible. Exceptions
+as a monad are still worth having:
+
+- The possibility of failure is visible in the type of a computation.
+- They combine with other monads through monad transformers (Section 9.12).
+- They stay inside the computation, which matters when computations are
+  interleaved, as with threads. The lightweight-thread library Lwt has
+  `throw` (called `fail` there) and `catch` in its monad for this reason.
+
+```ocaml env=ch9
+module ExceptionM (Excn : sig type t end) : sig
+  type excn = Excn.t
+  type 'a t = OK of 'a | Bad of excn
+  include MONAD_OPS
+  val run : 'a monad -> 'a t
+  val throw : excn -> 'a monad
+  val catch : 'a monad -> (excn -> 'a monad) -> 'a monad
+end = struct
+  type excn = Excn.t
+  module M = struct
+    type 'a t = OK of 'a | Bad of excn
+    let return a = OK a
+    let bind m b = match m with
+      | OK a -> b a
+      | Bad e -> Bad e
+  end
+  include M
+  include MonadOps(M)
+  let throw e = Bad e
+  let catch m handler = match m with
+    | OK _ -> m
+    | Bad e -> handler e
+end
+```
+
+The type `'a t` is the `result` type of Chapter 3 with other constructor
+names. `bind`
+passes an `OK` value on and lets a `Bad` one skip the continuation: it is the
+propagation rule that Chapter 3's `total_opt` wrote out by hand at every
+call, written once. `catch` is the only operation that looks inside a failed
 computation.
 
-The order of the two steps is the rule to remember: *empty the slot first,
-then resume*. The resumed code can run anything, including code that looks
-into the same slot. If the slot still held `k`, that code could try to consume
-it a second time.
+```ocaml env=ch9
+module Checked = ExceptionM (struct type t = string end)
 
-The scheduler of the next section stores continuations without following this
-discipline. We will see what it gets right, then what it loses.
+let () =
+  let open Checked in
+  let div x y =
+    if y = 0 then throw "division by zero" else return (x / y) in
+  let compute a b c =
+    let* q = div a b in
+    let* r = div q c in
+    return (q + r) in
+  assert (run (compute 12 3 2) = OK 6);
+  assert (run (compute 12 0 2) = Bad "division by zero");
+  assert (run (catch (compute 12 0 2) (fun _ -> return 0)) = OK 0)
+```
 
-### 9.6 Lightweight Threads with Effects
+#### The State Monad
 
-Chapter 8 implemented cooperative threads as a monad, with thread bodies
-written in `let*` style. With effects a thread is an ordinary function, and
-the scheduler is a handler that keeps continuations in a queue.
+Chapter 3 explained mutable state by pairing the expression with a store,
+which `ref`, `!` and `:=` read and change from one step to the next. The state
+monad writes that pairing into the program itself: it threads a store through
+a computation without mutation. A computation with state is represented as a function from the current store to
+a result paired with the new store:
 
-#### The Thread Interface
+```ocaml env=ch9
+module StateM (Store : sig type t end) : sig
+  type store = Store.t
+  type 'a t = store -> 'a * store  (* A stateful computation *)
+  include MONAD_OPS
+  include STATE with type 'a t := 'a monad
+                 and type store := store
+  val run : 'a monad -> 'a t
+end = struct
+  type store = Store.t
+  module M = struct
+    type 'a t = store -> 'a * store
+    let return a = fun s -> a, s   (* Keep the state unchanged *)
+    let bind m b = fun s -> let a, s' = m s in b a s'
+  end            (* Run m, then pass result and new state to b *)
+  include M
+  include MonadOps(M)
+  let get = fun s -> s, s          (* Return the current state *)
+  let put s' = fun _ -> (), s'     (* Replace the state *)
+end
+```
 
-Threads run concurrently, give up control voluntarily, and eventually produce
-results:
+`bind m b` runs `m` on the incoming store, then gives the result and the
+store that `m` left behind to `b`.
 
-```ocaml env=threads
+The state monad hides the plumbing of a "current" value. As an example we
+rename the bound variables of a lambda-term so that every binder gets a
+distinct name. A lambda-term (the subject of the optional Chapter 5) is a
+variable, a function `Lam (x, body)` that binds `x` in `body`, or an
+application:
+
+```ocaml env=ch9
+type term =
+  | Var of string
+  | Lam of string * term
+  | App of term * term
+
+module TermOps = struct
+  let ( ! ) x = Var x
+  let ( |-> ) x t = Lam (x, t)
+  let ( @ ) t1 t2 = App (t1, t2)
+end
+
+let test = TermOps.("x" |-> ("x" |-> !"y" @ !"x") @ !"x")
+```
+
+The store holds a counter for making fresh names and an environment that
+maps each bound variable in scope to its new name:
+
+```ocaml env=ch9
+module S = StateM (struct
+  type t = int * (string * string) list
+end)
+
+let rec alpha_conv t =          (* From terms to the state monad *)
+  let open S in
+  match t with
+  | Var x as v ->
+      let* (_, env) = get in    (* A variable does not change *)
+      let v =                   (* state; we need its new name *)
+        try Var (List.assoc x env)
+        with Not_found -> v in  (* Free variables keep names *)
+      return v
+  | Lam (x, t) ->               (* Rename each bound variable *)
+      let* (fresh, env) = get in  (* We need a fresh number *)
+      let x' = x ^ string_of_int fresh in
+      let* () =                 (* Remember the new name *)
+        put (fresh+1, (x, x')::env) in
+      let* t' = alpha_conv t in
+      let* (fresh', _) = get in  (* We need to restore names, *)
+      let* () =                 (* but keep the number fresh *)
+        put (fresh', env) in
+      return (Lam (x', t'))
+  | App (t1, t2) ->
+      let* t1 = alpha_conv t1 in  (* Passing around of names *)
+      let* t2 = alpha_conv t2 in  (* and the fresh number *)
+      return (App (t1, t2))     (* is done by the monad *)
+```
+
+Running the computation from counter 5 and an empty environment renames the
+outer `x` to `x5` and the inner one to `x6`; the free variable `y` stays:
+
+```ocaml env=ch9
+let () =
+  assert (fst (S.run (alpha_conv test) (5, []))
+          = Lam ("x5", App (Lam ("x6", App (Var "y", Var "x6")),
+                            Var "x5")))
+```
+
+Without the monad, every recursive call would take the counter and the
+environment as arguments and return the new counter next to its result, and
+we would have to pass each one to the right place by hand.
+
+The renamer assumes that the names it generates (`x5`, `x6`, ...) do not
+already occur in the term. Starting from counter 0, a term that binds `x` and
+also mentions a free variable `x0` would have that free variable captured. A
+robust version first collects the names that occur in the term and skips
+them when it generates new ones.
+
+### 9.12 Monad Transformers
+
+Sometimes one computation needs the operations of two monads: state to keep
+track of something, and choice to explore alternatives. Before combining
+them we have to decide what the combination means.
+
+#### Branch-Local or Shared State?
+
+Suppose a branch of a search increments a counter and then fails. Should the
+alternative branch see the increment? There are two useful answers.
+
+- **Branch-local state:** a failed branch takes its changes with it, and
+  every alternative starts from the state at the choice point. A computation
+  is a function `state -> (answer * state) list`: each answer comes with the
+  state of its own branch.
+- **Shared state:** the exploration updates one state, and a later branch
+  sees what earlier branches did, even failed ones. A possible representation
+  is `state -> answer list * state`. Counting how many candidates a search
+  examined needs this kind of state.
+
+Here is the first meaning, written out for an integer state:
+
+```ocaml env=state_choice
+type 'a local = int -> ('a * int) list
+let return x s = [x, s]
+let bind m f s = List.concat_map (fun (x, s') -> f x s') (m s)
+let ( let* ) = bind
+let get s = [s, s]
+let put s _ = [(), s]
+let fail _ = []
+let plus a b s = a s @ b s
+let losing = let* () = put 1 in fail
+let () = assert (plus losing get 0 = [0, 0])
+```
+
+`plus` gives both alternatives the original state, so `get` in the second
+branch returns zero although the first branch stored one. An OCaml reference
+gives the second meaning:
+
+```ocaml env=state_choice
+let shared_counter = ref 0
+let losing_shared () = shared_counter := 1; []
+let alternative_shared () = [!shared_counter]
+let () =
+  let a = losing_shared () in
+  let b = alternative_shared () in
+  assert (a @ b = [1])
+```
+
+For a backtracking solver whose state describes the current partial solution
+(which cells are eaten so far), shared state would be a bug: a choice
+abandoned in one branch would leak into the next. This is also why we cannot
+simply use `ref` cells inside the list monad. Monads are contagious in this
+sense: although OCaml has built-in state and exceptions, a computation inside
+a monad needs *monadic* state and exceptions to get the interaction right.
+Lwt is both a concurrency monad and an exception monad for the same reason.
+
+![The experiment of this section drawn as two trees. With branch-local state the second branch starts from the state at the choice point, and the failed branch takes its update with it. With one shared reference the second branch reads what the failed first branch wrote.](ch9-state-and-choice.svg){.technical-figure}
+
+#### Transforming a Monad
+
+Nesting one monad's type inside the other, `'a AM.monad BM.monad`, gives a
+type but no single `bind` that performs both kinds of step. A **monad
+transformer** builds the combined monad for us: a transformer `AT` takes a
+monad `BM` and returns a monad `AT(BM)` that has the operations of both.
+
+We develop `StateT`, which adds state to any monad-plus. The result has
+`return`, `bind`, `mzero`, `mplus`, `get`, `put` and everything derived from
+them. To see how it is built, compare it with the ordinary state monad, which
+sequences two steps with OCaml's `let`:
+
+```ocaml env=state_sketch
+type store = int                       (* any type will do *)
+type 'a state = store -> ('a * store)
+
+let return (a : 'a) : 'a state =
+  fun s -> (a, s)
+
+let bind (u : 'a state) (f : 'a -> 'b state) : 'b state =
+  fun s -> let (a, s') = u s in f a s'
+```
+
+The transformed monad produces its result and new store *inside* the
+underlying monad `M`, and sequences with `M.bind`:
+
+```text
+(* Monad M transformed to add state, in pseudo-code: *)
+type 'a stateT(M) = store -> ('a * store) M
+(* notice this is not an ('a M) state *)
+
+let return (a : 'a) : 'a stateT(M) =
+  fun s -> M.return (a, s)   (* M.return instead of a plain pair *)
+
+let bind (u : 'a stateT(M)) (f : 'a -> 'b stateT(M))
+  : 'b stateT(M) =
+  fun s ->                   (* M.bind instead of let *)
+    M.bind (u s) (fun (a, s') -> f a s')
+```
+
+With lists for `M`, the type `store -> ('a * store) M` is exactly the
+branch-local representation above: every answer travels with its own store.
+The other nesting, `('a M) state` or `store -> 'a list * store`, is the
+shared one. The order in which effects are layered is the decision about
+their meaning.
+
+Chapter 7 built this combination by hand. Its parser type,
+`string -> int -> ('a * int) llist`, is a state transformer over lazy lists
+whose store is the position in the text: every alternative parse carries the
+position where it stopped.
+
+#### State Transformer Implementation
+
+```ocaml env=ch9
+module StateT (MP : MONAD_PLUS_OPS) (Store : sig type t end) : sig
+  type store = Store.t
+  type 'a t = store -> ('a * store) MP.monad
+  include MONAD_PLUS_OPS     (* Export the monad-plus operations *)
+  include STATE with type 'a t := 'a monad   (* and the state *)
+                 and type store := store     (* operations *)
+  val run : 'a monad -> 'a t  (* Expose the resulting states *)
+  val runT : 'a monad -> store -> 'a MP.monad
+end = struct                 (* Run and get the resulting values *)
+  type store = Store.t
+  module M = struct
+    type 'a t = store -> ('a * store) MP.monad
+    let return a = fun s -> MP.return (a, s)
+    let bind m b = fun s ->
+      MP.bind (m s) (fun (a, s') -> b a s')
+    let mzero = fun _ -> MP.mzero    (* Lift the monad-plus *)
+    let mplus ma mb = fun s ->       (* operations *)
+      MP.mplus (ma s) (mb s)
+  end
+  include M
+  include MonadPlusOps(M)
+  let get = fun s -> MP.return (s, s)      (* Not just returning *)
+  let put s' = fun _ -> MP.return ((), s')  (* but MP.return *)
+  let runT m s = MP.lift fst (m s)
+end
+```
+
+`mplus ma mb` passes the same incoming store `s` to both alternatives. The
+experiment from the start of this section gives the branch-local answer:
+
+```ocaml env=ch9
+module CounterSearch = StateT (ListM) (struct type t = int end)
+
+let () =
+  let open CounterSearch in
+  let losing = let* () = put 1 in fail in
+  assert (ListM.run (run (losing ++ get) 0) = [0, 0])
+```
+
+If the underlying monad-plus satisfies left distribution, so does the
+transformed one, since its `bind` and `mplus` apply the underlying ones to
+each store.
+
+#### Backtracking with State
+
+Trying every set of cells, as in Section 9.6, is hopeless beyond small
+boards. Chapter 6's pruned solver for Honey Islands walks the board instead.
+It picks the next undecided cell and either eats it or starts an island
+there. It explores an island depth-first, and every neighbor it meets for the
+first time is either eaten or added to the island. Guards cut a branch as
+soon as it has eaten too many cells, grown an island too large, or started
+too many islands.
+
+That solver passed a record of six fields from step to step by hand and
+combined lists of alternative records with `concat_fold`. Here the record
+becomes the store of `StateT`, the lists become the underlying monad-plus,
+and the code that remains is the algorithm. The state must be branch-local:
+it describes one partial solution.
+
+```ocaml env=ch9
+module HoneyIslands (M : MONAD_PLUS_OPS) = struct
+  module Cells = Honey.Cells
+
+  type state = {
+    been_size : int;             (* Cells in the current island *)
+    been_islands : int;          (* Islands visited so far *)
+    unvisited : Honey.cell list; (* Cells that may start one *)
+    visited : Cells.t;           (* Cells already decided *)
+    eaten : Honey.cell list;     (* Current solution candidate *)
+    more_to_eat : int;           (* Remaining cells to eat *)
+  }
+
+  let init_state unvisited more_to_eat = {
+    been_size = 0; been_islands = 0;
+    unvisited; visited = Cells.empty;
+    eaten = []; more_to_eat;
+  }
+
+  module BacktrackingM = StateT (M) (struct type t = state end)
+  open BacktrackingM
+
+  let rec visit_cell () =        (* State update actions *)
+    let* s = get in
+    match s.unvisited with
+    | [] -> return None
+    | c::remaining when Cells.mem c s.visited ->
+        let* () = put {s with unvisited = remaining} in
+        visit_cell ()            (* Takes () so it can recurse *)
+    | c::remaining ->
+        let* () = put {s with unvisited = remaining} in
+        return (Some c)          (* This action returns a value *)
+
+  let eat_cell c =               (* The remaining actions only *)
+    let* s = get in              (* affect the state *)
+    put {s with eaten = c::s.eaten;
+         visited = Cells.add c s.visited;
+         more_to_eat = s.more_to_eat - 1}
+
+  let keep_cell c =
+    let* s = get in
+    put {s with visited = Cells.add c s.visited;
+         been_size = s.been_size + 1}
+
+  let fresh_island =             (* keep_cell counts the first *)
+    let* s = get in
+    put {s with been_size = 0;
+         been_islands = s.been_islands + 1}
+
+  let find_to_eat (t : Honey.task) =
+    Honey.validate t;
+    let honey = Honey.set t.honey in
+    let neighbors cell =
+      List.filter (fun c -> Cells.mem c honey)
+        (Honey.adjacent cell) in
+
+    let rec find_board () =
+      let* cell = visit_cell () in
+      match cell with
+      | None ->
+          let* s = get in
+          let* () = guard (s.been_islands = t.islands) in
+          return s.eaten
+      | Some cell ->
+          let* s = get in
+          let choose_eat =       (* The first cell of a possible *)
+            let* () =            (* island is a choice too *)
+              guard (s.more_to_eat > 0) in
+            eat_cell cell
+          and choose_keep =
+            let* () = guard (s.been_islands < t.islands) in
+            let* () = fresh_island in
+            let* () = find_island cell in
+            let* s = get in
+            guard (s.been_size = t.size) in
+          let* () = choose_eat ++ choose_keep in
+          find_board ()
+
+    and find_island current =
+      let* () = keep_cell current in
+      neighbors current
+      |> foldM
+           (fun () neighbor ->
+              let* s = get in
+              whenM (not (Cells.mem neighbor s.visited))
+                (let choose_eat =
+                   let* () = guard (s.more_to_eat > 0) in
+                   eat_cell neighbor
+                 and choose_keep =
+                   let* () = guard (s.been_size < t.size) in
+                   find_island neighbor in
+                 choose_eat ++ choose_keep)) () in
+
+    match Honey.number_to_eat t with
+    | None -> M.fail                (* Not enough honey *)
+    | Some cells_to_eat ->
+        init_state t.honey cells_to_eat
+        |> runT (find_board ())
+end
+
+module HoneyL = HoneyIslands (ListM)
+let find_to_eat t = ListM.run (HoneyL.find_to_eat t)
+```
+
+The actions `visit_cell`, `eat_cell`, `keep_cell` and `fresh_island` are the
+record-updating functions of Chapter 6 with the state argument and result
+gone. `choose_eat ++ choose_keep` is a choice point: both alternatives start
+from the state before the choice, and whatever follows the choice runs after
+each alternative with the state that alternative left. `foldM` walks the
+neighbors and threads the state through, which is the job `concat_fold` did
+by hand.
+
+Each guard states a condition that every solution satisfies, so the guards
+should lose no solution. We test that. `Honey.reference` enumerates all
+subsets of cells and filters them with `Honey.valid`. We compare our solver
+with it on every pattern of honey on the seven-cell board of radius one, for
+island sizes 1 to 3 and island counts 0 to 3, and on the lonely-cell board.
+Sorting without removing duplicates also checks that each solution is found
+once.
+
+```ocaml env=ch9
+let () =
+  let normalize answers =
+    List.sort compare (List.map (List.sort compare) answers) in
+  let check t =
+    assert (normalize (find_to_eat t)
+            = normalize (Honey.reference t)) in
+  List.iter (fun honey ->
+      for size = 1 to 3 do
+        for islands = 0 to 3 do
+          check Honey.{honey; size; islands}
+        done
+      done)
+    (Honey.subsets (Honey.board 1));
+  let lonely =
+    Honey.{honey = [-4,0; 2,0; 4,0]; size = 2; islands = 1} in
+  check lonely;
+  assert (find_to_eat lonely = [[(-4, 0)]])
+```
+
+Because the solver is a functor over the monad-plus, the lazy lists of
+Section 9.11 give us a single solution of a larger board without computing
+the others. The board of radius two has 19 cells; we ask for three islands of
+four cells.
+
+```ocaml env=ch9
+module HoneyLazy = HoneyIslands (LazyListM)
+
+let () =
+  let t = Honey.{honey = Honey.board 2; size = 4; islands = 3} in
+  match laztake 1 (LazyListM.run (HoneyLazy.find_to_eat t)) with
+  | [eaten] ->
+      assert (List.length eaten = 7 && Honey.valid t eaten)
+  | _ -> assert false
+```
+
+`projects/honey/` keeps a simpler family of solvers, direct, pruned, monadic
+and with a state transformer, under the same comparison with exhaustive
+search.
+
+### 9.13 Probabilistic Programming
+
+A procedure that calls a random number generator can return different
+results for the same arguments, so it is not a function in the mathematical
+sense. As the state monad models mutable variables and the list monad models
+non-determinism, a **probability monad** models random choice. It does more
+than simulate randomness: because a probabilistic program is a value, we can
+ask what the probability of an outcome is, or what the whole distribution of
+results looks like.
+
+Probability is weighted choice. Where the list monad keeps a list of
+alternatives, a probability monad attaches a weight to each alternative, and
+`bind` multiplies the weights along a path. We give two implementations with
+different trade-offs:
+
+- **Exact distribution:** track every possible outcome with its probability.
+- **Sampling (Monte Carlo):** run the program many times with random choices
+  and count the outcomes.
+
+#### The Probability Monad
+
+Operations used *inside* a probabilistic computation build it up:
+
+- `choose : float -> 'a monad -> 'a monad -> 'a monad`. `choose p a b` is
+  `a` with probability `p` and `b` with probability `1 - p`.
+- `pick : ('a * float) list -> 'a monad`. Draws a result from a list of
+  outcomes with weights. The weights have to be finite and nonnegative with a
+  positive total; they are normalized to probabilities.
+- `uniform : 'a list -> 'a monad`. Each element of a nonempty list is equally
+  likely.
+- `flip : float -> bool monad`. A biased coin: `true` with probability `p`.
+- `coin : bool monad`. A fair coin, `flip 0.5`.
+
+Probabilities passed to `choose` and `flip` have to lie between 0 and 1.
+Operations used *outside* query a computation:
+
+- `prob : ('a -> bool) -> 'a monad -> float`. The probability that a
+  predicate holds of the result.
+- `distrib : 'a monad -> ('a * float) list`. The distribution over results.
+- `access : 'a monad -> 'a`. One random result. This is the operation that
+  is not a function: two calls may return different values.
+
+`choose` and `distrib` would suffice to define the rest; each instance
+provides the others directly for efficiency.
+
+```ocaml env=ch9
+module type PROBABILITY = sig
+  include MONAD_OPS
+  val choose : float -> 'a monad -> 'a monad -> 'a monad
+  val pick : ('a * float) list -> 'a monad
+  val uniform : 'a list -> 'a monad
+  val coin : bool monad
+  val flip : float -> bool monad
+  val prob : ('a -> bool) -> 'a monad -> float
+  val distrib : 'a monad -> ('a * float) list
+  val access : 'a monad -> 'a
+end
+```
+
+Both implementations use a few helper functions on lists of weighted
+outcomes. `merge` adds up the weights of equal outcomes with Chapter 6's
+`map_reduce`, which compares outcomes with the polymorphic `compare`.
+`normalize` turns weights into probabilities. `roulette` selects one outcome
+with probability proportional to its weight, by walking through the
+normalized list until a random number between 0 and 1 falls into an
+outcome's interval.
+
+```ocaml env=ch9
+let total dist =
+  List.fold_left (fun a (_, w) -> a +. w) 0. dist
+
+let merge dist =                (* Merge repeating outcomes *)
+  map_reduce (fun x -> x) (+.) 0. dist
+
+let normalize dist =            (* Measure into a distribution *)
+  if List.exists
+       (fun (_, w) -> not (Float.is_finite w) || w < 0.) dist
+  then invalid_arg
+         "normalize: weights must be finite and nonnegative";
+  let tot = total dist in
+  if not (Float.is_finite tot) || tot <= 0. then
+    invalid_arg
+      "normalize: total weight must be finite and positive";
+  List.map (fun (e, w) -> e, w /. tot) dist
+
+let roulette dist =             (* Roulette wheel from a measure *)
+  let rec aux r = function
+    | [] -> assert false
+    | [e, _] -> e               (* Absorb rounding error *)
+    | (e, w)::_ when r < w -> e
+    | (_, w)::tl -> aux (r -. w) tl in
+  normalize dist                (* Never select the impossible *)
+  |> List.filter (fun (_, w) -> w > 0.)
+  |> aux (Random.float 1.)
+```
+
+An outcome of weight zero is never selected, whatever the random number, and
+weights that cannot be normalized are rejected:
+
+```ocaml env=ch9
+let () =
+  for _ = 1 to 100 do
+    assert (roulette ["impossible", 0.; "certain", 3.] = "certain")
+  done;
+  List.iter (fun bad ->
+      assert (try ignore (roulette bad); false
+              with Invalid_argument _ -> true))
+    [[]; ["a", 0.]; ["a", -1.; "b", 2.]; ["a", nan]]
+```
+
+#### Exact Distribution Monad
+
+A computation is the list of its outcomes with their weights. `return a` is
+certainly `a`. To bind, we run the continuation on each outcome and multiply:
+if `x` happens with probability `p`, and then `y` with probability `q`, the
+path to `y` has probability `p * q`.
+
+```ocaml env=ch9
+module Distrib = struct       (* Exact distribution, naively *)
+  module M = struct
+    type 'a t = ('a * float) list
+    let bind a b = merge        (* x w.p. p and then y w.p. q *)
+      (List.concat_map (fun (x, p) ->       (* means y w.p. p*q *)
+        List.map (fun (y, q) -> (y, q *. p)) (b x)) a)
+    let return a = [a, 1.]      (* Certainly a *)
+  end
+  include M
+  include MonadOps (M)
+  let choose p a b =
+    List.map (fun (e, w) -> e, p *. w) a @
+    List.map (fun (e, w) -> e, (1. -. p) *. w) b
+  let pick dist = normalize dist
+  let uniform elems = normalize
+    (List.map (fun e -> e, 1.) elems)
+  let coin = [true, 0.5; false, 0.5]
+  let flip p = [true, p; false, 1. -. p]
+  let prob p m = m
+    |> List.filter (fun (e, _) -> p e)   (* Cases where p holds, *)
+    |> List.map snd |> List.fold_left (+.) 0.          (* add up *)
+  let distrib m = merge m
+  let access m = roulette m
+end
+
+module DistribM : PROBABILITY = Distrib
+```
+
+"Exact" means that the whole finite set of outcomes is enumerated. The
+weights are still floating-point numbers, and the list grows with the number
+of distinct outcomes, so this is a reference implementation for small models.
+
+#### Sampling Monad
+
+Here a computation is a procedure that produces one random result each time
+it is called. `bind` runs the first procedure and then the continuation on
+its result. The queries `prob` and `distrib` call the procedure a fixed
+number of times and report frequencies.
+
+```ocaml env=ch9
+module Sampling (S : sig val samples : int end) = struct
+  module M = struct              (* Parameterized by how many *)
+    type 'a t = unit -> 'a       (* samples approximate prob *)
+    let bind a b () = b (a ()) ()  (* Random computation: each *)
+    let return a = fun () -> a   (* call a () is an independent *)
+  end                            (* sample. return: always a. *)
+  include M
+  include MonadOps (M)
+  let choose p a b () =
+    if Random.float 1. < p then a () else b ()
+  let pick dist = fun () -> roulette dist
+  let uniform elems =
+    let n = List.length elems in
+    fun () -> List.nth elems (Random.int n)
+  let coin = Random.bool
+  let flip p = choose p (return true) (return false)
+  let prob p m =
+    let count = ref 0 in
+    for _ = 1 to S.samples do
+      if p (m ()) then incr count
+    done;
+    float_of_int !count /. float_of_int S.samples
+  let distrib m =
+    let dist = ref [] in
+    for _ = 1 to S.samples do
+      dist := (m (), 1.) :: !dist done;
+    normalize (merge !dist)
+  let access m = m ()
+end
+
+module SamplingM (S : sig val samples : int end) : PROBABILITY =
+  Sampling (S)
+```
+
+#### Example: The Monty Hall Problem
+
+In search of a new car, a player picks one of three doors, say door A. The
+game host, who knows where the car is, opens one of the other doors, say
+door C, to reveal a goat, and offers the player the chance to switch to door
+B. Should the player switch?
+
+Most people answer that it makes no difference. Make your own guess, then
+let the program compute. The model draws the prize door and the player's
+door, lets the host open a door that is neither, and reports whether the
+final choice wins. `list_diff l1 l2` removes the elements of `l2` from `l1`.
+
+```ocaml env=ch9
+let list_diff l1 l2 = List.filter (fun x -> not (List.mem x l2)) l1
+
+module MontyHall (P : PROBABILITY) = struct
+  open P
+  type door = A | B | C
+  let doors = [A; B; C]
+
+  let monty_win switch =
+    let* prize = uniform doors in
+    let* chosen = uniform doors in
+    let* opened = uniform (list_diff doors [prize; chosen]) in
+    let final =
+      if switch then List.hd (list_diff doors [opened; chosen])
+      else chosen in
+    return (final = prize)
+end
+
+module MontyExact = MontyHall (DistribM)
+```
+
+The same functor runs with either implementation. Exact enumeration gives a
+winning probability of 1/3 for staying and 2/3 for switching:
+
+```ocaml env=ch9
+let close_to ?(eps = 1e-9) x y = abs_float (x -. y) < eps
+
+let () =
+  let win switch =
+    DistribM.prob Fun.id (MontyExact.monty_win switch) in
+  assert (close_to (win false) (1. /. 3.));
+  assert (close_to (win true) (2. /. 3.))
+```
+
+Switching doubles the chance of winning. The host's choice carries
+information: he never opens the prize door, so switching wins exactly when
+the first pick was wrong, which happens two times out of three. To see it
+without the program, fix the player's pick at door A and go through the
+three places where the car can be.
+
+![The three equally likely positions of the car after the player has picked door A. When the car is behind A the host may open either other door and switching loses. In the other two cases the host has only one door to open, and switching wins.](ch9-monty-hall.svg){.technical-figure}
+
+For the simulation we fix the seed of the random number generator, so that
+the run is reproducible, and allow for sampling error. With 1000 samples the
+standard deviation of the estimate is about 0.015.
+
+```ocaml env=ch9
+module Sampling1000 =
+  SamplingM (struct let samples = 1000 end)
+module MontySimul = MontyHall (Sampling1000)
+
+let () =
+  Random.init 2012;
+  let win switch =
+    Sampling1000.prob Fun.id (MontySimul.monty_win switch) in
+  assert (close_to ~eps:0.06 (win false) (1. /. 3.));
+  assert (close_to ~eps:0.06 (win true) (2. /. 3.))
+```
+
+A test with a fixed seed shows that this run came out near the exact value.
+It is evidence against programming mistakes, not a proof that the estimator
+converges.
+
+#### Conditional Probabilities
+
+So far every query was about a whole distribution. Often we know that
+something happened and ask how likely something else is given that: the
+conditional probability $P(A|B)$. In a search we expressed "only the cases
+where `B` holds" with `guard`. The same works here:
+
+1. compute what is needed for both $A$ and $B$,
+2. guard $B$,
+3. return $A$.
+
+For that the monad needs a failing computation, the `mzero` of a monad-plus.
+It does not need a new `mplus`: `choose` is already the choice of this monad.
+
+```ocaml env=ch9
+module type COND_PROBAB = sig
+  include PROBABILITY
+  val fail : 'a monad             (* An impossible outcome *)
+  val guard : bool -> unit monad  (* Keep cases where b holds *)
+end
+```
+
+In the exact implementation, a failed branch is an empty list, so the weights
+that remain add up to less than one: the lists are now *measures* rather
+than distributions. We normalize once, at the end, when a query leaves the
+monad. `bind` and `choose` need no change, because they only scale weights.
+
+```ocaml env=ch9
+module DistribMP : COND_PROBAB = struct
+  include Distrib        (* Measures are no longer restricted to *)
+  let fail = []          (* distributions: 0 everywhere is OK *)
+  let guard p = if p then return () else fail
+  let distrib m = normalize (merge m)  (* Final normalization *)
+  let prob p m = Distrib.prob p (distrib m)
+  let access m = roulette m
+end
+```
+
+Dividing by the total mass is the definition
+$P(A|B) = P(A \wedge B) / P(B)$. If the condition is impossible the total is
+zero, no conditional distribution exists, and `normalize` raises
+`Invalid_argument`.
+
+For sampling we use *rejection sampling*: a failed guard abandons the current
+run, and the query starts another one, until it has collected the required
+number of accepted runs.
+
+```ocaml env=ch9
+module SamplingMP (S : sig val samples : int end)
+  : COND_PROBAB = struct
+  include Sampling (S)         (* Monad operations as before, *)
+  exception Rejected           (* but now we can reject a sample *)
+  let fail = fun () -> raise Rejected
+  let guard p = if p then return () else fail
+  let rec access m =           (* Getting out of the monad: *)
+    try m ()                   (* m () can fail, keep sampling *)
+    with Rejected -> access m
+  let prob p m =
+    let count = ref 0 in
+    for _ = 1 to S.samples do  (* Count the required number *)
+      if p (access m) then incr count   (* of accepted samples *)
+    done;
+    float_of_int !count /. float_of_int S.samples
+  let distrib m =
+    let dist = ref [] in
+    for _ = 1 to S.samples do
+      dist := (access m, 1.) :: !dist done;
+    normalize (merge !dist)
+end
+```
+
+Rejection sampling spends most of its time on rejected runs when the
+condition is rare, and it does not terminate when the condition is
+impossible.
+
+Here is a small model to check our understanding. A fair coin `b` is hidden
+from us. A sensor reports `true` with probability 0.8 if `b` is true and with
+probability 0.2 if it is false, and the sensor reported `true`. The paths
+with `b` true have mass $0.5 \times 0.8 = 0.4$, those with `b` false have
+$0.5 \times 0.2 = 0.1$, so the posterior probability of `b` is
+$0.4 / (0.4 + 0.1) = 0.8$. Drawing another, unrelated coin afterwards must
+not change that.
+
+```ocaml env=ch9
+module Sensor (P : COND_PROBAB) = struct
+  open P
+  let observe likelihood =           (* Weigh the current path *)
+    let* seen = flip likelihood in
+    guard seen
+
+  let hidden_coin ~extra_draw =
+    let* b = coin in
+    let* () = observe (if b then 0.8 else 0.2) in
+    let* _ = if extra_draw then coin else return true in
+    return b
+end
+
+module SensorExact = Sensor (DistribMP)
+
+let () =
+  List.iter (fun extra_draw ->
+      let m = SensorExact.hidden_coin ~extra_draw in
+      assert (close_to (DistribMP.prob Fun.id m) 0.8))
+    [false; true]
+```
+
+`observe w` multiplies the mass of the current path by `w`. It is derived
+from `flip` and `guard`: we imagine a coin that came up `true` with
+probability `w`. Chapter 10 makes `observe` an operation of its own, next to
+random choice, and interprets the two by rejection sampling, importance
+sampling, exact enumeration and a particle filter. It writes the Monty Hall
+model above and the burglary network below with those operations, and returns to
+this model, with the same posterior 0.8, to check that a particle filter
+counts each observation once. It then tracks a robot whose observations
+arrive between its moves, a model in which the particle filter's resampling
+pays off. The compiled inference module is in
+`projects/probability/`.
+
+#### Burglary Example: Encoding a Bayes Net
+
+A larger model has several interdependent random variables:
+
+- A house alarm can be set off by a burglary or by an earthquake.
+- We are on vacation, and the neighbors John and Mary have promised to call
+  if they hear the alarm.
+- Mary calls only when she is really sure about the alarm; John has better
+  hearing but sometimes mistakes other sounds for it.
+- Earthquakes are twice as probable as burglaries, and an earthquake sets off
+  the alarm about 30% of the time.
+- If there was an earthquake, the radio may have reported it, but we might
+  have missed the news.
+
+The probability tables:
+
+- $P(\text{Burglary}) = 0.001$ and $P(\text{Earthquake}) = 0.002$.
+- $P(\text{Alarm}|\text{Burglary}, \text{Earthquake})$ is 0.001 with neither,
+  0.29 with an earthquake only, 0.94 with a burglary only, 0.95 with both.
+- $P(\text{John calls}|\text{Alarm})$ is 0.9 if the alarm rang, 0.05
+  otherwise.
+- $P(\text{Mary calls}|\text{Alarm})$ is 0.7 if the alarm rang, 0.01
+  otherwise.
+
+![The dependencies of the burglary model with their probability tables. Burglary and Earthquake have no parents, Alarm depends on both, each call depends on Alarm only, and the radio report depends on Earthquake. The three observed variables are the ones the program guards.](ch9-burglary-net.svg){.technical-figure}
+
+The program follows the dependencies: draw the causes first, then the
+variables that depend on them, and guard each observation as soon as its
+variable is known. The argument `radio` is `None` if we have not heard the
+news and `Some b` if we know whether there was an earthquake.
+
+```ocaml env=ch9
+module Burglary (P : COND_PROBAB) = struct
+  open P
+  type what_happened =
+    | Safe | Burgl | Earthq | Burgl_n_earthq
+
+  let check ~john_called ~mary_called ~radio =
+    let* earthquake = flip 0.002 in
+    let* () = guard (radio = None || radio = Some earthquake) in
+    let* burglary = flip 0.001 in
+    let alarm_p =
+      match burglary, earthquake with
+      | false, false -> 0.001
+      | false, true -> 0.29
+      | true, false -> 0.94
+      | true, true -> 0.95 in
+    let* alarm = flip alarm_p in
+    let john_p = if alarm then 0.9 else 0.05 in
+    let* john_calls = flip john_p in
+    let* () = guard (john_calls = john_called) in
+    let mary_p = if alarm then 0.7 else 0.01 in
+    let* mary_calls = flip mary_p in
+    let* () = guard (mary_calls = mary_called) in
+    match burglary, earthquake with
+    | false, false -> return Safe
+    | true, false -> return Burgl
+    | false, true -> return Earthq
+    | true, true -> return Burgl_n_earthq
+end
+
+module BurglaryExact = Burglary (DistribMP)
+```
+
+If only John called, a burglary is unlikely: he probably misheard. If both
+called, the probability of a burglary rises to 28%, and of an earthquake to
+18%. If the radio also reported an earthquake, the earthquake explains the
+alarm and the burglary hypothesis nearly disappears.
+
+```ocaml env=ch9
+let () =
+  let open BurglaryExact in
+  let query ~john_called ~mary_called ~radio what =
+    DistribMP.prob (( = ) what)
+      (check ~john_called ~mary_called ~radio) in
+  let close_to = close_to ~eps:1e-4 in
+  let john_only =
+    query ~john_called:true ~mary_called:false ~radio:None in
+  assert (close_to (john_only Safe) 0.9903);
+  assert (close_to (john_only Burgl) 0.0051);
+  let both =
+    query ~john_called:true ~mary_called:true ~radio:None in
+  assert (close_to (both Safe) 0.5403);
+  assert (close_to (both Burgl) 0.2836);
+  assert (close_to (both Earthq) 0.1755);
+  let news =
+    query ~john_called:true ~mary_called:true ~radio:(Some true) in
+  assert (close_to (news Earthq) 0.9967);
+  assert (close_to (news Burgl_n_earthq) 0.0033)
+```
+
+Rejection sampling answers the same queries approximately. The evidence
+"both called" has probability about 0.002, so each accepted sample costs
+about 500 runs of the model:
+
+```ocaml env=ch9
+module Sampling400 =
+  SamplingMP (struct let samples = 400 end)
+module BurglarySimul = Burglary (Sampling400)
+
+let () =
+  Random.init 2012;
+  let burglary_given_calls =
+    Sampling400.prob (( = ) BurglarySimul.Burgl)
+      (BurglarySimul.check
+         ~john_called:true ~mary_called:true ~radio:None) in
+  assert (close_to ~eps:0.1 burglary_given_calls 0.2836)
+```
+
+### 9.14 Lightweight Cooperative Threads
+
+Running several tasks concurrently hides the latency of input and output and
+keeps a program responsive. Operating-system threads are heavyweight:
+creating one and switching between them cost time and memory. **Lightweight
+threads** are managed by the program itself, so there can be very many of
+them. They come in two kinds:
+
+- **Preemptive** threads are interrupted by a scheduler at arbitrary points.
+- **Cooperative** threads give up control voluntarily, at known points.
+
+**Lwt** is a widely used OCaml library of cooperative threads, and it is a
+monad. A thread is a computation; `bind` waits for a thread and continues
+with its result; switching between threads can happen only at a `bind`.
+
+`bind` is sequential by nature: `bind a (fun x -> b)` computes `a` and resumes
+with `b` only once the result `x` is known. For concurrency we need to start
+two computations before waiting for either. The operation for that is a
+parallel bind:
+
+```text
+parallel :
+  'a monad -> 'b monad -> ('a -> 'b -> 'c monad) -> 'c monad
+```
+
+In `parallel ea eb f`, the computations `ea` and `eb` proceed concurrently,
+and `f` runs when both results are available. If a thread starts running as
+soon as it is created, as in Lwt and in our implementation below,
+`parallel ea eb f` is the same as
+
+```text
+let a = ea in
+let b = eb in
+let* x = a in
+let* y = b in
+f x y
+```
+
+because the two ordinary `let`s have already started both threads.
+
+#### Fine-Grained and Coarse-Grained Concurrency
+
+When does a thread let others run?
+
+With **fine-grained** concurrency, every `bind` suspends the thread. The
+scheduler runs the other threads and returns to complete the `bind` before it
+runs threads created after the suspension. Interleaving is maximal, and so is
+the overhead.
+
+With **coarse-grained** concurrency, a thread is suspended only when it asks
+for it with an operation `suspend` (often called `yield`). Library
+operations that wait for input or output call `suspend` internally. This is
+cheaper, and it leaves the placement of suspension points to the programmer.
+
+#### Thread Monad Signatures
+
+A thread monad is a monad with `parallel`. The derived operations add a
+parallel map over a list and two infix forms:
+
+```ocaml env=ch9
 module type THREADS = sig
-  type 'a promise
-  val async : (unit -> 'a) -> 'a promise  (* start a new thread *)
-  val await : 'a promise -> 'a            (* wait for its result *)
-  val yield : unit -> unit                (* let others run *)
-  val run : (unit -> 'a) -> 'a            (* run the scheduler *)
+  include MONAD
+  val parallel :
+    'a t -> 'b t -> ('a -> 'b -> 'c t) -> 'c t
+end
+
+module type THREAD_OPS = sig
+  include MONAD_OPS
+  include THREADS with type 'a t := 'a monad
+  val parallel_map :
+    'a list -> ('a -> 'b monad) -> 'b list monad
+  val ( >||= ) :
+    'a monad -> 'b monad -> ('a -> 'b -> 'c monad) -> 'c monad
+  val ( >|| ) :
+    'a monad -> 'b monad -> (unit -> 'c monad) -> 'c monad
+end
+
+module type THREADSYS = sig
+  include THREADS
+  val access : 'a t -> 'a
+  val kill_threads : unit -> unit
+end
+
+module ThreadOps (M : THREADS) = struct
+  open M
+  include MonadOps (M)
+  let parallel_map l f =
+    List.fold_right (fun a bs ->
+      parallel (f a) bs
+        (fun a bs -> return (a::bs))) l (return [])
+  let ( >||= ) = parallel
+  let ( >|| ) a b c = parallel a b (fun _ _ -> c ())
+end
+
+module Threads (M : THREADSYS) : sig
+  include THREAD_OPS
+  val access : 'a monad -> 'a
+  val kill_threads : unit -> unit
+end = struct
+  include M
+  include ThreadOps(M)
 end
 ```
 
-A *promise* stands for a result that will exist later. `async` starts a thread
-and returns its promise at once, `await` waits for the result, and `yield`
-lets the other threads take a turn.
+#### Cooperative Thread Implementation
 
-#### The Scheduler
+A thread is a mutable cell in one of three states. It has returned a value
+(`Return`); or it is still running, and holds the list of callbacks to invoke
+when it finishes (`Sleep`); or it has been identified with another thread
+(`Link`), in which case we follow the link, as in a union-find structure.
+Suspended work waits in a global queue of jobs.
 
-There are three operations, one for each of `async`, `await` and `yield`. A
-promise is a mutable cell: it starts as `Pending`, holding the continuations of
-the threads that wait for it, and becomes `Done` when the result exists.
+```ocaml env=ch9
+module Cooperative = Threads(struct
+  type 'a state =
+    | Return of 'a             (* The thread has returned *)
+    | Sleep of ('a -> unit) list  (* On return, wake the waiters *)
+    | Link of 'a t             (* A link to the actual thread *)
+  and 'a t = {mutable state : 'a state}
+               (* The state can change: the thread can return, *)
+               (* or more waiters can be added *)
+  let rec find t =             (* Union-find style link chasing *)
+    match t.state with
+    | Link t -> find t
+    | _ -> t
 
-```ocaml env=threads
-module Threads : THREADS = struct
-  type 'a waiter = ('a, unit) Effect.Deep.continuation
-  type 'a promise_state =
-    | Pending of 'a waiter list   (* threads waiting for it *)
-    | Done of 'a                  (* the result *)
-  type 'a promise = 'a promise_state ref
+  let jobs = Queue.create ()   (* Queue of unit -> unit jobs *)
 
-  type _ Effect.t +=
-    | Async : (unit -> 'a) -> 'a promise Effect.t  (* fork *)
-    | Await : 'a promise -> 'a Effect.t            (* wait *)
-    | Yield : unit Effect.t                        (* step aside *)
+  let wakeup m a =             (* Thread m has finished: *)
+    let m = find m in          (* update its state *)
+    match m.state with
+    | Return _ -> assert false
+    | Sleep waiters ->
+        m.state <- Return a;        (* Set the state, and only *)
+        List.iter ((|>) a) waiters  (* then wake up the waiters *)
+    | Link _ -> assert false
 
-  let async f = Effect.perform (Async f)
-  let await p = Effect.perform (Await p)
-  let yield () = Effect.perform Yield
+  let return a = {state = Return a}
 
-  let ready : (unit -> unit) Queue.t = Queue.create ()
-  let enqueue job = Queue.push job ready
+  let connect t t' =           (* t was a placeholder for t' *)
+    let t' = find t' in
+    match t'.state with
+    | Sleep waiters' ->
+        let t = find t in
+        (match t.state with
+        | Sleep waiters ->     (* If both sleep, collect waiters *)
+            t.state <- Sleep (waiters' @ waiters);
+            t'.state <- Link t  (* and link one to the other *)
+        | _ -> assert false)
+    | Return x -> wakeup t x   (* If t' returned, wake up t *)
+    | Link _ -> assert false
 
-  let fulfill p v =
-    match !p with
-    | Done _ -> failwith "promise already fulfilled"
-    | Pending waiters ->
-        p := Done v;
-        List.iter
-          (fun k -> enqueue (fun () -> Effect.Deep.continue k v))
-          (List.rev waiters)
+  let bind a b =
+    let a = find a in
+    let m = {state = Sleep []} in (* The resulting monad *)
+    (match a.state with
+    | Return x ->              (* If a returned, suspend b *)
+        let job () = connect m (b x) in
+        Queue.push job jobs    (* (In Exercise 17 this should *)
+                                  (* happen only after suspend) *)
+    | Sleep waiters ->         (* If a sleeps, wait for it *)
+        let job x = connect m (b x) in
+        a.state <- Sleep (job::waiters)
+    | Link _ -> assert false);
+    m
 
-  (* Enqueue a new thread for [f]; return its promise at once. *)
-  let rec fork : 'a. (unit -> 'a) -> 'a promise = fun f ->
-    let p = ref (Pending []) in
-    enqueue (fun () ->
-      match f () with
-      | v -> fulfill p v
-      | effect (Async g), k -> Effect.Deep.continue k (fork g)
-      | effect (Await p'), k ->
-          (match !p' with
-           | Done v -> Effect.Deep.continue k v
-           | Pending ks -> p' := Pending (k :: ks))
-      | effect Yield, k ->
-          enqueue (fun () -> Effect.Deep.continue k ()));
-    p
+  let parallel a b c =         (* In our implementation threads *)
+    bind a (fun x ->           (* run as soon as they are *)
+    bind b (fun y ->           (* created: parallel is redundant *)
+    c x y))
 
-  let run main =
-    Queue.clear ready;
-    let p = fork main in
-    while not (Queue.is_empty ready) do (Queue.pop ready) () done;
-    match !p with
-    | Done v -> v
-    | Pending _ -> failwith "main thread did not complete"
+  let rec access m =           (* Not only gets the result of m *)
+    let m = find m in          (* but runs jobs until m ends *)
+    match m.state with
+    | Return x -> x            (* No further work *)
+    | Sleep _ ->
+        (try Queue.pop jobs ()  (* Perform suspended work *)
+         with Queue.Empty ->
+           failwith "access: result not available");
+        access m
+    | Link _ -> assert false
+
+  let kill_threads () = Queue.clear jobs  (* Remove pending work *)
+end)
+```
+
+`bind a b` immediately returns a fresh sleeping thread `m` as a placeholder
+for the result. If `a` has already returned, the continuation is not run on
+the spot: it is queued as a job, which is what makes every `bind` a
+suspension point. If `a` is still running, the continuation is added to its
+waiters. Either way, when the continuation eventually produces a thread
+`b x`, `connect` makes `m` stand for it. `access` is the scheduler: it pops
+and runs jobs until the thread it was asked about has returned.
+
+#### Testing the Thread Implementation
+
+Two threads each print a countdown:
+
+```ocaml env=ch9
+module TTest (T : THREAD_OPS) = struct
+  open T
+  let rec loop s n =
+    let* () = return (Printf.printf "-- %s(%d)\n%!" s n) in
+    if n > 0 then loop s (n-1)  (* Not whenM: its argument, the *)
+    else return ()            (* thread, would be created anyway *)
 end
+
+module TT = TTest (Cooperative)
 ```
 
-The queue `ready` holds jobs: functions that run one thread until it next
-stops. The loop in `run` is the only code that takes jobs out of the queue.
-Everything else puts jobs in.
+Predict the output before reading it. Creating `thread1` runs `loop "A" 5` up
+to its first `bind`, which prints the first line and queues the rest.
 
-- **Async.** `fork g` wraps the new thread in a handler, enqueues it, and
-  returns a pending promise. The parent is continued immediately with that
-  promise. The child has not run yet.
-- **Yield.** The handler wraps the continuation in a job, puts it at the back
-  of the queue and returns. Returning from a handler without resuming `k` ends
-  the current job, so control falls back to the loop in `run`, which starts
-  the next job. This is round-robin scheduling.
-- **Await.** If the promise is `Done`, the thread continues at once with the
-  value. If it is `Pending`, the continuation joins the promise's waiters and
-  the handler returns: the thread is now parked outside the queue.
-- **Completion.** When a thread's function returns `v`, `fulfill` stores the
-  value and moves every waiter into the queue.
-
-The polymorphic annotation on `fork` is needed because a thread of one result
-type may start a thread of another.
-
-#### Testing the Implementation
-
-Here is the loop from the beginning of the chapter, in two threads:
-
-```ocaml env=threads
-let demo () =
-  Threads.run (fun () ->
-    let rec loop s n =
-      Printf.printf "-- %s(%d)\n%!" s n;
-      Threads.yield ();
-      if n > 0 then loop s (n - 1) in
-    let p1 = Threads.async (fun () -> loop "A" 3) in
-    let p2 = Threads.async (fun () -> loop "B" 2) in
-    Threads.await p1;
-    Threads.await p2;
-    Printf.printf "Done!\n%!")
-```
-
-Before reading on, predict the order of the lines.
-
-```ocaml env=threads
-# demo ();;
+```ocaml env=ch9
+# let () =
+    Cooperative.kill_threads ();  (* Clean up after other tests *)
+    let thread1 = TT.loop "A" 5 in
+    let thread2 = TT.loop "B" 4 in
+    Cooperative.access thread1;  (* Make sure the threads finish *)
+    Cooperative.access thread2    (* before we proceed *);;
+-- A(5)
+-- B(4)
+-- A(4)
+-- B(3)
 -- A(3)
 -- B(2)
 -- A(2)
@@ -744,1789 +2786,282 @@ Before reading on, predict the order of the lines.
 -- A(1)
 -- B(0)
 -- A(0)
-Done!
-- : unit = ()
 ```
 
-Compare the thread body with the monadic version of Chapter 8, where every
-step, the print included, went through `let*` and `return`. Here
-`Printf.printf` is called directly, and the thread is suspended exactly where
-it says `yield ()`. The bookkeeping has moved out of the thread bodies and
-into the handler.
+The threads alternate. Each `let*` puts the rest of its thread at the back of
+the job queue, behind the pending job of the other thread, so control changes
+hands at every `bind`: fine-grained concurrency. The first `access` drives
+both threads, because the scheduler runs whichever job is next in the queue.
 
-Promises carry results back to the thread that awaits them:
+![The eleven printed lines in order, thread A above and thread B below. The first two lines appear while the threads are created. The other nine appear while the scheduler runs queued jobs, one line per job, and the jobs of the two threads alternate.](ch9-thread-timeline.svg){.technical-figure}
 
-```ocaml env=threads
-let () =
-  let total = Threads.run (fun () ->
-    let p = Threads.async (fun () -> Threads.yield (); 20) in
-    let q = Threads.async (fun () -> 22) in
-    let a = Threads.await p in
-    let b = Threads.await q in
-    a + b) in
-  assert (total = 42)
+The monadic structure tells us where a thread can be interrupted: at a `let*`
+and nowhere else. That makes cooperative code easier to reason about than
+preemptive threads, where a switch can happen between any two instructions.
+
+This implementation is the monadic view of threads at its smallest. Its job
+queue is global, a thread cannot be cancelled, and a thread that raises an
+exception takes the scheduler down with it. Chapter 10 rebuilds threads with
+effect handlers, where a thread body is an ordinary function, and develops a
+scheduler that owns its queue and handles failure, cancellation and cleanup.
+
+### 9.15 Exercises
+
+#### Exercise 1: Oleg's Monad Puzzle
+
+**Practice.** (Puzzle via Oleg Kiselyov.) "U2" has a concert that starts in
+17 minutes, and they must all cross a bridge to get there. All four men begin
+on the same side of the bridge. It is night. There is one flashlight. A
+maximum of two people can cross at one time. Any party who crosses, either
+one or two people, must have the flashlight with them. The flashlight must be
+walked back and forth; it cannot be thrown. Each band member walks at a
+different speed, and a pair walks together at the rate of the slower man:
+
+- Bono: 1 minute to cross
+- Edge: 2 minutes to cross
+- Adam: 5 minutes to cross
+- Larry: 10 minutes to cross
+
+For example, if Bono and Larry walk across first, 10 minutes have elapsed
+when they get to the other side. If Larry then returns with the flashlight, a
+total of 20 minutes have passed and the mission has failed.
+
+Find all answers to the puzzle using `let*` notation in the list monad. The
+expression will be a bit long, but recursion is not needed.
+
+#### Exercise 2: Predict Monadic Results
+
+**Practice.** With the list definitions of `let*`, `return` and `guard` from
+Sections 9.2 and 9.3, what do the following expressions return, and why?
+
+1. `let* _ = return 5 in return 7`
+2. `let guard p = if p then [()] else [] in let* () = guard false in return 7`
+3. `let* _ = return 5 in let* () = guard false in return 7`
+
+Check your answers in the toplevel.
+
+#### Exercise 3: The Last Answer
+
+**Practice.** Add an interpreter `last` to the search language of Section
+9.6 that returns the last successful result. State its relation to `all`,
+including the case of no answers, and check it on `Search.pairs`.
+
+#### Exercise 4: Counting Distinct Answers
+
+**Practice.** Write an interpreter for the search language that counts
+*distinct* answers by collecting them in a set. It needs a comparison
+function for the answers; decide how the caller supplies one. Give a search
+on which the result differs from `Search.count`.
+
+#### Exercise 5: Bind from Lift and Join
+
+**Practice.** Define `bind` in terms of `lift` and `join`. Then define `lift`
+and `join` in terms of `bind` and `return`, and check on the list monad that
+going there and back gives the `bind` you started with.
+
+#### Exercise 6: Tree-Based Monad-Plus
+
+**Practice.** Define a monad-plus implementation based on binary trees, with
+constant-time `mzero` and `mplus`. Starter code:
+
+<!-- book-skip: starter code with holes for the reader to fill in -->
+```ocaml skip
+type 'a tree = Empty | Leaf of 'a | T of 'a tree * 'a tree
+
+module TreeM = MonadPlus (struct
+  type 'a t = 'a tree
+  let bind a b = (* TODO *)
+  let return a = (* TODO *)
+  let mzero = (* TODO *)
+  let mplus a b = (* TODO *)
+end)
 ```
 
-A test should not depend on reading printed output. We record events in a list
-and assert the interleaving:
+Write a function from trees to lists under which your instance is observed,
+and run `Countdown (TreeM)` on a small puzzle.
 
-```ocaml env=threads
-let events = ref []
-let log event = events := event :: !events
-let trace program = events := []; program (); List.rev !events
+#### Exercise 7: Prove the Monad-Plus Laws
 
-let () =
-  let worker name () =
-    log (name ^ "1");
-    Threads.yield ();
-    log (name ^ "2") in
-  let seen = trace (fun () ->
-    Threads.run (fun () ->
-      let a = Threads.async (worker "A") in
-      let b = Threads.async (worker "B") in
-      Threads.await a;
-      Threads.await b)) in
-  assert (seen = ["A1"; "B1"; "A2"; "B2"])
-```
+**Proof.** Show the monad laws, the monoid laws and the two zero laws for one
+of:
 
-The trace follows from the queue alone. The main thread forks A and B, which
-puts them in the queue in that order, and then parks itself on A's promise. A
-logs `A1` and yields behind B. B logs `B1` and yields behind A. A logs `A2`,
-finishes, and its promise moves the main thread into the queue behind B. B
-logs `B2`. The main thread wakes up, finds B's promise already done, and
-returns.
+1. `TreeM` from your solution of Exercise 6. State the equality you use: the
+   monoid laws do not all hold for trees compared with `=`.
+2. `ListM` from Section 9.11.
 
-![The A/B program, one row per job that run takes from the ready queue. The queue after each job, and the main thread parked on the promise of A, determine the next row. The Logs column read downwards is the asserted trace.](ch9-threads-queue.svg){.technical-figure}
+#### Exercise 8: Distribution Laws for Lists
 
-#### What This Scheduler Leaves Open
+**Proof.** Prove left distribution for the list monad:
+`bind (a @ b) f = bind a f @ bind b f`. Then exhibit the difference in order
+between the two sides of right distribution, using a two-element list and two
+functions that each return one result.
 
-`Threads` stores continuations in a queue and in promises, and nothing owns
-them. As long as every thread runs to completion, that is invisible. When one
-thread fails, it is not:
+#### Exercise 9: When a Passing Test Proves Nothing
 
-```ocaml env=threads
-let () =
-  let seen = trace (fun () ->
-    try
-      Threads.run (fun () ->
-        let _ = Threads.async (fun () ->
-          Fun.protect ~finally:(fun () -> log "released")
-            (fun () -> log "opened"; Threads.yield ())) in
-        let _ = Threads.async (fun () -> failwith "child") in
-        ())
-    with Failure _ -> log "run failed") in
-  assert (seen = ["opened"; "run failed"])
-```
+**Experiment.** Run the option counterexample of Section 9.6 after changing
+`f` so that both inputs succeed. The two sides are now equal. Explain why
+that passing case does not establish left distribution, and describe the
+inputs a test of this law has to include.
 
-The first child opens its resource and yields. The second child raises; the
-exception leaves the loop in `run`, and `run` fails. The first child is still
-sitting in the queue, suspended inside `Fun.protect`, and nobody will ever
-resume it. Its resource is never released.
+#### Exercise 10: Laziness Diagnosis
 
-The same loss happens when `run` ends with threads still parked on a promise
-that is never fulfilled. There is also no way to cancel a thread, and because
-the queue is global, a call to `run` inside a thread wipes the outer
-scheduler's queue. Each of these needs a decision before it needs code.
+**Experiment.** The following monad-plus uses the even lazy lists of Section
+9.11. Why is it not lazy enough?
 
-### 9.7 Define the Scheduling Policy First
+```ocaml env=ch9
+let rec badappend l1 l2 =
+  match l1 with lazy LazNil -> l2
+  | lazy (LazCons (hd, tl)) ->
+      lazy (LazCons (hd, badappend tl l2))
 
-The rest of the scheduler story uses a second, more careful runtime, compiled
-in `projects/effects`. Before its code, here is what it promises. Its
-operations are `spawn`, `yield`, `await` and `cancel`; a spawned computation
-is called a *task*, and the computation passed to `run` is the *root* task.
+let rec badconcat_map f = function
+  | lazy LazNil -> lazy LazNil
+  | lazy (LazCons (a, l)) ->
+      badappend (f a) (badconcat_map f l)
 
-| Event | Policy |
-|---|---|
-| Spawn | Enqueue a new child; return its handle without running the child |
-| Yield | Put the current continuation at the back of the FIFO ready queue |
-| Await | Suspend until the target finishes; then return, or raise the target's exception |
-| Cancel | Discontinue the target's suspended work with `Cancelled`; never start a cancelled child |
-| Child failure | Stop the run, cancel unfinished tasks, then raise the first failure |
-| Root completion | Cancel unfinished children before returning |
-| No runnable task while the root is unfinished | Raise `Deadlock` after releasing suspended work |
-| Nested run | Own a separate queue and reject handles from another run |
-
-Every row answers a question that `Threads` left open. Under this policy no
-continuation outlives the call to `run` that created it: when `run` returns or
-raises, every task has either finished or been discontinued. This property is
-called *structured concurrency*.
-
-Tasks are cooperative. A task that never performs a scheduler operation keeps
-all others from running. The runtime also relies on two rules it cannot
-enforce: a task must not catch `Cancelled` and carry on indefinitely, and
-cleanup code must not suspend. Finally, this is concurrency on one domain:
-tasks interleave, and no two run at the same time. Running tasks in parallel
-on several domains would need synchronization that this runtime does not have.
-
-The public interface is small:
-
-<!-- $MDX file=../projects/effects/runtime.mli -->
-```ocaml
-(** A single-domain teaching scheduler. Cancellation is
-    cooperative: task code must not swallow Cancelled indefinitely,
-    and cleanup must not suspend. *)
-type task
-exception Cancelled
-exception Deadlock
-val run : (unit -> unit) -> unit
-val spawn : (unit -> unit) -> task
-val yield : unit -> unit
-val await : task -> unit
-val cancel : task -> unit
-```
-
-To keep the task record simple, a task is a `unit -> unit` function. A task
-that computes something stores it in a reference; Exercise 6 asks for typed
-results.
-
-The A/B program gives the same trace as before:
-
-```ocaml env=threads
-let worker name () =
-  log (name ^ "1");
-  Runtime.yield ();
-  log (name ^ "2")
-
-let () =
-  let seen = trace (fun () ->
-    Runtime.run (fun () ->
-      let a = Runtime.spawn (worker "A") in
-      let b = Runtime.spawn (worker "B") in
-      Runtime.await a;
-      Runtime.await b)) in
-  assert (seen = ["A1"; "B1"; "A2"; "B2"])
-```
-
-### 9.8 The Runtime and Its Ownership Invariant
-
-A task is in one of four states:
-
-- `New f`: created, with its function `f` not yet called;
-- `Running`: currently executing, or about to;
-- `Paused s`: suspended at a `yield` or an `await`, with `s` holding the two
-  ways to consume its continuation, `resume` and `abort`;
-- `Finished r`: done, with `r` either `Ok ()` or `Error exn`.
-
-Only a `Paused` task holds a continuation. The task record is the owner's
-slot of Section 9.5, and the state field says whether the slot is full. A task
-becomes `Running` at its first turn, alternates between `Running` and `Paused`
-as it suspends and is resumed, and ends as `Finished`. A task that is
-cancelled before its first turn goes from `New` straight to `Finished`.
-
-![The states of a task and the moves between them. Both moves out of Paused, resumption by the driver and cancellation, set the state to Running before they consume the continuation.](ch9-task-states.svg){.technical-figure}
-
-Here is the complete implementation. It uses the record form of a handler
-from Section 9.3. Read the type definitions and the functions `enqueue`,
-`create` and `finish` first, then the four `effc` cases, then `drive`.
-
-<!-- $MDX file=../projects/effects/runtime.ml -->
-```ocaml
-open Effect
-open Effect.Deep
-
-exception Cancelled
-exception Deadlock
-
-type task = {
-  owner : int;
-  mutable state : state;
-  mutable cancelled : bool;
-  mutable queued : bool;
-  mutable waiters : task list;
-}
-and state =
-  | New of (unit -> unit)
-  | Running
-  | Paused of suspension
-  | Finished of (unit, exn) result
-and suspension = { resume : unit -> unit; abort : exn -> unit }
-
-type _ Effect.t +=
-  | Spawn : (unit -> unit) -> task Effect.t
-  | Yield : unit Effect.t
-  | Await : task -> unit Effect.t
-  | Cancel : task -> unit Effect.t
-
-let spawn f = perform (Spawn f)
-let yield () = perform Yield
-let await task = perform (Await task)
-let cancel task = perform (Cancel task)
-let next_owner = ref 0
-
-let run main =
-  incr next_owner;
-  let owner = !next_owner in
-  let queue = Queue.create () and tasks = ref []
-  and failure = ref None in
-  let enqueue task =
-    match task.state with
-    | Finished _ | Running -> ()
-    | New _ | Paused _ ->
-      if not task.queued then
-        (task.queued <- true; Queue.add task queue) in
-  let create f =
-    let task = {owner; state=New f; cancelled=false; queued=false;
-                waiters=[]} in
-    tasks := task :: !tasks; enqueue task; task in
-  let finish task result =
-    task.state <- Finished result;
-    (match result with
-     | Error Cancelled | Ok () -> ()
-     | Error exn -> if !failure = None then failure := Some exn);
-    List.iter enqueue (List.rev task.waiters);
-    task.waiters <- [] in
-  let rec stop task =
-    task.cancelled <- true;
-    match task.state with
-    | Finished _ -> ()
-    | New _ -> finish task (Error Cancelled)
-    | Running -> () (* Delivered at the next scheduler operation *)
-    | Paused continuation ->
-      (* Consume the ownership slot before resuming. *)
-      task.state <- Running;
-      continuation.abort Cancelled
-  and start task f =
-    match_with f () {
-      retc = (fun () -> finish task (Ok ()));
-      exnc = (fun exn -> finish task (Error exn));
-      effc = (fun (type a) (operation : a Effect.t) ->
-        match operation with
-        | Yield -> Some (fun (k : (a, unit) continuation) ->
-          if task.cancelled then discontinue k Cancelled
-          else begin
-            task.state <- Paused {
-              resume=(fun () -> continue k ());
-              abort=(fun exn -> discontinue k exn)};
-            enqueue task
-          end)
-        | Spawn f -> Some (fun (k : (a, unit) continuation) ->
-          if task.cancelled then discontinue k Cancelled
-          else let child = create f in continue k child)
-        | Cancel target ->
-          Some (fun (k : (a, unit) continuation) ->
-          if target.owner <> owner then
-            discontinue k
-              (Invalid_argument "task belongs to another run")
-          else if target == task || task.cancelled then begin
-            task.cancelled <- true; discontinue k Cancelled
-          end else (stop target; continue k ()))
-        | Await target -> Some (fun (k : (a, unit) continuation) ->
-          if target.owner <> owner then
-            discontinue k
-              (Invalid_argument "task belongs to another run")
-          else if task.cancelled then discontinue k Cancelled
-          else
-            let resume () = match target.state with
-              | Finished (Ok ()) -> continue k ()
-              | Finished (Error exn) -> discontinue k exn
-              | _ ->
-                failwith "scheduler resumed an unfinished await" in
-            (match target.state with
-             | Finished _ -> resume ()
-             | _ ->
-               let abort exn = discontinue k exn in
-               task.state <- Paused {resume; abort};
-               target.waiters <- task :: target.waiters))
-        | _ -> None)
-    }
-  in
-  let root = create main in
-  let rec drive () =
-    match !failure, root.state with
-    | Some _, _ | _, Finished _ -> ()
-    | None, _ when Queue.is_empty queue -> failure := Some Deadlock
-    | None, _ ->
-      let task = Queue.take queue in
-      task.queued <- false;
-      (match task.state with
-       | New f -> task.state <- Running; start task f
-       | Paused continuation ->
-         task.state <- Running; continuation.resume ()
-       | Running | Finished _ -> ());
-      drive () in
-  (* Scope exit cancels children, including blocked awaiters. *)
-  Fun.protect ~finally:(fun () -> List.iter stop !tasks) drive;
-  match !failure, root.state with
-  | Some exn, _ -> raise exn
-  | None, Finished (Ok ()) -> ()
-  | None, Finished (Error exn) -> raise exn
-  | _ -> raise Deadlock
-```
-
-**The driver.** `drive` is the only code that takes tasks out of the queue. It
-stops when the root has finished or a failure has been recorded. Otherwise it
-takes the next task and starts it (`New`) or resumes it (`Paused`). An empty
-queue while the root is unfinished means every remaining task waits for
-another: a deadlock.
-
-**Spawn and yield** follow the policy table directly. `create` registers the
-child and enqueues it; the parent continues with the handle. A yield stores
-the continuation in the task and enqueues the task behind the others.
-
-**Await.** If the target has finished, the awaiting task continues at once.
-Otherwise it is parked: its state becomes `Paused` and it joins the target's
-`waiters`, outside the queue. When the target finishes, `finish` enqueues its
-waiters. The stored `resume` closure looks at the target's final result when
-it eventually runs, and either continues or re-raises the target's exception.
-Being woken does not by itself mean that the target succeeded.
-
-**Cancel.** `stop` marks the target as cancelled, and then acts according to
-its state. A `New` task is finished on the spot with `Error Cancelled`; its
-function is never called, so it has acquired nothing. A `Paused` task is
-discontinued with `Cancelled`, which unwinds it through its cleanup code
-before `cancel` returns. For a `Running` task only the flag is set. Every
-`effc` case checks the flag first, so such a task receives `Cancelled` at its
-next scheduler operation. A task that cancels itself is discontinued at once.
-
-**The ownership invariant.** Both `drive` and `stop` set the state to
-`Running` *before* they call `resume` or `abort`. This is the rule "empty the
-slot first" from Section 9.5. A queue can contain a stale entry for a task
-that was cancelled while it waited for its turn. When `drive` reaches the
-entry, the task is `Finished`, and nothing happens. The `queued` flag keeps a
-task from being enqueued twice while it waits for one turn. A cancelled task
-may still be listed among the waiters of the task it awaited; when that task
-finishes, enqueueing the already finished waiter does nothing.
-
-![The owner clears its slot before continuing or cancelling a suspended computation. A later suspension supplies a fresh continuation.](continuation-ownership.svg){.technical-figure}
-
-**Scope exit.** `drive` runs under `Fun.protect`, whose finalizer calls `stop`
-on every task of the run. Whatever ends the run (the root returning, a
-failure, a deadlock), all tasks that are still paused are discontinued and
-all tasks that never started are marked finished. If a child failed, its
-exception was recorded by `finish` before the siblings were cancelled, so the
-original failure is the one `run` raises.
-
-We now check the rows of the policy table one at a time. Each task below
-guards a resource and logs what happens to it:
-
-```ocaml env=threads
-let guarded name () =
-  Fun.protect ~finally:(fun () -> log (name ^ " released"))
-    (fun () ->
-      log (name ^ " opened");
-      Runtime.yield ();
-      log (name ^ " done"))
-```
-
-**Root completion cancels children.** The root spawns a child, yields once so
-that the child can start, and returns while the child is paused:
-
-```ocaml env=threads
-let () =
-  let seen = trace (fun () ->
-    Runtime.run (fun () ->
-      ignore (Runtime.spawn (guarded "C"));
-      Runtime.yield ())) in
-  assert (seen = ["C opened"; "C released"])
-```
-
-The child never logs `C done`, and its resource is released.
-
-**Cancellation.** Cancelling a paused task releases its resource before
-`cancel` returns. Cancelling it again does nothing, because it is finished:
-
-```ocaml env=threads
-let () =
-  let seen = trace (fun () ->
-    Runtime.run (fun () ->
-      let c = Runtime.spawn (guarded "C") in
-      Runtime.yield ();          (* let C start and suspend *)
-      Runtime.cancel c;
-      log "cancelled";
-      Runtime.cancel c)) in
-  assert (seen = ["C opened"; "C released"; "cancelled"])
-```
-
-A task that is cancelled before its first turn never starts. Awaiting a
-cancelled task raises `Cancelled` in the awaiting task:
-
-```ocaml env=threads
-let () =
-  let seen = trace (fun () ->
-    Runtime.run (fun () ->
-      let c = Runtime.spawn (guarded "C") in
-      Runtime.cancel c;
-      match Runtime.await c with
-      | () -> log "completed"
-      | exception Runtime.Cancelled -> log "C was cancelled")) in
-  assert (seen = ["C was cancelled"])
-```
-
-**Child failure.** This is the program that leaked in Section 9.6. One child
-fails while its sibling is paused and the root waits. The sibling is cancelled
-and releases its resource, the root is cancelled at its `await`, and `run`
-raises the child's exception:
-
-```ocaml env=threads
-let () =
-  let seen = trace (fun () ->
-    match
-      Runtime.run (fun () ->
-        let _sibling = Runtime.spawn (guarded "S") in
-        let bad = Runtime.spawn (fun () -> failwith "child") in
-        Runtime.await bad;
-        log "unreachable")
-    with
-    | () -> assert false
-    | exception Failure message ->
-        log ("run failed: " ^ message)) in
-  assert (seen = ["S opened"; "S released"; "run failed: child"])
-```
-
-**Nested runs.** Handlers nest, so a task may call `Runtime.run` itself. The
-inner run has its own queue and its own tasks. Each handle remembers the run
-that created it, and operations on a handle from another run are rejected:
-
-```ocaml env=threads
-let () =
-  let seen = trace (fun () ->
-    Runtime.run (fun () ->
-      let outer = Runtime.spawn (worker "outer") in
-      Runtime.run (fun () ->
-        let inner = Runtime.spawn (worker "inner") in
-        Runtime.await inner;
-        match Runtime.await outer with
-        | () -> assert false
-        | exception Invalid_argument _ -> log "foreign handle");
-      Runtime.await outer)) in
-  assert (seen =
-    ["inner1"; "inner2"; "foreign handle"; "outer1"; "outer2"])
-```
-
-The whole inner run happens before `outer` gets its first turn. From the point
-of view of the outer scheduler, a nested run is one long step of the task that
-called it. Without the owner check, the inner root would have joined the
-waiters of a task that only the outer scheduler can run, and the inner run
-would have stopped with a deadlock.
-
-**Deadlock.** A task that awaits itself can never be woken. When the queue
-runs empty, the suspended tasks are discontinued and `run` raises `Deadlock`:
-
-```ocaml env=threads
-let () =
-  let seen = trace (fun () ->
-    match
-      Runtime.run (fun () ->
-        let self = ref None in
-        let stuck = Runtime.spawn (fun () ->
-          Fun.protect ~finally:(fun () -> log "released")
-            (fun () -> Runtime.await (Option.get !self))) in
-        self := Some stuck;
-        Runtime.await stuck)
-    with
-    | () -> assert false
-    | exception Runtime.Deadlock -> log "deadlock") in
-  assert (seen = ["released"; "deadlock"])
-```
-
-This runtime has no I/O polling, timers, priorities or preemption, and it uses
-one domain. Its purpose is to show a scheduler in which every suspension has
-an owner. Libraries such as Eio build application runtimes on the same
-mechanism.
-
-### 9.9 A Monadic Program over the Same Operations
-
-Chapter 8 represented a computation as data and interpreted it. The scheduler
-operations can be represented that way too:
-
-<!-- $MDX file=../projects/effects/script.ml -->
-```ocaml
-(* A monadic syntax for the same operations, interpreted by the
-   teaching runtime. Bind builds a program; it does not run an
-   action during construction. *)
-type 'a t =
-  | Return : 'a -> 'a t
-  | Bind : 'b t * ('b -> 'a t) -> 'a t
-  | Action : (unit -> 'a) -> 'a t
-  | Yield : unit t
-  | Spawn : unit t -> Runtime.task t
-  | Await : Runtime.task -> unit t
-  | Cancel : Runtime.task -> unit t
-  | Protect : 'a t * (unit -> unit) -> 'a t
-
-let return x = Return x
-let ( let* ) m f = Bind (m,f)
-let rec interpret : type a. a t -> a = function
-  | Return x -> x
-  | Bind (m,f) -> let x = interpret m in interpret (f x)
-  | Action f -> f ()
-  | Yield -> Runtime.yield ()
-  | Spawn m -> Runtime.spawn (fun () -> interpret m)
-  | Await task -> Runtime.await task
-  | Cancel task -> Runtime.cancel task
-  | Protect (m, release) ->
-    Fun.protect ~finally:release (fun () -> interpret m)
-let run m = Runtime.run (fun () -> interpret m)
-```
-
-A `Script.t` value is a syntax tree. `Bind` builds a larger tree and runs
-nothing. `Action` holds ordinary OCaml work as a thunk, so that it is delayed
-until interpretation. `Protect` records a cleanup scope. The interpreter is a
-fold over the tree that calls the direct-style runtime, so `Script` adds a way
-of writing programs, not a second scheduler.
-
-The worker of the A/B program becomes:
-
-```ocaml env=threads
-let script_worker name =
-  let open Script in
-  let* () = Action (fun () -> log (name ^ "1")) in
-  let* () = Yield in
-  Action (fun () -> log (name ^ "2"))
-
-let ab_script =
-  let open Script in
-  let* a = Spawn (script_worker "A") in
-  let* b = Spawn (script_worker "B") in
-  let* () = Await a in
-  Await b
-
-let () =
-  (* Building a script runs nothing. *)
-  assert (trace (fun () -> ignore (script_worker "A")) = []);
-  assert (trace (fun () -> Script.run ab_script)
-          = ["A1"; "B1"; "A2"; "B2"])
-```
-
-`projects/effects/laws.ml` goes further. It states the checks of Section 9.8
-once, as a functor over a signature of programs, and applies the functor to
-both representations: the interleaving trace, cleanup at scope exit, repeated
-cancellation, cancellation before start, child failure and nested runs.
-
-What does each style buy? A script is data, so another interpreter can give
-the same script a different meaning: log every operation before performing
-it, or run it under a different scheduling policy. In direct style the host
-language's stack holds the
-continuations, ordinary function calls and loops need no wrapping, and
-effectful code composes with code that has never heard of the scheduler.
-Neither style decides the ownership question for us. A `let*` does not make
-resource use safe, and an effect handler does not make scheduling structured.
-The policy of Section 9.7 did that, in both representations.
-
-### 9.10 Probabilistic Programming with Effects
-
-Chapter 8 treated probability with monads: one monad computed exact
-distributions, another drew samples. Effects give the same separation in
-direct style. A probabilistic program is an ordinary function that makes
-random choices and states what was observed. A handler supplies the inference
-algorithm.
-
-#### The Operations
-
-Two operations are enough to describe a model:
-
-- **sample**: draw a value from a distribution;
-- **observe**: state evidence, which makes some executions more plausible than
-  others.
-
-When a program performs `Sample`, the handler decides which value the program
-continues with. When it performs `Observe`, the handler records how well the
-current execution agrees with the evidence.
-
-```ocaml env=prob
-type _ Effect.t +=
-  | Sample : float array -> int Effect.t   (* weights -> index *)
-  | Observe : float -> unit Effect.t       (* likelihood *)
-  | Fail : 'a Effect.t                     (* reject this run *)
-```
-
-`Sample` carries an array of weights and returns the index of the chosen
-alternative; index `i` has probability proportional to `weights.(i)`. `Observe`
-carries a *likelihood*: the probability of the evidence in the current
-execution. `Fail` says that the current execution contradicts the evidence
-outright. Since nothing can be returned to such an execution, its result type
-is any `'a`.
-
-The wrappers check their arguments, so that every handler may assume valid
-weights:
-
-```ocaml env=prob
-let sample weights =
-  let valid w = Float.is_finite w && w >= 0.0 in
-  if not (Array.for_all valid weights)
-     || Array.fold_left (+.) 0.0 weights <= 0.0
-  then invalid_arg "sample: weights >= 0 with a positive sum";
-  Effect.perform (Sample weights)
-
-let observe likelihood =
-  if not (Float.is_finite likelihood && likelihood >= 0.0) then
-    invalid_arg "observe: finite likelihood >= 0 required";
-  Effect.perform (Observe likelihood)
-
-let fail () = Effect.perform Fail
-```
-
-`sample` itself is the categorical distribution: `sample [| 1.0; 2.0; 1.0 |]`
-returns 1 half of the time. The other familiar distributions are built from
-it:
-
-```ocaml env=prob
-(* [flip p] is true with probability p. *)
-let flip p = sample [| p; 1.0 -. p |] = 0
-
-let uniform choices =
-  let n = Array.length choices in
-  choices.(sample (Array.make n (1.0 /. float_of_int n)))
-```
-
-#### Example: Monty Hall
-
-A prize is behind one of three doors. The player picks a door. The host, who
-knows where the prize is, opens another door that hides nothing, and offers
-the player the chance to switch to the remaining closed door. Does switching
-help?
-
-```ocaml env=prob
-type door = A | B | C
-
-let monty_hall ~switch =
-  let doors = [| A; B; C |] in
-  let prize = uniform doors in
-  let chosen = uniform doors in
-  (* The host opens a door with no prize that was not chosen. *)
-  let can_open =
-    doors
-    |> Array.to_list
-    |> List.filter (fun d -> d <> prize && d <> chosen)
-    |> Array.of_list in
-  let opened = uniform can_open in
-  (* The player's final choice. *)
-  let closed d = d <> opened && d <> chosen in
-  let final =
-    if switch then List.hd (List.filter closed [A; B; C])
-    else chosen in
-  final = prize
-```
-
-The model is the story, line by line. Nothing in it says how probabilities
-are computed. Chapter 8 wrote the same model with a `let*` for every draw.
-
-#### Example: The Burglary Network
-
-This is the network of Chapter 8, without its radio report. A house alarm can
-be set off by a burglary or by an earthquake. Two neighbours, John and Mary,
-each phone when they hear the alarm, though John sometimes phones without
-cause and Mary sometimes misses it. We learn who phoned. What happened at the
-house?
-
-```ocaml env=prob
-type outcome = Safe | Burglary | Earthquake | Both
-
-let burglary ~john_called ~mary_called =
-  let earthquake = flip 0.002 in
-  let burglary = flip 0.001 in
-  let alarm_prob = match burglary, earthquake with
-    | false, false -> 0.001
-    | false, true -> 0.29
-    | true, false -> 0.94
-    | true, true -> 0.95 in
-  let alarm = flip alarm_prob in
-  let john_prob = if alarm then 0.9 else 0.05 in
-  let mary_prob = if alarm then 0.7 else 0.01 in
-  (* Condition on the observations. *)
-  if flip john_prob <> john_called then fail ();
-  if flip mary_prob <> mary_called then fail ();
-  match burglary, earthquake with
-  | false, false -> Safe
-  | true, false -> Burglary
-  | false, true -> Earthquake
-  | true, true -> Both
-```
-
-The model simulates the two phone calls and calls `fail ()` when the simulated
-calls differ from what we were told, where Chapter 8's monadic version wrote
-`guard`. The posterior distribution is the distribution of the result among
-the executions that do not fail.
-
-A handler for these operations returns a list of `(value, probability)`
-pairs. All of them finish with the same step, which adds up the weight of
-each distinct result and divides by the total:
-
-```ocaml env=prob
-let normalize weighted =
-  let total =
-    List.fold_left (fun acc (_, w) -> acc +. w) 0.0 weighted in
-  if total <= 0.0 then []   (* nothing agrees with the evidence *)
-  else
-    List.sort_uniq compare (List.map fst weighted)
-    |> List.map (fun value ->
-         let mass = List.fold_left (fun acc (v, w) ->
-           if v = value then acc +. w else acc) 0.0 weighted in
-         (value, mass /. total))
-
-let probability value dist =
-  Option.value (List.assoc_opt value dist) ~default:0.0
-
-let close ?(tolerance = 1e-9) x y = abs_float (x -. y) < tolerance
-```
-
-Evidence that no execution satisfies yields the empty list, not a
-distribution. Results are compared with the polymorphic `compare`, so models
-should return plain data such as Booleans and constant constructors.
-
-### 9.11 Rejection Sampling
-
-The most direct interpreter runs the model many times with real random draws.
-An execution that fails is thrown away, and the posterior is estimated by
-counting the results of the rest.
-
-A sampler needs to draw an index with probability proportional to its weight:
-
-```ocaml env=prob
-let sample_index weights =
-  let total = Array.fold_left (+.) 0.0 weights in
-  let r = Random.float total in
-  (* Walk the cumulative sums; never return a weightless index. *)
-  let rec find i acc fallback =
-    if i = Array.length weights then fallback
-    else
-      let acc = acc +. weights.(i) in
-      if weights.(i) > 0.0 && r < acc then i
-      else if weights.(i) > 0.0 then find (i + 1) acc i
-      else find (i + 1) acc fallback in
-  find 0 0.0 0
-```
-
-```ocaml env=prob
-module Rejection = struct
-  exception Rejected
-
-  let run_once : type a. (unit -> a) -> a option = fun f ->
-    match f () with
-    | result -> Some result
-    | effect (Sample weights), k ->
-        Effect.Deep.continue k (sample_index weights)
-    | effect (Observe likelihood), k ->
-        (* Keep the execution with probability [likelihood]. *)
-        if likelihood > 1.0 then
-          Effect.Deep.discontinue k
-            (Invalid_argument "rejection: likelihood above 1")
-        else if Random.float 1.0 < likelihood then
-          Effect.Deep.continue k ()
-        else Effect.Deep.discontinue k Rejected
-    | effect Fail, k -> Effect.Deep.discontinue k Rejected
-    | exception Rejected -> None
-
-  let infer ?(samples = 10_000) f =
-    List.init samples (fun _ -> run_once f)
-    |> List.filter_map (Option.map (fun result -> (result, 1.0)))
-    |> normalize
+module BadLazyListPlus = struct
+  type 'a t = 'a lazy_list
+  let bind a b = badconcat_map b a
+  let return a = lazy (LazCons (a, lazy LazNil))
+  let mzero = lazy LazNil
+  let mplus = badappend
 end
 ```
 
-`Sample` is answered with a random index. `Fail` abandons the execution. The
-handler does not just drop `k`: following Section 9.5 it discontinues `k` with
-a private exception, which unwinds the model and comes back to the handler's
-own `exception Rejected` case. An `Observe` is turned into a random rejection:
-the execution survives with probability equal to the likelihood, which is why
-this interpreter needs likelihoods that are probabilities, at most 1. Chapter 8
-derived its `observe` from `flip` and `guard` in the same way.
+Make a prediction, then wrap it in `Counting` and count the steps before and
+after `laztake 1`, as we did for `LazyListPlus`.
 
-All sampling runs in this chapter set the seed of the random generator first
-and are asserted within a tolerance, so that the tests are reproducible:
+#### Exercise 11: Column-Aligned Matrix Printing
 
-```ocaml env=prob
-let () =
-  Random.init 2024;
-  let wins switch =
-    let model () = monty_hall ~switch in
-    probability true (Rejection.infer model) in
-  assert (close ~tolerance:0.03 (wins false) (1.0 /. 3.0));
-  assert (close ~tolerance:0.03 (wins true) (2.0 /. 3.0))
-```
+**Practice.** Convert a "rectangular" list of lists of strings, representing
+a matrix whose inner lists are rows, into a string in which the elements are
+column-aligned. (This exercise is unrelated to monads.)
 
-Switching doubles the chance of winning. The first pick is right one time in
-three, and switching wins exactly when the first pick was wrong.
+#### Exercise 12: Enriched Exception Signatures
 
-#### Limitations of Rejection Sampling
+**Practice.** A monad signature can carry an additional type parameter that
+its operations leave alone:
 
-Every rejected execution is wasted work. When the evidence is unlikely, almost
-all work is wasted. In the burglary network both neighbours phone in about one
-execution out of five hundred:
-
-```ocaml env=prob
-let both_called model () =
-  model ~john_called:true ~mary_called:true
-
-let () =
-  Random.init 2024;
-  let runs = List.init 100_000 (fun _ ->
-    Rejection.run_once (both_called burglary)) in
-  let accepted = List.length (List.filter Option.is_some runs) in
-  assert (100 < accepted && accepted < 350)
-```
-
-A hundred thousand executions leave about two hundred samples, too few for a
-steady estimate of a four-way distribution.
-
-### 9.12 Importance Sampling and Soft Conditioning
-
-*Importance sampling* keeps the executions that rejection sampling would
-discard, and gives each one a weight. At an `Observe`, the weight is
-multiplied by the likelihood. An execution that agrees poorly with the
-evidence still finishes, but counts for little.
-
-```ocaml env=prob
-module Importance = struct
-  exception Rejected
-
-  let run_once : type a. (unit -> a) -> (a * float) option =
-    fun f ->
-    let weight = ref 1.0 in
-    match f () with
-    | result -> Some (result, !weight)
-    | effect (Sample weights), k ->
-        Effect.Deep.continue k (sample_index weights)
-    | effect (Observe likelihood), k ->
-        weight := !weight *. likelihood;
-        Effect.Deep.continue k ()
-    | effect Fail, k -> Effect.Deep.discontinue k Rejected
-    | exception Rejected -> None
-
-  let infer ?(samples = 10_000) f =
-    List.init samples (fun _ -> run_once f)
-    |> List.filter_map Fun.id
-    |> normalize
+```ocaml env=ch9
+module type RMONAD = sig
+  type ('s, 'a) t
+  val return : 'a -> ('s, 'a) t
+  val bind : ('s, 'a) t -> ('a -> ('s, 'b) t) -> ('s, 'b) t
 end
 ```
 
-Because draws still come from the prior and only observations change the
-weight, this scheme is also called *likelihood weighting*.
-
-The burglary model above conditions with `fail ()`, which this handler can
-only reject. To benefit from weights, the model must state its evidence with
-`observe`. Instead of simulating John's call and failing on a mismatch, we
-observe the probability of the call we were told about. Conditioning by
-`fail` is called *hard*, conditioning by `observe` *soft*:
-
-```ocaml env=prob
-let burglary_soft ~john_called ~mary_called =
-  let earthquake = flip 0.002 in
-  let burglary = flip 0.001 in
-  let alarm_prob = match burglary, earthquake with
-    | false, false -> 0.001
-    | false, true -> 0.29
-    | true, false -> 0.94
-    | true, true -> 0.95 in
-  let alarm = flip alarm_prob in
-  (* Soft conditioning: observe the likelihood of the evidence. *)
-  let john_prob = if alarm then 0.9 else 0.05 in
-  let mary_prob = if alarm then 0.7 else 0.01 in
-  observe (if john_called then john_prob else 1.0 -. john_prob);
-  observe (if mary_called then mary_prob else 1.0 -. mary_prob);
-  match burglary, earthquake with
-  | false, false -> Safe
-  | true, false -> Burglary
-  | false, true -> Earthquake
-  | true, true -> Both
-```
-
-Now every execution contributes. How do we know that the two models mean the
-same thing, and that either sampler is right? We need the true posterior to
-compare against.
-
-### 9.13 Exact Enumeration by Replay
-
-These models make finitely many choices, each among finitely many
-alternatives. An interpreter could follow *every* alternative, weigh each
-complete execution by the probability of its choices times the likelihood of
-its observations, and add up. No sampling is involved.
-
-The obvious handler for `Sample` would resume the continuation once per
-alternative. That is exactly what a one-shot continuation forbids. The way out
-is *replay*: to explore another alternative, run the model again from the
-start, and answer its first few `Sample` operations from a recorded list of
-choices, a *trace*.
-
-```ocaml env=prob
-module Exact = struct
-  exception Branch of float array
-  exception Rejected
-
-  type 'a outcome =
-    | Leaf of 'a * float      (* finished: result and likelihood *)
-    | Node of float array     (* waits for a choice of index *)
-    | Dead                    (* failed *)
-
-  (* Run the model; the trace answers Sample while it lasts. *)
-  let attempt : type a. (unit -> a) -> int list -> a outcome =
-    fun f trace ->
-    let remaining = ref trace and likelihood = ref 1.0 in
-    match f () with
-    | result -> Leaf (result, !likelihood)
-    | effect (Sample weights), k ->
-        (match !remaining with
-         | choice :: rest ->
-             remaining := rest;
-             Effect.Deep.continue k choice
-         | [] -> Effect.Deep.discontinue k (Branch weights))
-    | effect (Observe w), k ->
-        likelihood := !likelihood *. w;
-        Effect.Deep.continue k ()
-    | effect Fail, k -> Effect.Deep.discontinue k Rejected
-    | exception Branch weights -> Node weights
-    | exception Rejected -> Dead
-
-  let infer f =
-    let rec visit trace prior =
-      match attempt f trace with
-      | Dead -> []
-      | Leaf (result, likelihood) ->
-          [(result, prior *. likelihood)]
-      | Node weights ->
-          let total = Array.fold_left (+.) 0.0 weights in
-          List.concat (List.mapi (fun choice w ->
-            if w = 0.0 then []
-            else visit (trace @ [choice]) (prior *. w /. total))
-            (Array.to_list weights)) in
-    normalize (visit [] 1.0)
-end
-```
-
-`attempt f trace` runs the model along one path of its tree of choices. When
-the trace runs out at a `Sample`, the handler discontinues the model and
-reports the weights of the choice it met. `visit` then extends the trace by
-each alternative in turn. Every call of `attempt` consumes its continuations
-properly, by continuing or discontinuing them, and none is used twice.
-
-![Part of the tree of choices of monty_hall with switching. The trace [0; 1; 0] names the highlighted path: prize A, chosen B, opened C. Reaching its leaf takes four runs, one for each prefix of the trace.](ch9-monty-replay-tree.svg){.technical-figure}
-
-We can watch the enumerator reach one leaf of the Monty Hall model. Every
-prefix of the trace `[0; 1; 0]` is one run. The first three stop at a `Sample`
-they cannot answer, and the last returns:
-
-```ocaml env=prob
-let () =
-  let model () = monty_hall ~switch:true in
-  let weights trace =
-    match Exact.attempt model trace with
-    | Exact.Node weights -> Array.length weights
-    | _ -> assert false in
-  assert (weights [] = 3);         (* prize: three doors *)
-  assert (weights [0] = 3);        (* chosen door: three doors *)
-  assert (weights [0; 1] = 1);     (* host: one door to open *)
-  assert (Exact.attempt model [0; 1; 0] = Exact.Leaf (true, 1.0))
-```
-
-The prize is behind door A (index 0) and the player chose B (index 1), so the
-host can only open C, and switching wins. This path has probability
-$\frac13 \cdot \frac13 \cdot 1 = \frac19$. There are six winning paths like
-it, and six losing paths of probability $\frac{1}{18}$ each, where the player
-chose the prize door and the host had two doors to choose from.
-
-Replay costs time: a path with $d$ choices is run $d+1$ times. It also
-restricts the model. Replay is sound when the model is a deterministic
-function of the answers to its `Sample` operations, terminates on every path,
-and does not catch the handler's private exceptions. A model that reads a
-file, mutates a global or draws from `Random` directly may take a different
-path on the second run.
-
-The enumerator settles the questions of the last section:
-
-```ocaml env=prob
-let () =
-  let wins switch =
-    let model () = monty_hall ~switch in
-    probability true (Exact.infer model) in
-  assert (close (wins false) (1.0 /. 3.0));
-  assert (close (wins true) (2.0 /. 3.0))
-
-let burglary_posterior = Exact.infer (both_called burglary)
-
-let () =
-  (* Hard and soft conditioning describe the same posterior. *)
-  let soft = Exact.infer (both_called burglary_soft) in
-  List.iter (fun (outcome, p) ->
-    assert (close p (probability outcome soft)))
-    burglary_posterior;
-  let posterior outcome = probability outcome burglary_posterior in
-  assert (close ~tolerance:1e-3 (posterior Burglary) 0.284);
-  assert (close ~tolerance:1e-3 (posterior Safe) 0.540);
-  assert (close ~tolerance:1e-3 (posterior Earthquake) 0.175);
-  assert (posterior Both < 0.001)
-```
-
-![The burglary network, with the operation that each node performs. The three hidden causes are drawn with Sample in both models. The models differ at the two evidence nodes: burglary samples the call and fails on a mismatch, burglary_soft observes its probability. Enumeration gives both the same posterior.](ch9-burglary-operations.svg){.technical-figure}
-
-When both neighbours phone, a burglary has probability 0.284, and with
-probability 0.540 nothing happened at all. Burglaries are rare, so a false
-alarm or two coincidental calls remain the likelier explanation. With a
-reference in hand we can test the samplers:
-
-```ocaml env=prob
-let () =
-  let exact = probability Burglary burglary_posterior in
-  let error dist =
-    abs_float (probability Burglary dist -. exact) in
-  Random.init 2024;
-  let hard = both_called burglary in
-  assert (error (Rejection.infer ~samples:100_000 hard) < 0.1);
-  Random.init 2024;
-  let soft = both_called burglary_soft in
-  assert (error (Importance.infer ~samples:100_000 soft) < 0.06)
-```
-
-The tolerances are wide because both estimates are noisy. Weighting removes
-the waste of rejected executions, but the draws still come from the prior,
-under which burglaries and alarms are rare. Only the few executions in which
-the alarm happened to ring carry real weight. Exercise 11 improves the sampler
-by drawing from a better distribution.
-
-### 9.14 A Particle Filter with Replay
-
-Importance sampling runs each execution to the end before it learns its
-weight. When a model interleaves draws and observations, we can do better: run
-many executions, called *particles*, side by side; look at their weights after
-each stretch; and move the effort from particles that already disagree with
-the evidence to copies of particles that agree with it. Moving the effort is
-called *resampling*, and the whole scheme a *particle filter*.
-
-Copying a particle means copying a suspended computation, and again a one-shot
-continuation cannot be copied. Replay solves this as it did for enumeration. A
-particle is represented by its trace. To advance it, we run the model from the
-start, answer the recorded draws from the trace, make one fresh draw, and
-stop. To copy a particle, we copy its trace.
-
-Three details decide whether the filter computes the right posterior.
-
-**Pausing consumes the continuation.** At a fresh draw the handler stops the
-run by discontinuing `k` with a private `Pause` exception that carries the
-extended trace. The suspended run unwinds and is gone; only the trace remains.
-
-**Each observation counts once.** Every replay passes the old observations
-again. Their likelihoods are already part of the particle's weight, so the
-handler multiplies only for observations that come after the last recorded
-draw. Consider Chapter 8's hidden coin with a noisy sensor, followed by an
-unrelated draw:
-
-```ocaml env=prob
-let observed_then_draw () =
-  let b = flip 0.5 in
-  observe (if b then 0.8 else 0.2);
-  ignore (flip 0.5);
-  b
-```
-
-The second flip is irrelevant, so the posterior of `true` is
-$0.5 \cdot 0.8 / (0.5 \cdot 0.8 + 0.5 \cdot 0.2) = 0.8$. The particle is run
-three times: up to the first flip, up to the second flip, and to the end. A
-handler that multiplied the weight at every pass over the `observe` would
-count it twice and report $0.64 / (0.64 + 0.04) \approx 0.94$.
-
-**Resampling preserves mass.** Some particles may have finished while others
-are still running. The finished ones keep the weight they ended with. When the
-active ones are resampled, their weights are replaced by equal weights with
-the same *total*, so that the active group as a whole keeps its share relative
-to the finished group. A particle whose weight has reached zero can never
-recover; it is dropped, and resampling never selects it.
-
-Resampling is worth its cost only when the weights are uneven. The usual
-measure is the *effective sample size*
-$(\sum_i w_i)^2 / \sum_i w_i^2$, which equals the number of particles $m$ when
-all weights are equal and 1 when a single particle holds all the weight. The
-filter resamples when this quantity, divided by $m$, falls below a threshold.
-
-```ocaml env=prob
-module ParticleFilter = struct
-  type trace = int list
-  exception Pause of trace * float
-  exception Rejected
-
-  type 'a step =
-    | Done of 'a * float        (* result, stretch weight *)
-    | Paused of trace * float   (* longer trace, stretch weight *)
-    | Failed
-
-  (* Replay the trace, then run up to the next fresh Sample. *)
-  let run_one_step : type a. (unit -> a) -> trace -> a step =
-    fun f trace ->
-    let remaining = ref trace and weight = ref 1.0 in
-    match f () with
-    | result -> Done (result, !weight)
-    | effect (Sample weights), k ->
-        (match !remaining with
-         | choice :: rest ->   (* replay a recorded draw *)
-             remaining := rest;
-             Effect.Deep.continue k choice
-         | [] ->               (* fresh draw: record, pause *)
-             let trace = trace @ [sample_index weights] in
-             Effect.Deep.discontinue k (Pause (trace, !weight)))
-    | effect (Observe likelihood), k ->
-        (* Count only what follows the last recorded draw. *)
-        if !remaining = [] then weight := !weight *. likelihood;
-        Effect.Deep.continue k ()
-    | effect Fail, k -> Effect.Deep.discontinue k Rejected
-    | exception Pause (trace, w) -> Paused (trace, w)
-    | exception Rejected -> Failed
-
-  (* Effective sample size divided by the number of weights. *)
-  let effective_sample_size weights =
-    let m = float_of_int (Array.length weights) in
-    let total = Array.fold_left (+.) 0.0 weights in
-    let squares =
-      Array.fold_left (fun acc w -> acc +. w *. w) 0.0 weights in
-    if total <= 0.0 then 0.0 else total *. total /. squares /. m
-
-  let infer ?(n = 1000) ?(resample_threshold = 0.5) f =
-    if n <= 0 then invalid_arg "infer: n must be positive";
-    let traces = Array.make n [] and weights = Array.make n 1.0 in
-    let active = ref (List.init n Fun.id) and finished = ref [] in
-    while !active <> [] do
-      (* Advance every active particle to its next fresh Sample. *)
-      active := List.filter (fun i ->
-        match run_one_step f traces.(i) with
-        | Done (result, w) ->
-            finished := (result, weights.(i) *. w) :: !finished;
-            false
-        | Paused (trace, w) ->
-            traces.(i) <- trace;
-            weights.(i) <- weights.(i) *. w;
-            weights.(i) > 0.0   (* drop massless particles *)
-        | Failed -> false) !active;
-      (* Resample the active particles if weights are uneven. *)
-      let ids = Array.of_list !active in
-      let ws = Array.map (fun i -> weights.(i)) ids in
-      if effective_sample_size ws < resample_threshold then begin
-        let m = Array.length ids in
-        let mass = Array.fold_left (+.) 0.0 ws in
-        let chosen =
-          Array.init m (fun _ -> traces.(ids.(sample_index ws))) in
-        Array.iteri (fun j i ->
-          traces.(i) <- chosen.(j);
-          weights.(i) <- mass /. float_of_int m) ids
-      end
-    done;
-    normalize !finished
-end
-```
-
-One round of the loop does the following.
-
-1. **Extension.** Each active particle is replayed and advanced to its next
-   fresh `Sample`. The likelihoods of the observations in the new stretch
-   multiply its weight.
-2. **Completion.** A particle whose model returns is recorded with its final
-   weight and leaves the active set. A particle that fails, or whose weight is
-   zero, leaves without a record.
-3. **Resampling.** If the effective sample size of the active particles is
-   low, `m` traces are drawn among them with probability proportional to
-   weight. Heavy particles are copied, light ones tend to disappear, and every
-   survivor gets the weight `mass / m`.
-
-![Top: the three runs of one particle of observed_then_draw. Each run replays the recorded draws, makes one fresh draw and pauses; the observation is counted in run 2 only. Bottom: resampling replaces uneven weights by equal ones with the same total, copying heavy traces.](ch9-particle-replay.svg){.technical-figure}
-
-The steps of a single particle can be checked directly. The fresh draws are
-random, so we fix the trace and look at the weight of each stretch:
-
-```ocaml env=prob
-let () =
-  let open ParticleFilter in
-  (match run_one_step observed_then_draw [] with
-   | Paused ([_], w) -> assert (w = 1.0)
-   | _ -> assert false);
-  (match run_one_step observed_then_draw [0] with
-   | Paused ([0; _], w) -> assert (w = 0.8)   (* counted here *)
-   | _ -> assert false);
-  (* Not counted again: the last stretch has weight 1. *)
-  let last = run_one_step observed_then_draw [0; 1] in
-  assert (last = Done (true, 1.0));
-  (* Weights 0.8, 0.8, 0.2, 0.2: effective size 2.94 out of 4. *)
-  let uneven = effective_sample_size [| 0.8; 0.8; 0.2; 0.2 |] in
-  assert (close ~tolerance:1e-3 uneven 0.735)
-```
-
-Four particles with those weights have a total mass of 2.0. After resampling
-each of the four has weight 0.5, and each is a copy of a heavy particle with
-probability $1.6 / 2.0 = 0.8$.
-
-Every `Sample` is a point where all particles pause, even when different
-control paths reach different sampling sites. That keeps the particles
-synchronized by the number of draws they have made.
-
-We check the three details against the enumerator, without resampling
-(`resample_threshold` 0) and with resampling at every opportunity (threshold
-1):
-
-```ocaml env=prob
-let () =
-  (* True particles draw again; false particles finish early. *)
-  let early_finish () =
-    let b = flip 0.5 in
-    observe (if b then 0.8 else 0.2);
-    if b then ignore (flip 0.5);
-    b in
-  List.iter (fun model ->
-    let exact = probability true (Exact.infer model) in
-    assert (close exact 0.8);
-    List.iter (fun resample_threshold ->
-      Random.init 42;
-      let estimate =
-        ParticleFilter.infer ~n:4000 ~resample_threshold model in
-      let p = probability true estimate in
-      assert (close ~tolerance:0.03 p exact))
-      [0.0; 1.0])
-    [observed_then_draw; early_finish];
-  (* Zero mass stays zero: impossible evidence has no posterior. *)
-  let impossible () = observe 0.0; ignore (flip 0.5); true in
-  assert (Exact.infer impossible = []);
-  let filtered =
-    ParticleFilter.infer ~n:10 ~resample_threshold:1.0
-      impossible in
-  assert (filtered = [])
-```
-
-In `early_finish` half of the particles finish with weight 0.2 while the other
-half pause with weight 0.8. If resampling reset the active weights to 1, the
-`true` particles would gain mass against the finished `false` particles, and
-the filter would report $1 / (1 + 0.2) \approx 0.83$.
-
-The filter also runs the earlier models:
-
-```ocaml env=prob
-let () =
-  Random.init 2024;
-  let wins switch =
-    let model () = monty_hall ~switch in
-    probability true (ParticleFilter.infer ~n:5000 model) in
-  assert (close ~tolerance:0.03 (wins false) (1.0 /. 3.0));
-  assert (close ~tolerance:0.03 (wins true) (2.0 /. 3.0));
-  let filtered =
-    ParticleFilter.infer ~n:100_000 (both_called burglary_soft) in
-  assert (close ~tolerance:0.08 (probability Burglary filtered)
-            (probability Burglary burglary_posterior))
-```
-
-On the burglary network the filter is no better than importance sampling,
-and the reason is visible in the model: both observations come after the last
-draw, so no particle learns anything before it finishes. A filter pays off
-when evidence arrives between the draws.
-
-The weights here are plain floating-point products. For models with hundreds
-of observations the products underflow to zero, and a serious implementation
-adds logarithms of likelihoods instead.
-
-### 9.15 Comparing Inference Methods
-
-| Method | Strengths | Weaknesses |
-|---|---|---|
-| Exact enumeration | No sampling error; the reference for the others | Finite choices only; cost grows with the number of paths |
-| Rejection sampling | Simplest; accepted samples come from the posterior | Wasteful when the evidence is unlikely; likelihoods at most 1 |
-| Importance sampling | Every execution contributes | A few executions may carry nearly all the weight |
-| Particle filter | Moves effort toward plausible executions during the run | More machinery; replay repeats work; the model must be replayable |
-
-All four are handlers for the same three operations, so one model runs under
-each of them unchanged:
-
-```ocaml env=prob
-let () =
-  let model () = monty_hall ~switch:true in
-  let exact = probability true (Exact.infer model) in
-  List.iteri (fun i infer ->
-    Random.init (100 + i);
-    let estimate = probability true (infer model) in
-    assert (close ~tolerance:0.03 estimate exact))
-    [ (fun f -> Rejection.infer ~samples:10_000 f);
-      (fun f -> Importance.infer ~samples:10_000 f);
-      (fun f -> ParticleFilter.infer ~n:5_000 f) ]
-```
-
-The operations are an interface, and each inference algorithm is one of its
-implementations. A monadic encoding offers the same choice of interpreters,
-as Chapter 8 showed. The effect encoding lets the model stay an ordinary
-function, at the price of replay wherever an algorithm wants to run a
-continuation more than once.
-
-### 9.16 A Typed Sampling Interface
-
-`Sample` returns an index. `flip` has to compare that index with 0, and
-`uniform` has to look it up in an array. An operation that returns the chosen
-*element* would be more direct:
-
-```text
-Choose : 'a list -> 'a Effect.t
-```
-
-Section 9.2 tells us that this declaration is unproblematic: `Effect.t` is a
-GADT, each constructor fixes its own result type, and a handler case
-`effect (Choose xs), k` is checked with `k` expecting an element of `xs`. The
-difficulty lies elsewhere. A replay trace would have to store chosen values
-of many different types in one list.
-
-It does not have to. A trace can store the *random draws*, which have few
-types, and not the values they select: an index for a `Choose`, a float for a
-draw from a continuous distribution. On replay, the index selects again from
-the list that the model passes to `Choose`, and the model stays fully typed.
-
-#### The Typed Operations
-
-The compiled module `Probability.GProb` from `projects/probability` provides
-this interface, and adds draws from a Gaussian (normal) distribution. The
-following signature is checked against it:
-
-```ocaml env=prob
-module type GPROB = sig
-  type _ Effect.t +=
-    | Choose : 'a list -> 'a Effect.t             (* uniform *)
-    | Gaussian : float * float -> float Effect.t  (* mu, sigma *)
-    | GObserve : float -> unit Effect.t           (* likelihood *)
-    | GFail : 'a Effect.t                         (* reject *)
-  val choose : 'a list -> 'a          (* rejects the empty list *)
-  val gaussian : mu:float -> sigma:float -> float   (* sigma > 0 *)
-  val observe : float -> unit         (* finite weight >= 0 *)
-  val normal_pdf : float -> mu:float -> sigma:float -> float
-  val sample_gaussian : mu:float -> sigma:float -> float
-end
-
-module GProb : GPROB = Probability.GProb
-```
-
-`choose ["heads"; "tails"]` is a `string` and `choose [1; 2; 3; 4; 5; 6]` an
-`int`. The last two functions are not operations. `normal_pdf x ~mu ~sigma`
-is the density of the normal distribution at `x`,
-
-$$\frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right),$$
-
-and `sample_gaussian` draws from that distribution by the Box-Muller
-transform: from two uniform numbers $u_1, u_2$ in $(0,1)$ it computes
-$\mu + \sigma \sqrt{-2 \ln u_1} \cos (2 \pi u_2)$.
-
-#### Typed Importance Sampling
-
-One weighted run over the typed operations differs from
-`Importance.run_once` only in how draws are answered:
-
-```ocaml env=prob
-let weighted_run : type a. (unit -> a) -> (a * float) option =
-  fun f ->
-  let open Probability.GImportance in   (* for HardFail *)
-  let weight = ref 1.0 in
-  match f () with
-  | result -> Some (result, !weight)
-  | effect (GProb.Choose xs), k ->
-      let i = Random.int (List.length xs) in
-      Effect.Deep.continue k (List.nth xs i)
-  | effect (GProb.Gaussian (mu, sigma)), k ->
-      Effect.Deep.continue k (GProb.sample_gaussian ~mu ~sigma)
-  | effect (GProb.GObserve w), k ->
-      weight := !weight *. w;
-      Effect.Deep.continue k ()
-  | effect GProb.GFail, k -> Effect.Deep.discontinue k HardFail
-  | exception HardFail -> None
-```
-
-In the `Choose` case the list `xs` has type `b list` for some type `b` that
-differs from one perform to the next, and `k` expects a `b`. `List.nth xs i`
-is a `b`, so the case type-checks without the handler ever knowing what `b`
-is.
-
-`Probability.GImportance` contains this handler and the same aggregation as
-`Importance.infer`. Under the same seed, our transcription and the compiled
-module make the same draws:
-
-```ocaml env=prob
-let typed_observed () =
-  let b = GProb.choose [false; true] in
-  GProb.observe (if b then 0.8 else 0.2);
-  ignore (GProb.choose [0; 1]);
-  b
-
-let () =
-  Random.init 11;
-  let ours = List.init 20 (fun _ -> weighted_run typed_observed) in
-  Random.init 11;
-  let compiled = List.init 20 (fun _ ->
-    Probability.GImportance.run_once typed_observed) in
-  assert (ours = compiled)
-```
-
-#### Replay with Typed Draws
-
-The trace of the typed filter is a list of draws:
-
-```ocaml env=prob
-module type TRACE = sig
-  type draw =
-    | DChoose of int       (* index into Choose's list *)
-    | DGaussian of float   (* the sampled value *)
-  type trace = draw list
-  exception Pause of trace * float
-  exception HardFail
-  type 'a step =
-    | Done of 'a * trace * float
-    | Paused of trace * float
-    | Failed
-end
-
-module PF = Probability.GParticleFilter
-module _ : TRACE = PF
-```
-
-The last line makes the compiler check that the compiled filter has exactly
-these definitions. The step function has the shape of
-`ParticleFilter.run_one_step`, with one replay case per kind of draw:
-
-```ocaml env=prob
-let typed_step : type a. (unit -> a) -> PF.trace -> a PF.step =
-  fun f trace ->
-  let open PF in
-  let remaining = ref trace and weight = ref 1.0 in
-  let pause k draw =
-    Effect.Deep.discontinue k (Pause (trace @ [draw], !weight)) in
-  match f () with
-  | result -> Done (result, trace, !weight)
-  | effect (GProb.Choose xs), k ->
-      (match !remaining with
-       | DChoose i :: rest ->        (* replay: select again *)
-           remaining := rest;
-           Effect.Deep.continue k (List.nth xs i)
-       | [] -> pause k (DChoose (Random.int (List.length xs)))
-       | DGaussian _ :: _ -> Effect.Deep.discontinue k HardFail)
-  | effect (GProb.Gaussian (mu, sigma)), k ->
-      (match !remaining with
-       | DGaussian x :: rest ->      (* replay: same number *)
-           remaining := rest;
-           Effect.Deep.continue k x
-       | [] ->
-           pause k (DGaussian (GProb.sample_gaussian ~mu ~sigma))
-       | DChoose _ :: _ -> Effect.Deep.discontinue k HardFail)
-  | effect (GProb.GObserve w), k ->
-      if !remaining = [] then weight := !weight *. w;
-      Effect.Deep.continue k ()
-  | effect GProb.GFail, k -> Effect.Deep.discontinue k HardFail
-  | exception Pause (trace, w) -> Paused (trace, w)
-  | exception HardFail -> Failed
-```
-
-The trace needs no existential types and no unsafe casts. A recorded draw of
-the wrong kind means that the model did not repeat its earlier path, which
-violates the replay contract of Section 9.13; such a particle is rejected.
-
-The compiled `PF.run_one_step` is this function, and `PF.infer` is the loop of
-`ParticleFilter.infer`:
-
-```ocaml env=prob
-let () =
-  let rec finish step trace =
-    match step typed_observed trace with
-    | PF.Paused (trace, _) -> finish step trace
-    | last -> last in
-  Random.init 5;
-  let ours = finish typed_step [] in
-  Random.init 5;
-  let compiled = finish PF.run_one_step [] in
-  assert (ours = compiled)
-```
-
-#### Checking Against Enumeration
-
-`Probability.Enumerate` is the replay enumerator for `Choose`. It weighs every
-alternative of a choice equally. On the model `typed_observed`, which is
-`observed_then_draw` in typed form, all interpreters agree on 0.8:
-
-```ocaml env=prob
-let () =
-  let exact = Probability.Enumerate.infer typed_observed in
-  assert (close (probability true exact) 0.8);
-  List.iteri (fun i infer ->
-    Random.init (781 + i);
-    let estimate = probability true (infer typed_observed) in
-    assert (close ~tolerance:0.04 estimate 0.8))
-    [ (fun f -> Probability.GImportance.infer ~samples:5000 f);
-      (fun f -> PF.infer ~n:5000 ~resample_threshold:0.0 f);
-      (fun f -> PF.infer ~n:5000 ~resample_threshold:1.0 f) ]
-```
-
-A Gaussian draw has infinitely many alternatives, and the enumerator refuses
-it:
-
-```ocaml env=prob
-let () =
-  let continuous () = GProb.gaussian ~mu:0.0 ~sigma:1.0 in
-  match Probability.Enumerate.infer continuous with
-  | _ -> assert false
-  | exception Invalid_argument _ -> ()
-```
-
-`projects/probability/laws.ml` runs these comparisons, an early-completion
-model and a zero-mass model as part of the project's tests.
-
-#### Example: Monty Hall, Typed
-
-With `choose`, the doors need no arrays and no indices:
-
-```ocaml env=prob
-let typed_monty_hall ~switch =
-  let doors = [`A; `B; `C] in
-  let prize = GProb.choose doors in
-  let chosen = GProb.choose doors in
-  let can_open =
-    List.filter (fun d -> d <> prize && d <> chosen) doors in
-  let opened = GProb.choose can_open in
-  let closed d = d <> opened && d <> chosen in
-  let final =
-    if switch then List.hd (List.filter closed doors)
-    else chosen in
-  final = prize
-
-let () =
-  let model () = typed_monty_hall ~switch:true in
-  let exact =
-    probability true (Probability.Enumerate.infer model) in
-  assert (close exact (2.0 /. 3.0));
-  Random.init 2024;
-  let weighted =
-    Probability.GImportance.infer ~samples:10_000 model in
-  let filtered = PF.infer ~n:5000 model in
-  assert (close ~tolerance:0.03 (probability true weighted) exact);
-  assert (close ~tolerance:0.03 (probability true filtered) exact)
-```
-
-#### Example: Sensor Fusion
-
-The last model mixes a discrete choice with continuous draws. A robot is in
-one of four rooms, whose centers are five meters apart. We receive a noisy
-reading of its position. Which room is it in?
-
-![The four room centers, with circles at one and two standard deviations of the robot's position, and four readings with their exact posteriors. Readings a and b fall where the prior expects the robot. Readings c and d fall between rooms.](ch9-sensor-rooms.svg){.technical-figure}
-
-The model is compiled in `chapter9/sensor_model.ml`:
-
-<!-- $MDX file=sensor_model.ml,part=model -->
-```ocaml
-type room = Kitchen | Living | Bedroom | Bathroom
-
-let rooms = [Kitchen; Living; Bedroom; Bathroom]
-
-let room_center = function
-  | Kitchen -> (0.0, 0.0)
-  | Living -> (5.0, 0.0)
-  | Bedroom -> (0.0, 5.0)
-  | Bathroom -> (5.0, 5.0)
-
-let position_sigma = 1.0   (* robot's spread around a center *)
-let sensor_sigma = 0.5     (* noise of one sensor reading *)
-
-let sensor_fusion ~observed_x ~observed_y =
-  let open GProb in
-  (* Prior: the robot is in any room with equal probability. *)
-  let room = choose rooms in
-  let (cx, cy) = room_center room in
-  (* Its true position is scattered around that room's center. *)
-  let x = gaussian ~mu:cx ~sigma:position_sigma in
-  let y = gaussian ~mu:cy ~sigma:position_sigma in
-  (* Each reading is the true coordinate plus sensor noise. *)
-  observe (normal_pdf observed_x ~mu:x ~sigma:sensor_sigma);
-  observe (normal_pdf observed_y ~mu:y ~sigma:sensor_sigma);
-  room
-```
-
-The two `gaussian` draws are the robot's unknown coordinates. The readings
-are not drawn but observed: each `observe` states how likely the actual
-reading is, given the coordinate that this execution guessed. A likelihood
-here is a density, which may exceed 1; importance sampling and the particle
-filter only ever multiply by it.
-
-This model cannot be enumerated. It can be solved by hand. A reading is the
-room's center, plus the robot's offset, plus sensor noise. The sum of two
-independent normal variables is normal, and the variances add. So, given the
-room, a reading is normally distributed around the room's center with
-variance $1^2 + 0.5^2$, and the posterior of a room is proportional to the
-product of two such densities:
-
-<!-- $MDX file=sensor_model.ml,part=exact -->
-```ocaml
-let exact_posterior ~observed_x ~observed_y =
-  let variance = position_sigma ** 2.0 +. sensor_sigma ** 2.0 in
-  let sigma = sqrt variance in
-  let evidence room =
-    let (cx, cy) = room_center room in
-    GProb.normal_pdf observed_x ~mu:cx ~sigma
-    *. GProb.normal_pdf observed_y ~mu:cy ~sigma in
-  let total =
-    List.fold_left (fun acc r -> acc +. evidence r) 0.0 rooms in
-  List.map (fun r -> (r, evidence r /. total)) rooms
-```
-
-A reading near the living room leaves no doubt. A reading halfway between
-the bedroom and the bathroom splits evenly:
-
-```ocaml env=prob
-open Sensor_model
-
-let () =
-  let check ~tolerance ~observed_x ~observed_y =
-    let model () = sensor_fusion ~observed_x ~observed_y in
-    let exact = exact_posterior ~observed_x ~observed_y in
-    Random.init 2024;
-    let weighted =
-      Probability.GImportance.infer ~samples:50_000 model in
-    let filtered = PF.infer ~n:20_000 model in
-    List.iter (fun (room, p) ->
-      assert (close ~tolerance (probability room weighted) p);
-      assert (close ~tolerance (probability room filtered) p))
-      exact;
-    exact in
-  let near_living =
-    check ~tolerance:0.01 ~observed_x:4.8 ~observed_y:0.2 in
-  assert (probability Living near_living > 0.999);
-  let between =
-    check ~tolerance:0.1 ~observed_x:2.5 ~observed_y:5.1 in
-  List.iter (fun room ->
-    assert (close ~tolerance:1e-3 (probability room between) 0.5))
-    [Bedroom; Bathroom];
-  (* Two more readings, exact posterior only. *)
-  let near_kitchen =
-    exact_posterior ~observed_x:0.1 ~observed_y:(-0.3) in
-  assert (probability Kitchen near_kitchen > 0.999);
-  let center = exact_posterior ~observed_x:2.5 ~observed_y:2.5 in
-  List.iter (fun (_, p) -> assert (close p 0.25)) center
-```
-
-The second tolerance is ten times the first. A reading between two rooms lies
-2.5 standard deviations away from where the prior puts the robot, so few
-particles land near it and those few carry the estimate. The program
-`chapter9/sensor_fusion.ml` prints all three answers for several readings; run
-it with `dune exec chapter9/sensor_fusion.exe`. For a reading at the very
-center of the house the sampled estimates visibly wander around the exact
-value of one quarter per room.
-
-### 9.17 Exercises
-
-#### Exercise 1: Typed Pairs
-
-**Practice.** Extend the GADT `exp` of Section 9.2 with pairs:
-`Pair : 'a exp * 'b exp -> ('a * 'b) exp`, `Fst : ('a * 'b) exp -> 'a exp`
-and `Snd`. Add an equality test `Eq : float exp * float exp -> bool exp`.
-Extend `eval`. Which type variable in `Fst` is existential, and where does the
-type checker need the locally abstract type?
-
-#### Exercise 2: Effectful Generators
-
-**Practice.** Implement generators with a functor
-`Generator (A : sig type t end)`. Inside it, define
-`YieldGen : A.t -> unit Effect.t`; fixing the element type in the functor
-argument connects the payload of the effect to the type of the resulting
-sequence.
-
-- Write `generate : (unit -> unit) -> A.t Seq.t`, which turns a procedure that
-  performs `YieldGen` into a sequence. Each node of the sequence resumes the
-  procedure up to its next `YieldGen`. A `Seq.t` can be forced twice at the
-  same node; either specify single-use traversal or memoize the nodes, so that
-  no continuation is resumed twice.
-- Use it to write a generator of the Fibonacci numbers.
-- What happens to the suspended procedure if the consumer stops after ten
-  elements? Offer the consumer a way to discontinue it.
-
-#### Exercise 3: Polymorphic State
-
-**Practice.** The `State` module of Section 9.4 handles integer state only.
-Generalize it to state of any type, using a functor over the state type or
-first-class modules. Why can a single declaration `Get : 'a Effect.t` not do
-the job?
-
-#### Exercise 4: One Early Yield
-
-**Practice.** Change the A/B program of Section 9.7 so that the root spawns A,
-yields, and only then spawns B before awaiting both. Predict the trace before
-running it, and write down the ready queue after each operation.
-
-#### Exercise 5: Promise Timeouts
-
-**Practice.** Extend `Threads` of Section 9.6 with timeouts. Add an operation
-`Timeout : int * 'a promise -> 'a option Effect.t` that waits for a promise
-for at most the given number of scheduler turns and returns `None` if the
-promise is still pending. You will need a notion of elapsed time, measured in
-jobs taken from the queue. Make sure that the waiting continuation is resumed
-exactly once, whichever of the promise and the timeout comes first.
-
-#### Exercise 6: Results for Tasks
-
-**Practice.** Build `async : (unit -> 'a) -> 'a promise` and
-`await : 'a promise -> 'a` on top of `Runtime`, without changing it. A promise
-can pair a task handle with a reference for the result. What should `await`
-do when the task was cancelled before it produced a value?
-
-#### Exercise 7: The Ownership Invariant
-
-**Proof.** List every place in `runtime.ml` where a task leaves the `Paused`
-state. For each, show that the state is changed before the continuation is
-consumed, and conclude that no continuation is consumed twice, even when a
-task is cancelled twice or is cancelled while it sits in the ready queue.
-Then list every way a call to `run` can end, and argue that no continuation
-remains unconsumed.
-
-#### Exercise 8: A Late Failure
-
-**Experiment.** Write a child that yields once and then raises, next to a
-sibling built with `guarded`. Check which exception `run` raises and that the
-sibling's resource is released exactly once. Run the same program as a
-`Script` and compare.
-
-#### Exercise 9: Logical Deadlines
-
-**Project.** Add a timeout to the runtime of `projects/effects`, measured in
-logical scheduler ticks and not in wall-clock time. Before writing code, add a
-row to the policy table: which side wins when completion and timeout fall on
-the same tick? Add the expected trace to the shared test functor in
-`laws.ml`, then implement the operation for both program representations.
-
-#### Exercise 10: Two Coins
-
-**Experiment.** You have a fair coin and a coin that shows heads with
-probability 0.7. You pick one of them uniformly at random, flip it three
-times, and see three heads. Write the model twice, with `fail` and with
-`observe`. Compute the probability that you picked the biased coin with
-`Exact`, then estimate it with `Rejection` and `Importance`. How many of
-10,000 executions does rejection sampling keep?
-
-#### Exercise 11: Proposals
-
-**Experiment.** `Importance` draws from the prior and weights by the
-likelihood. Compare it with rejection sampling on the burglary network for a
-range of sample counts. Then write a handler that draws each `Sample` from a
-different *proposal* distribution, supplied by the caller, and multiplies the
-weight by the ratio of prior probability to proposal probability of the drawn
-index. Choose a proposal under which burglaries and earthquakes are common,
-and compare the error against `Exact`. Which condition must the proposal's
-support satisfy for the estimate to remain correct?
-
-#### Exercise 12: Early Completion
-
-**Proof.** The project's law tests use this model:
-
-```ocaml env=prob
-let early () =
-  let b = GProb.choose [false; true] in
-  if b then true
-  else begin
-    GProb.observe 0.25;
-    ignore (GProb.choose [0; 1]);
-    false
-  end
-```
-
-Derive the posterior probability of `true` by hand and confirm it with
-`Probability.Enumerate`. Then work out what a particle filter reports if its
-resampling step gives every active particle the weight 1 instead of
-preserving the active mass. Which particles gain?
-
-#### Exercise 13: Selective Pausing
-
-**Project.** `ParticleFilter` pauses at every `Sample`, although resampling can
-only help after the weights have changed. Modify it to pause at a `Sample`
-only if at least one `Observe` has been counted since the last pause. Argue
-that every observation is still counted exactly once across replays, and
-check the result against `Exact` on the models of Section 9.14.
-
-#### Exercise 14: Keeping Continuations
-
-**Project.** Replay repeats work. Avoid it for particles that were not copied:
-store the suspended continuation next to the trace in a paused particle, and
-continue it directly. Represent ownership explicitly, for example with a
-shared `continuation option ref`. Take the continuation out of the slot
-before resuming it. Copies made by resampling share an emptied or soon to be
-emptied slot, so all but one of them must fall back to replay. Do not detect
-ownership by catching `Continuation_already_resumed` around `continue`, since
-a broad handler there would also catch exceptions from the model. Make sure
-that every continuation that is still stored when inference ends, or when its
-particle is dropped, is discontinued.
+1. Design the signatures of `throw` and `catch` for an exception monad of
+   type `('e, 'a) t`, where `'e` is the type of exceptions, so that they are
+   more flexible than those of `ExceptionM`. Hint: a handler may raise
+   exceptions of a different type.
+2. Does the implementation of the exception monad need to change? The same
+   code can serve both signatures, but the implementation in Section 9.11
+   needs one very small change. Find it by reasoning about types, then check
+   by implementing `ExceptionRM`.
+
+#### Exercise 13: Generic Monadic Control Constructs
+
+**Practice.** Implement the following constructs for *all* monads, as
+additions to `MonadOps`:
+
+1. `for`...`to`...
+2. `for`...`downto`...
+3. `while`...`do`...
+4. `do`...`while`...
+5. `repeat`...`until`...
+
+A loop body is a computation of type `unit monad` (or a function from the
+loop index to one), and a loop condition is a `bool monad`. Explain how
+instantiating your implementation with `StateM` gives *state-passing loops*:
+functions such as `for_to f beg_i end_i s`, which hand the state returned by
+one step to the next step and return the final state, with no reference
+cell. (An exercise of the optional Chapter 5 asks for these loops written
+directly.)
+
+#### Exercise 14: A Pruning Rule for Honey Islands
+
+**Project.** `HoneyIslands` in Section 9.12 discovers that an island is too
+small only when the island is finished. Add a guard that looks ahead: for
+instance, when the current island still needs `k` cells, at least `k`
+undecided cells must be reachable from it through undecided cells. State the
+guard as a condition that every solution satisfies before you use it. Keep
+the comparison against `Honey.reference` on all boards of radius one and the
+lonely-cell board, also with the list of honey cells in a different order.
+Then wrap the monad-plus in `Counting` and compare the number of `bind`
+steps with and without the new guard on the board of radius two. A faster
+solver that loses a solution has failed the project.
+
+#### Exercise 15: Wet-Grass Inference Model
+
+**Practice.** A standard example of a probabilistic model is a lawn whose
+grass may be wet because it rained or because the sprinkler was on. Oleg
+Kiselyov's version adds the variables `cloudy` and `wet_roof`. The
+probability tables are:
+
+$$
+\begin{aligned}
+P(\text{cloudy}) &= 0.5 \\
+P(\text{rain}|\text{cloudy}) &= 0.8 \\
+P(\text{rain}|\neg\text{cloudy}) &= 0.2 \\
+P(\text{sprinkler}|\text{cloudy}) &= 0.1 \\
+P(\text{sprinkler}|\neg\text{cloudy}) &= 0.5 \\
+P(\text{wet\_roof}|\neg\text{rain}) &= 0 \\
+P(\text{wet\_roof}|\text{rain}) &= 0.7 \\
+P(\text{wet\_grass}|\text{rain} \land \neg\text{sprinkler}) &= 0.9 \\
+P(\text{wet\_grass}|\text{sprinkler} \land \neg\text{rain}) &= 0.9
+\end{aligned}
+$$
+
+Rain and the sprinkler wet the grass independently of each other, so
+$P(\text{wet\_grass}|\text{rain} \land \text{sprinkler}) = 1 - 0.1 \times 0.1 = 0.99$,
+and the grass stays dry when there is neither. Given `rain`, the roof and the
+grass are independent.
+
+We observe whether the grass is wet and whether the roof is wet. Write the
+model as a functor over `COND_PROBAB` and compute the probability that it
+rained for each of the four possible observations. One of the four needs no
+computation; say which and why.
+
+#### Exercise 16: Evidence Counted Once
+
+**Proof.** Derive the posterior 0.8 of the hidden-coin model in Section 9.13
+by hand, and compare with `DistribMP` and with `SamplingMP`. Suppose an
+inference procedure re-runs the beginning of the model for the extra coin
+draw and multiplies in the sensor's likelihood a second time. Which posterior
+does it report? Explain why an extra, unrelated draw must not change the
+answer, and why a test with a fixed random seed is weaker than a theorem
+about the sampler.
+
+#### Exercise 17: Coarse-Grained Concurrency
+
+**Project.** Implement the coarse-grained concurrency model.
+
+- Modify `bind` to compute the resulting monad straight away if the input
+  monad has returned.
+- Introduce `suspend` to do what `bind (return a) b` did in the fine-grained
+  model: suspend the work although it could already be started.
+- One possibility is to introduce `suspend` of type `unit monad`, add a
+  "dummy" monadic value `Suspend` (besides `Return` and `Sleep`), and define
+  `bind suspend b` to do what `bind (return ()) b` did before.
+
+Predict the output of the two countdown threads of Section 9.14 without any
+`suspend`, then with a `suspend` in each iteration.
+
+#### Selected Answers
+
+**Exercise 2.** (1) `[7]`: the first computation has one result, which is
+ignored, so the rest runs once. (2) `[]`: the guard has no result, so the
+rest never runs. (3) `[]`, for the same reason; where a failing step stands
+among the others does not matter.
+
+**Exercise 5.** `bind m f = join (lift f m)`: apply `f` inside the box,
+which gives a box of boxes, and flatten.
+
+**Exercise 8.** With `a = [1; 2]`, `f x = [x]` and `g x = [10 * x]`,
+choosing inside the bind gives `[1; 10; 2; 20]`, and choosing between the two
+bound computations gives `[1; 2; 10; 20]`. They are equal as multisets, not
+as lists.
+
+**Exercise 16.** Counting the likelihood twice gives masses
+$0.5 \times 0.8^2 = 0.32$ and $0.5 \times 0.2^2 = 0.02$, hence the posterior
+$0.32 / 0.34 \approx 0.94$ instead of $0.8$.

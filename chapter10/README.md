@@ -1,3161 +1,3058 @@
-## Chapter 10: Zippers, Incremental Computing and Reactive Programming
+## Chapter 10: Algebraic Effects and Their Handlers
 
-![A camel studies three views of a tabletop paddle game](Curious_OCaml-chapter_10-third-edition.png){.chapter-image}
+![Chapter 10 illustration](Curious_OCaml-chapter_10.jpg){.chapter-image}
 
-**Prerequisites:** Chapter 2's derivatives of datatypes, Chapter 7's lazy
-lists, and Chapter 9's effect handlers and owned continuations.
-**Route:** the final chapter of Part III. Chapter 12 returns to the laws that
-connect different representations of one program.
+**Prerequisites:** Chapter 3's continuations, Chapter 4's type inference,
+interfaces and GADTs, Chapter 7's extensible GADTs, and Chapter 9's monads,
+probability models and cooperative threads. **Route:** Part III. The compiled
+projects are `projects/effects` (the scheduler) and `projects/probability`
+(inference, shared with Chapter 9).
 
-How do we deal with change in a functional program? A value never changes, yet
-documents get edited, inputs arrive, and a ball moves across a screen. This
-chapter gives three answers, each working at a larger scale than the one before.
+Chapter 9 described a computation with side effects as a value: a monadic
+program built with `let*` and handed to an interpreter. OCaml 5 offers a second
+way to separate a program from the meaning of its operations. The program
+*performs* an operation ("give me the current state", "let another task run",
+"draw a random number") with an ordinary function call. A *handler* installed
+around the program receives the operation together with a *continuation*: the
+suspended rest of the computation. The handler decides what the operation
+means, and whether and when the rest runs.
 
-- A **zipper** is a cursor into a data structure. It makes one *edit* local: we
-  change the focused part and reuse everything else.
-- **Incremental computing** makes *recomputation* local. The runtime records which
-  results depend on which inputs, and after a change it recomputes only those.
-- **Functional reactive programming** (FRP) describes values that vary over time
-  and events that occur at instants, and composes them like ordinary values.
+We learn the mechanism on small handlers first. Then we use it twice at a
+larger scale. A scheduler for cooperative threads raises the question of who
+owns a suspended computation and how it is cancelled. A family of interpreters
+for probabilistic programs runs one model by rejection sampling, by importance
+sampling, by exact enumeration and by a particle filter.
 
-We then meet a fourth tool from Chapter 9, direct-style scripts with effects,
-for interactions that proceed in stages. The second half of the chapter carries
-one program through all of these: a small paddle game with a single transition
-function and a recorded input trace. We fix the expected trace first, interpret
-the game through streams, through incremental signals and through effects, check
-that the three agree, and only then connect a display.
+The syntax in this chapter requires OCaml 5.3 or later. The
+[OCaml manual's chapter on effect handlers](https://ocaml.org/manual/5.3/effects.html)
+is the reference for everything we use.
 
-**Recommended reading.**
+### 10.1 From Monads to Effects
 
-- Gérard Huet, *The Zipper*: the paper that introduced zippers.
-- [Zippers (Haskell Wikibook)](https://en.wikibooks.org/wiki/Haskell/Zippers):
-  pictures and further examples.
-- Jacob Donham, *How `froc` works*: the dependency-graph pictures in Section 10.3
-  come from this note.
-- The [`lwd`](https://github.com/let-def/lwd) and
-  [`incremental`](https://github.com/janestreet/incremental) documentation: two
-  OCaml incremental engines.
-- Paul Hudak, *The Haskell School of Expression*: a classic source for FRP.
-- Ingo Maier and Martin Odersky, *Deprecating the Observer Pattern with
-  `Scala.React`*.
+In Chapter 9, the body of a cooperative thread was written in a monad. Every
+step was sequenced with `let*`, including the steps that have nothing to do
+with threads, and each bind was a point where the scheduler could switch to
+another thread:
 
-### 10.1 Zippers
-
-Suppose we are editing a document, a syntax tree or a directory tree. We need to
-know where we are, to read and replace what is at that place, and to move to a
-neighbouring place, all without copying the whole structure at every step. A
-zipper is a data structure built for exactly this.
-
-Chapter 2 defined the *context* of a datatype: a value with one piece missing.
-We found it by differentiating the type. Recall binary trees with integer labels:
-
-```ocaml env=recall
-type btree = Tip | Node of int * btree * btree
+<!-- book-skip: uses the thread monad of Chapter 9, which is not loaded here -->
+```ocaml skip
+let rec loop s n =
+  let* () = return (Printf.printf "-- %s(%d)\n%!" s n) in
+  if n > 0 then loop s (n-1)
+  else return ()
 ```
 
-Writing $T$ for the tree type and $x$ for the type of labels:
+A monad is infectious. Once a function is monadic its callers are monadic too,
+and a plain function such as `Printf.printf` has to be wrapped in `return`
+before it can take part. With effects, the same loop is ordinary OCaml:
 
-$$
-\begin{matrix}
-T & = & 1 + xT^2 \\
-\frac{\partial T}{\partial x} & = & 0 + T^2 + 2xT\frac{\partial T}{\partial x} = TT + 2xT\frac{\partial T}{\partial x}
-\end{matrix}
-$$
-
-Read as a type, the derivative is the context of one label:
-
-```ocaml env=recall
-type btree_dir = LeftBranch | RightBranch
-type btree_deriv =
-  | Here of btree * btree
-  | Below of btree_dir * int * btree * btree_deriv
+<!-- book-skip: `yield` is defined together with the scheduler in Section 10.6 -->
+```ocaml skip
+let rec loop s n =
+  Printf.printf "-- %s(%d)\n%!" s n;
+  yield ();   (* an effect, written as a normal call *)
+  if n > 0 then loop s (n - 1)
 ```
 
-`Here (l, r)` says the missing label sat at this node, whose children are `l`
-and `r`. `Below` says the hole is further down: it records which way to go, the
-label we pass, and the subtree we do not enter.
-
-Two things about this type get in the way of navigation.
-
-First, it describes a missing *element*, and when editing we want to remove and
-replace a whole *subtree*. Chapter 2 distinguished the two holes: an element
-context keeps the two children of the removed element, a subtree context does
-not. A **location** will be a pair of a subtree and a subtree context.
-
-Second, `Here` is at the bottom of the context. To move the hole up by one node
-we would have to walk from the root down to the innermost `Below`. The part of
-the context nearest to the hole should be on top.
-
-#### Revisiting the Equations
-
-The equations suggest the repair. Chapter 2 solved the list equation
-$L = 1 + xL$ as $L = \frac{1}{1-x}$ and stated the corresponding quotient for
-trees. We derive that quotient here, manipulating the equations formally and
-then checking the result by reading it back as a type:
-
-$$
-\begin{matrix}
-\frac{\partial T}{\partial x} & = & T^2 + 2xT\frac{\partial T}{\partial x} \\
-\frac{\partial T}{\partial x} & = & \frac{T^2}{1 - 2xT} \\
-L(y) & = & 1 + yL(y) \quad = \quad \frac{1}{1 - y} \\
-\frac{\partial T}{\partial x} & = & T^2 L(2xT)
-\end{matrix}
-$$
-
-The factor $L(2xT)$ is a *list* whose items have the shape $2xT$: a direction
-(the 2), the label of the node we pass ($x$), and the sibling subtree we leave
-behind ($T$). The factor $T^2$ is the pair of children of the removed element.
-For a subtree hole there are no such children, so the subtree context is just
-the list $L(2xT)$: the path from the hole to the root.
-
-A list can be stored in either order. We store the step nearest to the hole
-first, which is the order in which moving up consumes it. Making the trees
-polymorphic in the label:
-
-```ocaml env=zip
-type 'a tree = Tip | Node of 'a tree * 'a * 'a tree
-type tree_dir = Left_br | Right_br
-type 'a context = (tree_dir * 'a * 'a tree) list
-type 'a location = {sub: 'a tree; ctx: 'a context}
-
-let access {sub; _} = sub              (* get the subtree *)
-let change {ctx; _} sub = {sub; ctx}   (* replace the subtree *)
-let modify f {sub; ctx} = {sub = f sub; ctx}  (* transform it *)
-```
-
-Each context step stores a sibling together with a tag saying on which side
-that sibling hangs: `(Left_br, n, l)` means "my parent has label `n`, and its
-left branch is `l`", so the focus is the right branch.
-
-A picture helps. Take the tree and pin it to the wall at the focused node, then
-let everything else hang down under gravity. The focused subtree hangs as
-before. The former parent now hangs *below* the pin, carrying the sibling, then
-the grandparent, and so on down to the old root. That hanging chain is the
-context list.
-
-#### Moving Around
-
-Every move turns a piece of context into a piece of subtree or the other way
-round. Ascending rebuilds the parent node from the top context step. Descending
-takes a node apart and pushes the sibling we leave onto the context.
-
-```ocaml env=zip
-let ascend loc =
-  match loc.ctx with
-  | [] -> loc                         (* already at the root *)
-  | (Left_br, n, l) :: up_ctx ->
-    (* we were in the right subtree; rebuild the parent node *)
-    {sub = Node (l, n, loc.sub); ctx = up_ctx}
-  | (Right_br, n, r) :: up_ctx ->
-    (* we were in the left subtree; rebuild the parent node *)
-    {sub = Node (loc.sub, n, r); ctx = up_ctx}
-
-let desc_left loc =
-  match loc.sub with
-  | Tip -> loc                        (* nothing below a tip *)
-  | Node (l, n, r) ->
-    (* focus on the left child; the right sibling goes into ctx *)
-    {sub = l; ctx = (Right_br, n, r) :: loc.ctx}
-
-let desc_right loc =
-  match loc.sub with
-  | Tip -> loc                        (* nothing below a tip *)
-  | Node (l, n, r) ->
-    (* focus on the right child; the left sibling goes into ctx *)
-    {sub = r; ctx = (Left_br, n, l) :: loc.ctx}
-```
-
-These three moves are total: at the root or at a tip they return the location
-unchanged. (Raising an exception there would be an equally reasonable design.)
-Descending and then ascending brings us back, and an edit made below shows up
-in the rebuilt tree:
-
-```ocaml env=zip
-let () =
-  let t = Node (Node (Tip, 1, Tip), 2, Node (Tip, 3, Tip)) in
-  let top = {sub = t; ctx = []} in
-  let left = desc_left top in
-  assert (access left = Node (Tip, 1, Tip));
-  assert (ascend left = top && ascend (desc_right top) = top);
-  let edited = ascend (change left Tip) in
-  assert (access edited = Node (Tip, 2, Node (Tip, 3, Tip)))
-```
-
-A location two steps down shows the shape of the context. In the tree below
-we go left and then right, which focuses the subtree labelled 3. The context
-lists the way back, nearest step first:
-
-```ocaml env=zip
-let () =
-  let leaf n = Node (Tip, n, Tip) in
-  let t = Node (Node (leaf 1, 2, leaf 3), 4, leaf 5) in
-  let loc = desc_right (desc_left {sub = t; ctx = []}) in
-  assert (loc.sub = leaf 3);
-  assert (loc.ctx = [(Left_br, 2, leaf 1); (Right_br, 4, leaf 5)]);
-  assert (ascend (ascend loc) = {sub = t; ctx = []})
-```
-
-Pinned at 3, the tree hangs just as the context lists it: first the parent 2
-with its left sibling 1, then the parent 4 with its right sibling 5.
-
-![The tree of the example, drawn rooted at 4 and then pinned at the focused subtree 3. What hangs below the pin, parent 2 with sibling 1 and then parent 4 with sibling 5, is the context list, nearest step first.](ch10-zipper-location.svg){.technical-figure}
-
-Each move takes constant time and allocates one node or one list cell. The
-sibling `Node (Tip, 3, Tip)` in the edited tree is the very same value as in the
-original: nothing off the path between the focus and the root is copied. An edit
-at the focus followed by a walk back to the root costs time proportional to the
-depth of the focus, not to the size of the tree.
-
-#### Trees with Arbitrary Branching
-
-Following Huet's paper, we now build a zipper for trees whose nodes have any
-number of children. Documents have this shape: a group contains a sequence of
-items, some of which are groups.
-
-```ocaml env=doc
-type doc = Text of string | Line | Group of doc list
-(* a step: left siblings (nearest first) and right siblings *)
-type context = (doc list * doc list) list
-type location = {sub: doc; ctx: context}
-```
-
-A context step now stores two lists: the siblings to the left of the focus and
-the siblings to its right. The left siblings are kept in *reverse* order, nearest
-first, so that stepping left takes the head of a list. We can move up and down
-as before, and also sideways.
-
-```ocaml env=doc
-let go_up loc =
-  match loc.ctx with
-  | [] -> invalid_arg "go_up: at top"
-  | (left, right) :: up_ctx ->
-    (* rebuild the group: left siblings reversed, focus, right *)
-    {sub = Group (List.rev left @ loc.sub :: right); ctx = up_ctx}
-
-let go_left loc =
-  match loc.ctx with
-  | [] -> invalid_arg "go_left: at top"
-  | (l :: left, right) :: up_ctx ->
-    (* the left neighbour is the new focus; the old moves right *)
-    {sub = l; ctx = (left, loc.sub :: right) :: up_ctx}
-  | ([], _) :: _ -> invalid_arg "go_left: at first"
-
-let go_right loc =
-  match loc.ctx with
-  | [] -> invalid_arg "go_right: at top"
-  | (left, r :: right) :: up_ctx ->
-    (* the right neighbour is the new focus; the old moves left *)
-    {sub = r; ctx = (loc.sub :: left, right) :: up_ctx}
-  | (_, []) :: _ -> invalid_arg "go_right: at last"
-
-let go_down loc =
-  (* go to the first, i.e. leftmost, subdocument *)
-  match loc.sub with
-  | Text _ -> invalid_arg "go_down: at text"
-  | Line -> invalid_arg "go_down: at line"
-  | Group [] -> invalid_arg "go_down: at empty"
-  | Group (doc :: docs) ->
-    (* the first child is the new focus; the rest go right *)
-    {sub = doc; ctx = ([], docs) :: loc.ctx}
-```
-
-This time the moves are partial, and each failure names the reason. A short
-walk exercises the reversed left list and the edges:
-
-```ocaml env=doc
-let () =
-  let d = Group [Text "a"; Line; Group [Text "b"]] in
-  let top = {sub = d; ctx = []} in
-  let third = go_right (go_right (go_down top)) in
-  assert (third.sub = Group [Text "b"]);
-  assert (go_up third = top);               (* order is restored *)
-  assert (go_up (go_left third) = top);
-  let fails move loc =
-    try ignore (move loc); false with Invalid_argument _ -> true in
-  assert (fails go_left (go_down top) && fails go_right third);
-  assert (fails go_up top);
-  assert (fails go_down (go_right (go_down top)))
-```
-
-### 10.2 Example: Context Rewriting
-
-Here is a problem where the zipper does real work. A friend who manipulates long
-formulas asks for help: pull a particular subexpression as far to the left and
-as far outward as possible, while changing the rest of the expression as little
-as possible.
-
-Let $x$ be the subexpression we pull out, let $C[e]$ and $D[e]$ stand for big
-expressions with a subexpression $e$ somewhere inside, and let $\circ$ be either
-of the operators $+$ and $*$. We rewrite with these rules:
-
-$$
-\begin{matrix}
-D[(C[x] \circ e_1) \circ e_2] & \Rightarrow & D[C[x] \circ (e_1 \circ e_2)] \\
-D[e_2 \circ (C[x] \circ e_1)] & \Rightarrow & D[C[x] \circ (e_1 \circ e_2)] \\
-D[(C[x] + e_1) e_2] & \Rightarrow & D[C[x] e_2 + e_1 e_2] \\
-D[e_2 (C[x] + e_1)] & \Rightarrow & D[C[x] e_2 + e_1 e_2] \\
-D[e \circ C[x]] & \Rightarrow & D[C[x] \circ e]
-\end{matrix}
-$$
-
-The first two rules use associativity (and commutativity), the next two use
-distributivity of multiplication over addition, and the last uses commutativity
-to move the interesting side to the left. Every rule inspects only a small
-neighbourhood of the place where $C[x]$ sits: its parent and its grandparent.
-With a zipper focused on $C[x]$, that neighbourhood is the first two steps of the
-context, so each rule becomes a pattern on the head of a list.
-
-The expression type and its zipper:
-
-```ocaml env=rewrite
-type op = Add | Mul
-type expr = Val of int | Var of string | App of expr * op * expr
-type expr_dir = Left_arg | Right_arg
-type context = (expr_dir * op * expr) list
-type location = {sub: expr; ctx: context}
-```
-
-As for binary trees, the tag in a context step says on which side the stored
-sibling is: `(Right_arg, op, r)` means the focus is the left argument of `op`
-and `r` is the right one.
-
-To locate the subexpression satisfying a predicate `p`, we search the tree and
-collect the context on the way back from the recursive calls. That builds the
-path from the root downward, so `find` reverses it once at the end to put the
-innermost step first.
-
-```ocaml env=rewrite
-let rec find_aux p e =
-  if p e then Some (e, [])
-  else match e with
-  | Val _ | Var _ -> None
-  | App (l, op, r) ->
-    match find_aux p l with
-    | Some (sub, up_ctx) ->
-      Some (sub, (Right_arg, op, r) :: up_ctx)
-    | None ->
-      match find_aux p r with
-      | Some (sub, up_ctx) ->
-        Some (sub, (Left_arg, op, l) :: up_ctx)
-      | None -> None
-
-let find p e =
-  match find_aux p e with
-  | None -> None
-  | Some (sub, ctx) -> Some {sub; ctx = List.rev ctx}
-```
-
-Now the rewriting. `pull_out` matches on the context to choose a rule, rewrites
-the context, and repeats until the focus has reached the root:
-
-```ocaml env=rewrite
-let rec pull_out loc =
-  match loc.ctx with
-  | [] -> loc                           (* done: at the root *)
-  | (Left_arg, op, l) :: up_ctx ->
-    (* D[e . C[x]] => D[C[x] . e] -- commutativity: swap sides *)
-    pull_out {loc with ctx = (Right_arg, op, l) :: up_ctx}
-  | (Right_arg, op1, e1) :: (_, op2, e2) :: up_ctx
-      when op1 = op2 ->
-    (* D[(C[x] . e1) . e2] => D[C[x] . (e1 . e2)] -- associates *)
-    pull_out
-      {loc with ctx = (Right_arg, op1, App(e1, op1, e2)) :: up_ctx}
-  | (Right_arg, Add, e1) :: (_, Mul, e2) :: up_ctx ->
-    (* D[(C[x] + e1) * e2] => D[C[x] * e2 + e1 * e2] *)
-    pull_out {loc with ctx =
-        (Right_arg, Mul, e2) ::
-          (Right_arg, Add, App(e1, Mul, e2)) :: up_ctx}
-  | (Right_arg, op, r) :: up_ctx ->
-    (* no rule applies: move up, the parent joins the focus *)
-    pull_out {sub = App(loc.sub, op, r); ctx = up_ctx}
-```
-
-The second and third cases ignore the direction of the grandparent step. Because
-both operators are commutative, `(C[x] . e1) . e2` and `e2 . (C[x] . e1)` are
-handled alike. Notice also that only the last case grows the focus. The others
-rewrite the context while `C[x]` stays put: the zipper lets us rearrange the
-surroundings of a subtree without touching the subtree.
-
-We try it on $5 + y \cdot (7 + x) \cdot (3 + y)$, pulling out $x$:
-
-```ocaml env=rewrite
-let rec expr_to_string = function
-  | Val n -> string_of_int n
-  | Var v -> v
-  | App (l, Add, r) ->
-    "(" ^ expr_to_string l ^ "+" ^ expr_to_string r ^ ")"
-  | App (l, Mul, r) ->
-    "(" ^ expr_to_string l ^ "*" ^ expr_to_string r ^ ")"
-
-module ExprOps = struct
-  let (+) a b = App (a, Add, b)
-  let ( * ) a b = App (a, Mul, b)
-  let (!) a = Val a
-end
-let x = Var "x"
-let y = Var "y"
-
-let ex = ExprOps.(!5 + y * (!7 + x) * (!3 + y))
-let sol =
-  match find (fun e -> e = x) ex with
-  | None -> raise Not_found
-  | Some loc -> pull_out loc
-```
-
-```ocaml env=rewrite
-# expr_to_string ex;;
-- : string = "(5+((y*(7+x))*(3+y)))"
-# expr_to_string sol.sub;;
-- : string = "(((x*y)*(3+y))+(((7*y)*(3+y))+5))"
-```
-
-The variable has moved from depth four to the leftmost, outermost position. The
-rules claim to preserve the meaning of the expression, and we can test that
-claim. Machine integers form a commutative ring even when they overflow, so the
-two expressions must agree for every assignment to the variables:
-
-```ocaml env=rewrite
-let rec eval env = function
-  | Val n -> n
-  | Var v -> List.assoc v env
-  | App (l, Add, r) -> eval env l + eval env r
-  | App (l, Mul, r) -> eval env l * eval env r
-
-let () =
-  List.iter (fun (vx, vy) ->
-      let env = ["x", vx; "y", vy] in
-      assert (eval env ex = eval env sol.sub))
-    [0, 0; 1, 2; -3, 5; 7, -11; max_int, 3]
-```
-
-The last rule to fire in this run is associativity. At that point the focus has
-grown to `(x*y)*(3+y)`, its sibling is `(7*y)*(3+y)`, and the remaining context
-is the addition of 5. We can rebuild that moment and watch `pull_out` finish:
-
-```ocaml env=rewrite
-let () =
-  let focus = ExprOps.(x * y * (!3 + y)) in
-  let e1 = ExprOps.(!7 * y * (!3 + y)) in
-  match find (fun e -> e = focus) ExprOps.(!5 + (focus + e1)) with
-  | None -> assert false
-  | Some loc ->
-    assert (loc.ctx
-            = [(Right_arg, Add, e1); (Left_arg, Add, Val 5)]);
-    assert (pull_out loc = sol);
-    assert (sol.sub = ExprOps.(focus + (e1 + !5)))
-```
-
-Before the step the focus has two context steps, with siblings `e1` and 5.
-Associativity merges them into one step whose sibling is `e1 + 5`. The focused
-subtree is the same value before and after.
-
-![The last rule applied in the example. Associativity merges the two context steps of the focus, with siblings e1 and 5, into one step with sibling e1 + 5. The focused subtree is not rebuilt.](ch10-pull-out-step.svg){.technical-figure}
-
-`find` stops at the first match. If the target occurs several times, we can
-find and pull out the occurrences one at a time.
-
-### 10.3 Incremental Computing
-
-A zipper keeps an edit local: we replace the focus, and the walk back to the
-root reuses every sibling it passes. It does nothing, though, for results
-*derived* from the structure. After changing one leaf of the expression above,
-`eval` would walk the whole tree again, although only the values on the path
-from that leaf to the root can have changed. The context is precisely the list
-of stale ancestors, and every sibling stored in it still has the value it had
-before.
-
-We could exploit this by hand: cache a value at each node and, after an edit,
-recompute along the context only. But then every function over the structure
-needs its own cache and its own walk, and the idea stops working when results
-are shared between several consumers, because a shared node has several parents
-and "the path to the root" is no longer a path.
-
-**Incremental computing**, also called *self-adjusting* or *adaptive*
-computation, does this bookkeeping for us. We write the computation in a direct
-style. The runtime records which intermediate results depend on which others,
-and when an input changes it recomputes only what depends on that input.
-
-#### A Mental Model: Traces and Change Propagation
-
-An incremental program builds a directed acyclic graph, a DAG.
-
-- **Leaves** are *changeable inputs*, usually mutable cells.
-- **Internal nodes** are *pure computations* over other nodes, each caching its
-  latest result.
-- **Roots** are *observers*: the results we want kept up to date.
-
-When a leaf changes, the system has two jobs:
-
-1. **Invalidate** the cached results that depend on the changed leaf, directly
-   or through other nodes.
-2. **Recompute** enough of the graph to make the observed roots consistent
-   again.
-
-Libraries differ in *when* they recompute (eagerly in a propagation pass, or
-lazily when a root is sampled), in *how* they detect stale nodes (dirty flags,
-time stamps, revision counters), and in what they promise on top (stopping
-propagation when a value did not change, releasing resources, never showing an
-inconsistent state).
-
-#### The Core Idea: Write Normal Code, Get a DAG
-
-Consider the expression
-
-```text
-u = v / w + x * y + z
-```
-
-As ordinary code it computes a number once. Read as an incremental computation,
-it defines a graph with one node per operation:
-
-```text
-n0 = v / w
-n1 = x * y
-n2 = n0 + n1
-u  = n2 + z
-```
-
-If `v` changes we must update `n0`, then `n2`, then `u`, in that order. If `z`
-changes we must update only `u`. The point of an incremental engine is that we
-never write this schedule down. It follows from the dependencies.
-
-To see how little machinery that takes, here is a complete engine in thirty
-lines. A signal is a function that, when sampled, returns its current value
-together with a *revision* number that increases whenever the value may have
+The thread now asks to be suspended by calling `yield ()`. Three things have
 changed.
 
-```ocaml env=ch10
-module Signal = struct
-  type 'a t = unit -> int * 'a       (* gives (revision, value) *)
+1. **Direct style.** An effect looks like a function call, not like a bind.
+2. **No infection.** Code that performs no effects, like `Printf.printf`, is
+   used unchanged, and so is code that merely calls a function that performs
+   them.
+3. **Separation of concerns.** The program says *which* operations occur. A
+   handler, possibly far away on the call stack, decides *what they mean*.
 
-  let var value =                    (* an input and its setter *)
-    let value = ref value and revision = ref 0 in
-    let set next =
-      if next <> !value then (value := next; incr revision) in
-    set, (fun () -> !revision, !value)
+#### A First Example
 
-  let return value : 'a t = fun () -> 0, value     (* a constant *)
-  let sample (signal : 'a t) = snd (signal ())
+The smallest useful effect asks its surroundings for a string:
 
-  let map2 f (a : 'a t) (b : 'b t) : 'c t =
-    let cached = ref None and revision = ref 0 in
-    fun () ->
-      let ra, va = a () in
-      let rb, vb = b () in
-      match !cached with
-      | Some (old_a, old_b, value) when old_a = ra && old_b = rb ->
-        !revision, value             (* nothing changed: reuse *)
-      | _ ->
-        let value = f va vb in
-        incr revision; cached := Some (ra, rb, value);
-        !revision, value
+```ocaml env=effects
+type _ Effect.t += Ask : string Effect.t
 
-  let map f a = map2 (fun x () -> f x) a (return ())
-end
+let greeting () = "Hello, " ^ Effect.perform Ask
+
+let answer () =
+  match greeting () with
+  | text -> text
+  | effect Ask, k -> Effect.Deep.continue k "reader"
+
+let () = assert (answer () = "Hello, reader")
 ```
 
-A `map2` node remembers the revisions of its two dependencies at the time it
-last ran `f`. When sampled, it samples the dependencies first. If both revisions
-are the ones it remembers, it returns the cached value without calling `f`.
-Otherwise it recomputes and advances its own revision, which is how its
-dependents learn that they are stale. Setting a variable to the value it already
-holds changes nothing.
+The first line declares an operation `Ask` whose result is a `string`. The
+function `greeting` performs it in the middle of a concatenation. At that
+moment `greeting` stops, and control moves to the nearest enclosing handler
+that has a case for `Ask`: the branch `effect Ask, k` in `answer`. The variable
+`k` is the continuation. It stands for everything `greeting` still had to do:
+take a string, put `"Hello, "` in front of it, and return. Calling
+`Effect.Deep.continue k "reader"` resumes `greeting` as if `Effect.perform Ask`
+had returned `"reader"`. When `greeting` finally returns, the ordinary branch
+`text -> text` receives its value. On the call stack, the frame of `greeting`
+sits above the frame of the handler. `perform` lifts it off as `k`, and
+`continue` puts the same frame back.
 
-We build the graph for `u` with a helper that logs each recomputation:
+![The call stack of answer () at three moments. Performing Ask detaches the frame of greeting, with its pending concatenation, as the continuation k. Continuing k puts the frame back with the hole filled.](ch10-perform-continue.svg){.technical-figure}
 
-```ocaml env=ch10
-let log = ref []
-let node name f a b =
-  Signal.map2 (fun x y -> log := name :: !log; f x y) a b
-let recomputed () = let names = List.rev !log in log := []; names
+The program does not know where the name comes from. A different handler gives
+the same program a different meaning, and can also post-process its result:
 
-let set_v, v = Signal.var 4
-let set_w, w = Signal.var 2
-let set_x, x = Signal.var 2
-let set_y, y = Signal.var 3
-let set_z, z = Signal.var 1
+```ocaml env=effects
+let shout () =
+  match greeting () with
+  | text -> String.uppercase_ascii text
+  | effect Ask, k -> Effect.Deep.continue k "world"
 
-let n0 = node "n0" ( / ) v w
-let n1 = node "n1" ( * ) x y
-let n2 = node "n2" ( + ) n0 n1
-let u = node "u" ( + ) n2 z
+let () = assert (shout () = "HELLO, WORLD")
 ```
 
-The definitions look like the four equations above. Nothing has been computed
-yet. The first sample computes everything, dependencies before dependents, and
-a second sample computes nothing:
+What if nobody handles the operation? The type of `greeting` is
+`unit -> string`; it does not mention `Ask`. OCaml does not track in types
+which effects a function may perform, so a missing handler is found only at
+run time, as the exception `Effect.Unhandled`:
 
-```ocaml env=ch10
-# Signal.sample u;;
-- : int = 9
-# recomputed ();;
-- : string list = ["n0"; "n1"; "n2"; "u"]
-# Signal.sample u;;
-- : int = 9
-# recomputed ();;
-- : string list = []
-```
-
-Now change `v` to 6 and `z` to 2. Before reading on, decide which nodes must
-run again, and in which order.
-
-```ocaml env=ch10
-# set_v 6; set_z 2; Signal.sample u;;
-- : int = 11
-# recomputed ();;
-- : string list = ["n0"; "n2"; "u"]
-```
-
-The product `n1` kept its cached 6. We changed two inputs and sampled once, so
-`u` was recomputed once, from a consistent pair of new values.
-
-#### A Worked Picture: *How `froc` Works*
-
-Jacob Donham's note *How `froc` works* explains the same example with pictures.
-The `froc` library was an early OCaml engine of this kind, and its pictures
-apply to the libraries used today.
-
-The expression as a dependency graph:
-
-![](how-froc-works-a.png){width=75%}
-
-The same graph after the first evaluation, each node holding its cached result:
-
-![](how-froc-works-b.png){width=75%}
-
-After `v` and `z` change, three cached results are stale. The engine must update
-them in an order in which every node runs after the nodes it reads. `froc`
-stamps each node with the time of its last computation, shown in grey, and
-replays stale nodes in time-stamp order, which is such an order because a node
-is always computed after its dependencies:
-
-![](how-froc-works-c.png){width=75%}
-
-Our `Signal` engine reaches the same order from the other end. It starts at the
-root and asks each dependency before computing a node. `froc` *pushes* changes
-up from the leaves in a propagation pass, and `Signal` *pulls* them from the
-root at sampling time. Both visit stale nodes in dependency order, and both
-avoid a **glitch**: a result computed from a mixture of old and new inputs, a
-value that no state of the inputs justifies.
-
-#### Cutoffs: Stopping a Change That Changes Nothing
-
-A node runs again whenever a dependency was *recomputed*, whether or not the
-dependency's value is new. Integer division makes this visible. With `w` at 2,
-changing `v` from 6 to 7 leaves `n0` at 3. What is recomputed?
-
-```ocaml env=ch10
-# set_v 7; Signal.sample u;;
-- : int = 11
-# recomputed ();;
-- : string list = ["n0"; "n2"; "u"]
-```
-
-`n2` and `u` ran again only to produce 9 and 11 once more. A **cutoff** node
-prevents that. It compares its dependency's value with the previous one and
-advances its own revision only if they differ:
-
-```ocaml env=ch10
-let cutoff (a : 'a Signal.t) : 'a Signal.t =
-  let cached = ref None and revision = ref 0 in
-  fun () ->
-    let _, value = a () in
-    if !cached <> Some value then begin
-      incr revision; cached := Some value
-    end;
-    !revision, value
-```
-
-We put a cutoff after `n0`, build the rest of the graph again on top of it,
-and make the same kind of change, `v` back to 6:
-
-```ocaml env=ch10
-let n0' = cutoff n0
-let n2' = node "n2'" ( + ) n0' n1
-let u' = node "u'" ( + ) n2' z
-```
-
-```ocaml env=ch10
-# Signal.sample u';;
-- : int = 11
-# recomputed ();;
-- : string list = ["n2'"; "u'"]
-# set_v 6; Signal.sample u';;
-- : int = 11
-# recomputed ();;
-- : string list = ["n0"]
-```
-
-![The same dependency graph without and with a cutoff above n0. In both, v changes while n0 stays 3. Without the cutoff the recomputation runs on up to u. With it, only n0 runs.](ch10-signal-cutoff.svg){.technical-figure}
-
-The division ran, its result was 3 as before, and the wave of recomputation
-stopped at the cutoff. A cutoff costs one comparison per sample, so it pays
-where a value often repeats although its inputs change: a rounded number, a
-Boolean test, one field projected out of a larger state.
-
-#### Conditional Dependencies (Dynamic Graphs)
-
-So far the shape of the graph was fixed when we wrote the program. The
-interesting case is a graph whose shape depends on data:
-
-```text
-out = if use_fast then fast_path input else slow_path input
-```
-
-While `use_fast` is true, `out` depends on `fast_path input` and not on the slow
-path. When the flag flips, `out` must stop depending on the old branch and start
-depending on the new one. Incremental systems provide an operator for such
-*dynamic dependencies*, called `bind`, `join` or `switch` depending on the
-library: it reads a value and from it chooses which subgraph is active.
-
-Dynamic dependencies make a naive propagation pass wrong, and the classic
-example fits in three lines. Let `x` be an input, and define
-
-```text
-b  = (x = 0)
-n0 = 100 / x
-y  = if b then 0 else n0
-```
-
-![](how-froc-works-d.png){width=75%}
-
-The value `y` is well defined for every `x`. But suppose `x` becomes 0 and we
-"recompute everything that ever depended on `x`" in time-stamp order: `b`, then
-`n0`, then `y`. The second step divides by zero, on behalf of a branch that `y`
-is about to abandon.
-
-`froc` repairs this by stamping a node not with one time but with the *interval*
-during which it was computed. Whatever a dynamic node computes while choosing
-and running its branch falls inside that node's interval:
-
-![](how-froc-works-e.png){width=75%}
-
-Here `n0` (interval 6–7) lies inside the interval 4–9 of the conditional `y`.
-When `b` changes, `y` is rerun, and before it runs, everything stamped within
-its old interval is detached from the update queue. The division `100 / x` is
-never attempted. The new run then attaches whatever the new branch needs.
-
-A pull-based engine gets the same effect from reachability: a node that no
-sampled root asks for is never run. Here is `bind` for our signals.
-
-```ocaml env=ch10
-let bind (a : 'a Signal.t) (f : 'a -> 'b Signal.t) : 'b Signal.t =
-  let cached = ref None and revision = ref 0 in
-  fun () ->
-    let ra, va = a () in
-    let inner, seen =
-      match !cached with
-      | Some (old_a, inner, seen) when old_a = ra -> inner, seen
-      | _ -> f va, -1                (* choose a subgraph *)
-    in
-    let ri, value = inner () in
-    if ri <> seen then incr revision;
-    cached := Some (ra, inner, ri);
-    !revision, value
-```
-
-The node keeps the subgraph `inner` chosen by `f` for as long as `a` is
-unchanged, and forwards its value. When `a` changes it calls `f` again and
-forgets the old subgraph. The division example, with a counter on the dangerous
-node:
-
-```ocaml env=ch10
-let set_x, x = Signal.var 5
-let divisions = ref 0
-let b = Signal.map (fun x -> x = 0) x
-let n0 = Signal.map (fun x -> incr divisions; 100 / x) x
-let y = bind b (fun b -> if b then Signal.return 0 else n0)
-
+```ocaml env=effects
 let () =
-  assert (Signal.sample y = 20);
-  set_x 0;
-  assert (Signal.sample y = 0);      (* n0 is not asked for *)
-  assert (!divisions = 1);
-  assert (try ignore (Signal.sample n0); false
-          with Division_by_zero -> true);
-  set_x 4;
-  assert (Signal.sample y = 25)      (* n0 is attached again *)
+  match greeting () with
+  | _ -> assert false
+  | exception Effect.Unhandled Ask -> ()
 ```
 
-Sampling `n0` directly does fail, as it should. It is `y` that no longer needs
-it. Reachability from an observed root is part of the *meaning* of a dynamic
-graph, not just an optimization.
+#### Effects and Exceptions
 
-Two practical lessons follow.
+The handler syntax resembles Chapter 3's `try ... with` on purpose. Performing an effect is
+like raising an exception: both search the call stack for the nearest handler
+with a matching case. The difference is what happens to the code between the
+handler and the place where the search started. An exception discards it:
 
-- Prefer the static combinators (`map`, `map2`, …) whenever the dependency
-  structure does not depend on values. They are cheaper and easier to reason
-  about.
-- Use `bind` only where the structure truly depends on a value: conditionals,
-  switching between modes, collections whose size changes.
+```ocaml env=effects
+exception Missing_name
 
-#### Two OCaml Libraries: `lwd` and `incremental`
+let greeting_exn () = "Hello, " ^ raise Missing_name
 
-The ideas so far fit behind a small conceptual interface:
+let fallback () =
+  try greeting_exn () with Missing_name -> "Hello, nobody"
 
-```ocaml env=ch10
-module type INCREMENTAL = sig
-  type 'a t
-  type 'a var
-  type 'a obs
-
-  val var : 'a -> 'a var
-  val get : 'a var -> 'a t
-  val set : 'a var -> 'a -> unit
-
-  val map : 'a t -> f:('a -> 'b) -> 'b t
-  val map2 : 'a t -> 'b t -> f:('a -> 'b -> 'c) -> 'c t
-  val bind : 'a t -> f:('a -> 'b t) -> 'b t
-
-  val observe : 'a t -> 'a obs
-  val sample : 'a obs -> 'a
-end
+let () = assert (fallback () = "Hello, nobody")
 ```
 
-OCaml has two widely used implementations of this interface, with different
-priorities. The book's core test suite must run without them, so the code that
-uses them, here and in the rest of the chapter, lives in compiled modules under
-`projects/gui`, and each listing is kept identical to its source. When `lwd` and
-`incremental` are installed, `dune build` compiles those modules and
-`dune runtest` runs their tests, `lwd_laws` and `incr_laws`, against the real
-libraries. Without the libraries both commands skip them.
-`projects/gui/README.md` has the details.
+The handler in `fallback` had to rebuild the whole greeting, because the
+pending concatenation was thrown away together with the stack of
+`greeting_exn`. `raise` never returns. `perform` can return, because the
+handler receives the discarded part as a value and may run it.
 
-**`Lwd` (Lightweight Reactive Documents)** was designed for *reactive trees*,
-above all user-interface trees. Its policy is *invalidate eagerly, recompute
-lazily*.
-
-- `Lwd.set` on a variable immediately marks the nodes that depend on it as
-  invalid, whether or not the new value differs from the old one.
-- Values are recomputed on demand, when we sample a **root** created by
-  `Lwd.observe`.
-- It tracks *liveness*. Nodes not reachable from any root are released, and a
-  primitive node can carry `acquire` and `release` functions for resources such
-  as subscriptions or widgets.
-
-<!-- $MDX file=../projects/gui/lwd_intro.ml,part=sum -->
-```ocaml
-(* Using Lwd as an incremental engine *)
-let a = Lwd.var 10
-let b = Lwd.var 32
-
-let sum : int Lwd.t =
-  Lwd.map2 (Lwd.get a) (Lwd.get b) ~f:( + )
-
-let root = Lwd.observe sum
-let now () = Lwd.quick_sample root
-
-let () =
-  let s0 = now () in
-  Lwd.set a 11;
-  let s1 = now () in
-  assert (s0 = 42 && s1 = 43)
-```
-
-**`Incremental`** (Jane Street) is a general-purpose engine built for large
-graphs. Its policy is *batch the updates, then stabilize*.
-
-- `Incr.Var.set` records a change to a leaf.
-- `Incr.stabilize` recomputes all stale *necessary* nodes, those that some
-  observer depends on, in order of their height in the graph.
-- Every node has a **cutoff**: if a recomputed value is the same as the old
-  one (by default, physically equal), propagation stops there. Observers have
-  hooks, and scopes manage the nodes created under a `bind`.
-
-<!-- $MDX file=../projects/gui/incr_intro.ml,part=sum -->
-```ocaml
-module Incr = Incremental.Make ()
-
-let a = Incr.Var.create 10
-let b = Incr.Var.create 32
-let sum = Incr.map2 (Incr.Var.watch a) (Incr.Var.watch b) ~f:( + )
-
-let obs = Incr.observe sum
-let now () =
-  Incr.stabilize ();
-  Incr.Observer.value_exn obs
-
-let () =
-  let s0 = now () in
-  Incr.Var.set a 11;
-  let s1 = now () in
-  assert (s0 = 42 && s1 = 43)
-```
-
-Both implement self-adjusting computation. They differ because they were tuned
-for differently shaped problems.
-
-| | `Lwd` | `Incremental` |
+| | Exception | Effect |
 |---|---|---|
-| When recomputation happens | On `sample` (pull), after eager invalidation (push) | During `stabilize` (push); reading an observer is just a read |
-| Expected graph shape | Tree-like with occasional sharing; small per-node cost | Large DAGs with heavy sharing; precise scheduling |
-| Change propagation | Invalidation flags, minimal bookkeeping | Heights, a recompute heap, cutoffs: more bookkeeping, more control |
-| Lifetimes | `acquire`/`release` on primitives; roots control liveness | Observers and scopes; necessary and unnecessary nodes |
-
-As a rule of thumb, choose `Lwd` when the reactive graph is mostly a *view
-tree* of documents or widgets, and resource lifetimes and a light runtime
-matter. Choose `Incremental` when a large shared DAG needs cutoffs, scheduling
-control and inspection tools, or when you are building a framework on top, as
-the Bonsai user-interface library does.
-
-Our thirty-line `Signal` is a third point in the same design space. It needs no
-invalidation pass at all, and pays for that at sampling time: every sample walks
-the whole graph below the root to compare revisions, even when nothing changed.
-`Lwd`'s flags and `Incremental`'s heap exist to avoid that walk.
-
-#### When Incremental Computing Wins
-
-An incremental engine has overhead. It allocates a graph, stores a result at
-every node, and checks or propagates on every update. That pays off when
-
-- the computation is large and is updated *many times*,
-- each update changes a *small part* of the inputs, and
-- we need the outputs after each update.
-
-A computation that runs once and is thrown away is faster and simpler as plain
-code. So is one where every update changes most of the inputs: the engine would
-recompute everything anyway and add its bookkeeping on top.
-
-### 10.4 Functional Reactive Programming
-
-Incremental computing updates a *pure* computation when some inputs change.
-**Functional reactive programming** is about programs that live in a changing
-world of key presses, network packets, sensor readings and animation frames,
-and about structuring them *without giving up declarative composition*.
-
-FRP has a small vocabulary.
-
-- A **behavior** is a value that exists at every time: the mouse position, the
-  window size, the current score.
-- An **event** is a discrete occurrence: a key press, a click, a timer tick.
-- A **signal** is a generic word for either. Usage varies between libraries.
-
-Two constraints shape every FRP design.
-
-1. **Causality.** A signal at time $t$ may depend on the past and the present,
-   never on the future. A feedback loop must contain a delay: a "previous
-   value", an integration, an explicit state step.
-2. **Efficiency and consistency.** We must not replay the whole history of the
-   world on every sample, and we must not observe glitches.
-
-In practice an FRP system has a notion of an **update step**, also called a
-tick, a frame or a stabilization. During one step it takes in all inputs that
-"happened simultaneously" and then recomputes derived signals in an order that
-respects dependencies.
-
-#### Idealized Definitions
-
-In the most mathematical presentation, a behavior is a function of time and an
-event is a sequence of time-stamped occurrences:
-
-```ocaml env=ideal
-type time = float
-type 'a behavior = time -> 'a
-type 'a event = (time * 'a) list     (* increasing time stamps *)
-```
-
-An event may have infinitely many occurrences, so the idealized definition uses
-a stream. A list is enough to experiment with. Here are a behavior, an event,
-and the combinator `step` that turns an event into the behavior holding its
-most recent value:
-
-```ocaml env=ideal
-let seconds : time behavior = fun t -> t
-let clicks : string event =
-  [1.0, "left"; 2.5, "right"; 4.0, "left"]
-
-let step init (e : 'a event) : 'a behavior = fun t ->
-  List.fold_left
-    (fun last (t', v) -> if t' <= t then v else last) init e
-
-let last_click = step "none" clicks
-let () =
-  assert (List.map last_click [0.5; 1.0; 3.0; 4.5]
-          = ["none"; "left"; "right"; "left"])
-```
-
-These definitions are a good *specification*: they say what `last_click` means
-at every time, with no mention of sampling. They are a poor *implementation*.
-Each call of `last_click` scans the event history from the beginning, so a
-sample costs more the longer the program has run. And the history of a live
-input is not a list we hold: at time $t$ only the occurrences up to $t$ exist.
-
-#### Behaviors as Applicative (Static Wiring)
-
-Behaviors compose pointwise. We can make a constant behavior, apply a function
-at every time, and apply a time-varying function to a time-varying argument:
-
-```ocaml env=ideal
-let pure a : 'a behavior = fun _t -> a
-let map f (b : 'a behavior) : 'b behavior = fun t -> f (b t)
-let ap (bf : ('a -> 'b) behavior) (ba : 'a behavior)
-  : 'b behavior = fun t -> (bf t) (ba t)
-
-let lift2 f a b = ap (map f a) b
-let lift3 f a b c = ap (lift2 f a b) c
-
-let () =
-  let stamped =
-    lift2 (fun t click -> (t, click)) seconds last_click in
-  assert (stamped 3.0 = (3.0, "right"));
-  assert (lift2 ( +. ) seconds (pure 1.0) 2.0 = 3.0)
-```
-
-`pure` and `ap` make behaviors an *applicative functor*: a way of applying
-ordinary functions inside a context, here the context "at each time". They are
-the same operations as `Signal.return` and `Signal.map2`, and the lesson of
-Section 10.3 carries over. Code written with `map` and `lift2` is a fixed
-wiring diagram, known before any input arrives. Idealized behaviors also admit
-a `bind`, `fun t -> f (b t) t`, which chooses the behavior to follow from a
-value. That is a dynamic dependency, with the costs we saw. Most FRP code
-stays in the applicative style.
-
-#### Converting Between Events and Behaviors
-
-Four combinators connect the two kinds of signal.
-
-- `step : 'a -> 'a event -> 'a behavior` holds the value of the latest
-  occurrence, starting from an initial value. We defined it above.
-- `snapshot : 'a event -> 'b behavior -> ('a * 'b) event` samples a behavior
-  whenever an event occurs.
-- `switch : 'a behavior -> 'a behavior event -> 'a behavior` follows the
-  behavior carried by the latest occurrence.
-- `until : 'a behavior -> 'a behavior event -> 'a behavior` switches once, at
-  the first occurrence.
-
-In the idealized model `snapshot` is a single line:
-
-```ocaml env=ideal
-let snapshot (e : 'a event) (b : 'b behavior) : ('a * 'b) event =
-  List.map (fun (t, v) -> t, (v, b t)) e
-
-let () =
-  assert (snapshot clicks seconds
-          = [1.0, ("left", 1.0); 2.5, ("right", 2.5);
-             4.0, ("left", 4.0)])
-```
-
-On a time axis, `clicks` is three dots. `last_click` is a staircase that takes
-each click's value from the instant it occurs until the next one. And
-`snapshot clicks seconds` has dots at the same instants as `clicks`, each
-carrying the time as well.
-
-![The event clicks, the behavior last_click and the event snapshot clicks seconds on one time axis. The behavior holds each click's value from its instant (filled dot) up to the next click (open dot); triangles mark the four sampled times of the assertion.](ch10-events-behaviors.svg){.technical-figure}
-
-Section 10.6 implements `step` and `snapshot` on streams. `switch` and `until`
-are Exercise 8.
-
-#### A Concrete Input Model
-
-A real program reacts to *external* events. We need a type for what the user
-can do:
-
-```ocaml env=ch10
-type time = float
-
-type user_action =
-  | Key of char * bool                 (* which key, pressed? *)
-  | Button of int * int * bool * bool  (* x, y, left, right down *)
-  | MouseMove of int * int
-  | Resize of int * int
-```
-
-How should a behavior receive these? We refine the idealized type in three
-steps. Each definition below replaces the one before it.
-
-The first step makes the dependence on input explicit: a behavior is a function
-of the input events and the time.
-
-For the sequences we take Chapter 7's lazy lists, with two changes. Input never
-ends, so there is no empty case. And the suspension wraps the whole cell, head
-included, not only the tail, because later the head of one sequence will depend
-on other sequences that are still being defined. Following the FRP literature
-we call these sequences *streams*. In Chapter 7's terms they are memoizing lazy
-lists, not its call-by-name streams.
-
-```ocaml env=ch10
-type 'a stream = 'a stream_ Lazy.t
-and 'a stream_ = Cons of 'a * 'a stream
-
-type 'a event = (time * 'a) stream
-type 'a behavior = user_action event -> time -> 'a
-```
-
-Such a behavior still rescans the input for every sample. But we never sample
-at arbitrary times. We sample at an increasing sequence of times, so a behavior
-can consume a stream of sampling times and produce a stream of values,
-remembering between samples how far into the input it has read:
-
-```ocaml env=ch10
-type 'a behavior = user_action event -> time stream -> 'a stream
-```
-
-This is the improvement from intersecting two unsorted lists, which compares
-every pair in $O(mn)$ steps, to intersecting two sorted lists by walking both
-at once in $O(m + n)$.
-
-The third step merges the two input streams into one. Each element is a
-sampling time together with the user action, if any, that arrived at that time:
-
-```ocaml env=ch10
-type 'a behavior = (user_action option * time) stream -> 'a stream
-```
-
-A behavior has become a **stream transformer**: a function from one stream to
-another, as `lmap f` is in Chapter 7.
-
-With that representation an event needs no type of its own. It is a behavior
-that is `None` at most samples and `Some v` at the samples where it occurs:
-
-```ocaml env=ch10
-type 'a event = 'a option behavior
-```
-
-The game of the next section advances by one tick per sample, so there the
-time stamps simply count: 0, 1, 2, …
-
-### 10.5 One Game, One Expected Trace
-
-The rest of the chapter needs a running example with enough state, events and
-interaction to be interesting: a paddle game. A ball bounces around a
-rectangular field, and the player moves a paddle along the bottom edge to keep
-it from falling out.
-
-A moving ball on a screen is not a specification. Before comparing styles of
-reactive programming, we define the game as one transition function on a
-logical clock, record a list of inputs, and work out the expected output. Then
-streams, signals and effects are three *interpreters* of that same program, and
-a display is one more consumer of states we have already verified.
-
-#### A Discrete World
-
-The field is a grid with x-coordinates 0 to 10 and y-coordinates 0 to 6. Time
-advances in ticks, and each tick carries one input: move the paddle left (−1),
-right (+1) or not at all (0). One tick does the following, in this order.
-
-1. The paddle moves. It is three cells wide, covering its center and one cell
-   on either side, and its center is clamped to the range 1–9.
-2. The ball moves one cell along each axis, according to its velocity.
-3. Collisions are resolved at the ball's new position. At x = 0 or x = 10 the
-   horizontal velocity reverses. At y = 6 the vertical velocity reverses. At
-   y = 0 the ball bounces if it is within the paddle, and otherwise the game is
-   lost.
-
-When several collisions happen at once, their events are reported in the order
-wall, ceiling, paddle or miss. After a loss the clock keeps running and the
-paddle keeps responding, but the ball stays where it fell and no further events
-occur.
-
-<!-- $MDX file=../projects/reactive/game.ml,part=transition -->
-```ocaml
-type status = Playing | Lost
-type state = { tick:int; x:int; y:int; vx:int; vy:int;
-               paddle:int; status:status }
-type input = { move:int }
-type event = Paddle | Wall | Ceiling | Miss
-let initial =
-  {tick=0; x=5; y=2; vx=1; vy=(-1); paddle=5; status=Playing}
-let clamp lo hi x = max lo (min hi x)
-let step s input =
-  if input.move < -1 || input.move > 1 then
-    invalid_arg "move must be -1, 0 or 1";
-  let paddle = clamp 1 9 (s.paddle + input.move) in
-  let tick = s.tick + 1 in
-  if s.status = Lost then {s with tick; paddle}, []
-  else
-    let x = s.x + s.vx and y = s.y + s.vy in
-    let wall = x = 0 || x = 10 in
-    let ceiling = y = 6 in
-    let bottom = y = 0 in
-    let hit = bottom && abs (x - paddle) <= 1 in
-    let missed = bottom && not hit in
-    let state = {tick; x; y; paddle;
-      vx=(if wall then -s.vx else s.vx);
-      vy=(if ceiling || hit then -s.vy else s.vy);
-      status=(if missed then Lost else Playing)} in
-    let events =
-      (if wall then [Wall] else [])
-      @ (if ceiling then [Ceiling] else [])
-      @ (if hit then [Paddle] else [])
-      @ (if missed then [Miss] else []) in
-    state, events
-```
-
-This code is the module `Game` of `projects/reactive`. `step` takes a state and
-an input and returns the next state together with the events of that tick. We
-call such a pair a *snapshot*. It is a pure function, defined for the states
-reachable from `initial` by valid inputs.
-
-The world is discrete on purpose. Integer cells and one step per tick make every
-trace exactly reproducible on every machine, which is what lets us state and
-test that two implementations agree. A game with variable time steps and
-fractional velocities is a different model with harder collision rules, and
-Section 10.10 says where it would connect.
-
-#### The Expected Trace
-
-We record fourteen paddle moves:
-
-```text
-1, 1, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-```
-
-The ball starts at (5,2) moving right and down, and the paddle starts centered
-at 5. Work out the first two ticks by hand. The first input moves the paddle to
-6, and the ball moves to (6,1). The second moves the paddle to 7. The ball
-arrives at (7,0), which is the paddle's center, so it bounces: the vertical
-velocity becomes +1. Continuing in this way gives the whole trace.
-
-| Tick | Ball position | Event |
-|---|---|---|
-| 1 | (6,1) | none |
-| 2 | (7,0) | paddle |
-| 3 | (8,1) | none |
-| 4 | (9,2) | none |
-| 5 | (10,3) | wall |
-| 6 | (9,4) | none |
-| 7 | (8,5) | none |
-| 8 | (7,6) | ceiling |
-| 9 | (6,5) | none |
-| 10 | (5,4) | none |
-| 11 | (4,3) | none |
-| 12 | (3,2) | none |
-| 13 | (2,1) | none |
-| 14 | (1,0) | miss |
-
-The fourth input moved the paddle back to 6, where it still is at tick 14. It
-covers cells 5 to 7, the ball lands on cell 1, and the game is lost. The trace
-therefore exercises every rule: a paddle bounce, a wall, the ceiling and a
-miss.
-
-The simplest interpreter of the game is a recursive function over the list of
-inputs. It is our reference: every other interpretation must reproduce its
-output.
-
-```ocaml env=ch10
-type snapshot = Game.state * Game.event list
-
-let rec run state = function
-  | [] -> []
-  | input :: rest ->
-    let (next, _) as snap = Game.step state input in
-    snap :: run next rest
-
-let trace : snapshot list = run Game.initial Game.recorded
-
-let () =
-  assert (List.map (fun (s, _) -> s.Game.x, s.Game.y) trace
-          = Game.expected_positions);
-  assert (List.filter_map (fun (s, events) ->
-            if events = [] then None
-            else Some (s.Game.tick, events)) trace
-          = [2, [Game.Paddle]; 5, [Game.Wall];
-             8, [Game.Ceiling]; 14, [Game.Miss]])
-```
-
-`Game.recorded` is the input list above and `Game.expected_positions` is the
-middle column of the table. The assertions compare the code against the trace
-we derived by hand, positions and events both.
-
-A snapshot is plain data, so showing it is an ordinary function. This one draws
-the field as text, with `o` for the ball, `x` for a lost ball and `=` for the
-paddle:
-
-```ocaml env=ch10
-let picture (s : Game.state) =
-  String.concat "\n" (List.init 7 (fun row ->
-    let y = 6 - row in
-    String.init 11 (fun x ->
-      if x = s.x && y = s.y then
-        (if s.status = Game.Lost then 'x' else 'o')
-      else if y = 0 && abs (x - s.paddle) <= 1 then '='
-      else '.')))
-```
-
-```ocaml env=ch10
-# print_endline (picture (fst (List.nth trace 0)));;
-...........
-...........
-...........
-...........
-...........
-......o....
-.....===...
-- : unit = ()
-# print_endline (picture (fst (List.nth trace 13)));;
-...........
-...........
-...........
-...........
-...........
-...........
-.x...===...
-- : unit = ()
-```
-
-![Four event ticks from the common game trace. Streams, signals, and effects produce the same positions and events.](shared-game-trace.svg){.technical-figure}
-
-### 10.6 Reactivity by Stream Processing
-
-We now implement the FRP vocabulary of Section 10.4 with behaviors as stream
-transformers, and then build the game from behaviors and events.
-
-We need to map over one, two or three streams in step, to fold with a running
-result, and to look at a finite prefix. `lmap` and `ltake` are Chapter 7's
-functions of the same names, adapted to our cells; `lmap2` and `lmap3` do the
-work of its `lzip`:
-
-```ocaml env=ch10
-let rec lmap f l = lazy (
-  let Cons (x, xs) = Lazy.force l in
-  Cons (f x, lmap f xs))
-
-let rec lmap2 f xs ys = lazy (
-  let Cons (x, xs) = Lazy.force xs in
-  let Cons (y, ys) = Lazy.force ys in
-  Cons (f x y, lmap2 f xs ys))
-
-let rec lmap3 f xs ys zs = lazy (
-  let Cons (x, xs) = Lazy.force xs in
-  let Cons (y, ys) = Lazy.force ys in
-  let Cons (z, zs) = Lazy.force zs in
-  Cons (f x y z, lmap3 f xs ys zs))
-
-let rec lfold acc f (l : 'a stream) = lazy (
-  let Cons (x, xs) = Lazy.force l in  (* fold f over the stream, *)
-  let acc = f acc x in                (* giving partial results *)
-  Cons (acc, lfold acc f xs))
-
-let rec ltake n l =
-  if n = 0 then []
-  else let Cons (x, xs) = Lazy.force l in x :: ltake (n - 1) xs
-```
-
-All of these are *synchronous*: element $n$ of the output is computed from
-elements up to $n$ of the inputs, and forcing it forces nothing later.
-
-A behavior is a function from the input stream to an output stream. That raises
-a sharing problem. If a behavior is used in two places and each use applies the
-function to the input, we get two output streams and compute everything twice.
-In a recursive definition the duplication compounds at every sample. For any
-one input stream, each behavior must produce exactly one output stream, so a
-behavior remembers its latest argument and result:
-
-```ocaml env=ch10
-type ('a, 'b) memo1 =
-  {memo_f : 'a -> 'b; mutable memo_r : ('a * 'b) option}
-
-let memo1 f = {memo_f = f; memo_r = None}
-
-let memo1_app f x =
-  match f.memo_r with
-  | Some (y, res) when x == y -> res   (* physical equality *)
-  | _ ->
-    let res = f.memo_f x in
-    f.memo_r <- Some (x, res);         (* cache for next time *)
-    res
-
-let ($) = memo1_app                    (* memoized application *)
-
-type 'a behavior =
-  ((user_action option * time) stream, 'a stream) memo1
-
-type 'a event = 'a option behavior
-```
-
-The comparison is physical (`==`), not structural (`=`). The input stream is one
-object in memory, and "the same stream" means the same pointer. Structural
-comparison would force and traverse two infinite streams.
-
-The memo keeps the first cell of the input and of the output reachable, and
-with them every later cell that has been forced. For as long as a behavior
-remembers an input stream, the whole history of that run stays in memory. This
-is the sharing trade-off of Chapter 7, and for a long-running program it is a
-reason to drive behaviors from a scope that ends (Exercise 18).
-
-#### Building Complex Behaviors
-
-The applicative operations of Section 10.4 become stream operations. A constant
-behavior is a cyclic stream, and lifting a function maps it over the output
-streams:
-
-```ocaml env=ch10
-(* a constant behavior: the same value at all times *)
-let returnB x : 'a behavior =
-  let rec xs = lazy (Cons (x, xs)) in  (* a cyclic stream of x *)
-  memo1 (fun _ -> xs)
-
-let ( !* ) = returnB                   (* prefix operator *)
-
-(* lift a unary function to behaviors *)
-let liftB f fb = memo1 (fun uts -> lmap f (fb $ uts))
-
-(* lift binary and ternary functions *)
-let liftB2 f fb1 fb2 = memo1
-  (fun uts -> lmap2 f (fb1 $ uts) (fb2 $ uts))
-
-let liftB3 f fb1 fb2 fb3 = memo1
-  (fun uts -> lmap3 f (fb1 $ uts) (fb2 $ uts) (fb3 $ uts))
-
-(* lift a function to events: None -> None, Some e -> Some (f e) *)
-let liftE f (fe : 'a event) : 'b event = memo1
-  (fun uts -> lmap
-    (function Some e -> Some (f e) | None -> None)
-    (fe $ uts))
-
-let (=>>) fe f = liftE f fe            (* map over an event *)
-let (->>) e v = e =>> fun _ -> v       (* replace the value *)
-
-(* keep the occurrences that satisfy a predicate *)
-let filterE p (fe : 'a event) : 'a event = memo1
-  (fun uts -> lmap
-    (function Some e when p e -> Some e | _ -> None)
-    (fe $ uts))
-```
-
-The variable `uts` stands for the stream of user actions and times. With types
-this deeply nested, annotations such as `: 'a behavior` are worth writing: they
-turn a confusing error at a distant use into a clear one at the definition.
-
-Events come out of behaviors when a condition holds or starts to hold:
-
-```ocaml env=ch10
-(* whileB: an occurrence at each sample where the behavior holds *)
-let whileB (fb : bool behavior) : unit event =
-  memo1 (fun uts ->
-    lmap (function true -> Some () | false -> None)
-      (fb $ uts))
-
-(* unique: suppress an occurrence equal to the previous sample's *)
-let unique fe : 'a event =
-  memo1 (fun uts ->
-    let xs = fe $ uts in
-    lmap2 (fun x y -> if x = y then None else y)
-      (lazy (Cons (None, xs))) xs)     (* pair with the previous *)
-
-(* whenB: an occurrence when the behavior becomes true (an edge) *)
-let whenB fb =
-  memo1 (fun uts -> unique (whileB fb) $ uts)
-
-(* snapshot: at each occurrence, capture the behavior's value *)
-let snapshot fe fb : ('a * 'b) event =
-  memo1 (fun uts -> lmap2
-    (fun x -> function Some y -> Some (y, x) | None -> None)
-      (fb $ uts) (fe $ uts))
-```
-
-`whileB` reports a *level* and `whenB` reports an *edge*. The difference decides
-whether something happens once or at every sample, and we will need it in the
-game.
-
-Behaviors come out of events by remembering:
-
-```ocaml env=ch10
-(* step: hold the latest occurrence's value, starting with acc *)
-let step acc fe =
-  memo1 (fun uts -> lfold acc
-    (fun acc -> function None -> acc | Some v -> v)
-    (fe $ uts))
-
-(* step_accum: each occurrence carries a function to apply *)
-let step_accum acc ff =
-  memo1 (fun uts ->
-    lfold acc (fun acc -> function
-      | None -> acc | Some f -> f acc)
-      (ff $ uts))
-```
-
-For motion we integrate a behavior over time, which needs the time stamps of
-the samples:
-
-```ocaml env=ch10
-let integral fb =
-  let rec loop t0 acc uts bs =
-    let Cons ((_, t1), uts) = Lazy.force uts in
-    let Cons (b, bs) = Lazy.force bs in
-    (* left rectangle rule: b is the value at t0, *)
-    (* acc is the integral up to t0 *)
-    let acc = acc +. (t1 -. t0) *. b in
-    Cons (acc, lazy (loop t1 acc uts bs)) in
-  memo1 (fun uts -> lazy (
-    let Cons ((_, t), uts') = Lazy.force uts in
-    Cons (0., lazy (loop t 0. uts' (fb $ uts)))))
-```
-
-Read the forcing order closely, because the game depends on it. The first
-output is 0 and needs only the first time stamp. Output $n$ adds the area of
-the rectangle between samples $n-1$ and $n$, whose height is the value of `fb`
-at sample $n-1$. So output $n$ of the integral forces `fb` only up to sample
-$n-1$: **integration delays its argument by one sample**. That delay will let
-position depend on velocity while velocity depends on position.
-
-Finally, the user's actions become events by filtering the input stream, and
-`step` turns those events into behaviors:
-
-```ocaml env=ch10
-(* left button press *)
-let lbp : unit event =
-  memo1 (fun uts -> lmap
-    (function
-      | Some (Button (_, _, true, _)), _ -> Some ()
-      | _ -> None)
-    uts)
-
-(* mouse movement, carrying the coordinates *)
-let mm : (int * int) event =
-  memo1 (fun uts -> lmap
-    (function
-      | Some (MouseMove (x, y)), _ -> Some (x, y)
-      | _ -> None)
-    uts)
-
-(* window resize *)
-let screen : (int * int) event =
-  memo1 (fun uts -> lmap
-    (function Some (Resize (x, y)), _ -> Some (x, y) | _ -> None)
-    uts)
-
-let mouse_x : int behavior = step 0 (liftE fst mm)
-let mouse_y : int behavior = step 0 (liftE snd mm)
-(* the window size *)
-let width : int behavior = step 640 (liftE fst screen)
-let height : int behavior = step 512 (liftE snd screen)
-let time : time behavior = memo1 (fun uts -> lmap snd uts)
-```
-
-To try these out we script an input stream: a list of optional actions sampled
-at times 0, 1, 2, …, followed by idle samples forever.
-
-```ocaml env=ch10
-let rec samples_from t = function
-  | [] -> lazy (Cons ((None, t), samples_from (t +. 1.) []))
-  | action :: rest ->
-    lazy (Cons ((action, t), samples_from (t +. 1.) rest))
-
-let script = samples_from 0.
-  [None; Some (MouseMove (30, 40)); None;
-   Some (Resize (800, 600)); Some (MouseMove (50, 40))]
-```
-
-Predict the three results before reading them. The third needs the one-sample
-delay of `integral`.
-
-```ocaml env=ch10
-# ltake 6 (mouse_x $ script);;
-- : int list = [0; 30; 30; 30; 50; 50]
-# ltake 6 (whenB (liftB (fun x -> x > 20) mouse_x) $ script);;
-- : unit option list = [None; Some (); None; None; None; None]
-# ltake 6 (integral (liftB float_of_int mouse_x) $ script)
-  = [0.; 0.; 30.; 60.; 90.; 140.];;
-- : bool = true
-```
-
-The integral is the area under `mouse_x` so far, counted in whole rectangles.
-The rectangle between two samples is as high as `mouse_x` was at the earlier
-one, which is why the mouse move at time 1 first shows in the integral at
-time 2.
-
-![The scripted samples and three signals computed from them. mouse_x holds the last mouse position, the edge event occurs once, and the integral at each sample is the area of the rectangles ending there, each as high as mouse_x was one sample earlier.](ch10-sampled-streams.svg){.technical-figure}
-
-#### The Paddle Game Example
-
-We build the game of Section 10.5 out of behaviors and events: a velocity is a
-behavior, a bounce is an event, a position is the integral of a velocity. The
-result is a wiring diagram instead of a transition function, and we will check
-it against the expected trace.
-
-Lifted operators let us write behavior expressions that look like ordinary
-arithmetic:
-
-```ocaml env=ch10
-let (+*) = liftB2 (+)
-let (-*) = liftB2 (-)
-let (&&*) = liftB2 (&&)
-let (||*) = liftB2 (||)
-let ( =* ) fb1 fb2 = liftB2 ( = ) fb1 fb2
-```
-
-Each sample is one tick of the game, and its user action decides the paddle
-move. We use the keys `a` and `d` for left and right. The first sample, at time
-0, carries no action. It stands for the moment the program starts, and the
-behaviors' values there are the initial state.
-
-```ocaml env=ch10
-let action_of_move = function
-  | -1 -> Some (Key ('a', true))
-  | 1 -> Some (Key ('d', true))
-  | _ -> None
-
-let samples (inputs : Game.input list) =
-  samples_from 0.
-    (None :: List.map (fun i -> action_of_move i.Game.move) inputs)
-
-let move : int event =
-  memo1 (fun uts -> lmap
-    (function
-      | Some (Key ('a', true)), _ -> Some (-1)
-      | Some (Key ('d', true)), _ -> Some 1
-      | _ -> None)
-    uts)
-
-let paddle : int behavior =
-  step_accum 5 (move =>> fun m p -> Game.clamp 1 9 (p + m))
-```
-
-The paddle is the easy part: start at 5, and at each `move` occurrence apply
-"add `m` and clamp" to the current position.
-
-The ball is harder, because its parts depend on each other in a circle. Take
-the horizontal axis.
-
-- The velocity `xvel` starts at 1 and changes sign at each `wall` event:
-  `step_accum 1. (wall ->> (~-.))`. The event's value is replaced by the
-  negation function, which `step_accum` applies.
-- The position `xpos` is 5 plus the integral of the velocity.
-- The `wall` event occurs when the position becomes 0 or 10:
-  `whenB ((xpos =* !*0) ||* (xpos =* !*10))`.
-
-Velocity depends on the wall event, the event on position, and position on
-velocity. This is not a paradox, thanks to the delay in `integral`: the
-position at tick $n$ needs velocities only up to tick $n-1$, while the wall
-event and the new velocity at tick $n$ use the position at tick $n$. Each value
-depends only on values that are already known. This is the causality constraint
-of Section 10.4 in action.
-
-The vertical axis has the same shape with two differences. A bounce comes from
-the ceiling or from the paddle, and at the bottom row we must decide between a
-hit and a miss. For that we use `snapshot`: when the ball *arrives* at y = 0,
-we capture whether the paddle is under it. The arrival is an edge (`whenB`),
-not a level, and that matters after a loss. The lost ball stays on the bottom
-row, so a level would report a miss at every later tick, or a hit if the paddle
-later slides under the ball. The edge occurs once.
-
-After a loss the ball must also stop. The behavior `lost` becomes true at the
-first `miss`, and `moving` replaces a velocity by 0 from then on, so the
-integrals stop growing.
-
-**Tying the knot with memo records.** Strict OCaml will not let us define
-behaviors by `let rec xvel = step_accum 1. (wall ->> ...)`: the right-hand side
-would be evaluated while `wall` is not yet defined. Instead, the recursion goes
-through *functions*. Each behavior is a record whose `memo_f` field is a named
-function, and that function mentions the other records only when it is applied
-to an input stream. `let rec` accepts mutually recursive functions and records
-built directly from them.
-
-```ocaml env=ch10
-let wired_game : snapshot behavior =
-  (* horizontal motion; the recursion is between memo1 records *)
-  let rec xvel_ uts = step_accum 1. (wall ->> (~-.)) $ uts
-  and xvel = {memo_f = xvel_; memo_r = None}
-  and xpos_ uts =
-    (!*5 +* liftB int_of_float (integral (moving xvel))) $ uts
-  and xpos = {memo_f = xpos_; memo_r = None}
-  and wall_ uts = whenB ((xpos =* !*0) ||* (xpos =* !*10)) $ uts
-  and wall = {memo_f = wall_; memo_r = None}
-  (* vertical motion *)
-  and yvel_ uts = step_accum (-1.) (ybounce ->> (~-.)) $ uts
-  and yvel = {memo_f = yvel_; memo_r = None}
-  and ypos_ uts =
-    (!*2 +* liftB int_of_float (integral (moving yvel))) $ uts
-  and ypos = {memo_f = ypos_; memo_r = None}
-  and ceiling_ uts = whenB (ypos =* !*6) $ uts
-  and ceiling = {memo_f = ceiling_; memo_r = None}
-  (* arriving at the bottom row: is the paddle under the ball? *)
-  and arrive_ uts =
-    snapshot (whenB (ypos =* !*0))
-      (liftB2 (fun x p -> abs (x - p) <= 1) xpos paddle) $ uts
-  and arrive = {memo_f = arrive_; memo_r = None}
-  and hit_ uts = filterE (fun ((), under) -> under) arrive $ uts
-  and hit = {memo_f = hit_; memo_r = None}
-  and miss_ uts =
-    filterE (fun ((), under) -> not under) arrive $ uts
-  and miss = {memo_f = miss_; memo_r = None}
-  and ybounce_ uts =
-    liftB2
-      (fun c h -> if c = None && h = None then None else Some ())
-      ceiling hit $ uts
-  and ybounce = {memo_f = ybounce_; memo_r = None}
-  (* losing stops the ball *)
-  and lost_ uts = step false (miss ->> true) $ uts
-  and lost = {memo_f = lost_; memo_r = None}
-  and moving vel =
-    liftB2 (fun lost v -> if lost then 0. else v) lost vel in
-  (* assemble the snapshot: the state record and the events *)
-  let tag ev fe =
-    liftB (function Some _ -> [ev] | None -> []) fe in
-  let events =
-    liftB2 (@)
-      (liftB2 (@) (tag Game.Wall wall) (tag Game.Ceiling ceiling))
-      (liftB2 (@) (tag Game.Paddle hit) (tag Game.Miss miss)) in
-  let pair a b = liftB2 (fun a b -> (a, b)) a b in
-  let state =
-    liftB3 (fun (t, paddle) ((x, vx), (y, vy)) lost ->
-        {Game.tick = int_of_float t; x; y; paddle;
-         vx = int_of_float vx; vy = int_of_float vy;
-         status = if lost then Game.Lost else Game.Playing})
-      (pair time paddle)
-      (pair (pair xpos xvel) (pair ypos yvel)) lost in
-  pair state events
-```
-
-Building these records computes nothing, and applying one to an input stream
-only allocates suspended stream cells. The cycle from `xpos` back to itself
-passes through `integral`, which returns a lazy cell before it looks at its
-argument, so the construction terminates.
-
-Drawn as a wiring diagram, the definitions form two loops, one per axis, each
-running from a velocity through an integral to a position, on to a bounce
-event, and back to the velocity.
-
-![The signals of wired_game and what each one reads. Both feedback loops, from a velocity through a position and a bounce event back to the velocity, pass through an integral, which uses velocities only up to the previous sample.](ch10-wired-game.svg){.technical-figure}
-
-Sample times are 0, 1, 2, … and velocities are ±1, so the floating-point
-integrals are small whole numbers and exactly representable. Now the test.
-Element 0 of the output is the initial state. The following fourteen must be
-the expected trace, every field and every event:
-
-```ocaml env=ch10
-let through_wiring inputs =
-  let n = List.length inputs + 1 in
-  match ltake n (wired_game $ samples inputs) with
-  | start :: rest -> assert (start = (Game.initial, [])); rest
-  | [] -> assert false
-
-let () = assert (through_wiring Game.recorded = trace)
-```
-
-One trace exercises each rule once. It does not reach the cases we argued about
-above, such as a paddle sliding under a lost ball, or a wall and the bottom row
-in the same tick. Section 10.9 compares all the interpretations on a hundred
-random input sequences.
-
-#### The Same Game as One Fold
-
-The wiring style spreads the game over a dozen small signals. The opposite
-extreme keeps the whole state in one accumulator and applies the transition at
-every tick. On streams that is a single `step_accum`:
-
-```ocaml env=ch10
-let tick_input : Game.input event =
-  memo1 (fun uts -> lmap
-    (fun (action, t) ->
-      if t = 0. then None            (* the start is not a tick *)
-      else Some (match action with
-        | Some (Key ('a', true)) -> {Game.move = -1}
-        | Some (Key ('d', true)) -> {Game.move = 1}
-        | _ -> {Game.move = 0}))
-    uts)
-
-let folded_game : snapshot behavior =
-  step_accum (Game.initial, [])
-    (tick_input =>> fun input (state, _) -> Game.step state input)
-
-let () =
-  assert (ltake 15 (folded_game $ samples Game.recorded)
-          = (Game.initial, []) :: trace)
-```
-
-A fold that exposes every intermediate result is called a *scan*, and a scan of
-the transition function is the most direct stream interpretation of the game.
-The project module provides it on the standard `Seq.t`, without the FRP
-vocabulary:
-
-```ocaml env=ch10
-let rec stream state inputs () =
-  match inputs with
-  | [] -> Seq.Nil
-  | input :: rest ->
-    let (next, _) as snap = Game.step state input in
-    Seq.Cons (snap, stream next rest)
-
-let () =
-  assert (List.of_seq (stream Game.initial Game.recorded) = trace);
-  assert (Game.through_stream Game.recorded = trace)
-```
-
-`Game.stream` is this function, and `Game.through_stream` collects its output
-into a list. A `Seq.t` is not memoized: traversing it twice applies `step`
-twice per element. The inputs are an immutable list and `step` is pure, so both
-traversals give the same trace. With a live input source that would no longer
-hold: the sequence would be *ephemeral* in the sense of Chapter 7, to be read
-once and inside the scope that owns the source.
-
-Which style is better? The fold is short, plainly equal to the specification,
-and easy to extend by editing `step`. The wiring makes each quantity a value we
-can name, reuse and observe on its own (`paddle` is used twice above), at the
-price of the knot-tying and of reasoning about which sample each signal has
-reached. In a lazy language the recursive definitions read more directly, but
-they need the same delay to be meaningful.
-
-### 10.7 Reactivity by Incremental Computing
-
-The stream implementation makes time explicit: a signal *is* its whole history,
-produced one sample at a time. The alternative is to keep only the present.
-Inputs live in mutable variables, derived signals are nodes of an incremental
-graph as in Section 10.3, and the host program advances time by changing the
-variables.
-
-1. **Inputs** are variables (`Signal.var`, or `Lwd.var`).
-2. **Derived signals** are computations over them (`map`, `map2`, `bind`).
-3. The host program defines an **update step**: it sets the inputs that changed
-   and then samples a root.
-
-The discipline of *one sample per step* gives the update cycle its meaning.
-Inputs set within one step are simultaneous, since the sample sees all of them.
-Sampling between two sets of the same step would show a half-updated world, so
-we set everything first and sample once.
-
-#### Mapping FRP Concepts to an Incremental Engine
-
-The correspondence is direct.
-
-| FRP | `Signal` (Section 10.3) | `Lwd` |
-|---|---|---|
-| Behavior | `'a Signal.t` | `'a Lwd.t` |
-| Event | `'a option Signal.t`, a pulse | `'a option Lwd.t`, or a queue held in a variable |
-| Lifting | `Signal.map`, `Signal.map2` | `Lwd.map`, `Lwd.map2` |
-| Observation | `Signal.sample` | `Lwd.observe`, then `Lwd.quick_sample` on the root |
-
-In `Lwd` the FRP operations are thin wrappers:
-
-<!-- $MDX file=../projects/gui/lwd_frp.ml,part=frp -->
-```ocaml
-module LwdFrp = struct
-  type 'a behavior = 'a Lwd.t
-  type 'a event = 'a option Lwd.t
-
-  let returnB = Lwd.return
-  let mapB = Lwd.map
-  let mapB2 = Lwd.map2
-
-  let mapE e ~f = Lwd.map e ~f:(Option.map f)
-  let filterE e ~f =
-    Lwd.map e ~f:(function None -> None | Some x -> f x)
-
-  let mergeE a b =
-    Lwd.map2 a b
-      ~f:(fun a b -> match a with Some _ -> a | None -> b)
-end
-```
-
-Neither engine has a built-in notion of time. We supply one as a variable that
-the host updates at every step, next to the variables for user input:
-
-<!-- $MDX file=../projects/gui/lwd_frp.ml,part=inputs -->
-```ocaml
-let time_v : float Lwd.var = Lwd.var 0.0
-let time_b : float Lwd.t = Lwd.get time_v
-
-let mouse_v : (int * int) Lwd.var = Lwd.var (0, 0)
-let mouse_b : (int * int) Lwd.t = Lwd.get mouse_v
-let mouse_x : int Lwd.t = Lwd.map mouse_b ~f:fst
-let mouse_y : int Lwd.t = Lwd.map mouse_b ~f:snd
-```
-
-#### Events as Pulses
-
-A behavior fits a cached graph well: its value persists until an input changes.
-An event does not persist. It belongs to one update step. The simplest
-representation is a *pulse*, a variable that the host sets to `Some v` for one
-step and back to `None` for the next:
-
-<!-- $MDX file=../projects/gui/lwd_frp.ml,part=pulse -->
-```ocaml
-let click_v : unit option Lwd.var = Lwd.var None
-let click_e : unit option Lwd.t = Lwd.get click_v
-```
-
-Pulses have three limits, and each one shapes the rest of this section.
-
-- If several occurrences can arrive between two samples, a single `option` cell
-  loses all but one. Then the variable should hold a list or queue that the
-  host fills and empties once per step.
-- Mutation belongs to the host. A derived signal that wants something to happen
-  should return a request as data (`Some msg`) and let the host act on it in
-  the next step.
-- A node caches its value until a dependency changes, so "this step" must be
-  something the graph can see. The next subsection shows what goes wrong when
-  it is not.
-
-#### Stateful Combinators and the Logical Tick
-
-Feedback needs delay: a "previous value". On streams the delay came from the
-structure of the stream. In a graph we give a node a little private state.
-
-Edge detection is the standard example. Here is a first attempt for our
-`Signal` engine. It remembers the previous value of a Boolean signal and
-reports `true` when the signal has just become true:
-
-```ocaml env=ch10
-let rising_edge_no_tick b =
-  let was_true = ref false in
-  Signal.map (fun now ->
-    let fire = now && not !was_true in
-    was_true := now; fire) b
-
-let () =
-  let set_b, b = Signal.var false in
-  let edge = rising_edge_no_tick b in
-  assert (not (Signal.sample edge));
-  set_b true;
-  assert (Signal.sample edge);       (* the edge: correct *)
-  assert (Signal.sample edge);     (* later, b unchanged: wrong *)
-  assert (Signal.sample edge)      (* ...and at every later step *)
-```
-
-The node's only dependency is `b`. While `b` stays true nothing invalidates the
-node, so it keeps returning its cached `true`. The "occurrence" lasts until `b`
-changes again. The node cannot tell a second sample within the same step from a
-sample in a later step.
-
-The repair is to give events a **logical tick**: an integer variable that the
-host increments once per update step, and on which every stateful node depends
-explicitly.
-
-```ocaml env=ch10
-let rising_edge ~tick b =
-  let was_true = ref false in
-  Signal.map2 (fun now _tick ->
-    let fire = now && not !was_true in
-    was_true := now; fire) b tick
-
-let () =
-  let set_b, b = Signal.var false in
-  let set_tick, tick = Signal.var 0 in
-  let edge = rising_edge ~tick b in
-  let at t value = set_tick t; set_b value; Signal.sample edge in
-  assert (at 1 true);                (* the edge *)
-  assert (Signal.sample edge);       (* same tick: same answer *)
-  assert (not (at 2 true));          (* new tick, b unchanged *)
-  assert (not (at 3 false));
-  assert (at 4 true)                 (* false -> true again *)
-```
-
-Now each tick invalidates the node. Repeated samples within one tick return the
-same cached answer, which is what "the event occurs at this tick" should mean.
-The project module has the same detector as a plain function of the tick,
-`Game.rising_edge`, and it passes the same test:
-
-```ocaml env=ch10
-let () =
-  let edge = Game.rising_edge () in
-  assert (edge ~tick:1 true);
-  assert (edge ~tick:1 true);
-  assert (not (edge ~tick:2 true));
-  assert (not (edge ~tick:3 false));
-  assert (edge ~tick:4 true)
-```
-
-There is a second obligation. A stateful node updates its memory only when it is
-computed, and in a pull-based engine that is when something samples it. A tick
-that nobody samples is a tick the node never sees. So stateful nodes must be
-sampled at every tick, and in `Lwd` they must stay reachable from a live root.
-
-The `Lwd` versions of the standard stateful combinators follow the same
-pattern. `step` holds the latest event value, `rising_edge` takes the tick, and
-`integral` accumulates over a time signal:
-
-<!-- $MDX file=../projects/gui/lwd_frp.ml,part=stateful -->
-```ocaml
-(* step: hold the last event value, starting from [init] *)
-let step (init : 'a) (e : 'a option Lwd.t) : 'a Lwd.t =
-  let last = ref init in
-  Lwd.map e ~f:(function
-    | None -> !last
-    | Some v -> last := v; v)
-
-(* rising_edge: Some () at the tick where b turns true *)
-let rising_edge ~(tick : int Lwd.t) (b : bool Lwd.t)
-  : unit option Lwd.t =
-  let was_true = ref false in
-  Lwd.map2 b tick ~f:(fun now _ ->
-    let fire = now && not !was_true in
-    was_true := now;
-    if fire then Some () else None)
-
-(* integral: add dt * v at every change of the time signal *)
-let integral (v : float Lwd.t) (t : float Lwd.t) : float Lwd.t =
-  let acc = ref 0.0 in
-  let prev_t = ref 0.0 in
-  Lwd.map2 v t ~f:(fun v t ->
-    let dt = t -. !prev_t in
-    prev_t := t;
-    acc := !acc +. dt *. v;
-    !acc)
-```
-
-These nodes are not pure functions of their inputs. They are small state
-machines whose transitions are triggered by invalidation. That is exactly the
-local memory causality asks for, and it is safe under the two rules above: an
-explicit dependency on the clock, and one sample per tick.
-
-#### The Game as a Signal Graph
-
-The game has two inputs, the tick and the paddle move, and one stateful node,
-which applies the transition:
-
-```ocaml env=ch10
-let incremental () =
-  let state = ref Game.initial in
-  let set_tick, tick = Signal.var 0 in
-  let set_input, input = Signal.var {Game.move = 0} in
-  let recomputations = ref 0 in
-  let output : snapshot Signal.t =
-    Signal.map2 (fun tick input ->
-        if tick = 0 then Game.initial, []
-        else begin
-          if tick <> (!state).Game.tick + 1 then
-            invalid_arg "skipped logical tick";
-          let (next, _) as snap = Game.step !state input in
-          state := next; incr recomputations;
-          snap
-        end)
-      tick input in
-  let update next_input =            (* one update step *)
-    let current = Signal.sample tick in
-    if (!state).Game.tick <> current then
-      invalid_arg "previous tick not sampled";
-    set_input next_input; set_tick (current + 1) in
-  update, output, (fun () -> !recomputations)
-```
-
-The node depends on **both** the tick and the input value. Suppose it depended
-on the input alone, and the player held the paddle still for two ticks. The
-second `set_input` would set the variable to the value it already has, nothing
-would be invalidated, and the ball would not move. Time passing is a change
-even when no input changes, and the tick is how the graph sees it.
-
-The two `invalid_arg` checks enforce the sampling rule. `update` refuses to
-start a tick while the previous one has not been sampled, and the node refuses
-to compute a tick that does not follow the one it last saw.
-
-```ocaml env=ch10
-let () =
-  let update, output, cost = incremental () in
-  update {Game.move = 1};
-  let first = Signal.sample output in
-  assert (Signal.sample output = first);          (* cached *)
-  assert (cost () = 1);
-  update {Game.move = 1};            (* same input, new tick *)
-  let second = Signal.sample output in
-  assert (snd second = [Game.Paddle] && cost () = 2);
-  assert (try update {Game.move = 0}; update {Game.move = 0}; false
-          with Invalid_argument _ -> true)
-
-let through_signals inputs =
-  let update, output, _ = incremental () in
-  List.map (fun input -> update input; Signal.sample output) inputs
-
-let () =
-  assert (through_signals Game.recorded = trace);
-  assert (Game.through_incremental Game.recorded = trace)
-```
-
-![Two update steps with the same paddle move. The second update leaves the input variable unchanged, so the game node runs again only because the tick changed.](ch10-tick-update-cycle.svg){.technical-figure}
-
-Sampling twice within a tick returns the cached snapshot and does not advance
-the game: a redraw is not a tick. `Game.incremental` in the project is this
-function built on the project's own copy of `Signal`, and
-`Game.through_incremental` is its `through_signals`.
-
-The snapshot of a tick contains that tick's events, and it stays cached, events
-included, for as long as the tick lasts. Caching an occurrence and *consuming*
-it are different things. A consumer that polls twice in one tick, say a sound
-effect triggered from two places, must not play the paddle bounce twice. Each
-consumer therefore remembers the last tick it handled:
-
-```ocaml env=ch10
-let () =
-  let update, output, _ = incremental () in
-  update {Game.move = 1}; ignore (Signal.sample output);
-  update {Game.move = 1};
-  let poll = Game.consumer () in
-  assert (poll (Signal.sample output) = [Game.Paddle]);
-  assert (poll (Signal.sample output) = [])  (* already consumed *)
-```
-
-`Game.consumer ()` creates a cursor that returns a snapshot's events the first
-time it sees a tick and the empty list afterwards. Every consumer owns its own
-cursor. The alternative, clearing the event in the graph once somebody has read
-it, would let one observer take an occurrence away from the others.
-
-With `Lwd` the game node is the same code against a different interface:
-
-<!-- $MDX file=../projects/gui/lwd_game.ml,part=game -->
-```ocaml
-let tick_v : int Lwd.var = Lwd.var 0
-let input_v : Game.input Lwd.var = Lwd.var {Game.move = 0}
-
-let snapshot_b : snapshot Lwd.t =
-  let state = ref Game.initial in
-  Lwd.map2 (Lwd.get tick_v) (Lwd.get input_v) ~f:(fun tick input ->
-    if tick = 0 then Game.initial, []
-    else begin
-      if tick <> (!state).Game.tick + 1 then
-        invalid_arg "skipped logical tick";
-      let (next, _) as snap = Game.step !state input in
-      state := next;
-      snap
-    end)
-
-let root = Lwd.observe snapshot_b
-
-let advance input =                  (* one update step *)
-  Lwd.set input_v input;
-  Lwd.set tick_v (Lwd.peek tick_v + 1);
-  Lwd.quick_sample root
-```
-
-Treat each step as a transaction: set the input cells, advance the tick, sample
-the root. Keep the root alive for as long as the game runs, because `Lwd` may
-release nodes that no root reaches.
-
-`Lwd.set` invalidates the node even when it stores a value equal to the old
-one, so in `Lwd` a repeated input would by itself cause a recomputation. The
-tick is still what tells the node which step it is computing, and what lets it
-detect a skipped one.
-
-In the source file, `projects/gui/lwd_game.ml`, these definitions form the body
-of a functor `Make`, so that a test can create as many independent games as it
-needs. The test `lwd_laws` drives such games with the recorded inputs and with
-the hundred random sequences of Section 10.9, and compares every snapshot with
-the reference trace. It also puts the stateful combinators above through the
-edge test that we wrote for `Signal`.
-
-Compared with streams, the graph version keeps no history and needs no
-knot-tying, and it fits an imperative main loop. In exchange its stateful nodes
-are correct only under a discipline that the types do not express: depend on
-the tick, be sampled once per tick, and never rely on the order in which
-sibling nodes are computed.
-
-### 10.8 Direct Control with Effects
-
-FRP suits programs that are mostly *wiring*: combine signals, transform them,
-show the result. Many interactions are instead **staged**:
-
-- wait for a mouse button to go down,
-- then follow the mouse until the button is released,
-- then wait for the next press, and so on.
-
-A recipe has the same shape: preheat the oven, mix, bake, cool. It is not a
-diagram of simultaneous connections. It is a program that *proceeds*, and once
-it has moved on, a further occurrence of an earlier stage's event means nothing
-to it. Combinators such as "map over an event" or "whenever this behavior
-changes" do not express moving forward. We can encode stages in FRP, with a
-state variable and a `switch` per stage, but then we are writing a state
-machine by hand.
-
-Chapter 9 showed that effect handlers let a computation suspend in the middle
-and be resumed later by whoever holds its continuation. That is what a staged
-interaction needs. We write the interaction as a *script* in direct style, and
-an *interpreter* supplies the inputs.
-
-#### An Effect Interface: Await Inputs, Render Snapshots
-
-A script talks to the world through two operations.
-
-```ocaml env=ch10
-type input =
-  | Tick of Game.input           (* one tick and its paddle move *)
-  | User of user_action          (* anything else the user did *)
-
+| Declaration | `exception E of t` extends `exn` | `type _ Effect.t += E : t -> r Effect.t` |
+| Signalling | `raise (E x)` never returns | `perform (E x)` returns an `r` when resumed |
+| Handling | `try ... with E x -> ...` | `match ... with effect (E x), k -> ...` |
+| Rest of the computation | discarded | given to the handler as `k` |
+| No handler | uncaught exception | `Effect.Unhandled` |
+
+An exception is the special case of an effect whose handler never resumes.
+
+#### Effects and Monads
+
+Compare the handler with a monadic bind. In `let* name = ask in rest`, the
+function `fun name -> rest` is passed to `bind` explicitly: it is the
+continuation of `ask`, written by the programmer. With an effect, the
+continuation is not written anywhere. The runtime finds it on the call stack
+and hands it to the handler as `k`. Two consequences follow.
+
+A monadic type such as `'a t` records that a computation uses the monad's
+operations, and a program cannot run them without an interpreter for `t`. An
+effectful function has an ordinary type, and forgetting the handler is a
+run-time error.
+
+A monadic continuation is an ordinary function, which an interpreter may call
+any number of times; Chapter 9's list monad calls it once per alternative. An
+effect continuation is a piece of the stack and may be resumed *at most once*.
+Section 10.5 turns this restriction into a discipline, and the probabilistic
+interpreters at the end of the chapter work around it.
+
+### 10.2 Operations Have Result Types
+
+`Ask : string Effect.t` declared an operation together with the type of its
+result, and the handler was then obliged to continue `k` with a string. The
+type `Effect.t` can express this because it is a *generalized algebraic data
+type* (GADT), the kind of type that Chapter 4 introduced with typed
+expressions.
+
+#### GADTs, Recalled
+
+In Chapter 4's type `_ exp`, each constructor chose the parameter of the type
+it builds: `Number : float -> float exp`, and
+`Less : float exp * float exp -> bool exp`. A parameter chosen by the
+constructors is a *type index*. It classifies the values of the type, there
+by what an expression evaluates to. The evaluator had the annotated type
+`type a. a exp -> a`, which makes `a` a *locally abstract type*: a type name
+that the checker never solves for. Instead, while it checks one clause, it
+assumes the equation that the matched constructor justifies, `a = float` in
+the clause for `Number` and `a = bool` in the clause for `Less`. This *type
+refinement* lets the clauses of one function return values of different
+types.
+
+Chapter 7 made such a type open. `type _ expr = ..` declares an *extensible*
+GADT, and `type _ expr += ...` adds constructors, each with its index, in any
+module of a program. The price is that a match on an open type cannot be
+checked for exhaustiveness, so it needs a catch-all case.
+
+#### GADTs and Effects
+
+The standard library declares `type _ Effect.t = ..`. This is an extensible
+GADT, like `type _ expr = ..` in Chapter 7. Constructors can be added
+anywhere in a program with `+=`, the way `exception` declarations add
+constructors to `exn`. The index of an operation is the type that `perform`
+returns for it, so each new constructor states that type:
+
+```ocaml env=effects
 type _ Effect.t +=
-  | Await : (input -> 'a option) -> 'a Effect.t
-  | Render : snapshot -> unit Effect.t
-
-let await p = Effect.perform (Await p)
-let render snap = Effect.perform (Render snap)
+  | Get : int Effect.t           (* returns an int *)
+  | Put : int -> unit Effect.t   (* takes an int, returns unit *)
 ```
 
-`await p` means: suspend until an input arrives for which `p` returns `Some v`,
-then continue with `v`. Inputs that `p` rejects are skipped. This is how a
-script says "the next occurrence of this, and nothing else until then".
+Matching on an effect in a handler refines the type of the continuation, just
+as matching on `Number` refined the result type of `eval`:
 
-`render snap` is the output side: hand a snapshot to whatever is displaying the
-game. The script does not know what displaying means. A test collects the
-snapshots in a list, and a window draws them.
+```ocaml env=effects
+let with_constant_state f =
+  match f () with
+  | result -> result
+  | effect Get, k -> Effect.Deep.continue k 42
+      (* k expects an int, because Get : int Effect.t *)
+  | effect (Put _), k -> Effect.Deep.continue k ()
+      (* k expects unit, because Put _ : unit Effect.t *)
 
-A script is thus a cooperative thread. It runs until its next `Await` and then
-yields to its driver. To wait for whichever of two things happens first, we
-combine the predicates:
-
-```ocaml env=ch10
-let await_either p q =
-  await (fun u ->
-    match p u with
-    | Some a -> Some (`A a)
-    | None ->
-      match q u with
-      | Some b -> Some (`B b)
-      | None -> None)
+let () =
+  let program () =
+    Effect.perform (Put 1);
+    Effect.perform Get + 1 in
+  assert (with_constant_state program = 43)
 ```
 
-#### A Driver: Run Until the Script Needs Input
+Writing `Effect.Deep.continue k "hello"` in the `Get` branch is a type error.
+An effect constructor is a typed request, not a tag in an untyped message
+channel.
 
-To connect a script to an event loop, or to a test, we run it until it blocks
-and represent what remains as a value:
+The catch-all case that an open type demands is present too, though not
+written. An operation that a handler has no case for, such as `Ask` in
+`with_constant_state`, is passed on to the next handler outward. Section 10.3
+writes a handler for `Get` and `Put` with the catch-all case spelled out. The index may
+also depend on the operation's argument: Section 10.15 declares
+`Choose : 'a list -> 'a Effect.t`, which returns an element of the list it is
+given.
 
-```ocaml env=ch10
+### 10.3 Performing and Handling Effects
+
+#### Performing
+
+`Effect.perform` takes an operation of type `'a Effect.t` and returns an `'a`.
+It is customary to wrap each operation in a function:
+
+```ocaml env=effects
+let get () = Effect.perform Get
+let put n = Effect.perform (Put n)
+```
+
+Now `get : unit -> int` and `put : int -> unit` look like the interface of a
+mutable cell, although no cell exists yet.
+
+Two restrictions are easy to trip over. The `Effect` module is still marked
+unstable in the standard library, so details may change between OCaml
+releases. And a handler does not reach across a call from C back into OCaml:
+an effect performed inside such a callback must be handled inside it.
+
+#### Handling
+
+A handler is a `match ... with` or `try ... with` that has `effect` cases. Use
+`try` when the result of the computation is returned unchanged:
+
+```ocaml env=effects
+let () =
+  let state = ref 0 in
+  let result =
+    try put 10; get () + get () with
+    | effect Get, k -> Effect.Deep.continue k !state
+    | effect (Put n), k -> state := n; Effect.Deep.continue k ()
+  in
+  assert (result = 20)
+```
+
+Here the handler finally supplies a cell. `put 10` stores into it and each
+`get ()` reads it.
+
+The pattern `effect E, k` matches when the computation performs `E`. The
+continuation has type `(a, b) Effect.Deep.continuation`, where `a` is the
+result type of the operation and `b` is the type of the whole handled
+expression. A handler can do three things with it:
+
+- **continue**: `Effect.Deep.continue k v` resumes the computation, and `v`
+  becomes the value of `perform`;
+- **discontinue**: `Effect.Deep.discontinue k exn` resumes it by raising `exn`
+  at the `perform`, so that the computation unwinds through its own exception
+  handlers and cleanup code;
+- **store** `k` in a data structure and do one of the two later. Schedulers
+  work this way.
+
+A `match` handler has three kinds of cases: ordinary patterns for the value the
+computation returns, `exception` patterns for exceptions it raises, and
+`effect` patterns for operations it performs.
+
+`continue` is itself an expression with a value: the value of the handled
+expression once the resumed computation has finished. A handler can therefore
+do work *after* the rest of the computation. Here an operation `Emit` outputs
+an integer, and the handler collects all outputs into a list:
+
+```ocaml env=effects
+type _ Effect.t += Emit : int -> unit Effect.t
+
+let collect f =
+  match f () with
+  | () -> []
+  | effect (Emit x), k -> x :: Effect.Deep.continue k ()
+
+let () =
+  let countdown () =
+    for i = 3 downto 1 do Effect.perform (Emit i) done in
+  assert (collect countdown = [3; 2; 1])
+```
+
+When `countdown` emits 3, the handler resumes it and waits. The resumed loop
+emits 2, which is handled the same way, and so on, until the loop returns `()`
+and the value case answers `[]`. Then the pending conses run from the inside
+out. This works because the handler stays installed while the continuation
+runs, a point we return to under "Deep and Shallow Handlers".
+
+#### The Handler as a Record
+
+The `effect` syntax is shorthand for a call to `Effect.Deep.match_with` with a
+record of three functions. We will read a scheduler written in that form, so
+here is the state handler again:
+
+```ocaml env=effects
+let run_state : type b. int -> (unit -> b) -> b = fun init f ->
+  let state = ref init in
+  Effect.Deep.match_with f () {
+    retc = (fun result -> result);   (* the computation returned *)
+    exnc = raise;                    (* the computation raised *)
+    effc = (fun (type a) (operation : a Effect.t) ->
+      match operation with
+      | Get -> Some (fun (k : (a, b) Effect.Deep.continuation) ->
+          Effect.Deep.continue k !state)
+      | Put n -> Some (fun (k : (a, b) Effect.Deep.continuation) ->
+          state := n; Effect.Deep.continue k ())
+      | _ -> None) }
+
+let () =
+  let program () = put (get () + 1); get () in
+  assert (run_state 1 program = 2)
+```
+
+`retc` and `exnc` are the value and exception cases. `effc` receives the
+operation and answers `None` ("not mine, ask the next handler outward") or
+`Some` function that takes the continuation. Both annotations are locally
+abstract types as in Section 10.2. `b` names the result type of the handled
+computation. `a` is the result type of the operation: matching `operation`
+against `Get` refines `a` to `int`, which is what lets `continue k !state`
+type-check.
+
+#### Deep and Shallow Handlers
+
+OCaml provides two kinds of handlers, in `Effect.Deep` and `Effect.Shallow`.
+
+- A **deep** handler stays installed when it resumes a continuation.
+  Operations performed after the resumption reach the same handler.
+- A **shallow** handler handles one operation. The continuation it receives
+  runs without it, and the code that resumes the continuation chooses a
+  handler for the next operation.
+
+Shallow handlers allow the interpretation to change from one operation to the
+next, at the price of more bookkeeping. This chapter uses deep handlers
+throughout.
+
+### 10.4 State with Effects
+
+The handler for `Get` and `Put` can be packaged as a function that runs any
+computation with a private cell:
+
+```ocaml env=effects
+module State = struct
+  type _ Effect.t +=
+    | SGet : int Effect.t
+    | SPut : int -> unit Effect.t
+
+  let get () = Effect.perform SGet
+  let put n = Effect.perform (SPut n)
+
+  let run : type a. int -> (unit -> a) -> a = fun init f ->
+    let state = ref init in
+    try f () with
+    | effect SGet, k -> Effect.Deep.continue k !state
+    | effect (SPut n), k -> state := n; Effect.Deep.continue k ()
+end
+```
+
+A stateful computation is written against `get` and `put` only:
+
+```ocaml env=effects
+let counter () =
+  let open State in
+  for _ = 1 to 5 do
+    put (get () + 1)
+  done;
+  get ()
+
+let () = assert (State.run 0 counter = 5)
+```
+
+`counter` describes *which* state operations happen. `State.run` decides *how*
+they are implemented, here with a reference that no other code can see.
+Another handler could log every `put`, keep a history for undo, or forbid
+writes, and `counter` would not change.
+
+Handlers nest like `try` blocks: an operation goes to the innermost handler
+that has a case for it. Each `State.run` therefore owns a separate cell:
+
+```ocaml env=effects
+let () =
+  let total =
+    State.run 1 (fun () ->
+      let inner = State.run 10 (fun () ->
+        State.put (State.get () + 1);
+        State.get ()) in
+      inner + State.get ()) in
+  assert (total = 12)
+```
+
+The inner computation saw 10 and stored 11. The outer cell still holds 1.
+
+### 10.5 Consume a Continuation Exactly Once
+
+A handler may store a continuation and return without resuming it. This is the
+basis of everything that follows, and it comes with an obligation.
+
+OCaml continuations are *one-shot*. A continuation is the suspended stack
+itself, not a copy of it, and resuming it uses it up. A second resumption
+raises `Effect.Continuation_already_resumed`:
+
+```ocaml env=ownership
+type _ Effect.t += Pause : unit Effect.t
+
+let () =
+  match Effect.perform Pause with
+  | () -> ()
+  | effect Pause, k ->
+      Effect.Deep.continue k ();
+      (match Effect.Deep.continue k () with
+       | () -> assert false
+       | exception Effect.Continuation_already_resumed -> ())
+```
+
+Resuming twice is detected. Resuming *never* is not, and is worse. A suspended
+computation may be in the middle of a `Fun.protect`, holding a file or a lock
+whose release code runs only when the computation returns or raises. If the
+handler simply forgets `k`, that code never runs.
+
+So a stored continuation has an *owner*: the one place responsible for
+eventually consuming it, with `continue` if the computation should go on or
+with `discontinue` if it should be abandoned. Discontinuing is how an
+abandoned computation gets to clean up:
+
+```ocaml env=ownership
 exception Stop
 
-type 'a paused =
-  | Done of 'a
-  | Awaiting of {feed : input -> 'a paused; cancel : unit -> unit}
-
-let drive ~(on_render : snapshot -> unit) (script : unit -> 'a)
-  : 'a paused =
-  match script () with
-  | v -> Done v
-  | effect (Render snap), k ->
-    (match on_render snap with
-     | () -> Effect.Deep.continue k ()
-     | exception exn -> Effect.Deep.discontinue k exn)
-  | effect (Await p), k ->
-    let rec feed u =
-      match p u with
-      | None -> Awaiting {feed; cancel}  (* not awaited: wait on *)
-      | Some v -> Effect.Deep.continue k v
-    and cancel () =
-      match Effect.Deep.discontinue k Stop with
-      | _ -> ()
-      | exception Stop -> () in
-    Awaiting {feed; cancel}
-```
-
-`drive` returns either `Done` with the script's result or `Awaiting` with two
-ways to dispose of the suspended continuation `k`. `feed` offers an input: if
-the script is not waiting for it, nothing happens and the same paused state
-comes back, and otherwise the script resumes and runs to its next pause.
-`cancel` discontinues the script with the exception `Stop`, which unwinds its
-stack and runs its cleanup code.
-
-The handler is deep, so effects performed after a resumption are handled by the
-same `drive`. And if `on_render` raises, the exception is delivered *into* the
-script with `discontinue`, where a `Fun.protect` can see it, instead of escaping
-past a continuation that would then be abandoned.
-
-#### A Handler: Replay a Script of Inputs
-
-The simplest interpreter feeds a recorded list of inputs. It needs no window
-and no clock, which makes it the interpreter for tests.
-
-```ocaml env=ch10
-let run_script ~inputs ~on_render script =
-  let rec go paused inputs =
-    match paused, inputs with
-    | Done v, _ -> Some v
-    | Awaiting {cancel; _}, [] ->
-      cancel (); None                (* out of inputs *)
-    | Awaiting {feed; _}, u :: rest -> go (feed u) rest in
-  go (drive ~on_render script) inputs
-```
-
-The result is `Some v` if the script finished and `None` if the inputs ran out
-first, in which case the script is cancelled, not just dropped.
-
-Here is the staged interaction from the start of the section: a drag gesture.
-Wait for the button to go down, collect mouse positions until it comes up, and
-return the path.
-
-```ocaml env=ch10
-let is_down = function
-  | User (Button (x, y, true, _)) -> Some (x, y) | _ -> None
-let is_move = function
-  | User (MouseMove (x, y)) -> Some (x, y) | _ -> None
-let is_up = function
-  | User (Button (_, _, false, _)) -> Some () | _ -> None
-
-let drag () =
-  let start = await is_down in
-  let rec track path =
-    match await_either is_move is_up with
-    | `A p -> track (p :: path)
-    | `B () -> List.rev path in
-  track [start]
+let saved : (unit, unit) Effect.Deep.continuation option ref =
+  ref None
+let released = ref 0
 
 let () =
-  let inputs = List.map (fun a -> User a)
-    [MouseMove (90, 90); Button (100, 100, true, false);
-     MouseMove (110, 105); Key ('x', true); MouseMove (120, 110);
-     Button (120, 110, false, false); MouseMove (0, 0)] in
-  assert (run_script ~inputs ~on_render:ignore drag
-          = Some [100, 100; 110, 105; 120, 110])
+  (match Fun.protect ~finally:(fun () -> incr released)
+     (fun () -> Effect.perform Pause) with
+   | () -> ()
+   | effect Pause, k -> saved := Some k);
+  assert (!released = 0);   (* suspended inside Fun.protect *)
+  let k = Option.get !saved in
+  saved := None;   (* empty the owner's slot before resuming *)
+  (try Effect.Deep.discontinue k Stop with Stop -> ());
+  assert (!released = 1)
 ```
 
-The mouse move before the press is ignored, because the script is waiting for a
-press. The key press during the drag is ignored. The move after the release is
-never consumed, because the script has finished. No state variable says which
-stage we are in. The stage is the place in the code where the script is
-suspended.
+The handler stores `k` in the slot `saved` and returns, so the `match` ends
+while the protected computation is still suspended. Later the owner takes `k`
+out of the slot and discontinues it. `Stop` is raised at the `perform`,
+travels through `Fun.protect`, which runs the release function, and leaves the
+computation.
 
-#### Example: The Paddle Game in Direct Style
+The order of the two steps is the rule to remember: *empty the slot first,
+then resume*. The resumed code can run anything, including code that looks
+into the same slot. If the slot still held `k`, that code could try to consume
+it a second time.
 
-The game script is a loop: wait for a tick, apply the transition, show the
-result.
+The scheduler of the next section stores continuations without following this
+discipline. We will see what it gets right, then what it loses.
 
-```ocaml env=ch10
-let is_tick = function Tick input -> Some input | User _ -> None
+### 10.6 Lightweight Threads with Effects
 
-let paddle_game () =
-  let rec loop state =
-    let input = await is_tick in
-    let (next, _) as snap = Game.step state input in
-    render snap;
-    loop next in
-  loop Game.initial
+Chapter 9 implemented cooperative threads as a monad, with thread bodies
+written in `let*` style. With effects a thread is an ordinary function, and
+the scheduler is a handler that keeps continuations in a queue.
 
-let through_script inputs =
-  let output = ref [] in
-  let on_render snap = output := snap :: !output in
-  ignore (run_script ~inputs:(List.map (fun i -> Tick i) inputs)
-            ~on_render paddle_game);
-  List.rev !output
+#### The Thread Interface
 
-let () = assert (through_script Game.recorded = trace)
+Threads run concurrently, give up control voluntarily, and eventually produce
+results:
+
+```ocaml env=threads
+module type THREADS = sig
+  type 'a promise
+  val async : (unit -> 'a) -> 'a promise  (* start a new thread *)
+  val await : 'a promise -> 'a            (* wait for its result *)
+  val yield : unit -> unit                (* let others run *)
+  val run : (unit -> 'a) -> 'a            (* run the scheduler *)
+end
 ```
 
-The state is a function argument. There is no mutable cell and no stream. The
-script never returns, so `run_script` cancels it when the inputs run out.
+A *promise* stands for a result that will exist later. `async` starts a thread
+and returns its promise at once, `await` waits for the result, and `yield`
+lets the other threads take a turn.
 
-Stages compose by ordinary function calls. A *match* waits for the space bar,
-plays one round until the ball is lost, counting paddle bounces, and then waits
-for space to play again or `q` to quit:
+#### The Scheduler
 
-```ocaml env=ch10
-let is_key c = function
-  | User (Key (c', true)) when c = c' -> Some () | _ -> None
+There are three operations, one for each of `async`, `await` and `yield`. A
+promise is a mutable cell: it starts as `Pending`, holding the continuations of
+the threads that wait for it, and becomes `Done` when the result exists.
 
-let rec play (state : Game.state) score =
-  let input = await is_tick in
-  let (next, events) as snap = Game.step state input in
-  render snap;
-  let score =
-    if List.mem Game.Paddle events then score + 1 else score in
-  if next.status = Game.Lost then score else play next score
+```ocaml env=threads
+module Threads : THREADS = struct
+  type 'a waiter = ('a, unit) Effect.Deep.continuation
+  type 'a promise_state =
+    | Pending of 'a waiter list   (* threads waiting for it *)
+    | Done of 'a                  (* the result *)
+  type 'a promise = 'a promise_state ref
 
-let rec rounds scores =
-  match await_either (is_key ' ') (is_key 'q') with
-  | `B () -> List.rev scores
-  | `A () -> rounds (play Game.initial 0 :: scores)
+  type _ Effect.t +=
+    | Async : (unit -> 'a) -> 'a promise Effect.t  (* fork *)
+    | Await : 'a promise -> 'a Effect.t            (* wait *)
+    | Yield : unit Effect.t                        (* step aside *)
+
+  let async f = Effect.perform (Async f)
+  let await p = Effect.perform (Await p)
+  let yield () = Effect.perform Yield
+
+  let ready : (unit -> unit) Queue.t = Queue.create ()
+  let enqueue job = Queue.push job ready
+
+  let fulfill p v =
+    match !p with
+    | Done _ -> failwith "promise already fulfilled"
+    | Pending waiters ->
+        p := Done v;
+        List.iter
+          (fun k -> enqueue (fun () -> Effect.Deep.continue k v))
+          (List.rev waiters)
+
+  (* Enqueue a new thread for [f]; return its promise at once. *)
+  let rec fork : 'a. (unit -> 'a) -> 'a promise = fun f ->
+    let p = ref (Pending []) in
+    enqueue (fun () ->
+      match f () with
+      | v -> fulfill p v
+      | effect (Async g), k -> Effect.Deep.continue k (fork g)
+      | effect (Await p'), k ->
+          (match !p' with
+           | Done v -> Effect.Deep.continue k v
+           | Pending ks -> p' := Pending (k :: ks))
+      | effect Yield, k ->
+          enqueue (fun () -> Effect.Deep.continue k ()));
+    p
+
+  let run main =
+    Queue.clear ready;
+    let p = fork main in
+    while not (Queue.is_empty ready) do (Queue.pop ready) () done;
+    match !p with
+    | Done v -> v
+    | Pending _ -> failwith "main thread did not complete"
+end
+```
+
+The queue `ready` holds jobs: functions that run one thread until it next
+stops. The loop in `run` is the only code that takes jobs out of the queue.
+Everything else puts jobs in.
+
+- **Async.** `fork g` wraps the new thread in a handler, enqueues it, and
+  returns a pending promise. The parent is continued immediately with that
+  promise. The child has not run yet.
+- **Yield.** The handler wraps the continuation in a job, puts it at the back
+  of the queue and returns. Returning from a handler without resuming `k` ends
+  the current job, so control falls back to the loop in `run`, which starts
+  the next job. This is round-robin scheduling.
+- **Await.** If the promise is `Done`, the thread continues at once with the
+  value. If it is `Pending`, the continuation joins the promise's waiters and
+  the handler returns: the thread is now parked outside the queue.
+- **Completion.** When a thread's function returns `v`, `fulfill` stores the
+  value and moves every waiter into the queue.
+
+The polymorphic annotation on `fork` is needed because a thread of one result
+type may start a thread of another.
+
+#### Testing the Implementation
+
+Here is the loop from the beginning of the chapter, in two threads:
+
+```ocaml env=threads
+let demo () =
+  Threads.run (fun () ->
+    let rec loop s n =
+      Printf.printf "-- %s(%d)\n%!" s n;
+      Threads.yield ();
+      if n > 0 then loop s (n - 1) in
+    let p1 = Threads.async (fun () -> loop "A" 3) in
+    let p2 = Threads.async (fun () -> loop "B" 2) in
+    Threads.await p1;
+    Threads.await p2;
+    Printf.printf "Done!\n%!")
+```
+
+Before reading on, predict the order of the lines.
+
+```ocaml env=threads
+# demo ();;
+-- A(3)
+-- B(2)
+-- A(2)
+-- B(1)
+-- A(1)
+-- B(0)
+-- A(0)
+Done!
+- : unit = ()
+```
+
+Compare the thread body with the monadic version of Chapter 9, where every
+step, the print included, went through `let*` and `return`. Here
+`Printf.printf` is called directly, and the thread is suspended exactly where
+it says `yield ()`. The bookkeeping has moved out of the thread bodies and
+into the handler.
+
+Promises carry results back to the thread that awaits them:
+
+```ocaml env=threads
+let () =
+  let total = Threads.run (fun () ->
+    let p = Threads.async (fun () -> Threads.yield (); 20) in
+    let q = Threads.async (fun () -> 22) in
+    let a = Threads.await p in
+    let b = Threads.await q in
+    a + b) in
+  assert (total = 42)
+```
+
+A test should not depend on reading printed output. We record events in a list
+and assert the interleaving:
+
+```ocaml env=threads
+let events = ref []
+let log event = events := event :: !events
+let trace program = events := []; program (); List.rev !events
 
 let () =
-  let idle = Tick {Game.move = 0} in
-  let space = User (Key (' ', true)) in
-  let recorded = List.map (fun i -> Tick i) Game.recorded in
-  let inputs =
-    [idle; space] @ recorded              (* round 1: one bounce *)
-    @ [idle; space; idle; space; idle]    (* round 2: lost soon *)
-    @ [User (Key ('q', true)); idle] in
-  let frames = ref 0 in
-  assert (run_script ~inputs ~on_render:(fun _ -> incr frames)
-            (fun () -> rounds []) = Some [1; 0]);
-  assert (!frames = 16)
+  let worker name () =
+    log (name ^ "1");
+    Threads.yield ();
+    log (name ^ "2") in
+  let seen = trace (fun () ->
+    Threads.run (fun () ->
+      let a = Threads.async (worker "A") in
+      let b = Threads.async (worker "B") in
+      Threads.await a;
+      Threads.await b)) in
+  assert (seen = ["A1"; "B1"; "A2"; "B2"])
 ```
 
-![The inputs of the test, with the function that is waiting when each one arrives. rounds lets ticks pass and play lets keys pass. The accepted inputs make two rounds, sixteen frames and the scores 1 and 0.](ch10-staged-script.svg){.technical-figure}
+The trace follows from the queue alone. The main thread forks A and B, which
+puts them in the queue in that order, and then parks itself on A's promise. A
+logs `A1` and yields behind B. B logs `B1` and yields behind A. A logs `A2`,
+finishes, and its promise moves the main thread into the queue behind B. B
+logs `B2`. The main thread wakes up, finds B's promise already done, and
+returns.
 
-Ticks that arrive before the first space bar are skipped: the game is not
-running. A space bar pressed during a round is skipped: `play` is waiting for
-ticks. Both rounds use the same `Game.step`. Doing this with signals would take
-a mode variable, a `switch` on it, and care that a round's signals are reset
-when the next round begins.
+![The A/B program, one row per job that run takes from the ready queue. The queue after each job, and the main thread parked on the promise of A, determine the next row. The Logs column read downwards is the asserted trace.](ch10-threads-queue.svg){.technical-figure}
 
-#### Who Owns a Paused Script?
+#### What This Scheduler Leaves Open
 
-Chapter 9 gave a stored continuation an owner, for two reasons. A continuation
-is one-shot, so resuming it twice raises `Effect.Continuation_already_resumed`.
-And a continuation that is never resumed or discontinued never runs its cleanup
-code. Both apply to our paused scripts. An `Awaiting` value looks like ordinary
-immutable data, but it contains a continuation, and feeding it twice resumes
-that continuation twice:
+`Threads` stores continuations in a queue and in promises, and nothing owns
+them. As long as every thread runs to completion, that is invisible. When one
+thread fails, it is not:
 
-```ocaml env=ch10
+```ocaml env=threads
 let () =
-  match drive ~on_render:ignore (fun () -> await is_tick) with
-  | Done _ -> assert false
-  | Awaiting {feed; _} ->
-    ignore (feed (Tick {Game.move = 0}));
-    assert (try ignore (feed (Tick {Game.move = 0})); false
-            with Effect.Continuation_already_resumed -> true)
+  let seen = trace (fun () ->
+    try
+      Threads.run (fun () ->
+        let _ = Threads.async (fun () ->
+          Fun.protect ~finally:(fun () -> log "released")
+            (fun () -> log "opened"; Threads.yield ())) in
+        let _ = Threads.async (fun () -> failwith "child") in
+        ())
+    with Failure _ -> log "run failed") in
+  assert (seen = ["opened"; "run failed"])
 ```
 
-The opposite mistake is silent: a paused script that is forgotten never cleans
-up. So each paused state must be used exactly once, fed with an awaited input
-or cancelled. `run_script` does this by construction. A long-lived owner, such
-as a window that receives inputs one at a time, needs a slot holding the
-current state. It follows Chapter 9's rule, *empty the slot first, then
-resume*, so that a failure during the resumption cannot leave a used-up state
-behind:
+The first child opens its resource and yields. The second child raises; the
+exception leaves the loop in `run`, and `run` fails. The first child is still
+sitting in the queue, suspended inside `Fun.protect`, and nobody will ever
+resume it. Its resource is never released.
 
-```ocaml env=ch10
-type session = {push : input -> unit; close : unit -> unit}
+The same loss happens when `run` ends with threads still parked on a promise
+that is never fulfilled. There is also no way to cancel a thread, and because
+the queue is global, a call to `run` inside a thread wipes the outer
+scheduler's queue. Each of these needs a decision before it needs code.
 
-let start ~on_render (script : unit -> unit) : session =
-  let slot = ref (drive ~on_render script) in
-  let take () = let paused = !slot in slot := Done (); paused in
-  let push u =
-    match take () with
-    | Done () -> invalid_arg "script has finished or was closed"
-    | Awaiting {feed; _} -> slot := feed u
-  and close () =
-    match take () with
-    | Done () -> ()
-    | Awaiting {cancel; _} -> cancel () in
-  {push; close}
+### 10.7 Define the Scheduling Policy First
+
+The rest of the scheduler story uses a second, more careful runtime, compiled
+in `projects/effects`. Before its code, here is what it promises. Its
+operations are `spawn`, `yield`, `await` and `cancel`; a spawned computation
+is called a *task*, and the computation passed to `run` is the *root* task.
+
+| Event | Policy |
+|---|---|
+| Spawn | Enqueue a new child; return its handle without running the child |
+| Yield | Put the current continuation at the back of the FIFO ready queue |
+| Await | Suspend until the target finishes; then return, or raise the target's exception |
+| Cancel | Discontinue the target's suspended work with `Cancelled`; never start a cancelled child |
+| Child failure | Stop the run, cancel unfinished tasks, then raise the first failure |
+| Root completion | Cancel unfinished children before returning |
+| No runnable task while the root is unfinished | Raise `Deadlock` after releasing suspended work |
+| Nested run | Own a separate queue and reject handles from another run |
+
+Every row answers a question that `Threads` left open. Under this policy no
+continuation outlives the call to `run` that created it: when `run` returns or
+raises, every task has either finished or been discontinued. This property is
+called *structured concurrency*.
+
+Tasks are cooperative. A task that never performs a scheduler operation keeps
+all others from running. The runtime also relies on two rules it cannot
+enforce: a task must not catch `Cancelled` and carry on indefinitely, and
+cleanup code must not suspend. Finally, this is concurrency on one domain:
+tasks interleave, and no two run at the same time. Running tasks in parallel
+on several domains would need synchronization that this runtime does not have.
+
+The public interface is small:
+
+<!-- $MDX file=../projects/effects/runtime.mli -->
+```ocaml
+(** A single-domain teaching scheduler. Cancellation is
+    cooperative: task code must not swallow Cancelled indefinitely,
+    and cleanup must not suspend. *)
+type task
+exception Cancelled
+exception Deadlock
+val run : (unit -> unit) -> unit
+val spawn : (unit -> unit) -> task
+val yield : unit -> unit
+val await : task -> unit
+val cancel : task -> unit
 ```
 
-`push` delivers one input, and `close` cancels the script and may be called more
-than once. We check the cleanup with a script that holds a resource, in three
-situations: closing while the script waits, closing twice, and a renderer that
-fails.
+To keep the task record simple, a task is a `unit -> unit` function. A task
+that computes something stores it in a reference; Exercise 6 asks for typed
+results.
 
-```ocaml env=ch10
+The A/B program gives the same trace as before:
+
+```ocaml env=threads
+let worker name () =
+  log (name ^ "1");
+  Runtime.yield ();
+  log (name ^ "2")
+
 let () =
-  let released = ref 0 and output = ref [] in
-  let script () =
-    Fun.protect ~finally:(fun () -> incr released) paddle_game in
-  let on_render snap = output := snap :: !output in
-  let session = start ~on_render script in
-  Fun.protect ~finally:session.close
+  let seen = trace (fun () ->
+    Runtime.run (fun () ->
+      let a = Runtime.spawn (worker "A") in
+      let b = Runtime.spawn (worker "B") in
+      Runtime.await a;
+      Runtime.await b)) in
+  assert (seen = ["A1"; "B1"; "A2"; "B2"])
+```
+
+### 10.8 The Runtime and Its Ownership Invariant
+
+A task is in one of four states:
+
+- `New f`: created, with its function `f` not yet called;
+- `Running`: currently executing, or about to;
+- `Paused s`: suspended at a `yield` or an `await`, with `s` holding the two
+  ways to consume its continuation, `resume` and `abort`;
+- `Finished r`: done, with `r` either `Ok ()` or `Error exn`.
+
+Only a `Paused` task holds a continuation. The task record is the owner's
+slot of Section 10.5, and the state field says whether the slot is full. A task
+becomes `Running` at its first turn, alternates between `Running` and `Paused`
+as it suspends and is resumed, and ends as `Finished`. A task that is
+cancelled before its first turn goes from `New` straight to `Finished`.
+
+![The states of a task and the moves between them. Both moves out of Paused, resumption by the driver and cancellation, set the state to Running before they consume the continuation.](ch10-task-states.svg){.technical-figure}
+
+Here is the complete implementation. It uses the record form of a handler
+from Section 10.3. Read the type definitions and the functions `enqueue`,
+`create` and `finish` first, then the four `effc` cases, then `drive`.
+
+<!-- $MDX file=../projects/effects/runtime.ml -->
+```ocaml
+open Effect
+open Effect.Deep
+
+exception Cancelled
+exception Deadlock
+
+type task = {
+  owner : int;
+  mutable state : state;
+  mutable cancelled : bool;
+  mutable queued : bool;
+  mutable waiters : task list;
+}
+and state =
+  | New of (unit -> unit)
+  | Running
+  | Paused of suspension
+  | Finished of (unit, exn) result
+and suspension = { resume : unit -> unit; abort : exn -> unit }
+
+type _ Effect.t +=
+  | Spawn : (unit -> unit) -> task Effect.t
+  | Yield : unit Effect.t
+  | Await : task -> unit Effect.t
+  | Cancel : task -> unit Effect.t
+
+let spawn f = perform (Spawn f)
+let yield () = perform Yield
+let await task = perform (Await task)
+let cancel task = perform (Cancel task)
+let next_owner = ref 0
+
+let run main =
+  incr next_owner;
+  let owner = !next_owner in
+  let queue = Queue.create () and tasks = ref []
+  and failure = ref None in
+  let enqueue task =
+    match task.state with
+    | Finished _ | Running -> ()
+    | New _ | Paused _ ->
+      if not task.queued then
+        (task.queued <- true; Queue.add task queue) in
+  let create f =
+    let task = {owner; state=New f; cancelled=false; queued=false;
+                waiters=[]} in
+    tasks := task :: !tasks; enqueue task; task in
+  let finish task result =
+    task.state <- Finished result;
+    (match result with
+     | Error Cancelled | Ok () -> ()
+     | Error exn -> if !failure = None then failure := Some exn);
+    List.iter enqueue (List.rev task.waiters);
+    task.waiters <- [] in
+  let rec stop task =
+    task.cancelled <- true;
+    match task.state with
+    | Finished _ -> ()
+    | New _ -> finish task (Error Cancelled)
+    | Running -> () (* Delivered at the next scheduler operation *)
+    | Paused continuation ->
+      (* Consume the ownership slot before resuming. *)
+      task.state <- Running;
+      continuation.abort Cancelled
+  and start task f =
+    match_with f () {
+      retc = (fun () -> finish task (Ok ()));
+      exnc = (fun exn -> finish task (Error exn));
+      effc = (fun (type a) (operation : a Effect.t) ->
+        match operation with
+        | Yield -> Some (fun (k : (a, unit) continuation) ->
+          if task.cancelled then discontinue k Cancelled
+          else begin
+            task.state <- Paused {
+              resume=(fun () -> continue k ());
+              abort=(fun exn -> discontinue k exn)};
+            enqueue task
+          end)
+        | Spawn f -> Some (fun (k : (a, unit) continuation) ->
+          if task.cancelled then discontinue k Cancelled
+          else let child = create f in continue k child)
+        | Cancel target ->
+          Some (fun (k : (a, unit) continuation) ->
+          if target.owner <> owner then
+            discontinue k
+              (Invalid_argument "task belongs to another run")
+          else if target == task || task.cancelled then begin
+            task.cancelled <- true; discontinue k Cancelled
+          end else (stop target; continue k ()))
+        | Await target -> Some (fun (k : (a, unit) continuation) ->
+          if target.owner <> owner then
+            discontinue k
+              (Invalid_argument "task belongs to another run")
+          else if task.cancelled then discontinue k Cancelled
+          else
+            let resume () = match target.state with
+              | Finished (Ok ()) -> continue k ()
+              | Finished (Error exn) -> discontinue k exn
+              | _ ->
+                failwith "scheduler resumed an unfinished await" in
+            (match target.state with
+             | Finished _ -> resume ()
+             | _ ->
+               let abort exn = discontinue k exn in
+               task.state <- Paused {resume; abort};
+               target.waiters <- task :: target.waiters))
+        | _ -> None)
+    }
+  in
+  let root = create main in
+  let rec drive () =
+    match !failure, root.state with
+    | Some _, _ | _, Finished _ -> ()
+    | None, _ when Queue.is_empty queue -> failure := Some Deadlock
+    | None, _ ->
+      let task = Queue.take queue in
+      task.queued <- false;
+      (match task.state with
+       | New f -> task.state <- Running; start task f
+       | Paused continuation ->
+         task.state <- Running; continuation.resume ()
+       | Running | Finished _ -> ());
+      drive () in
+  (* Scope exit cancels children, including blocked awaiters. *)
+  Fun.protect ~finally:(fun () -> List.iter stop !tasks) drive;
+  match !failure, root.state with
+  | Some exn, _ -> raise exn
+  | None, Finished (Ok ()) -> ()
+  | None, Finished (Error exn) -> raise exn
+  | _ -> raise Deadlock
+```
+
+**The driver.** `drive` is the only code that takes tasks out of the queue. It
+stops when the root has finished or a failure has been recorded. Otherwise it
+takes the next task and starts it (`New`) or resumes it (`Paused`). An empty
+queue while the root is unfinished means every remaining task waits for
+another: a deadlock.
+
+**Spawn and yield** follow the policy table directly. `create` registers the
+child and enqueues it; the parent continues with the handle. A yield stores
+the continuation in the task and enqueues the task behind the others.
+
+**Await.** If the target has finished, the awaiting task continues at once.
+Otherwise it is parked: its state becomes `Paused` and it joins the target's
+`waiters`, outside the queue. When the target finishes, `finish` enqueues its
+waiters. The stored `resume` closure looks at the target's final result when
+it eventually runs, and either continues or re-raises the target's exception.
+Being woken does not by itself mean that the target succeeded.
+
+**Cancel.** `stop` marks the target as cancelled, and then acts according to
+its state. A `New` task is finished on the spot with `Error Cancelled`; its
+function is never called, so it has acquired nothing. A `Paused` task is
+discontinued with `Cancelled`, which unwinds it through its cleanup code
+before `cancel` returns. For a `Running` task only the flag is set. Every
+`effc` case checks the flag first, so such a task receives `Cancelled` at its
+next scheduler operation. A task that cancels itself is discontinued at once.
+
+**The ownership invariant.** Both `drive` and `stop` set the state to
+`Running` *before* they call `resume` or `abort`. This is the rule "empty the
+slot first" from Section 10.5. A queue can contain a stale entry for a task
+that was cancelled while it waited for its turn. When `drive` reaches the
+entry, the task is `Finished`, and nothing happens. The `queued` flag keeps a
+task from being enqueued twice while it waits for one turn. A cancelled task
+may still be listed among the waiters of the task it awaited; when that task
+finishes, enqueueing the already finished waiter does nothing.
+
+![The owner clears its slot before continuing or cancelling a suspended computation. A later suspension supplies a fresh continuation.](continuation-ownership.svg){.technical-figure}
+
+**Scope exit.** `drive` runs under `Fun.protect`, whose finalizer calls `stop`
+on every task of the run. Whatever ends the run (the root returning, a
+failure, a deadlock), all tasks that are still paused are discontinued and
+all tasks that never started are marked finished. If a child failed, its
+exception was recorded by `finish` before the siblings were cancelled, so the
+original failure is the one `run` raises.
+
+We now check the rows of the policy table one at a time. Each task below
+guards a resource and logs what happens to it:
+
+```ocaml env=threads
+let guarded name () =
+  Fun.protect ~finally:(fun () -> log (name ^ " released"))
     (fun () ->
-      List.iter (fun i -> session.push (Tick i)) Game.recorded);
-  session.close ();
-  assert (List.rev !output = trace && !released = 1);
-  assert (try session.push (Tick {Game.move = 0}); false
-          with Invalid_argument _ -> true);
-  let bad =
-    start ~on_render:(fun _ -> failwith "renderer") script in
-  assert (try bad.push (Tick {Game.move = 0}); false
-          with Failure _ -> true);
-  assert (!released = 2)
+      log (name ^ " opened");
+      Runtime.yield ();
+      log (name ^ " done"))
 ```
 
-The project module packages the same design for the endless game script as
-`Game.start`, with an input effect that carries every tick, a `publish`
-callback in place of `Render`, and a `release` function run when the script
-ends for any reason:
+**Root completion cancels children.** The root spawns a child, yields once so
+that the child can start, and returns while the child is paused:
 
-```ocaml env=ch10
+```ocaml env=threads
 let () =
-  let released = ref 0 and output = ref [] in
-  let session = Game.start
-    ~publish:(fun snap -> output := snap :: !output)
-    ~release:(fun () -> incr released) in
-  Fun.protect ~finally:session.close
-    (fun () -> List.iter session.push Game.recorded);
-  assert (List.rev !output = trace);
-  assert (!released = 1);
-  assert (Game.through_effects Game.recorded = trace)
+  let seen = trace (fun () ->
+    Runtime.run (fun () ->
+      ignore (Runtime.spawn (guarded "C"));
+      Runtime.yield ())) in
+  assert (seen = ["C opened"; "C released"])
 ```
 
-A session is single-threaded: its render callback must not call `push` on the
-same session. And a script should stay a function `unit -> _` until a driver
-runs it. Calling it while building some larger structure performs its effects
-too early, outside any handler.
+The child never logs `C done`, and its resource is released.
 
-### 10.9 Three Interpretations, One Trace
+**Cancellation.** Cancelling a paused task releases its resource before
+`cancel` returns. Cancelling it again does nothing, because it is finished:
 
-We now have the game as a recursive function, as two stream programs, as a
-signal graph and as a direct-style script. Each has reproduced the recorded
-trace. To put them side by side we give them a common shape: a *driver* takes
-this tick's input and returns this tick's snapshot.
-
-<!-- $MDX file=../projects/gui/display.ml,part=driver -->
-```ocaml
-type driver =
-  {advance : Game.input -> snapshot; close : unit -> unit}
-```
-
-The window host of Section 10.10 is compiled against this type, so it cannot be
-defined in the chapter's text alone. It belongs to the compiled module `Display`
-of `projects/gui`, which also holds the scenes of Section 10.10 and uses no
-library beyond the game. We open the module and wrap the signal graph and the
-effect script as drivers:
-
-```ocaml env=ch10
-open Display
-
-let signal_driver () =
-  let update, output, _ = incremental () in
-  {advance = (fun input -> update input; Signal.sample output);
-   close = ignore}
-
-let effect_driver () =
-  let latest = ref (Game.initial, []) in
-  let session =
-    start ~on_render:(fun snap -> latest := snap) paddle_game in
-  {advance = (fun input -> session.push (Tick input); !latest);
-   close = session.close}
-```
-
-A stream behavior wants its whole input as one stream, but a driver learns the
-inputs one at a time. We bridge the two with an *append-only* stream: each cell's
-tail is a lazy value that reads a mutable hole, and the hole is filled when the
-next input arrives.
-
-```ocaml env=ch10
-let stream_driver (game : snapshot behavior) =
-  let cell sample =                   (* its tail is a hole *)
-    let hole = ref (lazy (assert false)) in
-    lazy (Cons (sample, lazy (Lazy.force !hole))), hole in
-  let first, hole0 = cell (None, 0.) in
-  let hole = ref hole0 and tick = ref 0 in
-  (* the first cell is the start sample *)
-  let Cons (_, rest) = Lazy.force (game $ first) in
-  let cursor = ref rest in
-  let advance (input : Game.input) =
-    incr tick;
-    let next, hole' =
-      cell (action_of_move input.move, float_of_int !tick) in
-    !hole := next; hole := hole';     (* extend the input by one *)
-    let Cons (snap, rest) = Lazy.force !cursor in
-    cursor := rest; snap in           (* take one snapshot *)
-  {advance; close = ignore}
-```
-
-This works because our stream functions are synchronous: producing snapshot $n$
-forces the input up to sample $n$ and no further, so the unfilled hole is never
-read.
-
-Now the comparison. For the recorded inputs and for one hundred pseudo-random
-sequences of thirty inputs from a fixed seed, every driver must return exactly
-the reference trace, comparing every field of every state and the ordered event
-lists:
-
-```ocaml env=ch10
-let agrees inputs =
-  let expected = run Game.initial inputs in
-  List.for_all (fun make ->
-      let driver = make () in
-      Fun.protect ~finally:driver.close
-        (fun () -> List.map driver.advance inputs = expected))
-    [signal_driver; effect_driver;
-     (fun () -> stream_driver wired_game);
-     (fun () -> stream_driver folded_game)]
-  && Game.through_stream inputs = expected
-  && Game.through_incremental inputs = expected
-  && Game.through_effects inputs = expected
-
+```ocaml env=threads
 let () =
-  assert (agrees Game.recorded);
-  let rng = Random.State.make [|2026; 10|] in
-  for _ = 1 to 100 do
-    assert (agrees (List.init 30 (fun _ ->
-      {Game.move = Random.State.int rng 3 - 1})))
-  done
+  let seen = trace (fun () ->
+    Runtime.run (fun () ->
+      let c = Runtime.spawn (guarded "C") in
+      Runtime.yield ();          (* let C start and suspend *)
+      Runtime.cancel c;
+      log "cancelled";
+      Runtime.cancel c)) in
+  assert (seen = ["C opened"; "C released"; "cancelled"])
 ```
 
-The random sequences reach what the recorded trace does not: early losses,
-paddles moving under a lost ball, corners. The wired game, which never calls
-`Game.step`, passes them all. `projects/reactive/laws.ml` runs the same
-comparison for the project's three interpreters, together with the tests for
-repeated sampling, repeated consumption, unchanged edges, and closed or failing
-scripts.
+A task that is cancelled before its first turn never starts. Awaiting a
+cancelled task raises `Cancelled` in the awaiting task:
 
-For every interpreter that calls `Game.step`, agreement is also easy to prove.
-The invariant is: *after consuming the first $n$ inputs, the interpreter has
-emitted the first $n$ snapshots of the reference trace and holds its $n$-th
-state.* It holds for $n = 0$, since each starts from `Game.initial`. Each
-interpreter consumes the next input exactly once and emits exactly the result
-of `Game.step` on the state it holds, which establishes the invariant for
-$n + 1$. The signal graph needs one extra premise, that every tick is delivered
-and sampled in order, and its `invalid_arg` checks enforce that premise. The
-effect script needs its render callback to return normally. The wired game has
-no such one-line proof. Its agreement rests on the argument in Section 10.6
-about edges and delays, and on the tests.
+```ocaml env=threads
+let () =
+  let seen = trace (fun () ->
+    Runtime.run (fun () ->
+      let c = Runtime.spawn (guarded "C") in
+      Runtime.cancel c;
+      match Runtime.await c with
+      | () -> log "completed"
+      | exception Runtime.Cancelled -> log "C was cancelled")) in
+  assert (seen = ["C was cancelled"])
+```
 
-### 10.10 Drawing and Timing
+**Child failure.** This is the program that leaked in Section 10.6. One child
+fails while its sibling is paused and the root waits. The sibling is cancelled
+and releases its resource, the root is cancelled at its `await`, and `run`
+raises the child's exception:
 
-Only now do we connect a display. The rule that makes this safe is that a
-renderer *observes* snapshots and never produces them. Redrawing a window must
-not advance the game. Something else, a timer or an input adapter, decides when
-a logical tick happens.
+```ocaml env=threads
+let () =
+  let seen = trace (fun () ->
+    match
+      Runtime.run (fun () ->
+        let _sibling = Runtime.spawn (guarded "S") in
+        let bad = Runtime.spawn (fun () -> failwith "child") in
+        Runtime.await bad;
+        log "unreachable")
+    with
+    | () -> assert false
+    | exception Failure message ->
+        log ("run failed: " ^ message)) in
+  assert (seen = ["S opened"; "S released"; "run failed: child"])
+```
 
-#### Scenes Are Data
+**Nested runs.** Handlers nest, so a task may call `Runtime.run` itself. The
+inner run has its own queue and its own tasks. Each handle remembers the run
+that created it, and operations on a handle from another run are rejected:
 
-We describe what to draw as a value, a *scene graph*, and leave the drawing to
-an interpreter of that value. These definitions are the part of `Display` that
-gave the module its name:
+```ocaml env=threads
+let () =
+  let seen = trace (fun () ->
+    Runtime.run (fun () ->
+      let outer = Runtime.spawn (worker "outer") in
+      Runtime.run (fun () ->
+        let inner = Runtime.spawn (worker "inner") in
+        Runtime.await inner;
+        match Runtime.await outer with
+        | () -> assert false
+        | exception Invalid_argument _ -> log "foreign handle");
+      Runtime.await outer)) in
+  assert (seen =
+    ["inner1"; "inner2"; "foreign handle"; "outer1"; "outer2"])
+```
 
-<!-- $MDX file=../projects/gui/display.ml,part=scene -->
+The whole inner run happens before `outer` gets its first turn. From the point
+of view of the outer scheduler, a nested run is one long step of the task that
+called it. Without the owner check, the inner root would have joined the
+waiters of a task that only the outer scheduler can run, and the inner run
+would have stopped with a deadlock.
+
+**Deadlock.** A task that awaits itself can never be woken. When the queue
+runs empty, the suspended tasks are discontinued and `run` raises `Deadlock`:
+
+```ocaml env=threads
+let () =
+  let seen = trace (fun () ->
+    match
+      Runtime.run (fun () ->
+        let self = ref None in
+        let stuck = Runtime.spawn (fun () ->
+          Fun.protect ~finally:(fun () -> log "released")
+            (fun () -> Runtime.await (Option.get !self))) in
+        self := Some stuck;
+        Runtime.await stuck)
+    with
+    | () -> assert false
+    | exception Runtime.Deadlock -> log "deadlock") in
+  assert (seen = ["released"; "deadlock"])
+```
+
+This runtime has no I/O polling, timers, priorities or preemption, and it uses
+one domain. Its purpose is to show a scheduler in which every suspension has
+an owner. Libraries such as Eio build application runtimes on the same
+mechanism.
+
+### 10.9 A Monadic Program over the Same Operations
+
+Chapter 9 represented a computation as data and interpreted it. The scheduler
+operations can be represented that way too:
+
+<!-- $MDX file=../projects/effects/script.ml -->
 ```ocaml
-type color = int * int * int            (* RGB components *)
+(* A monadic syntax for the same operations, interpreted by the
+   teaching runtime. Bind builds a program; it does not run an
+   action during construction. *)
+type 'a t =
+  | Return : 'a -> 'a t
+  | Bind : 'b t * ('b -> 'a t) -> 'a t
+  | Action : (unit -> 'a) -> 'a t
+  | Yield : unit t
+  | Spawn : unit t -> Runtime.task t
+  | Await : Runtime.task -> unit t
+  | Cancel : Runtime.task -> unit t
+  | Protect : 'a t * (unit -> unit) -> 'a t
 
-type scene =
-  | Rect of int * int * int * int       (* x, y, width, height *)
-  | Circle of int * int * int           (* x, y, radius *)
-  | Group of scene list
-  | Color of color * scene              (* color of the subscene *)
-  | Translate of float * float * scene  (* offset *)
-
-let blue = (0, 0, 255)
-let black = (0, 0, 0)
-let red = (255, 0, 0)
-
-let walls_scene ~w ~h =                 (* left, top, right *)
-  Color (blue, Group
-    [Rect (0, 0, 4, h); Rect (0, h - 4, w, 4);
-     Rect (w - 4, 0, 4, h)])
-
-let paddle_scene ~w ~h paddle =
-  let cw = w / 11 and ch = h / 7 in     (* size of one cell *)
-  Color (black, Rect ((paddle - 1) * cw, 0, 3 * cw, ch / 4))
-
-let ball_scene ~w ~h (x, y) =
-  let cw = w / 11 and ch = h / 7 in
-  let cx = x * cw + cw / 2 and cy = y * ch + ch / 2 in
-  Translate (float_of_int cx, float_of_int cy,
-    Color (red, Circle (0, 0, min cw ch / 3)))
-
-let scene_of_state ~w ~h (s : Game.state) =
-  Group [walls_scene ~w ~h; paddle_scene ~w ~h s.paddle;
-         ball_scene ~w ~h (s.x, s.y)]
+let return x = Return x
+let ( let* ) m f = Bind (m,f)
+let rec interpret : type a. a t -> a = function
+  | Return x -> x
+  | Bind (m,f) -> let x = interpret m in interpret (f x)
+  | Action f -> f ()
+  | Yield -> Runtime.yield ()
+  | Spawn m -> Runtime.spawn (fun () -> interpret m)
+  | Await task -> Runtime.await task
+  | Cancel task -> Runtime.cancel task
+  | Protect (m, release) ->
+    Fun.protect ~finally:release (fun () -> interpret m)
+let run m = Runtime.run (fun () -> interpret m)
 ```
 
-The scene is a pure function of the window size and the state, with the origin
-at the bottom left. We can inspect it like any value:
+A `Script.t` value is a syntax tree. `Bind` builds a larger tree and runs
+nothing. `Action` holds ordinary OCaml work as a thunk, so that it is delayed
+until interpretation. `Protect` records a cleanup scope. The interpreter is a
+fold over the tree that calls the direct-style runtime, so `Script` adds a way
+of writing programs, not a second scheduler.
 
-```ocaml env=ch10
-# paddle_scene ~w:660 ~h:420 5;;
-- : scene = Color ((0, 0, 0), Rect (240, 0, 180, 15))
-```
+The worker of the A/B program becomes:
 
-An *animation* is a scene behavior. Given the game, it costs one lift, with
-the window size taken from the `Resize` events of Section 10.6:
+```ocaml env=threads
+let script_worker name =
+  let open Script in
+  let* () = Action (fun () -> log (name ^ "1")) in
+  let* () = Yield in
+  Action (fun () -> log (name ^ "2"))
 
-```ocaml env=ch10
-let animation : scene behavior =
-  liftB3 (fun w h (s, _) -> scene_of_state ~w ~h s)
-    width height wired_game
+let ab_script =
+  let open Script in
+  let* a = Spawn (script_worker "A") in
+  let* b = Spawn (script_worker "B") in
+  let* () = Await a in
+  Await b
 
 let () =
-  assert (ltake 1 (animation $ samples [])
-          = [scene_of_state ~w:640 ~h:512 Game.initial])
+  (* Building a script runs nothing. *)
+  assert (trace (fun () -> ignore (script_worker "A")) = []);
+  assert (trace (fun () -> Script.run ab_script)
+          = ["A1"; "B1"; "A2"; "B2"])
 ```
 
-Drawing a scene on a real window is a recursive walk. We use the `Sdl_area`
-widget of the Bogue GUI library, in the module `Bogue_host` of `projects/gui`,
-which is compiled when Bogue is installed. An `Sdl_area` holds a queue of
-drawing commands and executes the queue whenever the area has to be rendered.
-So `draw` paints nothing itself: each `Sdl_area.draw_...` call below appends
-one command to the queue of `area`.
+`projects/effects/laws.ml` goes further. It states the checks of Section 10.8
+once, as a functor over a signature of programs, and applies the functor to
+both representations: the interleaving trace, cleanup at scope exit, repeated
+cancellation, cancellation before start, child failure and nested runs.
 
-<!-- $MDX file=../projects/gui/bogue_host.ml,part=draw -->
-```ocaml
-let draw area ~h sc =
-  let open Bogue in
-  let f2i = int_of_float in
-  let flip_y y = h - y in  (* Bogue uses a top-left origin *)
-  let rec aux t_x t_y (r, g, b) = function
-    | Rect (x, y, w, ht) ->
-      let color = Draw.opaque (r, g, b) in
-      let x0, y0 = f2i t_x + x, flip_y (f2i t_y + y + ht) in
-      Sdl_area.draw_rectangle area ~color ~thick:2 ~w ~h:ht
-        (x0, y0)
-    | Circle (x, y, rad) ->
-      let color = Draw.opaque (r, g, b) in
-      let cx, cy = f2i t_x + x, flip_y (f2i t_y + y) in
-      Sdl_area.draw_circle area ~color ~thick:2 ~radius:rad
-        (cx, cy)
-    | Group scs ->
-      List.iter (aux t_x t_y (r, g, b)) scs
-    | Color (c, sc) ->
-      aux t_x t_y c sc
-    | Translate (dx, dy, sc) ->
-      aux (t_x +. dx) (t_y +. dy) (r, g, b) sc
-  in
-  aux 0. 0. (255, 255, 255) sc  (* default color: white *)
+What does each style buy? A script is data, so another interpreter can give
+the same script a different meaning: log every operation before performing
+it, or run it under a different scheduling policy. In direct style the host
+language's stack holds the
+continuations, ordinary function calls and loops need no wrapping, and
+effectful code composes with code that has never heard of the scheduler.
+Neither style decides the ownership question for us. A `let*` does not make
+resource use safe, and an effect handler does not make scheduling structured.
+The policy of Section 10.7 did that, in both representations.
+
+### 10.10 Probabilistic Programming with Effects
+
+Chapter 9 treated probability with monads: one monad computed exact
+distributions, another drew samples. Effects give the same separation in
+direct style. A probabilistic program is an ordinary function that makes
+random choices and states what was observed. A handler supplies the inference
+algorithm.
+
+#### The Operations
+
+Two operations are enough to describe a model:
+
+- **sample**: draw a value from a distribution;
+- **observe**: state evidence, which makes some executions more plausible than
+  others.
+
+When a program performs `Sample`, the handler decides which value the program
+continues with. When it performs `Observe`, the handler records how well the
+current execution agrees with the evidence.
+
+```ocaml env=prob
+type _ Effect.t +=
+  | Sample : float array -> int Effect.t   (* weights -> index *)
+  | Observe : float -> unit Effect.t       (* likelihood *)
+  | Fail : 'a Effect.t                     (* reject this run *)
 ```
 
-#### A Bogue Interpreter for Drivers
+`Sample` carries an array of weights and returns the index of the chosen
+alternative; index `i` has probability proportional to `weights.(i)`. `Observe`
+carries a *likelihood*: the probability of the evidence in the current
+execution. `Fail` says that the current execution contradicts the evidence
+outright. Since nothing can be returned to such an execution, its result type
+is any `'a`.
 
-A window gives us pointer positions and timer callbacks. The game wants one
-move per logical tick. The *input adapter* between them is a decision we must
-make explicitly. Ours: the paddle follows the pointer, one cell per tick.
+The wrappers check their arguments, so that every handler may assume valid
+weights:
 
-<!-- $MDX file=../projects/gui/display.ml,part=toward -->
-```ocaml
-let toward ~target position =
-  if target < position then -1
-  else if target > position then 1
-  else 0
+```ocaml env=prob
+let sample weights =
+  let valid w = Float.is_finite w && w >= 0.0 in
+  if not (Array.for_all valid weights)
+     || Array.fold_left (+.) 0.0 weights <= 0.0
+  then invalid_arg "sample: weights >= 0 with a positive sum";
+  Effect.perform (Sample weights)
+
+let observe likelihood =
+  if not (Float.is_finite likelihood && likelihood >= 0.0) then
+    invalid_arg "observe: finite likelihood >= 0 required";
+  Effect.perform (Observe likelihood)
+
+let fail () = Effect.perform Fail
+```
+
+`sample` itself is the categorical distribution: `sample [| 1.0; 2.0; 1.0 |]`
+returns 1 half of the time. The other familiar distributions are built from
+it:
+
+```ocaml env=prob
+(* [flip p] is true with probability p. *)
+let flip p = sample [| p; 1.0 -. p |] = 0
+
+let uniform choices =
+  let n = Array.length choices in
+  choices.(sample (Array.make n (1.0 /. float_of_int n)))
+```
+
+#### Example: Monty Hall
+
+A prize is behind one of three doors. The player picks a door. The host, who
+knows where the prize is, opens another door that hides nothing, and offers
+the player the chance to switch to the remaining closed door. Does switching
+help?
+
+```ocaml env=prob
+type door = A | B | C
+
+let monty_hall ~switch =
+  let doors = [| A; B; C |] in
+  let prize = uniform doors in
+  let chosen = uniform doors in
+  (* The host opens a door with no prize that was not chosen. *)
+  let can_open =
+    doors
+    |> Array.to_list
+    |> List.filter (fun d -> d <> prize && d <> chosen)
+    |> Array.of_list in
+  let opened = uniform can_open in
+  (* The player's final choice. *)
+  let closed d = d <> opened && d <> chosen in
+  let final =
+    if switch then List.hd (List.filter closed [A; B; C])
+    else chosen in
+  final = prize
+```
+
+The model is the story, line by line. Nothing in it says how probabilities
+are computed. Chapter 9 wrote the same model with a `let*` for every draw.
+
+#### Example: The Burglary Network
+
+This is the network of Chapter 9, without its radio report. A house alarm can
+be set off by a burglary or by an earthquake. Two neighbours, John and Mary,
+each phone when they hear the alarm, though John sometimes phones without
+cause and Mary sometimes misses it. We learn who phoned. What happened at the
+house?
+
+```ocaml env=prob
+type outcome = Safe | Burglary | Earthquake | Both
+
+let burglary ~john_called ~mary_called =
+  let earthquake = flip 0.002 in
+  let burglary = flip 0.001 in
+  let alarm_prob = match burglary, earthquake with
+    | false, false -> 0.001
+    | false, true -> 0.29
+    | true, false -> 0.94
+    | true, true -> 0.95 in
+  let alarm = flip alarm_prob in
+  let john_prob = if alarm then 0.9 else 0.05 in
+  let mary_prob = if alarm then 0.7 else 0.01 in
+  (* Condition on the observations. *)
+  if flip john_prob <> john_called then fail ();
+  if flip mary_prob <> mary_called then fail ();
+  match burglary, earthquake with
+  | false, false -> Safe
+  | true, false -> Burglary
+  | false, true -> Earthquake
+  | true, true -> Both
+```
+
+The model simulates the two phone calls and calls `fail ()` when the simulated
+calls differ from what we were told, where Chapter 9's monadic version wrote
+`guard`. The posterior distribution is the distribution of the result among
+the executions that do not fail.
+
+A handler for these operations returns a list of `(value, probability)`
+pairs. All of them finish with the same step, which adds up the weight of
+each distinct result and divides by the total:
+
+```ocaml env=prob
+let normalize weighted =
+  let total =
+    List.fold_left (fun acc (_, w) -> acc +. w) 0.0 weighted in
+  if total <= 0.0 then []   (* nothing agrees with the evidence *)
+  else
+    List.sort_uniq compare (List.map fst weighted)
+    |> List.map (fun value ->
+         let mass = List.fold_left (fun acc (v, w) ->
+           if v = value then acc +. w else acc) 0.0 weighted in
+         (value, mass /. total))
+
+let probability value dist =
+  Option.value (List.assoc_opt value dist) ~default:0.0
+
+let close ?(tolerance = 1e-9) x y = abs_float (x -. y) < tolerance
+```
+
+Evidence that no execution satisfies yields the empty list, not a
+distribution. Results are compared with the polymorphic `compare`, so models
+should return plain data such as Booleans and constant constructors.
+
+### 10.11 Rejection Sampling
+
+The most direct interpreter runs the model many times with real random draws.
+An execution that fails is thrown away, and the posterior is estimated by
+counting the results of the rest.
+
+A sampler needs to draw an index with probability proportional to its weight:
+
+```ocaml env=prob
+let sample_index weights =
+  let total = Array.fold_left (+.) 0.0 weights in
+  let r = Random.float total in
+  (* Walk the cumulative sums; never return a weightless index. *)
+  let rec find i acc fallback =
+    if i = Array.length weights then fallback
+    else
+      let acc = acc +. weights.(i) in
+      if weights.(i) > 0.0 && r < acc then i
+      else if weights.(i) > 0.0 then find (i + 1) acc i
+      else find (i + 1) acc fallback in
+  find 0 0.0 0
+```
+
+```ocaml env=prob
+module Rejection = struct
+  exception Rejected
+
+  let run_once : type a. (unit -> a) -> a option = fun f ->
+    match f () with
+    | result -> Some result
+    | effect (Sample weights), k ->
+        Effect.Deep.continue k (sample_index weights)
+    | effect (Observe likelihood), k ->
+        (* Keep the execution with probability [likelihood]. *)
+        if likelihood > 1.0 then
+          Effect.Deep.discontinue k
+            (Invalid_argument "rejection: likelihood above 1")
+        else if Random.float 1.0 < likelihood then
+          Effect.Deep.continue k ()
+        else Effect.Deep.discontinue k Rejected
+    | effect Fail, k -> Effect.Deep.discontinue k Rejected
+    | exception Rejected -> None
+
+  let infer ?(samples = 10_000) f =
+    List.init samples (fun _ -> run_once f)
+    |> List.filter_map (Option.map (fun result -> (result, 1.0)))
+    |> normalize
+end
+```
+
+`Sample` is answered with a random index. `Fail` abandons the execution. The
+handler does not just drop `k`: following Section 10.5 it discontinues `k` with
+a private exception, which unwinds the model and comes back to the handler's
+own `exception Rejected` case. An `Observe` is turned into a random rejection:
+the execution survives with probability equal to the likelihood, which is why
+this interpreter needs likelihoods that are probabilities, at most 1. Chapter 9
+derived its `observe` from `flip` and `guard` in the same way.
+
+All sampling runs in this chapter set the seed of the random generator first
+and are asserted within a tolerance, so that the tests are reproducible:
+
+```ocaml env=prob
+let () =
+  Random.init 2024;
+  let wins switch =
+    let model () = monty_hall ~switch in
+    probability true (Rejection.infer model) in
+  assert (close ~tolerance:0.03 (wins false) (1.0 /. 3.0));
+  assert (close ~tolerance:0.03 (wins true) (2.0 /. 3.0))
+```
+
+Switching doubles the chance of winning. The first pick is right one time in
+three, and switching wins exactly when the first pick was wrong.
+
+#### Limitations of Rejection Sampling
+
+Every rejected execution is wasted work. When the evidence is unlikely, almost
+all work is wasted. In the burglary network both neighbours phone in about one
+execution out of five hundred:
+
+```ocaml env=prob
+let both_called model () =
+  model ~john_called:true ~mary_called:true
 
 let () =
-  assert (List.map (fun t -> toward ~target:t 5) [2; 5; 9]
-          = [-1; 0; 1])
+  Random.init 2024;
+  let runs = List.init 100_000 (fun _ ->
+    Rejection.run_once (both_called burglary)) in
+  let accepted = List.length (List.filter Option.is_some runs) in
+  assert (100 < accepted && accepted < 350)
 ```
 
-Since every interpretation is a `driver`, one host serves all of them. It keeps
-the latest snapshot in a reference. `redraw` only reads that reference: it
-empties the area's queue and fills it with the commands for the current scene.
-The timer callback is the only place where the game advances.
+A hundred thousand executions leave about two hundred samples, too few for a
+steady estimate of a four-way distribution.
 
-<!-- $MDX file=../projects/gui/bogue_host.ml,part=host -->
-```ocaml
-let bogue_board ?(period = 150) ~(w : int) ~(h : int)
-    (driver : driver) : Bogue.Main.board =
-  let open Bogue in
-  let area_widget = Widget.sdl_area ~w ~h () in
-  let area = Widget.get_sdl_area area_widget in
+### 10.12 Importance Sampling and Soft Conditioning
 
-  let current : snapshot ref = ref (Game.initial, []) in
-  let pointer_cell = ref Game.initial.Game.paddle in
+*Importance sampling* keeps the executions that rejection sampling would
+discard, and gives each one a weight. At an `Observe`, the weight is
+multiplied by the likelihood. An execution that agrees poorly with the
+evidence still finishes, but counts for little.
 
-  (* Drawing only observes the latest snapshot. It replaces the
-     queued drawing commands by those for the current scene. *)
-  let redraw () =
-    let pw, ph = Sdl_area.drawing_size area in  (* in pixels *)
-    let grey = Draw.opaque (Draw.find_color "grey") in
-    Sdl_area.clear area;
-    Sdl_area.fill_rectangle area ~color:grey ~w:pw ~h:ph (0, 0);
-    draw area ~h:ph (scene_of_state ~w:pw ~h:ph (fst !current))
-  in
-  redraw ();
+```ocaml env=prob
+module Importance = struct
+  exception Rejected
 
-  (* Input adapter, part 1: remember the pointer's cell. *)
-  let action _w _l ev =
-    let mx, _my = Mouse.pointer_pos ev in
-    pointer_cell := mx * 11 / w
-  in
-  let connection =
-    Widget.connect_main area_widget area_widget action
-      Trigger.pointer_motion
-  in
-  Widget.add_connection area_widget connection;
+  let run_once : type a. (unit -> a) -> (a * float) option =
+    fun f ->
+    let weight = ref 1.0 in
+    match f () with
+    | result -> Some (result, !weight)
+    | effect (Sample weights), k ->
+        Effect.Deep.continue k (sample_index weights)
+    | effect (Observe likelihood), k ->
+        weight := !weight *. likelihood;
+        Effect.Deep.continue k ()
+    | effect Fail, k -> Effect.Deep.discontinue k Rejected
+    | exception Rejected -> None
 
-  (* Input adapter, part 2: one logical tick every [period] ms. *)
-  let rec tick () =
-    let paddle = (fst !current).Game.paddle in
-    let move = toward ~target:!pointer_cell paddle in
-    current := driver.advance {Game.move};
-    redraw ();
-    Widget.update area_widget;
-    Timeout.add_ignore period tick
-  in
-  Timeout.add_ignore period tick;
-
-  Main.of_layout (Layout.resident area_widget)
-
-let run_bogue ~(w : int) ~(h : int) (driver : driver) : unit =
-  let board = bogue_board ~w ~h driver in
-  Fun.protect ~finally:driver.close
-    (fun () -> Bogue.Main.run board)
+  let infer ?(samples = 10_000) f =
+    List.init samples (fun _ -> run_once f)
+    |> List.filter_map Fun.id
+    |> normalize
+end
 ```
 
-The area measures `w` by `h` in Bogue's logical units. On a high-density
-display its drawing surface has more pixels than that, and drawing commands
-count in pixels, so `redraw` asks for `Sdl_area.drawing_size` and builds the
-scene at that size. Pointer positions arrive in logical units, which is why
-`action` divides by `w`.
+Because draws still come from the prior and only observations change the
+weight, this scheme is also called *likelihood weighting*.
 
-`bogue_board` builds the contents of the window. `run_bogue` opens the window
-and runs Bogue's main loop until the window closes. They are separate so that
-the host can be tested without a display: Bogue's main loop needs a screen, but
-a board can also be stepped from outside. The test `bogue_laws` gives the board
-a window of SDL's dummy video driver, which exists only in memory, and a driver
-that plays the recorded inputs. After each step it reads pixels back: the walls
-on three edges, the paddle on the bottom row under exactly the cells it covers,
-the ball's outline around the center of its cell, with row 0 at the bottom. It
-does so at display scales 1 and 2. The dummy driver has no pointer, so the
-first part of the input adapter is compiled but not exercised.
+The burglary model above conditions with `fail ()`, which this handler can
+only reject. To benefit from weights, the model must state its evidence with
+`observe`. Instead of simulating John's call and failing on a mismatch, we
+observe the probability of the call we were told about. Conditioning by
+`fail` is called *hard*, conditioning by `observe` *soft*:
 
-The program `projects/gui/paddle.bogue.ml` runs the game in a window, with the
-interpretation chosen by name on the command line:
+```ocaml env=prob
+let burglary_soft ~john_called ~mary_called =
+  let earthquake = flip 0.002 in
+  let burglary = flip 0.001 in
+  let alarm_prob = match burglary, earthquake with
+    | false, false -> 0.001
+    | false, true -> 0.29
+    | true, false -> 0.94
+    | true, true -> 0.95 in
+  let alarm = flip alarm_prob in
+  (* Soft conditioning: observe the likelihood of the evidence. *)
+  let john_prob = if alarm then 0.9 else 0.05 in
+  let mary_prob = if alarm then 0.7 else 0.01 in
+  observe (if john_called then john_prob else 1.0 -. john_prob);
+  observe (if mary_called then mary_prob else 1.0 -. mary_prob);
+  match burglary, earthquake with
+  | false, false -> Safe
+  | true, false -> Burglary
+  | false, true -> Earthquake
+  | true, true -> Both
+```
 
-<!-- $MDX file=../projects/gui/paddle.bogue.ml,part=launch -->
-```ocaml
-let driver_named = function
-  | "signal" -> Game_drivers.signal ()
-  | "effect" -> Game_drivers.effects ()
-  | "lwd" ->
-    let module G = Lwd_game.Make () in G.lwd_driver
-  | "incremental" ->
-    let module G = Incr_game.Make () in G.incr_driver
-  | name -> invalid_arg ("unknown driver: " ^ name)
+Now every execution contributes. How do we know that the two models mean the
+same thing, and that either sampler is right? We need the true posterior to
+compare against.
+
+### 10.13 Exact Enumeration by Replay
+
+These models make finitely many choices, each among finitely many
+alternatives. An interpreter could follow *every* alternative, weigh each
+complete execution by the probability of its choices times the likelihood of
+its observations, and add up. No sampling is involved.
+
+The obvious handler for `Sample` would resume the continuation once per
+alternative. That is exactly what a one-shot continuation forbids. The way out
+is *replay*: to explore another alternative, run the model again from the
+start, and answer its first few `Sample` operations from a recorded list of
+choices, a *trace*.
+
+```ocaml env=prob
+module Exact = struct
+  exception Branch of float array
+  exception Rejected
+
+  type 'a outcome =
+    | Leaf of 'a * float      (* finished: result and likelihood *)
+    | Node of float array     (* waits for a choice of index *)
+    | Dead                    (* failed *)
+
+  (* Run the model; the trace answers Sample while it lasts. *)
+  let attempt : type a. (unit -> a) -> int list -> a outcome =
+    fun f trace ->
+    let remaining = ref trace and likelihood = ref 1.0 in
+    match f () with
+    | result -> Leaf (result, !likelihood)
+    | effect (Sample weights), k ->
+        (match !remaining with
+         | choice :: rest ->
+             remaining := rest;
+             Effect.Deep.continue k choice
+         | [] -> Effect.Deep.discontinue k (Branch weights))
+    | effect (Observe w), k ->
+        likelihood := !likelihood *. w;
+        Effect.Deep.continue k ()
+    | effect Fail, k -> Effect.Deep.discontinue k Rejected
+    | exception Branch weights -> Node weights
+    | exception Rejected -> Dead
+
+  let infer f =
+    let rec visit trace prior =
+      match attempt f trace with
+      | Dead -> []
+      | Leaf (result, likelihood) ->
+          [(result, prior *. likelihood)]
+      | Node weights ->
+          let total = Array.fold_left (+.) 0.0 weights in
+          List.concat (List.mapi (fun choice w ->
+            if w = 0.0 then []
+            else visit (trace @ [choice]) (prior *. w /. total))
+            (Array.to_list weights)) in
+    normalize (visit [] 1.0)
+end
+```
+
+`attempt f trace` runs the model along one path of its tree of choices. When
+the trace runs out at a `Sample`, the handler discontinues the model and
+reports the weights of the choice it met. `visit` then extends the trace by
+each alternative in turn. Every call of `attempt` consumes its continuations
+properly, by continuing or discontinuing them, and none is used twice.
+
+![Part of the tree of choices of monty_hall with switching. The trace [0; 1; 0] names the highlighted path: prize A, chosen B, opened C. Reaching its leaf takes four runs, one for each prefix of the trace.](ch10-monty-replay-tree.svg){.technical-figure}
+
+We can watch the enumerator reach one leaf of the Monty Hall model. Every
+prefix of the trace `[0; 1; 0]` is one run. The first three stop at a `Sample`
+they cannot answer, and the last returns:
+
+```ocaml env=prob
+let () =
+  let model () = monty_hall ~switch:true in
+  let weights trace =
+    match Exact.attempt model trace with
+    | Exact.Node weights -> Array.length weights
+    | _ -> assert false in
+  assert (weights [] = 3);         (* prize: three doors *)
+  assert (weights [0] = 3);        (* chosen door: three doors *)
+  assert (weights [0; 1] = 1);     (* host: one door to open *)
+  assert (Exact.attempt model [0; 1; 0] = Exact.Leaf (true, 1.0))
+```
+
+The prize is behind door A (index 0) and the player chose B (index 1), so the
+host can only open C, and switching wins. This path has probability
+$\frac13 \cdot \frac13 \cdot 1 = \frac19$. There are six winning paths like
+it, and six losing paths of probability $\frac{1}{18}$ each, where the player
+chose the prize door and the host had two doors to choose from.
+
+Replay costs time: a path with $d$ choices is run $d+1$ times. It also
+restricts the model. Replay is sound when the model is a deterministic
+function of the answers to its `Sample` operations, terminates on every path,
+and does not catch the handler's private exceptions. A model that reads a
+file, mutates a global or draws from `Random` directly may take a different
+path on the second run.
+
+The enumerator settles the questions of the last section:
+
+```ocaml env=prob
+let () =
+  let wins switch =
+    let model () = monty_hall ~switch in
+    probability true (Exact.infer model) in
+  assert (close (wins false) (1.0 /. 3.0));
+  assert (close (wins true) (2.0 /. 3.0))
+
+let burglary_posterior = Exact.infer (both_called burglary)
 
 let () =
-  let name, ticks = arguments () in
-  run_bogue ~w:660 ~h:420 (limited ticks (driver_named name))
+  (* Hard and soft conditioning describe the same posterior. *)
+  let soft = Exact.infer (both_called burglary_soft) in
+  List.iter (fun (outcome, p) ->
+    assert (close p (probability outcome soft)))
+    burglary_posterior;
+  let posterior outcome = probability outcome burglary_posterior in
+  assert (close ~tolerance:1e-3 (posterior Burglary) 0.284);
+  assert (close ~tolerance:1e-3 (posterior Safe) 0.540);
+  assert (close ~tolerance:1e-3 (posterior Earthquake) 0.175);
+  assert (posterior Both < 0.001)
 ```
 
-`Game_drivers.signal` and `Game_drivers.effects` are the project's
-`Game.incremental` and `Game.start` wrapped as drivers, in the way
-`signal_driver` and `effect_driver` wrap this chapter's versions. The other two
-drivers come from the next subsection. `arguments` reads the driver's name and
-an optional number of ticks from the command line, and `limited` wraps a driver
-so that after that many ticks its `advance` raises Bogue's `Main.Exit`, which
-ends the main loop. A driver is a value, so a policy such as "stop after twenty
-ticks" is a function from drivers to drivers and needs no change in the host.
-With Bogue, `lwd` and `incremental` installed, this opens the window:
+![The burglary network, with the operation that each node performs. The three hidden causes are drawn with Sample in both models. The models differ at the two evidence nodes: burglary samples the call and fails on a mismatch, burglary_soft observes its probability. Enumeration gives both the same posterior.](ch10-burglary-operations.svg){.technical-figure}
+
+When both neighbours phone, a burglary has probability 0.284, and with
+probability 0.540 nothing happened at all. Burglaries are rare, so a false
+alarm or two coincidental calls remain the likelier explanation. With a
+reference in hand we can test the samplers:
+
+```ocaml env=prob
+let () =
+  let exact = probability Burglary burglary_posterior in
+  let error dist =
+    abs_float (probability Burglary dist -. exact) in
+  Random.init 2024;
+  let hard = both_called burglary in
+  assert (error (Rejection.infer ~samples:100_000 hard) < 0.1);
+  Random.init 2024;
+  let soft = both_called burglary_soft in
+  assert (error (Importance.infer ~samples:100_000 soft) < 0.06)
+```
+
+The tolerances are wide because both estimates are noisy. Weighting removes
+the waste of rejected executions, but the draws still come from the prior,
+under which burglaries and alarms are rare. Only the few executions in which
+the alarm happened to ring carry real weight. Exercise 11 improves the sampler
+by drawing from a better distribution.
+
+### 10.14 A Particle Filter with Replay
+
+Importance sampling runs each execution to the end before it learns its
+weight. When a model interleaves draws and observations, we can do better: run
+many executions, called *particles*, side by side; look at their weights after
+each stretch; and move the effort from particles that already disagree with
+the evidence to copies of particles that agree with it. Moving the effort is
+called *resampling*, and the whole scheme a *particle filter*.
+
+Copying a particle means copying a suspended computation, and again a one-shot
+continuation cannot be copied. Replay solves this as it did for enumeration. A
+particle is represented by its trace. To advance it, we run the model from the
+start, answer the recorded draws from the trace, make one fresh draw, and
+stop. To copy a particle, we copy its trace.
+
+Three details decide whether the filter computes the right posterior.
+
+**Pausing consumes the continuation.** At a fresh draw the handler stops the
+run by discontinuing `k` with a private `Pause` exception that carries the
+extended trace. The suspended run unwinds and is gone; only the trace remains.
+
+**Each observation counts once.** Every replay passes the old observations
+again. Their likelihoods are already part of the particle's weight, so the
+handler multiplies only for observations that come after the last recorded
+draw. Consider Chapter 9's hidden coin with a noisy sensor, followed by an
+unrelated draw:
+
+```ocaml env=prob
+let observed_then_draw () =
+  let b = flip 0.5 in
+  observe (if b then 0.8 else 0.2);
+  ignore (flip 0.5);
+  b
+```
+
+The second flip is irrelevant, so the posterior of `true` is
+$0.5 \cdot 0.8 / (0.5 \cdot 0.8 + 0.5 \cdot 0.2) = 0.8$. The particle is run
+three times: up to the first flip, up to the second flip, and to the end. A
+handler that multiplied the weight at every pass over the `observe` would
+count it twice and report $0.64 / (0.64 + 0.04) \approx 0.94$.
+
+**Resampling preserves mass.** Some particles may have finished while others
+are still running. The finished ones keep the weight they ended with. When the
+active ones are resampled, their weights are replaced by equal weights with
+the same *total*, so that the active group as a whole keeps its share relative
+to the finished group. A particle whose weight has reached zero can never
+recover; it is dropped, and resampling never selects it.
+
+Resampling is worth its cost only when the weights are uneven. The usual
+measure is the *effective sample size*
+$(\sum_i w_i)^2 / \sum_i w_i^2$, which equals the number of particles $m$ when
+all weights are equal and 1 when a single particle holds all the weight. The
+filter resamples when this quantity, divided by $m$, falls below a threshold.
+
+```ocaml env=prob
+module ParticleFilter = struct
+  type trace = int list
+  exception Pause of trace * float
+  exception Rejected
+
+  type 'a step =
+    | Done of 'a * float        (* result, stretch weight *)
+    | Paused of trace * float   (* longer trace, stretch weight *)
+    | Failed
+
+  (* Replay the trace, then run up to the next fresh Sample. *)
+  let run_one_step : type a. (unit -> a) -> trace -> a step =
+    fun f trace ->
+    let remaining = ref trace and weight = ref 1.0 in
+    match f () with
+    | result -> Done (result, !weight)
+    | effect (Sample weights), k ->
+        (match !remaining with
+         | choice :: rest ->   (* replay a recorded draw *)
+             remaining := rest;
+             Effect.Deep.continue k choice
+         | [] ->               (* fresh draw: record, pause *)
+             let trace = trace @ [sample_index weights] in
+             Effect.Deep.discontinue k (Pause (trace, !weight)))
+    | effect (Observe likelihood), k ->
+        (* Count only what follows the last recorded draw. *)
+        if !remaining = [] then weight := !weight *. likelihood;
+        Effect.Deep.continue k ()
+    | effect Fail, k -> Effect.Deep.discontinue k Rejected
+    | exception Pause (trace, w) -> Paused (trace, w)
+    | exception Rejected -> Failed
+
+  (* Effective sample size divided by the number of weights. *)
+  let effective_sample_size weights =
+    let m = float_of_int (Array.length weights) in
+    let total = Array.fold_left (+.) 0.0 weights in
+    let squares =
+      Array.fold_left (fun acc w -> acc +. w *. w) 0.0 weights in
+    if total <= 0.0 then 0.0 else total *. total /. squares /. m
+
+  let infer ?(n = 1000) ?(resample_threshold = 0.5) f =
+    if n <= 0 then invalid_arg "infer: n must be positive";
+    let traces = Array.make n [] and weights = Array.make n 1.0 in
+    let active = ref (List.init n Fun.id) and finished = ref [] in
+    while !active <> [] do
+      (* Advance every active particle to its next fresh Sample. *)
+      active := List.filter (fun i ->
+        match run_one_step f traces.(i) with
+        | Done (result, w) ->
+            finished := (result, weights.(i) *. w) :: !finished;
+            false
+        | Paused (trace, w) ->
+            traces.(i) <- trace;
+            weights.(i) <- weights.(i) *. w;
+            weights.(i) > 0.0   (* drop massless particles *)
+        | Failed -> false) !active;
+      (* Resample the active particles if weights are uneven. *)
+      let ids = Array.of_list !active in
+      let ws = Array.map (fun i -> weights.(i)) ids in
+      if effective_sample_size ws < resample_threshold then begin
+        let m = Array.length ids in
+        let mass = Array.fold_left (+.) 0.0 ws in
+        let chosen =
+          Array.init m (fun _ -> traces.(ids.(sample_index ws))) in
+        Array.iteri (fun j i ->
+          traces.(i) <- chosen.(j);
+          weights.(i) <- mass /. float_of_int m) ids
+      end
+    done;
+    normalize !finished
+end
+```
+
+One round of the loop does the following.
+
+1. **Extension.** Each active particle is replayed and advanced to its next
+   fresh `Sample`. The likelihoods of the observations in the new stretch
+   multiply its weight.
+2. **Completion.** A particle whose model returns is recorded with its final
+   weight and leaves the active set. A particle that fails, or whose weight is
+   zero, leaves without a record.
+3. **Resampling.** If the effective sample size of the active particles is
+   low, `m` traces are drawn among them with probability proportional to
+   weight. Heavy particles are copied, light ones tend to disappear, and every
+   survivor gets the weight `mass / m`.
+
+![Top: the three runs of one particle of observed_then_draw. Each run replays the recorded draws, makes one fresh draw and pauses; the observation is counted in run 2 only. Bottom: resampling replaces uneven weights by equal ones with the same total, copying heavy traces.](ch10-particle-replay.svg){.technical-figure}
+
+The steps of a single particle can be checked directly. The fresh draws are
+random, so we fix the trace and look at the weight of each stretch:
+
+```ocaml env=prob
+let () =
+  let open ParticleFilter in
+  (match run_one_step observed_then_draw [] with
+   | Paused ([_], w) -> assert (w = 1.0)
+   | _ -> assert false);
+  (match run_one_step observed_then_draw [0] with
+   | Paused ([0; _], w) -> assert (w = 0.8)   (* counted here *)
+   | _ -> assert false);
+  (* Not counted again: the last stretch has weight 1. *)
+  let last = run_one_step observed_then_draw [0; 1] in
+  assert (last = Done (true, 1.0));
+  (* Weights 0.8, 0.8, 0.2, 0.2: effective size 2.94 out of 4. *)
+  let uneven = effective_sample_size [| 0.8; 0.8; 0.2; 0.2 |] in
+  assert (close ~tolerance:1e-3 uneven 0.735)
+```
+
+Four particles with those weights have a total mass of 2.0. After resampling
+each of the four has weight 0.5, and each is a copy of a heavy particle with
+probability $1.6 / 2.0 = 0.8$.
+
+Every `Sample` is a point where all particles pause, even when different
+control paths reach different sampling sites. That keeps the particles
+synchronized by the number of draws they have made.
+
+We check the three details against the enumerator, without resampling
+(`resample_threshold` 0) and with resampling at every opportunity (threshold
+1):
+
+```ocaml env=prob
+let () =
+  (* True particles draw again; false particles finish early. *)
+  let early_finish () =
+    let b = flip 0.5 in
+    observe (if b then 0.8 else 0.2);
+    if b then ignore (flip 0.5);
+    b in
+  List.iter (fun model ->
+    let exact = probability true (Exact.infer model) in
+    assert (close exact 0.8);
+    List.iter (fun resample_threshold ->
+      Random.init 42;
+      let estimate =
+        ParticleFilter.infer ~n:4000 ~resample_threshold model in
+      let p = probability true estimate in
+      assert (close ~tolerance:0.03 p exact))
+      [0.0; 1.0])
+    [observed_then_draw; early_finish];
+  (* Zero mass stays zero: impossible evidence has no posterior. *)
+  let impossible () = observe 0.0; ignore (flip 0.5); true in
+  assert (Exact.infer impossible = []);
+  let filtered =
+    ParticleFilter.infer ~n:10 ~resample_threshold:1.0
+      impossible in
+  assert (filtered = [])
+```
+
+In `early_finish` half of the particles finish with weight 0.2 while the other
+half pause with weight 0.8. If resampling reset the active weights to 1, the
+`true` particles would gain mass against the finished `false` particles, and
+the filter would report $1 / (1 + 0.2) \approx 0.83$.
+
+The filter also runs the earlier models:
+
+```ocaml env=prob
+let () =
+  Random.init 2024;
+  let wins switch =
+    let model () = monty_hall ~switch in
+    probability true (ParticleFilter.infer ~n:5000 model) in
+  assert (close ~tolerance:0.03 (wins false) (1.0 /. 3.0));
+  assert (close ~tolerance:0.03 (wins true) (2.0 /. 3.0));
+  let filtered =
+    ParticleFilter.infer ~n:100_000 (both_called burglary_soft) in
+  assert (close ~tolerance:0.08 (probability Burglary filtered)
+            (probability Burglary burglary_posterior))
+```
+
+On the burglary network the filter is no better than importance sampling,
+and the reason is visible in the model: both observations come after the last
+draw, so no particle learns anything before it finishes. A filter pays off
+when evidence arrives between the draws. Section 10.16 builds such a model and
+measures the difference.
+
+The weights here are plain floating-point products. For models with hundreds
+of observations the products underflow to zero. Section 10.16 shows the
+underflow and the usual cure: adding logarithms of likelihoods instead of
+multiplying the likelihoods.
+
+### 10.15 A Typed Sampling Interface
+
+`Sample` returns an index. `flip` has to compare that index with 0, and
+`uniform` has to look it up in an array. An operation that returns the chosen
+*element* would be more direct:
 
 ```text
-dune exec projects/gui/paddle.exe -- lwd
+Choose : 'a list -> 'a Effect.t
 ```
 
-When the window closes, `driver.close` cancels the effect script, so its
-cleanup runs. The stream drivers of Section 10.9 are defined in this chapter's
-text and not in a compiled module, so the program does not offer them
-(Exercise 17). The older executable `chapter10/chapter10.ml` holds the second
-edition's GUI experiments, with different game rules. It is kept for reference
-and is not part of any test.
+Section 10.2 tells us that this declaration is unproblematic: `Effect.t` is a
+GADT, each constructor fixes its own result type, and a handler case
+`effect (Choose xs), k` is checked with `k` expecting an element of `xs`. The
+difficulty lies elsewhere. A replay trace would have to store chosen values
+of many different types in one list.
 
-#### An Incremental Scene Graph
+It does not have to. A trace can store the *random draws*, which have few
+types, and not the values they select: an index for a `Choose`, a float for a
+draw from a continuous distribution. On replay, the index selects again from
+the list that the model passes to `Choose`, and the model stays fully typed.
 
-So far every tick rebuilds the whole scene. Scenes are where incremental
-computing earns its keep, because most of a scene does not change from one
-frame to the next. The walls depend only on the window size, the paddle on the
-size and the paddle position, the ball on the size and the ball position.
+#### The Typed Operations
 
-The snapshot node is recomputed at every tick, so by itself that knowledge
-gains nothing: every part would be rebuilt every time. This is the situation
-the `cutoff` node of Section 10.3 was made for. Each part of the scene projects
-what it needs from the snapshot, cuts off, and builds its piece. We log every
-rebuild.
+The compiled module `Probability.GProb` from `projects/probability` provides
+this interface, and adds draws from a Gaussian (normal) distribution. The
+following signature is checked against it:
 
-```ocaml env=ch10
-let scene_graph ~size (output : snapshot Signal.t)
-  : scene Signal.t =
-  let part name project build =
-    let key = cutoff (Signal.map project output) in
-    Signal.map2
-      (fun (w, h) k -> log := name :: !log; build ~w ~h k)
-      size key in
-  let walls =
-    Signal.map
-      (fun (w, h) -> log := "walls" :: !log; walls_scene ~w ~h)
-      size in
-  let paddle =
-    part "paddle" (fun (s, _) -> s.Game.paddle) paddle_scene in
-  let ball =
-    part "ball" (fun (s, _) -> s.Game.x, s.Game.y) ball_scene in
-  Signal.map2 (fun w (p, b) -> Group [w; p; b])
-    walls (Signal.map2 (fun p b -> p, b) paddle ball)
+```ocaml env=prob
+module type GPROB = sig
+  type _ Effect.t +=
+    | Choose : 'a list -> 'a Effect.t             (* uniform *)
+    | Gaussian : float * float -> float Effect.t  (* mu, sigma *)
+    | GObserve : float -> unit Effect.t           (* likelihood *)
+    | GFail : 'a Effect.t                         (* reject *)
+  val choose : 'a list -> 'a          (* rejects the empty list *)
+  val gaussian : mu:float -> sigma:float -> float   (* sigma > 0 *)
+  val observe : float -> unit         (* finite weight >= 0 *)
+  val normal_pdf : float -> mu:float -> sigma:float -> float
+  val sample_gaussian : mu:float -> sigma:float -> float
+end
+
+module GProb : GPROB = Probability.GProb
 ```
 
-```ocaml env=ch10
-let set_size, size = Signal.var (660, 420)
-let update, output, _ = incremental ()
-let scene = scene_graph ~size output
-let count name = List.length (List.filter (( = ) name) !log)
-let frame input = update input; ignore (Signal.sample scene)
+`choose ["heads"; "tails"]` is a `string` and `choose [1; 2; 3; 4; 5; 6]` an
+`int`. The last two functions are not operations. `normal_pdf x ~mu ~sigma`
+is the density of the normal distribution at `x`,
+
+$$\frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right),$$
+
+and `sample_gaussian` draws from that distribution by the Box-Muller
+transform: from two uniform numbers $u_1, u_2$ in $(0,1)$ it computes
+$\mu + \sigma \sqrt{-2 \ln u_1} \cos (2 \pi u_2)$.
+
+#### Typed Importance Sampling
+
+One weighted run over the typed operations differs from
+`Importance.run_once` only in how draws are answered:
+
+```ocaml env=prob
+let weighted_run : type a. (unit -> a) -> (a * float) option =
+  fun f ->
+  let open Probability.GImportance in   (* for HardFail *)
+  let weight = ref 1.0 in
+  match f () with
+  | result -> Some (result, !weight)
+  | effect (GProb.Choose xs), k ->
+      let i = Random.int (List.length xs) in
+      Effect.Deep.continue k (List.nth xs i)
+  | effect (GProb.Gaussian (mu, sigma)), k ->
+      Effect.Deep.continue k (GProb.sample_gaussian ~mu ~sigma)
+  | effect (GProb.GObserve w), k ->
+      weight := !weight *. w;
+      Effect.Deep.continue k ()
+  | effect GProb.GFail, k -> Effect.Deep.discontinue k HardFail
+  | exception HardFail -> None
 ```
 
-How often is each part rebuilt over the recorded trace? The paddle input is
-nonzero three times. Predict the three counts, including the first sample
-before any tick. Then predict what one more tick rebuilds, and what a resize
-rebuilds.
+In the `Choose` case the list `xs` has type `b list` for some type `b` that
+differs from one perform to the next, and `k` expects a `b`. `List.nth xs i`
+is a `b`, so the case type-checks without the handler ever knowing what `b`
+is.
 
-```ocaml env=ch10
-# ignore (recomputed ()); ignore (Signal.sample scene);
-  List.iter frame Game.recorded;
-  count "walls", count "paddle", count "ball";;
-- : int * int * int = (1, 4, 15)
-# ignore (recomputed ()); frame {Game.move = 0}; recomputed ();;
-- : string list = []
-# set_size (800, 600); ignore (Signal.sample scene);
-  recomputed ();;
-- : string list = ["walls"; "paddle"; "ball"]
+`Probability.GImportance` contains this handler and the same aggregation as
+`Importance.infer`. Under the same seed, our transcription and the compiled
+module make the same draws:
+
+```ocaml env=prob
+let typed_observed () =
+  let b = GProb.choose [false; true] in
+  GProb.observe (if b then 0.8 else 0.2);
+  ignore (GProb.choose [0; 1]);
+  b
+
+let () =
+  Random.init 11;
+  let ours = List.init 20 (fun _ -> weighted_run typed_observed) in
+  Random.init 11;
+  let compiled = List.init 20 (fun _ ->
+    Probability.GImportance.run_once typed_observed) in
+  assert (ours = compiled)
 ```
 
-The walls are built once. After the game is lost a tick still changes the
-state, since its tick counter advances, but neither projection changes and
-nothing is rebuilt. A resize rebuilds everything once. For a scene this small
-the bookkeeping costs more than it saves. For a document with thousands of
-widgets, rebuilding only the part under the cursor is the difference that
-matters.
+#### Replay with Typed Draws
 
-The same graph in `Lwd`, reading the game from the `snapshot_b` node of
-Section 10.7:
+The trace of the typed filter is a list of draws:
 
-<!-- $MDX file=../projects/gui/lwd_game.ml,part=scene -->
+```ocaml env=prob
+module type TRACE = sig
+  type draw =
+    | DChoose of int       (* index into Choose's list *)
+    | DGaussian of float   (* the sampled value *)
+  type trace = draw list
+  exception Pause of trace * float
+  exception HardFail
+  type 'a step =
+    | Done of 'a * trace * float
+    | Paused of trace * float
+    | Failed
+end
+
+module PF = Probability.GParticleFilter
+module _ : TRACE = PF
+```
+
+The last line makes the compiler check that the compiled filter has exactly
+these definitions. The step function has the shape of
+`ParticleFilter.run_one_step`, with one replay case per kind of draw:
+
+```ocaml env=prob
+let typed_step : type a. (unit -> a) -> PF.trace -> a PF.step =
+  fun f trace ->
+  let open PF in
+  let remaining = ref trace and weight = ref 1.0 in
+  let pause k draw =
+    Effect.Deep.discontinue k (Pause (trace @ [draw], !weight)) in
+  match f () with
+  | result -> Done (result, trace, !weight)
+  | effect (GProb.Choose xs), k ->
+      (match !remaining with
+       | DChoose i :: rest ->        (* replay: select again *)
+           remaining := rest;
+           Effect.Deep.continue k (List.nth xs i)
+       | [] -> pause k (DChoose (Random.int (List.length xs)))
+       | DGaussian _ :: _ -> Effect.Deep.discontinue k HardFail)
+  | effect (GProb.Gaussian (mu, sigma)), k ->
+      (match !remaining with
+       | DGaussian x :: rest ->      (* replay: same number *)
+           remaining := rest;
+           Effect.Deep.continue k x
+       | [] ->
+           pause k (DGaussian (GProb.sample_gaussian ~mu ~sigma))
+       | DChoose _ :: _ -> Effect.Deep.discontinue k HardFail)
+  | effect (GProb.GObserve w), k ->
+      if !remaining = [] then weight := !weight *. w;
+      Effect.Deep.continue k ()
+  | effect GProb.GFail, k -> Effect.Deep.discontinue k HardFail
+  | exception Pause (trace, w) -> Paused (trace, w)
+  | exception HardFail -> Failed
+```
+
+The trace needs no existential types and no unsafe casts. A recorded draw of
+the wrong kind means that the model did not repeat its earlier path, which
+violates the replay contract of Section 10.13; such a particle is rejected.
+
+The compiled `PF.run_one_step` is this function, and `PF.infer` is the loop of
+`ParticleFilter.infer`:
+
+```ocaml env=prob
+let () =
+  let rec finish step trace =
+    match step typed_observed trace with
+    | PF.Paused (trace, _) -> finish step trace
+    | last -> last in
+  Random.init 5;
+  let ours = finish typed_step [] in
+  Random.init 5;
+  let compiled = finish PF.run_one_step [] in
+  assert (ours = compiled)
+```
+
+#### Checking Against Enumeration
+
+`Probability.Enumerate` is the replay enumerator for `Choose`. It weighs every
+alternative of a choice equally. On the model `typed_observed`, which is
+`observed_then_draw` in typed form, all interpreters agree on 0.8:
+
+```ocaml env=prob
+let () =
+  let exact = Probability.Enumerate.infer typed_observed in
+  assert (close (probability true exact) 0.8);
+  List.iteri (fun i infer ->
+    Random.init (781 + i);
+    let estimate = probability true (infer typed_observed) in
+    assert (close ~tolerance:0.04 estimate 0.8))
+    [ (fun f -> Probability.GImportance.infer ~samples:5000 f);
+      (fun f -> PF.infer ~n:5000 ~resample_threshold:0.0 f);
+      (fun f -> PF.infer ~n:5000 ~resample_threshold:1.0 f) ]
+```
+
+A Gaussian draw has infinitely many alternatives, and the enumerator refuses
+it:
+
+```ocaml env=prob
+let () =
+  let continuous () = GProb.gaussian ~mu:0.0 ~sigma:1.0 in
+  match Probability.Enumerate.infer continuous with
+  | _ -> assert false
+  | exception Invalid_argument _ -> ()
+```
+
+`projects/probability/laws.ml` runs these comparisons, an early-completion
+model and a zero-mass model as part of the project's tests.
+
+#### Example: Monty Hall, Typed
+
+With `choose`, the doors need no arrays and no indices:
+
+```ocaml env=prob
+let typed_monty_hall ~switch =
+  let doors = [`A; `B; `C] in
+  let prize = GProb.choose doors in
+  let chosen = GProb.choose doors in
+  let can_open =
+    List.filter (fun d -> d <> prize && d <> chosen) doors in
+  let opened = GProb.choose can_open in
+  let closed d = d <> opened && d <> chosen in
+  let final =
+    if switch then List.hd (List.filter closed doors)
+    else chosen in
+  final = prize
+
+let () =
+  let model () = typed_monty_hall ~switch:true in
+  let exact =
+    probability true (Probability.Enumerate.infer model) in
+  assert (close exact (2.0 /. 3.0));
+  Random.init 2024;
+  let weighted =
+    Probability.GImportance.infer ~samples:10_000 model in
+  let filtered = PF.infer ~n:5000 model in
+  assert (close ~tolerance:0.03 (probability true weighted) exact);
+  assert (close ~tolerance:0.03 (probability true filtered) exact)
+```
+
+#### Example: Sensor Fusion
+
+This model mixes a discrete choice with continuous draws. A robot is in
+one of four rooms, whose centers are five meters apart. We receive a noisy
+reading of its position. Which room is it in?
+
+![The four room centers, with circles at one and two standard deviations of the robot's position, and four readings with their exact posteriors. Readings a and b fall where the prior expects the robot. Readings c and d fall between rooms.](ch10-sensor-rooms.svg){.technical-figure}
+
+The model is compiled in `chapter10/sensor_model.ml`:
+
+<!-- $MDX file=sensor_model.ml,part=model -->
 ```ocaml
-let size_v : (int * int) Lwd.var = Lwd.var (660, 420)
-let size_b : (int * int) Lwd.t = Lwd.get size_v
+type room = Kitchen | Living | Bedroom | Bathroom
 
-let walls : scene Lwd.t =
-  Lwd.map size_b ~f:(fun (w, h) -> walls_scene ~w ~h)
+let rooms = [Kitchen; Living; Bedroom; Bathroom]
 
-let paddle : scene Lwd.t =
-  Lwd.map2 size_b
-    (Lwd.map snapshot_b ~f:(fun (s, _) -> s.Game.paddle))
-    ~f:(fun (w, h) p -> paddle_scene ~w ~h p)
+let room_center = function
+  | Kitchen -> (0.0, 0.0)
+  | Living -> (5.0, 0.0)
+  | Bedroom -> (0.0, 5.0)
+  | Bathroom -> (5.0, 5.0)
 
-let ball : scene Lwd.t =
-  Lwd.map2 size_b
-    (Lwd.map snapshot_b ~f:(fun (s, _) -> (s.Game.x, s.Game.y)))
-    ~f:(fun (w, h) xy -> ball_scene ~w ~h xy)
+let position_sigma = 1.0   (* robot's spread around a center *)
+let sensor_sigma = 0.5     (* noise of one sensor reading *)
 
-let game : scene Lwd.t =
-  Lwd.map2 walls (Lwd.pair paddle ball)
-    ~f:(fun w (p, b) -> Group [w; p; b])
-
-let scene_root = Lwd.observe game
-
-let lwd_driver : driver =
-  {advance = (fun input ->
-     Lwd.set input_v input;
-     Lwd.set tick_v (Lwd.peek tick_v + 1);
-     ignore (Lwd.quick_sample scene_root);
-     Lwd.quick_sample root);
-   close = (fun () ->
-     Lwd.quick_release scene_root; Lwd.quick_release root)}
+let sensor_fusion ~observed_x ~observed_y =
+  let open GProb in
+  (* Prior: the robot is in any room with equal probability. *)
+  let room = choose rooms in
+  let (cx, cy) = room_center room in
+  (* Its true position is scattered around that room's center. *)
+  let x = gaussian ~mu:cx ~sigma:position_sigma in
+  let y = gaussian ~mu:cy ~sigma:position_sigma in
+  (* Each reading is the true coordinate plus sensor noise. *)
+  observe (normal_pdf observed_x ~mu:x ~sigma:sensor_sigma);
+  observe (normal_pdf observed_y ~mu:y ~sigma:sensor_sigma);
+  room
 ```
 
-`Lwd` propagates invalidation without comparing values, so here `paddle` is
-rebuilt at every tick while `walls` is not. `Incremental` applies its default
-cutoff at every node, which is enough to stop an unchanged integer such as the
-paddle position. It is not enough for the ball. The pair of its coordinates is
-allocated anew at every tick and is never physically equal to the previous
-pair, so that node needs a structural cutoff, set with `Incr.set_cutoff`. This
-is the design difference of Section 10.3 showing up in a concrete program.
+The two `gaussian` draws are the robot's unknown coordinates. The readings
+are not drawn but observed: each `observe` states how likely the actual
+reading is, given the coordinate that this execution guessed. A likelihood
+here is a density, which may exceed 1; importance sampling and the particle
+filter only ever multiply by it.
 
-`projects/gui/incr_game.ml` is the `Incremental` version of this graph, with a
-counter in each part, and the tests check the statements above. After a tick
-without a paddle move, `lwd_laws` finds the walls physically unchanged and the
-paddle built anew. `incr_laws` counts 1, 4 and 15 builds over the recorded
-trace, as for `Signal`, and at the next tick one more build of the resting
-ball, unless the structural cutoff is set.
+This model cannot be enumerated. It can be solved by hand. A reading is the
+room's center, plus the robot's offset, plus sensor noise. The sum of two
+independent normal variables is normal, and the variances add. So, given the
+room, a reading is normally distributed around the room's center with
+variance $1^2 + 0.5^2$, and the posterior of a room is proportional to the
+product of two such densities:
 
-#### Timing Is a Policy
-
-Our host advances one logical tick per timer callback. If drawing is slow, the
-callbacks come late and the game slows down, but no tick is skipped and the
-trace for a given sequence of moves is unchanged. That is one policy among
-several, and none of them follows from the word "reactive".
-
-- *Slow down*, as here. Simple and deterministic. Game time drifts from wall
-  time.
-- *Catch up*: on each callback, run as many ticks as the elapsed wall time
-  calls for, up to a limit. Game time follows wall time, and the host must
-  decide which input each of the caught-up ticks receives.
-- *Coalesce or drop inputs*: when several user actions arrive within one tick,
-  keep the last, or combine them. Our adapter coalesces pointer motions by
-  remembering only the latest cell.
-
-A game with real-valued physics faces the same choice with one more twist. Its
-transition takes a time step `dt`, and a long `dt` can carry the ball through a
-wall between two samples. The usual remedy is to subdivide a long step into
-several short ones and to cap the total catch-up. Such a game can still be
-specified as one transition function and tested against a recorded trace. The
-trace then records the time steps along with the inputs.
-
-Whatever the policy, record the logical inputs it produces. A recorded input
-list replays the session exactly, in any of the interpretations, with no window
-at all.
-
-### 10.11 Summary
-
-Each technique of this chapter makes something explicit that a naive program
-leaves implicit, and each lets work stay local.
-
-**Zippers** make *where we are* explicit. A location is a subtree together with
-its context, the path back to the root. Navigation and local rewriting, as in
-the pull-out example, become pattern matching on the top of the context, and
-an edit costs the depth of the focus.
-
-**Incremental computing** makes *what depends on what* explicit. We write
-ordinary-looking code and the engine builds a dependency graph, caches every
-node and recomputes only what a change reaches. Dynamic dependencies make
-reachability part of the meaning. `Lwd` invalidates eagerly and recomputes on
-sampling, with explicit resource lifetimes, and suits view trees.
-`Incremental` stabilizes in height order with cutoffs, and suits large shared
-graphs.
-
-**Functional reactive programming** adds time. Behaviors have a value at every
-time and events occur at instants. Idealized as functions of time they are a
-specification. Implemented as stream transformers they make time explicit and
-need a delay in every feedback loop. Implemented on an incremental engine they
-keep only the present and need a logical tick, one sample per tick, and a
-separate consumption policy for events.
-
-**Direct-style scripts with effects** make *stages* explicit as positions in
-code. A script awaits the input it cares about and ignores the rest. Its
-interpreter can be a test that replays inputs or a window, and whoever holds a
-paused script must resume or cancel it exactly once.
-
-One method ran through the second half. We wrote the game as a single pure
-transition, recorded inputs, derived the expected trace by hand, and treated
-streams, signals and effects as interpreters to be checked against it before
-anything was drawn. User-interface and dataflow systems in OCaml today often
-have an incremental engine underneath (`Lwd`, or `Incremental` under Bonsai).
-With or without such a framework, the same habits apply: choose a clear
-update-step boundary, keep input and output at the edge, make dependencies
-explicit, and keep a replayable trace.
-
-### 10.12 Exercises
-
-#### Exercise 1: Non-Commutative Context Rewriting
-
-**Practice.** Extend the "pull out a subexpression" example of Section 10.2 to
-expressions with `-` and `/`. These operators are not commutative, so the rule
-that swaps sides needs a replacement, and the direction of the grandparent step
-can no longer be ignored. Extend the `eval` check, and say which inputs you must
-exclude from it for division.
-
-#### Exercise 2: Text Editor Zipper
-
-**Practice.** Implement a simple text-editor buffer as a zipper.
-
-1. Define a buffer type as a zipper over characters, with the cursor at the
-   split between the text to its left and the text to its right.
-2. Implement `insert_char`, `delete_char`, `move_left`, `move_right`,
-   `move_to_start` and `move_to_end`.
-3. Add word-based movement: `move_word_left` and `move_word_right`.
-
-#### Exercise 3: Zipper Laws
-
-**Proof.** For the document zipper of Section 10.1:
-
-1. Prove that `go_up (go_down loc) = loc` whenever `go_down loc` is defined, and
-   that `go_left (go_right loc) = loc` whenever `go_right loc` is defined.
-2. List the partial moves and test each at the root and at the first and last
-   sibling.
-3. Replace one `Text` deep inside a large document in two ways: with the zipper,
-   and with a recursive function that rebuilds the document from the root. How
-   many nodes does each allocate?
-
-#### Exercise 4: Reactive Spreadsheet
-
-**Project.** Build a tiny spreadsheet on the `Signal` module of Section 10.3
-(or on `Lwd` or `Incremental` if you have them installed). Some cells are input
-variables, and others are formulas over cells. Count how many formulas are
-recomputed when one input cell changes, and compare with the number of cells
-that depend on it.
-
-#### Exercise 5: Dynamic Dependency Graphs
-
-**Practice.** Using `bind`, build a computation with a toggle that chooses
-which of two subgraphs is active. Log recomputations as in Section 10.3 and
-explain what is recomputed when the toggle flips, and what is recomputed when
-an input of the inactive subgraph changes.
-
-#### Exercise 6: A Miss at Tick 2
-
-**Practice.** Record an input list for the game of Section 10.5 for which the
-paddle misses at tick 2. Check all fields of the final state, not only that its
-status is `Lost`, and draw it with `picture`.
-
-#### Exercise 7: Integration Rule Comparison
-
-**Experiment.** The `integral` of Section 10.6 uses the left rectangle rule.
-Implement and compare:
-
-1. the midpoint rule,
-   $\int_a^b f(x)\,dx \approx (b-a) \cdot f\left(\frac{a+b}{2}\right)$;
-2. the trapezoidal rule,
-   $\int_a^b f(x)\,dx \approx (b-a) \cdot \frac{f(a) + f(b)}{2}$;
-3. Simpson's rule,
-   $\int_a^b f(x)\,dx \approx \frac{b-a}{6} \left( f(a) + 4f\left(\frac{a+b}{2}\right) + f(b) \right)$.
-
-Test the accuracy by integrating $\sin(x)$ from 0 to $\pi$ (the exact answer is
-2) with a tolerance. Then explain why the trapezoidal rule cannot replace
-`integral` inside the feedback loop of `wired_game`.
-
-#### Exercise 8: FRP Switching and Termination
-
-**Practice.** Implement `switch` and `until` for the stream-based behaviors of
-Section 10.6:
-
-- `switch : 'a behavior -> 'a behavior event -> 'a behavior` behaves as the
-  behavior carried by the most recent occurrence;
-- `until : 'a behavior -> 'a behavior event -> 'a behavior` switches once, at
-  the first occurrence.
-
-#### Exercise 9: Event Debouncing
-
-**Practice.** Implement a `debounce` combinator for stream-based events:
-
-```text
-val debounce : float -> 'a event -> 'a event
+<!-- $MDX file=sensor_model.ml,part=exact -->
+```ocaml
+let exact_posterior ~observed_x ~observed_y =
+  let variance = position_sigma ** 2.0 +. sensor_sigma ** 2.0 in
+  let sigma = sqrt variance in
+  let evidence room =
+    let (cx, cy) = room_center room in
+    GProb.normal_pdf observed_x ~mu:cx ~sigma
+    *. GProb.normal_pdf observed_y ~mu:cy ~sigma in
+  let total =
+    List.fold_left (fun acc r -> acc +. evidence r) 0.0 rooms in
+  List.map (fun r -> (r, evidence r /. total)) rooms
 ```
 
-The debounced event fires only when the original event has not fired for the
-given time interval. This is how an auto-complete field avoids sending a
-request at every keystroke. Test it on a scripted sample stream.
+A reading near the living room leaves no doubt. A reading halfway between
+the bedroom and the bathroom splits evenly:
 
-#### Exercise 10: Virtual Time
+```ocaml env=prob
+open Sensor_model
 
-**Practice.** Our tests drive `integral` with scripted time stamps, and a GUI
-host would use the wall clock.
-
-1. Write a `Clock` module with `advance : float -> unit` and
-   `now : unit -> float`.
-2. Build a sample stream whose time stamps come from the clock, with steps of
-   unequal length.
-3. Use it to test a behavior that integrates a velocity, with exactly
-   representable numbers so that the test is deterministic.
-
-#### Exercise 11: Remove the Tick Dependency
-
-**Experiment.** Change `incremental` in Section 10.7 so that the game node
-depends on the input alone. Feed it repeated equal inputs and find the first
-tick at which its output differs from `trace`. Keep the failing input list as a
-regression test for the correct version.
-
-#### Exercise 12: Two Event Consumers
-
-**Practice.** Create two independent event consumers with `Game.consumer`.
-Check that each receives the paddle event of tick 2 exactly once, whatever the
-order and number of their polls within the tick.
-
-#### Exercise 13: Flow Timeouts
-
-**Practice.** Extend the effect interface of Section 10.8 with timeouts:
-
-```text
-val await_timeout : ticks:int -> (input -> 'a option) -> 'a option
+let () =
+  let check ~tolerance ~observed_x ~observed_y =
+    let model () = sensor_fusion ~observed_x ~observed_y in
+    let exact = exact_posterior ~observed_x ~observed_y in
+    Random.init 2024;
+    let weighted =
+      Probability.GImportance.infer ~samples:50_000 model in
+    let filtered = PF.infer ~n:20_000 model in
+    List.iter (fun (room, p) ->
+      assert (close ~tolerance (probability room weighted) p);
+      assert (close ~tolerance (probability room filtered) p))
+      exact;
+    exact in
+  let near_living =
+    check ~tolerance:0.01 ~observed_x:4.8 ~observed_y:0.2 in
+  assert (probability Living near_living > 0.999);
+  let between =
+    check ~tolerance:0.1 ~observed_x:2.5 ~observed_y:5.1 in
+  List.iter (fun room ->
+    assert (close ~tolerance:1e-3 (probability room between) 0.5))
+    [Bedroom; Bathroom];
+  (* Two more readings, exact posterior only. *)
+  let near_kitchen =
+    exact_posterior ~observed_x:0.1 ~observed_y:(-0.3) in
+  assert (probability Kitchen near_kitchen > 0.999);
+  let center = exact_posterior ~observed_x:2.5 ~observed_y:2.5 in
+  List.iter (fun (_, p) -> assert (close p 0.25)) center
 ```
 
-The function returns `Some v` if an awaited input arrives within the given
-number of ticks, and `None` otherwise. Write a scripted test with `run_script`.
+The second tolerance is ten times the first. A reading between two rooms lies
+2.5 standard deviations away from where the prior puts the robot, so few
+particles land near it and those few carry the estimate. The program
+`chapter10/sensor_fusion.ml` prints all three answers for several readings; run
+it with `dune exec chapter10/sensor_fusion.exe`. For a reading at the very
+center of the house the sampled estimates visibly wander around the exact
+value of one quarter per room.
 
-#### Exercise 14: Parallel Effect Flows
+### 10.16 Tracking a Robot: When Resampling Pays
 
-**Project.** Implement `parallel` for effect-based scripts:
+Section 10.14 claimed that a particle filter pays off when evidence arrives
+between the draws. No model so far can show it. Monty Hall has no evidence.
+The burglary network and sensor fusion observe after their last draw, and
+`observed_then_draw` ignores the draw that follows its observation. In none
+of them can a copy of a heavy particle make a better later choice. This
+section builds a model in which draws and observations alternate forty
+times, and measures what resampling does there.
 
-```text
-val parallel : (unit -> 'a) list -> 'a list
+#### The Robot in the Corridor
+
+A robot moves along a circular corridor of six cells, numbered 0 to 5. At
+every step it stays where it is with probability 1/2, or moves to the cell on
+its left or on its right with probability 1/4 each. After each step a sensor
+reports a cell: the right one with probability 0.7, each of the five wrong
+ones with probability 0.06. We see the readings and never the robot. Where is
+it after the last reading?
+
+Why should resampling help here? Follow one run of likelihood weighting. It
+draws a start cell and forty moves by chance, and no reading influences a
+draw. Suppose that the first five readings are 2, 1, 1, 0, 0, and that after
+five steps the run stands in cell 3, opposite cell 0. It has missed at least
+the last two readings, so its weight is small. It still draws thirty-five
+more moves from there, and almost all of that work is wasted. To end with a
+weight that counts, a run has to stay near the robot through all forty steps.
+
+A particle filter looks at the weights after every reading. It will probably
+drop the run in cell 3 at once, and continue a copy of a run that agrees with
+the readings. No particle has to guess forty steps. Each guesses one step,
+from a plausible cell.
+
+The corridor is a *hidden Markov model*. Its state, the robot's cell, is
+hidden and changes by a random step that depends only on the current state.
+Each step is followed by an observation, a reading, that also depends only on
+the current state. The library `filtering` of `projects/probability`
+describes such a model by three components:
+
+<!-- $MDX file=../projects/probability/hmm.ml,part=spec -->
+```ocaml
+type 'obs t = {
+  states : int;                 (* hidden states: 0 .. states-1 *)
+  moves : int -> int list;      (* equally likely next states *)
+  likelihood : int -> 'obs -> float;   (* P(reading | state) *)
+}
 ```
 
-It runs several scripts concurrently, offering each input to all of them, and
-collects their results. Decide and document what happens when one script fails
-and how the others are cancelled, using Chapter 9's ownership rule for every
-paused script.
+`moves` lists the possible next states. `GProb.choose` of Section 10.15 picks
+uniformly from a list, so a successor that is listed twice is twice as likely
+as one that is listed once. The probabilistic program tells the story in
+order. It draws a start cell. Then, for each reading, it draws a move and
+observes the reading:
 
-#### Exercise 15: The Prefix Invariant
+<!-- $MDX file=../projects/probability/hmm.ml,part=model -->
+```ocaml
+(* The hidden state after the last observation. *)
+let model hmm observations () =
+  let start = GProb.choose (List.init hmm.states Fun.id) in
+  List.fold_left (fun state observation ->
+    let state = GProb.choose (hmm.moves state) in
+    GProb.observe (hmm.likelihood state observation);
+    state) start observations
+```
 
-**Proof.** Write out the invariant of Section 10.9 for `stream`, `incremental`
-and `paddle_game`, and prove each by induction on the inputs. Point to the step
-where the premise "no tick is skipped" is used.
+Draws and observations alternate. The filter pauses a particle before each
+move, and by then the particle's weight contains every reading so far.
+Resampling can act on the weight before the move is drawn.
 
-#### Exercise 16: Paddle Game Extensions
+Here are the corridor and forty readings:
 
-**Project.** Extend the game, by changing the transition first and deriving a
-new expected trace before touching any interpreter:
+<!-- $MDX file=../projects/probability/hmm.ml,part=corridor -->
+```ocaml
+let cells = 6
 
-1. score keeping: count the paddle bounces in the state;
-2. restart: a key press after a loss starts a new round;
-3. speed: as the score grows, the ball makes two moves per tick.
+(* A robot in a circular corridor of six cells. At each step it
+   stays (probability 1/2) or moves to a neighbouring cell (1/4
+   each). A sensor reports the right cell with probability 0.7 and
+   each of the five wrong cells with probability 0.06. *)
+let corridor = {
+  states = cells;
+  moves = (fun cell ->
+    let right = (cell + 1) mod cells in
+    let left = (cell + cells - 1) mod cells in
+    [cell; cell; right; left]);
+  likelihood = (fun cell reading ->
+    if reading = cell then 0.7 else 0.06);
+}
 
-Which of the interpretations needed changes beyond the transition? Which needed
-the most?
+(* Forty steps of the robot, and what the sensor reported. *)
+let path =
+  [2; 1; 1; 0; 1; 1; 2; 2; 2; 3; 3; 4; 5; 5; 4; 5; 0; 1; 1; 2;
+   2; 3; 3; 4; 3; 3; 3; 2; 3; 4; 4; 4; 4; 4; 4; 4; 5; 0; 0; 0]
+let readings =
+  [2; 1; 1; 0; 0; 1; 2; 3; 0; 1; 3; 4; 5; 5; 4; 5; 0; 5; 1; 2;
+   2; 0; 3; 4; 1; 3; 3; 2; 3; 4; 0; 2; 4; 4; 4; 2; 5; 0; 4; 0]
+```
 
-#### Exercise 17: Port the Renderer
+`path` is where the robot really was. The model never sees it; we keep it to
+compare with. `readings` is what the sensor reported, and eleven of the forty
+readings are wrong:
 
-**Project.** With the libraries of `projects/gui` installed, run the game in a
-window. Then port the host to another GUI library, or move `stream_driver` and
-`wired_game` into a compiled module so that `paddle.exe` can offer them. Pass
-the recorded trace through your driver first, verify that closing the window
-closes the script, and only then measure how many scene parts are rebuilt per
-frame. State your policy for slow rendering.
+```ocaml env=prob
+let () =
+  let wrong = List.filter Fun.id
+      (List.map2 (<>) Filtering.Hmm.path Filtering.Hmm.readings) in
+  assert (List.length wrong = 11)
+```
 
-#### Exercise 18: Memory Profiling
+The last three readings say 0, 4, 0, while the robot stood in cell 0 all
+three times.
 
-**Experiment.** Compare the memory behavior of the three approaches.
+#### The Exact Answer
 
-1. Run each driver of Section 10.9 for $N$ ticks and measure live memory
-   (`Gc.stat`) for growing $N$.
-2. Explain the growth of the stream driver using the memo records of Section
-   10.6, and change `stream_driver` so that the history can be collected.
-3. Measure the time per tick of a scene graph with $N$ parts when one input
-   changes, with and without `cutoff`, and plot the results.
+To judge the samplers we need the true posterior. Enumeration would follow
+$6 \cdot 4^{40}$ paths. A hidden Markov model allows a shortcut, the *forward
+algorithm*. It keeps one probability per cell, the *belief*: the probability
+that the robot is there, given the readings so far. Each reading changes the
+belief in two steps. The *predict* step lets every cell pass an equal share
+of its probability to each entry of its `moves` list. The *update* step
+multiplies the probability of each cell by the likelihood of the reading
+there, and rescales so that the belief adds up to 1 again:
+
+<!-- $MDX file=../projects/probability/hmm.ml,part=forward -->
+```ocaml
+(* P(state after the last observation | all observations), exactly.
+   The belief is rescaled at every step, so it never underflows. *)
+let forward hmm observations =
+  let scale belief =
+    let total = Array.fold_left (+.) 0.0 belief in
+    if total <= 0.0 then invalid_arg "forward: zero likelihood";
+    Array.map (fun p -> p /. total) belief in
+  let step belief observation =
+    let next = Array.make hmm.states 0.0 in
+    Array.iteri (fun state p ->                  (* predict *)
+      let successors = hmm.moves state in
+      let share = p /. float_of_int (List.length successors) in
+      List.iter (fun s -> next.(s) <- next.(s) +. share)
+        successors)
+      belief;
+    scale (Array.mapi (fun state p ->            (* update *)
+      p *. hmm.likelihood state observation) next) in
+  let uniform = 1.0 /. float_of_int hmm.states in
+  List.fold_left step (Array.make hmm.states uniform) observations
+```
+
+The cost grows linearly with the number of readings. On the first four
+readings we can still enumerate the model, and the two answers agree. That
+checks the model and the algorithm against each other:
+
+```ocaml env=prob
+module Hmm = Filtering.Hmm
+
+let corridor readings = Hmm.model Hmm.corridor readings
+
+let exact readings =
+  Array.to_list (Hmm.forward Hmm.corridor readings)
+  |> List.mapi (fun cell p -> (cell, p))
+
+let () =
+  let readings = Hmm.prefix 4 Hmm.readings in
+  let enumerated =
+    Probability.Enumerate.infer (corridor readings) in
+  List.iter (fun (cell, p) ->
+    assert (close (probability cell enumerated) p))
+    (exact readings)
+
+let final_belief = exact Hmm.readings
+
+let () =
+  let belief cell = probability cell final_belief in
+  assert (close ~tolerance:5e-5 (belief 0) 0.7108);
+  assert (close ~tolerance:5e-5 (belief 4) 0.1020)
+```
+
+After forty readings the robot is in cell 0 with probability 0.711. Cell 4,
+which the reading before the last one named, keeps probability 0.102.
+
+#### How Many Runs Still Matter?
+
+Before measuring, we can reason about the weights that likelihood weighting
+gives its runs.
+
+Take six runs, one in each cell, and one reading. The run in the reported
+cell has weight 0.7. The other five have 0.06 each, 0.30 together. One
+reading has given a single run 70% of the weight.
+
+Every further reading multiplies again, by 0.7 for a run whose cell matches
+and by 0.06 for a run whose cell does not. One more match makes a run heavier
+by a factor of $0.7 / 0.06 \approx 12$, and the runs draw their paths without
+regard to the readings.
+
+After forty readings, how many of 1000 runs still matter? Settle on a number
+before reading on.
+
+#### Measuring the Weights
+
+The measure for "how many runs matter" is the *effective sample size* of
+Section 10.14. It says how many runs of equal weight a set of weighted runs
+is worth: $m$ when all $m$ weights are equal, and 1 when one run holds all
+the weight. The four weights 0.8, 0.8, 0.2, 0.2 of that section were worth
+2.94 runs. In general it is $(\sum_i w_i)^2 / \sum_i w_i^2$. Our functions
+return it divided by $m$, and we multiply by 1000 to count runs.
+
+The module `Filtering.Tracked` runs the loop of `PF.infer` and records this
+measure at every pause. It makes the same random draws as `PF.infer` and
+returns the same posterior, which `projects/probability/filtering_laws.ml`
+checks. Its report is:
+
+<!-- $MDX file=../projects/probability/tracked.ml,part=report -->
+```ocaml
+type 'a report = {
+  posterior : ('a * float) list;  (* sorted by value *)
+  ess : float list;  (* at each pause, before resampling: effective
+                        sample size over the active particles,
+                        as a fraction of their number *)
+  final_ess : float;    (* the same, for the finished particles *)
+  resamplings : int;    (* how many pauses resampled *)
+}
+```
+
+With `~resample_threshold:0.0` the loop never resamples. Every particle keeps
+its own weight to the end, which is likelihood weighting computed one stretch
+at a time. With the default threshold 0.5 the loop is the particle filter.
+`Tracked.ess_by_time` lists the effective sample size after 0, 1, ..., 40
+readings. We run both with 1000 particles and the same seed:
+
+```ocaml env=prob
+module Tracked = Filtering.Tracked
+
+let filter, weighting =
+  let model = corridor Hmm.readings in
+  Random.init 2024;
+  let filter = Tracked.run ~n:1000 model in
+  Random.init 2024;
+  let weighting =
+    Tracked.run ~n:1000 ~resample_threshold:0.0 model in
+  (filter, weighting)
+
+(* Effective number of particles after t readings. *)
+let effective report t =
+  1000.0 *. List.nth (Tracked.ess_by_time report) t
+```
+
+```ocaml env=prob
+# List.iter (fun t ->
+    Printf.printf "%2d readings: filter %6.1f, weighting %6.1f\n"
+      t (effective filter t) (effective weighting t))
+    [0; 1; 2; 3; 5; 10; 20; 30; 40];;
+ 0 readings: filter 1000.0, weighting 1000.0
+ 1 readings: filter  325.8, weighting  325.8
+ 2 readings: filter  351.1, weighting  104.0
+ 3 readings: filter  487.1, weighting   45.9
+ 5 readings: filter  507.1, weighting    7.6
+10 readings: filter  346.9, weighting    2.9
+20 readings: filter  295.6, weighting    2.4
+30 readings: filter  361.7, weighting    4.4
+40 readings: filter  338.7, weighting    6.4
+- : unit = ()
+```
+
+After one reading the columns agree, because both samplers use the same seed
+and the filter has not resampled yet. The value 326 is close to the six-run
+case. If exactly a sixth of the runs stood in the reported cell, they would
+hold 70% of the weight, and the runs would be worth 0.328 of their number,
+as six runs with the weights 0.7 and five times 0.06 are:
+
+```ocaml env=prob
+let () =
+  let six = PF.effective_sample_size
+      [| 0.7; 0.06; 0.06; 0.06; 0.06; 0.06 |] in
+  assert (close ~tolerance:5e-4 six 0.328);
+  let measured = effective filter 1 /. 1000.0 in
+  assert (close ~tolerance:5e-3 measured six)
+```
+
+Then the columns part. Each of the next two readings
+divides the weighting column by more than two. From the fourth reading on
+its 1000 runs are never worth as many as 16, and after the fortieth they are
+worth six: a handful. The filter never falls below 180:
+
+```ocaml env=prob
+let () =
+  let all report = List.init 41 (effective report) in
+  let after k report =
+    List.filteri (fun t _ -> t >= k) (all report) in
+  assert (List.for_all (fun e -> e < 16.0) (after 4 weighting));
+  assert (weighting.Tracked.resamplings = 0);
+  (* The filter never falls below 180 of its 1000 particles. *)
+  assert (List.for_all (fun e -> e > 180.0) (all filter));
+  assert (filter.Tracked.resamplings = 35)
+```
+
+![The effective number of particles, out of 1000, after each of the forty corridor readings, for seed 2024. The vertical scale is logarithmic. Likelihood weighting is below 16 after four readings and ends at 6.4. The particle filter resamples whenever its value is below the marked threshold of 500, which makes its weights equal again. Its lowest value is 187, and it ends at 339.](ch10-ess-over-time.svg){.technical-figure}
+
+The filter's numbers move up and down without a trend. The filter resampled
+at 35 of its 41 pauses, and a resampling makes all weights equal again. So a
+number in the filter's column shows the unevenness that the last few readings
+caused, usually only the latest one. A number in the weighting column shows
+the unevenness of all the readings so far, multiplied together.
+
+#### The Estimate
+
+An estimate that rests on six runs can hardly be accurate. We compare both
+posteriors with the exact belief, and take the largest difference over the
+six cells as the error:
+
+```ocaml env=prob
+let error report =
+  List.fold_left (fun acc (cell, p) ->
+    let estimate = probability cell report.Tracked.posterior in
+    Float.max acc (abs_float (estimate -. p)))
+    0.0 final_belief
+
+let () =
+  assert (error filter < 0.015);
+  assert (error weighting > 0.4);
+  assert (probability 0 weighting.Tracked.posterior < 0.3)
+```
+
+The filter is within 0.015 of the exact belief in every cell. Weighting is
+off by more than 0.4. It gives cell 0 a probability below 0.3 where the exact
+answer is 0.711, because the few runs that carry its estimate did not end in
+cell 0. A single seed could be lucky or unlucky, so
+`projects/probability/filtering_laws.ml` repeats the comparison for seeds 1
+to 10. The filter's error is below 0.1 on every seed and below 0.04 on
+average. Weighting has the larger error on every seed, and its average error
+exceeds 0.3.
+
+#### When Resampling Costs
+
+Resampling is not free. It replaces exact weights by a random number of
+copies, and that randomness is noise in the estimate. The copies can earn the
+noise back only through their later draws. When more evidence follows, they
+make those draws from a place that the evidence favours. When no evidence
+follows, the noise is all that resampling adds.
+
+The model `typed_observed` of Section 10.15 is such a case. Its one
+observation, with likelihoods 0.8 and 0.2, sits between the two draws, so
+every particle pauses once after it. No evidence follows, and the second draw
+does not affect the answer 0.8. We estimate the answer with 200 particles on
+each of 100 seeds, and take the standard deviation of the 100 estimates:
+
+```ocaml env=prob
+(* The standard deviation of the estimate over 100 seeds. *)
+let spread resample_threshold =
+  let estimate seed =
+    Random.init (1000 + seed);
+    let report =
+      Tracked.run ~n:200 ~resample_threshold typed_observed in
+    probability true report.Tracked.posterior in
+  let estimates = List.init 100 estimate in
+  let mean = List.fold_left (+.) 0.0 estimates /. 100.0 in
+  let squares = List.fold_left (fun acc p ->
+    acc +. (p -. mean) ** 2.0) 0.0 estimates in
+  sqrt (squares /. 100.0)
+```
+
+At the pause after the observation, about half of the particles have weight
+0.8 and the other half 0.2. Their effective sample size is therefore about
+0.735 of their number, as for the four weights 0.8, 0.8, 0.2, 0.2. On the 100
+seeds it is 0.737 on average, and it never reaches 0.8. The second entry of
+`ess` is that pause:
+
+```ocaml env=prob
+let () =
+  let at_pause seed =
+    Random.init (1000 + seed);
+    let report = Tracked.run ~n:200 typed_observed in
+    List.nth report.Tracked.ess 1 in
+  let sizes = List.init 100 at_pause in
+  let mean = List.fold_left (+.) 0.0 sizes /. 100.0 in
+  assert (close ~tolerance:5e-4 mean 0.737);
+  assert (List.for_all (fun e -> 0.5 < e && e < 0.8) sizes)
+```
+
+The default threshold 0.5 leaves such weights alone. A threshold of 0.8
+resamples them:
+
+```ocaml env=prob
+# Printf.printf "threshold 0.5: %.4f\nthreshold 0.8: %.4f\n"
+    (spread 0.5) (spread 0.8);;
+threshold 0.5: 0.0235
+threshold 0.8: 0.0353
+- : unit = ()
+```
+
+```ocaml env=prob
+let () = assert (spread 0.8 > 1.3 *. spread 0.5)
+```
+
+The standard deviation grows by half, and the estimate gains nothing. With
+1000 particles on 200 seeds, `filtering_laws.ml` finds a growth of more than
+half.
+
+The two experiments together give a rule: resampling pays when the weights
+are badly uneven and evidence is still to come. On the corridor both
+conditions held at almost every reading; in `typed_observed` neither did. The
+threshold tests the first condition, which is why the filter does not
+resample at every pause. The filter cannot test the second, since it does not
+know what the model will do next. Exercise 15 experiments with the
+threshold.
+
+Replay costs time as well. A corridor particle is run 42 times for forty
+readings: once up to each of its 41 fresh draws, and once more to the end.
+The run that starts with a trace of length $j$ replays $j$ draws,
+$0 + 1 + \cdots + 41 = 861$ in all, where one run of likelihood weighting
+makes 41 draws. With a draw before each of $T$ observations, replay costs
+time proportional to $T^2$. Exercise 14 avoids most of it.
+
+#### Weights as Logarithms
+
+Section 10.14 warned that products of likelihoods underflow. In the corridor
+each reading multiplies a weight by 0.7 at best, and otherwise by 0.06. The
+smallest positive `float` is about $4.9 \cdot 10^{-324}$, or $e^{-744}$. A
+run that matches no reading at all passes that bound at the 265th reading,
+since $265 \cdot \ln 0.06 \approx -745.6$. Forty readings are safe; a few
+hundred are not. Here is a longer sequence:
+
+<!-- $MDX file=../projects/probability/hmm.ml,part=long -->
+```ocaml
+(* Four hundred readings of a robot that circles steadily. *)
+let long_readings = List.init 400 (fun t -> (t / 7) mod cells)
+```
+
+The cure is to keep the logarithm of the weight, and to add logarithms of
+likelihoods where we multiplied likelihoods. `Filtering.Log_weights` is
+likelihood weighting in that form:
+
+<!-- $MDX file=../projects/probability/log_weights.ml,part=run -->
+```ocaml
+(* One weighted run; the weight is returned as its logarithm. *)
+let run_once : type a. (unit -> a) -> (a * float) option = fun f ->
+  let log_weight = ref 0.0 in
+  match f () with
+  | result -> Some (result, !log_weight)
+  | effect (GProb.Choose xs), k ->
+      let i = Random.int (List.length xs) in
+      Effect.Deep.continue k (List.nth xs i)
+  | effect (GProb.Gaussian (mu, sigma)), k ->
+      Effect.Deep.continue k (GProb.sample_gaussian ~mu ~sigma)
+  | effect (GProb.GObserve w), k ->
+      (* log 0.0 is neg_infinity: the run keeps weight zero. *)
+      log_weight := !log_weight +. log w;
+      Effect.Deep.continue k ()
+  | effect GProb.GFail, k -> Effect.Deep.discontinue k Rejected
+  | exception Rejected -> None
+```
+
+A posterior needs the weights only relative to one another. So `normalize`
+subtracts the largest logarithm from all of them before taking `exp`, and the
+best run gets relative weight 1:
+
+<!-- $MDX file=../projects/probability/log_weights.ml,part=normalize -->
+```ocaml
+(* Weights relative to the largest one: exp (l -. top) is 1 for the
+   best run and cannot overflow. A run becomes 0 here only if it is
+   below the best one by a factor smaller than exp (-744.0). *)
+let relative logs =
+  let top = List.fold_left Float.max neg_infinity logs in
+  if top = neg_infinity then List.map (fun _ -> 0.0) logs
+  else List.map (fun l -> exp (l -. top)) logs
+
+let normalize weighted =
+  let ws = relative (List.map snd weighted) in
+  let total = List.fold_left (+.) 0.0 ws in
+  if total <= 0.0 then []   (* every run has weight zero *)
+  else
+    let pairs = List.combine (List.map fst weighted) ws in
+    List.sort_uniq compare (List.map fst pairs)
+    |> List.map (fun value ->
+         let mass = List.fold_left (fun acc (v, w) ->
+           if v = value then acc +. w else acc) 0.0 pairs in
+         (value, mass /. total))
+```
+
+`Log_weights` makes the same draws as `Probability.GImportance`. On the forty
+readings, where plain weights are safe, the two give the same posterior up to
+rounding:
+
+```ocaml env=prob
+module Log_weights = Filtering.Log_weights
+
+let () =
+  let model = corridor Hmm.readings in
+  Random.init 2024;
+  let plain = Probability.GImportance.infer ~samples:1000 model in
+  Random.init 2024;
+  let logs = Log_weights.infer ~samples:1000 model in
+  List.iter (fun (cell, p) ->
+    assert (close (probability cell plain) p)) logs
+```
+
+On the four hundred readings the largest of the 1000 logarithms is below
+$-800$, so every plain weight is zero. `GImportance` has nothing to normalize
+and returns no posterior. The logarithms still give an answer:
+
+```ocaml env=prob
+let long_runs =
+  Random.init 2024;
+  Log_weights.runs ~samples:1000 (corridor Hmm.long_readings)
+
+let () =
+  let logs = List.map snd long_runs in
+  let best = List.fold_left Float.max neg_infinity logs in
+  assert (best < -800.0);
+  assert (exp best = 0.0);   (* so every plain weight is zero *)
+  Random.init 2024;
+  let plain =
+    Probability.GImportance.infer ~samples:1000
+      (corridor Hmm.long_readings) in
+  assert (plain = [])
+```
+
+```ocaml env=prob
+# let answer = Log_weights.normalize long_runs in
+  List.iter (fun (cell, p) ->
+    Printf.printf "cell %d: log weights %.3f, exact %.3f\n" cell
+      (probability cell answer) p)
+    (exact Hmm.long_readings);;
+cell 0: log weights 0.000, exact 0.003
+cell 1: log weights 0.000, exact 0.068
+cell 2: log weights 0.000, exact 0.130
+cell 3: log weights 1.000, exact 0.795
+cell 4: log weights 0.000, exact 0.003
+cell 5: log weights 0.000, exact 0.000
+- : unit = ()
+```
+
+The answer names the likeliest cell, but it is certain where the exact belief
+is not: the belief leaves 0.2 to cells 1 and 2 together. The effective sample
+size shows why:
+
+```ocaml env=prob
+let () =
+  let sizes = List.map snd long_runs in
+  let size = Log_weights.effective_sample_size sizes in
+  assert (size *. 1000.0 < 1.01)
+```
+
+A single run holds all the weight, and its last cell is the whole answer.
+Other seeds pick other runs, and seeds 1 to 3 do not all name the same cell
+(`filtering_laws.ml`). Two things went wrong for likelihood weighting on the
+long sequence, and logarithms cure one of them. Underflow is a limit of the
+number format, and logarithms remove it. The collapse of the weights onto one
+run belongs to the sampler, and logarithms leave it as it was.
+
+The particle filter needs logarithms too, only later. With plain weights and
+only 200 particles it comes within 0.15 of the exact belief on the same four
+hundred readings (seed 2024, `filtering_laws.ml`). After a resampling every
+particle carries the average weight, and that average estimates the
+probability of all the readings so far. `Hmm.log_evidence` computes the
+logarithm of this probability exactly, alongside the forward algorithm:
+
+```ocaml env=prob
+let () =
+  let evidence =
+    Hmm.log_evidence Hmm.corridor Hmm.long_readings in
+  assert (-440.0 < evidence && evidence < -436.0)
+```
+
+The four hundred readings have probability about $e^{-438}$, a factor of
+about $e^{-1.1} \approx 0.33$ per reading, where a run that misses a reading
+loses a factor of 0.06. At that rate the probability of the readings, and
+with it the weight that a resampling gives every particle, falls below
+$e^{-744}$ after about 680 readings. For the robot that keeps circling, it
+happens at the 680th:
+
+```ocaml env=prob
+let () =
+  let circling t = List.init t (fun t -> (t / 7) mod 6) in
+  let evidence t = Hmm.log_evidence Hmm.corridor (circling t) in
+  assert (evidence 679 > -744.0 && evidence 680 < -744.0)
+```
+
+So one rule holds for both samplers: when a model may make hundreds of
+observations, keep the weights as logarithms. Exercise 16 builds a filter
+that does.
+
+### 10.17 Comparing Inference Methods
+
+| Method | Strengths | Weaknesses |
+|---|---|---|
+| Exact enumeration | No sampling error; the reference for the others | Finite choices only; cost grows with the number of paths |
+| Forward algorithm | Exact for a hidden Markov model; cost linear in the number of observations | Only for hidden Markov models; it computes from the model's description and runs no program |
+| Rejection sampling | Simplest; accepted samples come from the posterior | Wasteful when the evidence is unlikely; likelihoods at most 1 |
+| Importance sampling | Every execution contributes; one run per sample | Weights collapse as observations accumulate: 1000 runs were worth six after forty corridor readings |
+| Log-domain weights | No underflow, however many observations | Cures the arithmetic only: after four hundred corridor readings one run of 1000 held all the weight |
+| Particle filter | Keeps the weights even when observations come between draws: its 1000 corridor particles were never worth fewer than 187 | Resampling adds noise when no evidence follows; replay costs time quadratic in the number of draws; the model must be replayable |
+
+The choice between importance sampling and the particle filter depends on
+where the evidence sits in the model. When all of it comes after the last
+draw, as in the burglary network and in sensor fusion, the filter does the
+work of importance sampling and pays for replay on top. When draws and
+observations alternate, importance sampling degenerates. On the forty
+corridor readings of Section 10.16 its estimate was off by more than 0.4 and
+the filter's by less than 0.015, with the same 1000 particles. Logarithms are
+a separate decision: any sampler that multiplies hundreds of likelihoods
+needs them.
+
+Enumeration and the three samplers of Sections 10.11 to 10.14 are handlers
+for the same three operations, so one model runs under each of them
+unchanged:
+
+```ocaml env=prob
+let () =
+  let model () = monty_hall ~switch:true in
+  let exact = probability true (Exact.infer model) in
+  List.iteri (fun i infer ->
+    Random.init (100 + i);
+    let estimate = probability true (infer model) in
+    assert (close ~tolerance:0.03 estimate exact))
+    [ (fun f -> Rejection.infer ~samples:10_000 f);
+      (fun f -> Importance.infer ~samples:10_000 f);
+      (fun f -> ParticleFilter.infer ~n:5_000 f) ]
+```
+
+The operations are an interface, and each inference algorithm is one of its
+implementations. A monadic encoding offers the same choice of interpreters,
+as Chapter 9 showed. The effect encoding lets the model stay an ordinary
+function, at the price of replay wherever an algorithm wants to run a
+continuation more than once. The forward algorithm is the one row of the
+table that is not a handler: it never runs the model.
+
+### 10.18 Exercises
+
+#### Exercise 1: Typed Settings
+
+**Practice.** A program reads its configuration through one operation, and
+the type of the answer depends on the setting it asks for:
+
+```ocaml env=settings
+type _ setting =
+  | Width : int setting
+  | Title : string setting
+  | Verbose : bool setting
+
+type _ Effect.t += Lookup : 'a setting -> 'a Effect.t
+```
+
+1. Write `with_settings : (unit -> 'b) -> 'b`, a handler that answers every
+   `Lookup` from fixed values, and test it on a program that looks up all
+   three settings. In each case of your handler, which equation about the
+   result type of the operation does the checker assume?
+2. OCaml also accepts `Lookup_any : string -> 'a Effect.t`, keyed by the
+   name of a setting. What can a handler pass to the continuation of a
+   `Lookup_any`? What does your answer say about this declaration?
+3. Add a setting to `setting`. Which of the two types, `setting` or
+   `Effect.t`, makes the compiler point at the case missing from your
+   handler, and why does the other one not?
+
+#### Exercise 2: Effectful Generators
+
+**Practice.** Implement generators with a functor
+`Generator (A : sig type t end)`. Inside it, define
+`YieldGen : A.t -> unit Effect.t`; fixing the element type in the functor
+argument connects the payload of the effect to the type of the resulting
+sequence.
+
+- Write `generate : (unit -> unit) -> A.t Seq.t`, which turns a procedure that
+  performs `YieldGen` into a sequence. Each node of the sequence resumes the
+  procedure up to its next `YieldGen`. A `Seq.t` can be forced twice at the
+  same node; either specify single-use traversal or memoize the nodes, so that
+  no continuation is resumed twice.
+- Use it to write a generator of the Fibonacci numbers.
+- What happens to the suspended procedure if the consumer stops after ten
+  elements? Offer the consumer a way to discontinue it.
+
+#### Exercise 3: Polymorphic State
+
+**Practice.** The `State` module of Section 10.4 handles integer state only.
+Generalize it to state of any type, using a functor over the state type or
+first-class modules. Why can a single declaration `Get : 'a Effect.t` not do
+the job?
+
+#### Exercise 4: One Early Yield
+
+**Practice.** Change the A/B program of Section 10.7 so that the root spawns A,
+yields, and only then spawns B before awaiting both. Predict the trace before
+running it, and write down the ready queue after each operation.
+
+#### Exercise 5: Promise Timeouts
+
+**Practice.** Extend `Threads` of Section 10.6 with timeouts. Add an operation
+`Timeout : int * 'a promise -> 'a option Effect.t` that waits for a promise
+for at most the given number of scheduler turns and returns `None` if the
+promise is still pending. You will need a notion of elapsed time, measured in
+jobs taken from the queue. Make sure that the waiting continuation is resumed
+exactly once, whichever of the promise and the timeout comes first.
+
+#### Exercise 6: Results for Tasks
+
+**Practice.** Build `async : (unit -> 'a) -> 'a promise` and
+`await : 'a promise -> 'a` on top of `Runtime`, without changing it. A promise
+can pair a task handle with a reference for the result. What should `await`
+do when the task was cancelled before it produced a value?
+
+#### Exercise 7: The Ownership Invariant
+
+**Proof.** List every place in `runtime.ml` where a task leaves the `Paused`
+state. For each, show that the state is changed before the continuation is
+consumed, and conclude that no continuation is consumed twice, even when a
+task is cancelled twice or is cancelled while it sits in the ready queue.
+Then list every way a call to `run` can end, and argue that no continuation
+remains unconsumed.
+
+#### Exercise 8: A Late Failure
+
+**Experiment.** Write a child that yields once and then raises, next to a
+sibling built with `guarded`. Check which exception `run` raises and that the
+sibling's resource is released exactly once. Run the same program as a
+`Script` and compare.
+
+#### Exercise 9: Logical Deadlines
+
+**Project.** Add a timeout to the runtime of `projects/effects`, measured in
+logical scheduler ticks and not in wall-clock time. Before writing code, add a
+row to the policy table: which side wins when completion and timeout fall on
+the same tick? Add the expected trace to the shared test functor in
+`laws.ml`, then implement the operation for both program representations.
+
+#### Exercise 10: Two Coins
+
+**Experiment.** You have a fair coin and a coin that shows heads with
+probability 0.7. You pick one of them uniformly at random, flip it three
+times, and see three heads. Write the model twice, with `fail` and with
+`observe`. Compute the probability that you picked the biased coin with
+`Exact`, then estimate it with `Rejection` and `Importance`. How many of
+10,000 executions does rejection sampling keep?
+
+#### Exercise 11: Proposals
+
+**Experiment.** `Importance` draws from the prior and weights by the
+likelihood. Compare it with rejection sampling on the burglary network for a
+range of sample counts. Then write a handler that draws each `Sample` from a
+different *proposal* distribution, supplied by the caller, and multiplies the
+weight by the ratio of prior probability to proposal probability of the drawn
+index. Choose a proposal under which burglaries and earthquakes are common,
+and compare the error against `Exact`. Which condition must the proposal's
+support satisfy for the estimate to remain correct?
+
+#### Exercise 12: Early Completion
+
+**Proof.** The project's law tests use this model:
+
+```ocaml env=prob
+let early () =
+  let b = GProb.choose [false; true] in
+  if b then true
+  else begin
+    GProb.observe 0.25;
+    ignore (GProb.choose [0; 1]);
+    false
+  end
+```
+
+Derive the posterior probability of `true` by hand and confirm it with
+`Probability.Enumerate`. Then work out what a particle filter reports if its
+resampling step gives every active particle the weight 1 instead of
+preserving the active mass. Which particles gain?
+
+#### Exercise 13: Selective Pausing
+
+**Project.** `ParticleFilter` pauses at every `Sample`, although resampling can
+only help after the weights have changed. Modify it to pause at a `Sample`
+only if at least one `Observe` has been counted since the last pause. Argue
+that every observation is still counted exactly once across replays, and
+check the result against `Exact` on the models of Section 10.14.
+
+#### Exercise 14: Keeping Continuations
+
+**Project.** Replay repeats work. Avoid it for particles that were not copied:
+store the suspended continuation next to the trace in a paused particle, and
+continue it directly. Represent ownership explicitly, for example with a
+shared `continuation option ref`. Take the continuation out of the slot
+before resuming it. Copies made by resampling share an emptied or soon to be
+emptied slot, so all but one of them must fall back to replay. Do not detect
+ownership by catching `Continuation_already_resumed` around `continue`, since
+a broad handler there would also catch exceptions from the model. Make sure
+that every continuation that is still stored when inference ends, or when its
+particle is dropped, is discontinued.
+
+#### Exercise 15: Choosing the Threshold
+
+**Experiment.** Run `Filtering.Tracked.run` on the forty corridor readings of
+Section 10.16 with 1000 particles, on seeds 1 to 20, for each of the
+thresholds 0, 0.1, 0.3, 0.5, 0.8 and 1. Predict first which of the
+thresholds 0 and 1 does worse. For each threshold record the average number
+of resamplings and the average error, the largest difference from
+`Hmm.forward` over the cells. Which threshold gives the smallest error?
+Repeat the experiment on `typed_observed` and explain why the best threshold
+is different there.
+
+#### Exercise 16: A Log-Domain Filter
+
+**Project.** Write a version of `Tracked.run` that keeps the weight of every
+particle as a logarithm, as `Filtering.Log_weights` does. The effective
+sample size and the resampling step need only the weights relative to the
+largest one. Check that it returns the posterior of `Tracked.run` on the
+forty corridor readings under the same seed, up to rounding. Then take 800
+readings of the circling robot, `List.init 800 (fun t -> (t / 7) mod 6)`.
+Predict from Section 10.16 what the plain filter returns on them. Run both
+filters with 100 particles and compare them with `Hmm.forward`.
+
+#### Exercise 17: Where Was the Robot?
+
+**Experiment.** Write a variant of `Hmm.model` that returns the list of all
+the cells it visited, starting cell first. Run `PF.infer` on the forty
+corridor readings with 1000 particles, once with the default threshold and
+once with `~resample_threshold:0.0`. In each posterior, count the different
+prefixes of length 6 (the start cell and the first five moves) among the
+returned lists. Predict first which count is smaller. Explain the difference
+from the fact that resampling copies whole traces. The effect is called
+*path degeneracy*. Why does it not harm the estimate of the last cell?

@@ -1,6 +1,6 @@
 # Project: complete Honey Islands search
 
-**Prerequisites:** Chapter 6; Chapter 8 for the choice and transformer versions.
+**Prerequisites:** Chapter 6; Chapter 9 for the choice and transformer versions.
 Run `dune runtest projects/honey` from the repository root. The implementation is
 `honey.ml`, and the reference comparisons are in `laws.ml`. No GUI is required.
 
@@ -45,7 +45,7 @@ the corresponding branch represents it, and induction covers the tail. The
 pruning inequalities hold for every subset of the required cardinality. For the
 monadic and transformer versions, the list interpreter preserves both choices
 and threads each branch's state separately. An arbitrary module matching the
-signature need not satisfy that semantic claim (Chapter 8).
+signature need not satisfy that semantic claim (Chapter 9).
 
 ## Extension and acceptance criteria
 

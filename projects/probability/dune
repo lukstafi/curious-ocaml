@@ -1,2 +1,11 @@
 (library (name probability) (modules probability))
 (test (name laws) (modules laws) (libraries probability))
+
+(library
+ (name filtering)
+ (modules hmm tracked log_weights)
+ (libraries probability))
+(test
+ (name filtering_laws)
+ (modules filtering_laws)
+ (libraries probability filtering))

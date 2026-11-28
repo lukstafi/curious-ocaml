@@ -1,3338 +1,2109 @@
-## Chapter 11: The Expression Problem
+## Chapter 11: Zippers and Incremental Computing
 
-![Chapter 11 illustration](Curious_OCaml-chapter_11.jpg){.chapter-image}
+![A dependency graph of glowing cubes, where a change at one node spreads to the nodes that depend on it, while a magnifying lens shows a zipper opening a tree around its focus](Curious_OCaml-chapter_11.jpg){.chapter-image}
 
-*Binding, parsing, and extension*
+**Prerequisites:** Chapter 2's derivatives of datatypes and its contexts with
+one hole. Section 11.4 also recalls the inference rules of Chapter 1, the
+unifier of Chapter 4, and `concat_map` and the dual numbers of Chapter 6.
+**Route:** Part III. The chapter has three acts: zippers (Sections 11.1 and
+11.2), dependency graphs (11.3) and recursive definitions (11.4). Chapter 12
+builds reactive programs on the `Signal` engine of Section 11.3 and does not
+need Section 11.4.
 
-**Prerequisites:** Chapter 3 (the expression language and its evaluator),
-Chapter 5 (modules, signatures and functors) and Chapter 6 (folds over
-expressions). **Route:** Part II continues from Chapter 6. Three tools from later
-chapters appear here and are introduced from scratch where they are first
-needed: suspended computations (Chapter 7), the sequencing interface of parsers
-(Chapter 8) and type-indexed syntax (Chapter 9).
+How do we deal with change in a functional program? A value never changes, yet
+documents get edited, a spreadsheet cell gets a new number, and a formula is
+rewritten one subexpression at a time. This chapter gives three answers, each
+working at a larger scale than the one before. Their common thread is that a
+small change should cost little work.
 
-A language grows. Somebody wants a new kind of expression; somebody else wants a
-new operation on all expressions; neither wants to edit, or even recompile, the
-other's files. How should a program be organized so that both can happen, and
-the type checker still tells us when a case has been forgotten? This question is
-known as **the expression problem**. It is a question about code organization,
-and every answer trades something away, so we will study it by writing the same
-small language many times.
+- A **zipper** is a cursor into a data structure. It makes one *edit* local: we
+  change the focused part and reuse everything else.
+- **Incremental computing** makes *recomputation* local. The runtime records which
+  results depend on which inputs, and after a change it recomputes only those.
+- **Semi-naive evaluation** makes the *rounds of a recursive definition* local.
+  A set that is defined by rules in terms of itself is computed in rounds, and
+  each round works only with the facts that the round before it added.
 
-**In this chapter, you will:**
+The incremental engine of Section 11.3, `Signal`, is short enough to read in
+full, and it is a compiled module with tests for what it promises. Chapter 12
+adds time: it uses `Signal` to run a small game, one update step after another.
+The Datalog engine of Section 11.4 is a compiled library with tests as well,
+`projects/datalog`.
 
-- State the expression problem as a checklist of requirements, and judge
-  designs against it (Section 11.1)
-- Implement capture-avoiding substitution, and learn the precondition of a
-  simple supply of new names (Section 11.2)
-- Implement one language with ordinary variants, extensible variants, objects,
-  visitors, polymorphic variants, recursive modules, GADTs and modules of
-  operations, and see what each gives up (Sections 11.3 to 11.12)
-- Write a recursive descent parser, and build parser combinators with
-  backtracking (Sections 11.13 to 11.15)
-- Extend a grammar while the program runs, up to loading a separately compiled
-  plugin (Sections 11.16 to 11.18)
+**Recommended reading.**
 
-### 11.1 The Expression Problem
+- Gérard Huet, *The Zipper*: the paper that introduced zippers.
+- [Zippers (Haskell Wikibook)](https://en.wikibooks.org/wiki/Haskell/Zippers):
+  pictures and further examples.
+- Jacob Donham, *How `froc` works*: the dependency-graph pictures in Section 11.3
+  come from this note.
+- The [`lwd`](https://github.com/let-def/lwd) and
+  [`incremental`](https://github.com/janestreet/incremental) documentation: two
+  OCaml incremental engines.
+- Stefano Ceri, Georg Gottlob and Letizia Tanca, *What You Always Wanted to
+  Know About Datalog (And Never Dared to Ask)*: a survey of the language and of
+  its evaluation, semi-naive evaluation included.
+- Serge Abiteboul, Richard Hull and Victor Vianu, *Foundations of Databases*:
+  the chapters on Datalog, on its evaluation and on negation.
 
-Recall the expression type of Chapter 3: numbers, variables, binary operations
-and `Let`. Since then we have written a printer, several evaluators and a
-symbolic differentiator for it, and in Chapter 6 a `size` function and a
-simplifier. Each was a new function in a new place; none of them required a
-change to the type or to the functions written before.
+### 11.1 Zippers
 
-Now suppose we want unary negation, as an exercise of Chapter 3 did. We must
-add a constructor to the type definition, and then visit *every* function that
-matches on expressions: the printer, the direct evaluator, the rewriting
-function, the CPS evaluator and the machine of Chapter 3, and the fold of
-Chapter 6 with each algebra passed to it. The compiler helps by listing the
-matches that became incomplete, but the old files have to be edited and
-recompiled.
+Suppose we are editing a document, a syntax tree or a directory tree. We need to
+know where we are, to read and replace what is at that place, and to move to a
+neighbouring place, all without copying the whole structure at every step. A
+zipper is a data structure built for exactly this.
 
-With objects it is the other way round, as Section 11.6 will show: a new kind
-of expression is a new class, and a new operation is a new method in every
-class.
+Chapter 2 defined the *context* of a datatype: a value with one piece missing.
+We found it by differentiating the type. Recall binary trees with integer labels:
 
-The **expression problem** asks for an implementation of expressions that can
-grow in both directions:
+```ocaml env=recall
+type btree = Tip | Node of int * btree * btree
+```
 
-- **Datatype extensibility**: new variants of expressions can be added.
-- **Functional extensibility**: new operations on expressions can be added.
+Writing $T$ for the tree type and $x$ for the type of labels:
 
-By *extensibility* we mean three conditions: **code-level modularization**
-(the new variants and operations live in separate files), **separate
-compilation** (those files are compiled and distributed separately) and
-**static type safety** (we keep the help and the guarantees of type checking).
+$$
+\begin{matrix}
+T & = & 1 + xT^2 \\
+\frac{\partial T}{\partial x} & = & 0 + T^2 + 2xT\frac{\partial T}{\partial x} = TT + 2xT\frac{\partial T}{\partial x}
+\end{matrix}
+$$
 
-#### The Requirements We Will Judge By
+Read as a type, the derivative is the context of one label:
 
-"Extensible" can mean several incompatible things, so we fix a checklist
-before looking at any encoding. Each technique below ends with a paragraph
-headed *Against the requirements* that goes through these five points.
+```ocaml env=recall
+type btree_dir = LeftBranch | RightBranch
+type btree_deriv =
+  | Here of btree * btree
+  | Below of btree_dir * int * btree * btree_deriv
+```
 
-1. **Both axes.** We can add new cases and new operations.
-2. **Old code untouched.** An extension lives in its own file and is compiled
-   separately; the existing definitions are neither edited nor recompiled.
-3. **Static safety.** An operation that misses a case is rejected at compile
-   time. A design that cannot offer that must at least say explicitly what
-   happens to an unknown case at run time.
-4. **Free mixing.** New cases nest inside old ones and old ones inside new
-   ones, existing expressions keep their meaning, and a value of a smaller
-   language can be used where a larger language is expected.
-5. **Typed results, where wanted.** The types can distinguish, say,
-   expressions that produce numbers from expressions that produce Booleans.
+`Here (l, r)` says the missing label sat at this node, whose children are `l`
+and `r`. `Below` says the hole is further down: it records which way to go, the
+label we pass, and the subtree we do not enter.
 
-The classic statement of the problem is requirements 1 to 3. Requirement 4 is
-what we notice as soon as we use a solution. Requirement 5 is a separate wish
-that is easily confused with extensibility: a type index rules out ill-typed
-expressions, and Section 11.10 shows that it does not make a language
-extensible.
+Two things about this type get in the way of navigation.
 
-#### The Running Example
+First, it describes a missing *element*, and when editing we want to remove and
+replace a whole *subtree*. Chapter 2 distinguished the two holes: an element
+context keeps the two children of the removed element, a subtree context does
+not. A **location** will be a pair of a subtree and a subtree context.
 
-The standard test case, which gave the problem its name, is a language of
-expressions assembled from two sub-languages that are developed separately:
+Second, `Here` is at the bottom of the context. To move the hole up by one node
+we would have to walk from the root down to the innermost `Below`. The part of
+the context nearest to the hole should be on top.
 
-- **Lambda-expressions**: variables `Var`, function abstractions `Abs`,
-  function applications `App`.
-- **Arithmetic**: variables `Var`, constants `Num`, addition `Add`,
-  multiplication `Mult`.
+#### Revisiting the Equations
 
-The operations we want are:
+The equations suggest the repair. Chapter 2 solved the list equation
+$L = 1 + xL$ as $L = \frac{1}{1-x}$ and stated the corresponding quotient for
+trees. We derive that quotient here, manipulating the equations formally and
+then checking the result by reading it back as a type:
 
-- evaluation, `eval`;
-- computing the free variables, `freevars`;
-- pretty-printing to strings, `string_of`, which we leave to the exercises.
+$$
+\begin{matrix}
+\frac{\partial T}{\partial x} & = & T^2 + 2xT\frac{\partial T}{\partial x} \\
+\frac{\partial T}{\partial x} & = & \frac{T^2}{1 - 2xT} \\
+L(y) & = & 1 + yL(y) \quad = \quad \frac{1}{1 - y} \\
+\frac{\partial T}{\partial x} & = & T^2 L(2xT)
+\end{matrix}
+$$
 
-Lambda-expressions are OCaml's anonymous functions in miniature:
-`Abs ("x", body)` stands for `fun x -> body`, and `App (f, a)` for the
-application `f a`. The `Let` of the Chapter 3 language is a special case,
-because `let x = v in b` behaves like `(fun x -> b) v`. (The optional Chapter 4
-studies these three constructors as a language of their own.) The two
-sub-languages are chosen because they need each other: an application can
-return a number and a sum can contain an application, so neither evaluator can
-be completed without the other. That mutual dependence is what makes separate
-development difficult.
+The factor $L(2xT)$ is a *list* whose items have the shape $2xT$: a direction
+(the 2), the label of the node we pass ($x$), and the sibling subtree we leave
+behind ($T$). The factor $T^2$ is the pair of children of the removed element.
+For a subtree hole there are no such children, so the subtree context is just
+the list $L(2xT)$: the path from the hole to the root.
 
-Put the two lists together as a table, with one row for each kind of
-expression and one column for each operation. Every cell is a piece of code:
-how to evaluate an application, how to find the free variables of a sum. A
-variant type with pattern-matching functions stores this table by columns. A
-new column, say `string_of`, is one new function, and a new row, say a
-negation `Neg`, cuts through all the existing functions. A class hierarchy
-stores the table by rows: a new row is one new class, and a new column cuts
-through all the existing classes. We will come back to this table in Section
-11.12 with a verdict for each technique.
+A list can be stored in either order. We store the step nearest to the hole
+first, which is the order in which moving up consumes it. Making the trees
+polymorphic in the label:
 
-![The code of the running example as a table of kinds of expression by operations. Functions over a variant type store it by columns, classes store it by rows. In each arrangement one direction of growth is a new slice of code, and the other one cuts through all the old slices.](ch11-extension-grid.svg){.technical-figure}
+```ocaml env=zip
+type 'a tree = Tip | Node of 'a tree * 'a * 'a tree
+type tree_dir = Left_br | Right_br
+type 'a context = (tree_dir * 'a * 'a tree) list
+type 'a location = {sub: 'a tree; ctx: 'a context}
 
-We return to the Chapter 3 language itself for substitution (Section 11.2),
-for parsing (Section 11.13) and for the plugin (Section 11.18).
+let access {sub; _} = sub              (* get the subtree *)
+let change {ctx; _} sub = {sub; ctx}   (* replace the subtree *)
+let modify f {sub; ctx} = {sub = f sub; ctx}  (* transform it *)
+```
 
-#### References
+Each context step stores a sibling together with a tag saying on which side
+that sibling hangs: `(Left_br, n, l)` means "my parent has label `n`, and its
+left branch is `l`", so the focus is the right branch.
 
-- Philip Wadler named the problem in a 1998 note to the Java-genericity mailing
-  list, "The Expression Problem".
-- Ralf Lämmel's lectures on MSDN's Channel 9:
-  [The Expression Problem](http://channel9.msdn.com/Shows/Going+Deep/C9-Lectures-Dr-Ralf-Laemmel-Advanced-Functional-Programming-The-Expression-Problem)
-  and
-  [Haskell's Type Classes](http://channel9.msdn.com/Shows/Going+Deep/C9-Lectures-Dr-Ralf-Lmmel-Advanced-Functional-Programming-Type-Classes).
-- The book *Developing Applications with Objective Caml*:
-  [Comparison of Modules and Objects](http://caml.inria.fr/pub/docs/oreilly-book/html/book-ora153.html)
-  and
-  [Extending Components](http://caml.inria.fr/pub/docs/oreilly-book/html/book-ora154.html).
-- *Real World OCaml*:
-  [Objects](https://realworldocaml.org/v1/en/html/objects.html) and
-  [Classes](https://realworldocaml.org/v1/en/html/classes.html).
-- Jacques Garrigue,
-  [Code reuse through polymorphic variants](http://www.math.nagoya-u.ac.jp/~garrigue/papers/variant-reuse.ps.gz);
-  with Keiko Nakata,
-  [Recursive Modules for Programming](http://www.math.nagoya-u.ac.jp/~garrigue/papers/nakata-icfp2006.pdf);
-  and the slides *Structural Types, Recursive Modules, and the Expression
-  Problem*.
-- The OCaml manual on
-  [extensible variant types](https://ocaml.org/manual/extensiblevariants.html).
-- Jacques Carette, Oleg Kiselyov and Chung-chieh Shan, *Finally Tagless,
-  Partially Evaluated* (Journal of Functional Programming, 2009).
-- Graham Hutton and Erik Meijer,
-  [Monadic Parser Combinators](https://www.cs.nott.ac.uk/~gmh/monparsing.pdf).
+A picture helps. Take the tree and pin it to the wall at the focused node, then
+let everything else hang down under gravity. The focused subtree hangs as
+before. The former parent now hangs *below* the pin, carrying the sibling, then
+the grandparent, and so on down to the old root. That hanging chain is the
+context list.
 
-### 11.2 Binding Is Shared Machinery
+#### Moving Around
 
-Every evaluator in this chapter replaces variables by expressions. That step
-has one well-known trap, and it is the same trap in every encoding, so we deal
-with it once before we start comparing.
+Every move turns a piece of context into a piece of subtree or the other way
+round. Ascending rebuilds the parent node from the top context step. Descending
+takes a node apart and pushes the sibling we leave onto the context.
 
-#### Free Variables and Substitution in the Common Language
+```ocaml env=zip
+let ascend loc =
+  match loc.ctx with
+  | [] -> loc                         (* already at the root *)
+  | (Left_br, n, l) :: up_ctx ->
+    (* we were in the right subtree; rebuild the parent node *)
+    {sub = Node (l, n, loc.sub); ctx = up_ctx}
+  | (Right_br, n, r) :: up_ctx ->
+    (* we were in the left subtree; rebuild the parent node *)
+    {sub = Node (loc.sub, n, r); ctx = up_ctx}
 
-Chapter 3 defined the substitution of an expression for the free occurrences
-of a variable, warned that it must be *capture-avoiding*, and used the function
-`subst` of the expression project without looking inside. Chapter 6 tried to
-write substitution as a fold and had to stop where a replacement mentions
-variables. Here we read the code.
+let desc_left loc =
+  match loc.sub with
+  | Tip -> loc                        (* nothing below a tip *)
+  | Node (l, n, r) ->
+    (* focus on the left child; the right sibling goes into ctx *)
+    {sub = l; ctx = (Right_br, n, r) :: loc.ctx}
 
-Recall that `Let (x, value, body)` binds `x` only in `body`. An occurrence of
-`x` in `value` is *free* there: it refers to whatever an outer binding supplies.
+let desc_right loc =
+  match loc.sub with
+  | Tip -> loc                        (* nothing below a tip *)
+  | Node (l, n, r) ->
+    (* focus on the right child; the left sibling goes into ctx *)
+    {sub = r; ctx = (Left_br, n, l) :: loc.ctx}
+```
 
-Take the expression `let y = 1 in x + y` and replace `x` by the expression `y`,
-meaning the `y` of some outer scope. Copying the text gives
-`let y = 1 in y + y`. The replacement has been *captured*: its `y` now refers to
-the inner binding, and the expression means 2 instead of "outer `y` plus 1". The
-remedy is to rename the inner binder first, to a name that occurs nowhere
-nearby: `let y' = 1 in y + y'`.
+These three moves are total: at the root or at a tip they return the location
+unchanged. (Raising an exception there would be an equally reasonable design.)
+Descending and then ascending brings us back, and an edit made below shows up
+in the rebuilt tree:
 
-![Substituting `y` for `x` in `let y = 1 in x + y`. Copied without renaming, the inserted `y` is captured by the inner binding and the expression always evaluates to 2 (middle). With the binder renamed first, the inserted `y` stays free (right).](ch11-capture.svg){.technical-figure}
+```ocaml env=zip
+let () =
+  let t = Node (Node (Tip, 1, Tip), 2, Node (Tip, 3, Tip)) in
+  let top = {sub = t; ctx = []} in
+  let left = desc_left top in
+  assert (access left = Node (Tip, 1, Tip));
+  assert (ascend left = top && ascend (desc_right top) = top);
+  let edited = ascend (change left Tip) in
+  assert (access edited = Node (Tip, 2, Node (Tip, 3, Tip)))
+```
 
-The expression project implements this next to the evaluators of Chapter 3:
+A location two steps down shows the shape of the context. In the tree below
+we go left and then right, which focuses the subtree labelled 3. The context
+lists the way back, nearest step first:
 
-<!-- $MDX file=../projects/expressions/expr.ml,part=binding -->
+```ocaml env=zip
+let () =
+  let leaf n = Node (Tip, n, Tip) in
+  let t = Node (Node (leaf 1, 2, leaf 3), 4, leaf 5) in
+  let loc = desc_right (desc_left {sub = t; ctx = []}) in
+  assert (loc.sub = leaf 3);
+  assert (loc.ctx = [(Left_br, 2, leaf 1); (Right_br, 4, leaf 5)]);
+  assert (ascend (ascend loc) = {sub = t; ctx = []})
+```
+
+Pinned at 3, the tree hangs just as the context lists it: first the parent 2
+with its left sibling 1, then the parent 4 with its right sibling 5.
+
+![The tree of the example, drawn rooted at 4 and then pinned at the focused subtree 3. What hangs below the pin, parent 2 with sibling 1 and then parent 4 with sibling 5, is the context list, nearest step first.](ch11-zipper-location.svg){.technical-figure}
+
+Each move takes constant time and allocates one node or one list cell. The
+sibling `Node (Tip, 3, Tip)` in the edited tree is the very same value as in the
+original: nothing off the path between the focus and the root is copied. An edit
+at the focus followed by a walk back to the root costs time proportional to the
+depth of the focus, not to the size of the tree.
+
+#### Trees with Arbitrary Branching
+
+Following Huet's paper, we now build a zipper for trees whose nodes have any
+number of children. Documents have this shape: a group contains a sequence of
+items, some of which are groups.
+
+```ocaml env=doc
+type doc = Text of string | Line | Group of doc list
+(* a step: left siblings (nearest first) and right siblings *)
+type context = (doc list * doc list) list
+type location = {sub: doc; ctx: context}
+```
+
+A context step now stores two lists: the siblings to the left of the focus and
+the siblings to its right. The left siblings are kept in *reverse* order, nearest
+first, so that stepping left takes the head of a list. We can move up and down
+as before, and also sideways.
+
+```ocaml env=doc
+let go_up loc =
+  match loc.ctx with
+  | [] -> invalid_arg "go_up: at top"
+  | (left, right) :: up_ctx ->
+    (* rebuild the group: left siblings reversed, focus, right *)
+    {sub = Group (List.rev left @ loc.sub :: right); ctx = up_ctx}
+
+let go_left loc =
+  match loc.ctx with
+  | [] -> invalid_arg "go_left: at top"
+  | (l :: left, right) :: up_ctx ->
+    (* the left neighbour is the new focus; the old moves right *)
+    {sub = l; ctx = (left, loc.sub :: right) :: up_ctx}
+  | ([], _) :: _ -> invalid_arg "go_left: at first"
+
+let go_right loc =
+  match loc.ctx with
+  | [] -> invalid_arg "go_right: at top"
+  | (left, r :: right) :: up_ctx ->
+    (* the right neighbour is the new focus; the old moves left *)
+    {sub = r; ctx = (loc.sub :: left, right) :: up_ctx}
+  | (_, []) :: _ -> invalid_arg "go_right: at last"
+
+let go_down loc =
+  (* go to the first, i.e. leftmost, subdocument *)
+  match loc.sub with
+  | Text _ -> invalid_arg "go_down: at text"
+  | Line -> invalid_arg "go_down: at line"
+  | Group [] -> invalid_arg "go_down: at empty"
+  | Group (doc :: docs) ->
+    (* the first child is the new focus; the rest go right *)
+    {sub = doc; ctx = ([], docs) :: loc.ctx}
+```
+
+This time the moves are partial, and each failure names the reason. A short
+walk exercises the reversed left list and the edges:
+
+```ocaml env=doc
+let () =
+  let d = Group [Text "a"; Line; Group [Text "b"]] in
+  let top = {sub = d; ctx = []} in
+  let third = go_right (go_right (go_down top)) in
+  assert (third.sub = Group [Text "b"]);
+  assert (go_up third = top);               (* order is restored *)
+  assert (go_up (go_left third) = top);
+  let fails move loc =
+    try ignore (move loc); false with Invalid_argument _ -> true in
+  assert (fails go_left (go_down top) && fails go_right third);
+  assert (fails go_up top);
+  assert (fails go_down (go_right (go_down top)))
+```
+
+### 11.2 Example: Context Rewriting
+
+Here is a problem where the zipper does real work. A friend who manipulates long
+formulas asks for help: pull a particular subexpression as far to the left and
+as far outward as possible, while changing the rest of the expression as little
+as possible.
+
+Let $x$ be the subexpression we pull out, let $C[e]$ and $D[e]$ stand for big
+expressions with a subexpression $e$ somewhere inside, and let $\circ$ be either
+of the operators $+$ and $*$. We rewrite with these rules:
+
+$$
+\begin{matrix}
+D[(C[x] \circ e_1) \circ e_2] & \Rightarrow & D[C[x] \circ (e_1 \circ e_2)] \\
+D[e_2 \circ (C[x] \circ e_1)] & \Rightarrow & D[C[x] \circ (e_1 \circ e_2)] \\
+D[(C[x] + e_1) e_2] & \Rightarrow & D[C[x] e_2 + e_1 e_2] \\
+D[e_2 (C[x] + e_1)] & \Rightarrow & D[C[x] e_2 + e_1 e_2] \\
+D[e \circ C[x]] & \Rightarrow & D[C[x] \circ e]
+\end{matrix}
+$$
+
+The first two rules use associativity (and commutativity), the next two use
+distributivity of multiplication over addition, and the last uses commutativity
+to move the interesting side to the left. Every rule inspects only a small
+neighbourhood of the place where $C[x]$ sits: its parent and its grandparent.
+With a zipper focused on $C[x]$, that neighbourhood is the first two steps of the
+context, so each rule becomes a pattern on the head of a list.
+
+The expression type and its zipper:
+
+```ocaml env=rewrite
+type op = Add | Mul
+type expr = Val of int | Var of string | App of expr * op * expr
+type expr_dir = Left_arg | Right_arg
+type context = (expr_dir * op * expr) list
+type location = {sub: expr; ctx: context}
+```
+
+As for binary trees, the tag in a context step says on which side the stored
+sibling is: `(Right_arg, op, r)` means the focus is the left argument of `op`
+and `r` is the right one.
+
+To locate the subexpression satisfying a predicate `p`, we search the tree and
+collect the context on the way back from the recursive calls. That builds the
+path from the root downward, so `find` reverses it once at the end to put the
+innermost step first.
+
+```ocaml env=rewrite
+let rec find_aux p e =
+  if p e then Some (e, [])
+  else match e with
+  | Val _ | Var _ -> None
+  | App (l, op, r) ->
+    match find_aux p l with
+    | Some (sub, up_ctx) ->
+      Some (sub, (Right_arg, op, r) :: up_ctx)
+    | None ->
+      match find_aux p r with
+      | Some (sub, up_ctx) ->
+        Some (sub, (Left_arg, op, l) :: up_ctx)
+      | None -> None
+
+let find p e =
+  match find_aux p e with
+  | None -> None
+  | Some (sub, ctx) -> Some {sub; ctx = List.rev ctx}
+```
+
+Now the rewriting. `pull_out` matches on the context to choose a rule, rewrites
+the context, and repeats until the focus has reached the root:
+
+```ocaml env=rewrite
+let rec pull_out loc =
+  match loc.ctx with
+  | [] -> loc                           (* done: at the root *)
+  | (Left_arg, op, l) :: up_ctx ->
+    (* D[e . C[x]] => D[C[x] . e] -- commutativity: swap sides *)
+    pull_out {loc with ctx = (Right_arg, op, l) :: up_ctx}
+  | (Right_arg, op1, e1) :: (_, op2, e2) :: up_ctx
+      when op1 = op2 ->
+    (* D[(C[x] . e1) . e2] => D[C[x] . (e1 . e2)] -- associates *)
+    pull_out
+      {loc with ctx = (Right_arg, op1, App(e1, op1, e2)) :: up_ctx}
+  | (Right_arg, Add, e1) :: (_, Mul, e2) :: up_ctx ->
+    (* D[(C[x] + e1) * e2] => D[C[x] * e2 + e1 * e2] *)
+    pull_out {loc with ctx =
+        (Right_arg, Mul, e2) ::
+          (Right_arg, Add, App(e1, Mul, e2)) :: up_ctx}
+  | (Right_arg, op, r) :: up_ctx ->
+    (* no rule applies: move up, the parent joins the focus *)
+    pull_out {sub = App(loc.sub, op, r); ctx = up_ctx}
+```
+
+The second and third cases ignore the direction of the grandparent step. Because
+both operators are commutative, `(C[x] . e1) . e2` and `e2 . (C[x] . e1)` are
+handled alike. Notice also that only the last case grows the focus. The others
+rewrite the context while `C[x]` stays put: the zipper lets us rearrange the
+surroundings of a subtree without touching the subtree.
+
+We try it on $5 + y \cdot (7 + x) \cdot (3 + y)$, pulling out $x$:
+
+```ocaml env=rewrite
+let rec expr_to_string = function
+  | Val n -> string_of_int n
+  | Var v -> v
+  | App (l, Add, r) ->
+    "(" ^ expr_to_string l ^ "+" ^ expr_to_string r ^ ")"
+  | App (l, Mul, r) ->
+    "(" ^ expr_to_string l ^ "*" ^ expr_to_string r ^ ")"
+
+module ExprOps = struct
+  let (+) a b = App (a, Add, b)
+  let ( * ) a b = App (a, Mul, b)
+  let (!) a = Val a
+end
+let x = Var "x"
+let y = Var "y"
+
+let ex = ExprOps.(!5 + y * (!7 + x) * (!3 + y))
+let sol =
+  match find (fun e -> e = x) ex with
+  | None -> raise Not_found
+  | Some loc -> pull_out loc
+```
+
+```ocaml env=rewrite
+# expr_to_string ex;;
+- : string = "(5+((y*(7+x))*(3+y)))"
+# expr_to_string sol.sub;;
+- : string = "(((x*y)*(3+y))+(((7*y)*(3+y))+5))"
+```
+
+The variable has moved from depth four to the leftmost, outermost position. The
+rules claim to preserve the meaning of the expression, and we can test that
+claim. Machine integers form a commutative ring even when they overflow, so the
+two expressions must agree for every assignment to the variables:
+
+```ocaml env=rewrite
+let rec eval env = function
+  | Val n -> n
+  | Var v -> List.assoc v env
+  | App (l, Add, r) -> eval env l + eval env r
+  | App (l, Mul, r) -> eval env l * eval env r
+
+let () =
+  List.iter (fun (vx, vy) ->
+      let env = ["x", vx; "y", vy] in
+      assert (eval env ex = eval env sol.sub))
+    [0, 0; 1, 2; -3, 5; 7, -11; max_int, 3]
+```
+
+The last rule to fire in this run is associativity. At that point the focus has
+grown to `(x*y)*(3+y)`, its sibling is `(7*y)*(3+y)`, and the remaining context
+is the addition of 5. We can rebuild that moment and watch `pull_out` finish:
+
+```ocaml env=rewrite
+let () =
+  let focus = ExprOps.(x * y * (!3 + y)) in
+  let e1 = ExprOps.(!7 * y * (!3 + y)) in
+  match find (fun e -> e = focus) ExprOps.(!5 + (focus + e1)) with
+  | None -> assert false
+  | Some loc ->
+    assert (loc.ctx
+            = [(Right_arg, Add, e1); (Left_arg, Add, Val 5)]);
+    assert (pull_out loc = sol);
+    assert (sol.sub = ExprOps.(focus + (e1 + !5)))
+```
+
+Before the step the focus has two context steps, with siblings `e1` and 5.
+Associativity merges them into one step whose sibling is `e1 + 5`. The focused
+subtree is the same value before and after.
+
+![The last rule applied in the example. Associativity merges the two context steps of the focus, with siblings e1 and 5, into one step with sibling e1 + 5. The focused subtree is not rebuilt.](ch11-pull-out-step.svg){.technical-figure}
+
+`find` stops at the first match. If the target occurs several times, we can
+find and pull out the occurrences one at a time.
+
+### 11.3 Incremental Computing
+
+A zipper keeps an edit local: we replace the focus, and the walk back to the
+root reuses every sibling it passes. It does nothing, though, for results
+*derived* from the structure. After changing one leaf of the expression above,
+`eval` would walk the whole tree again, although only the values on the path
+from that leaf to the root can have changed. The context is precisely the list
+of stale ancestors, and every sibling stored in it still has the value it had
+before.
+
+We could exploit this by hand: cache a value at each node and, after an edit,
+recompute along the context only. But then every function over the structure
+needs its own cache and its own walk, and the idea stops working when results
+are shared between several consumers, because a shared node has several parents
+and "the path to the root" is no longer a path.
+
+**Incremental computing**, also called *self-adjusting* or *adaptive*
+computation, does this bookkeeping for us. We write the computation in a direct
+style. The runtime records which intermediate results depend on which others,
+and when an input changes it recomputes only what depends on that input.
+
+#### A Mental Model: Traces and Change Propagation
+
+An incremental program builds a directed acyclic graph, a DAG.
+
+- **Leaves** are *changeable inputs*, usually mutable cells.
+- **Internal nodes** are *pure computations* over other nodes, each caching its
+  latest result.
+- **Roots** are *observers*: the results we want kept up to date.
+
+When a leaf changes, the system has two jobs:
+
+1. **Invalidate** the cached results that depend on the changed leaf, directly
+   or through other nodes.
+2. **Recompute** enough of the graph to make the observed roots consistent
+   again.
+
+Libraries differ in *when* they recompute (eagerly in a propagation pass, or
+lazily when a root is sampled), in *how* they detect stale nodes (dirty flags,
+time stamps, revision counters), and in what they promise on top (stopping
+propagation when a value did not change, releasing resources, never showing an
+inconsistent state).
+
+#### The Core Idea: Write Normal Code, Get a DAG
+
+Consider the expression
+
+```text
+u = v / w + x * y + z
+```
+
+As ordinary code it computes a number once. Read as an incremental computation,
+it defines a graph with one node per operation:
+
+```text
+n0 = v / w
+n1 = x * y
+n2 = n0 + n1
+u  = n2 + z
+```
+
+If `v` changes we must update `n0`, then `n2`, then `u`, in that order. If `z`
+changes we must update only `u`. The point of an incremental engine is that we
+never write this schedule down. It follows from the dependencies.
+
+To see how little machinery that takes, here is a complete engine in thirty
+lines. A signal is a function that, when sampled, returns its current value
+together with a *revision* number that increases whenever the value may have
+changed.
+
+<!-- $MDX file=../projects/reactive/signal.ml,part=engine -->
 ```ocaml
-module Names = Set.Make (String)
+type 'a t = unit -> int * 'a   (* gives (revision, value) *)
 
-let rec free = function
-  | Number _ -> Names.empty
-  | Variable x -> Names.singleton x
-  | Binary (_, a, b) -> Names.union (free a) (free b)
-  | Let (x, value, body) ->
-    Names.union (free value) (Names.remove x (free body))
+let var value =                (* an input and its setter *)
+  let value = ref value and revision = ref 0 in
+  let set next =
+    if next <> !value then (value := next; incr revision) in
+  set, (fun () -> !revision, !value)
 
-let rec names = function
-  | Number _ -> Names.empty
-  | Variable x -> Names.singleton x
-  | Binary (_, a, b) -> Names.union (names a) (names b)
-  | Let (x, value, body) ->
-    Names.add x (Names.union (names value) (names body))
+let return value : 'a t = fun () -> 0, value    (* a constant *)
+let sample (signal : 'a t) = snd (signal ())
 
-let fresh used x =
-  let rec loop x =
-    if Names.mem x used then loop (x ^ "'") else x in
-  loop x
+let map2 f (a : 'a t) (b : 'b t) : 'c t =
+  let cached = ref None and revision = ref 0 in
+  fun () ->
+    let ra, va = a () in
+    let rb, vb = b () in
+    match !cached with
+    | Some (old_a, old_b, value) when old_a = ra && old_b = rb ->
+      !revision, value         (* nothing changed: reuse *)
+    | _ ->
+      let value = f va vb in
+      incr revision; cached := Some (ra, rb, value);
+      !revision, value
 
-let rec subst x replacement = function
-  | Number _ as e -> e
-  | Variable y as e -> if x = y then replacement else e
-  | Binary (op, a, b) ->
-    Binary (op, subst x replacement a, subst x replacement b)
-  | Let (y, value, body) ->
-    let value' = subst x replacement value in
-    if x = y then Let (y, value', body)
-    else if not (Names.mem y (free replacement)) then
-      Let (y, value', subst x replacement body)
-    else
-      let used =
-        Names.add x
-          (Names.union (names body) (names replacement)) in
-      let z = fresh used y in
-      let renamed = subst y (Variable z) body in
-      Let (z, value', subst x replacement renamed)
+let map f a = map2 (fun x () -> f x) a (return ())
 ```
 
-`free` computes the free variables. In the `Let` case the bound name is removed
-from the free variables of the body only, because the value expression is
-outside its scope. `names` collects every name that occurs at all, bound or
-free, and `fresh used x` appends primes to `x` until the result is outside the
-set `used`.
+This code is the beginning of the module `Signal` of `projects/reactive`, and
+the examples below use that compiled module, so we write `Signal.var`,
+`Signal.map2` and so on. The project also tests the promises this section
+makes about the engine; we list them at the end of the section.
 
-`subst x replacement e` replaces the free occurrences of `x` in `e`. The work
-is in the `Let (y, value, body)` case, which always substitutes into `value`
-and then distinguishes three situations:
+A `map2` node remembers the revisions of its two dependencies at the time it
+last ran `f`. When sampled, it samples the dependencies first. If both revisions
+are the ones it remembers, it returns the cached value without calling `f`.
+Otherwise it recomputes and advances its own revision, which is how its
+dependents learn that they are stale. Setting a variable to the value it already
+holds changes nothing.
 
-- If `y` is `x` itself, the body's occurrences of `x` belong to this binding.
-  They are not free, and the body is left alone.
-- If `y` does not occur free in the replacement, nothing can be captured, and
-  we substitute into the body.
-- Otherwise we pick a name `z` outside all names of the body and of the
-  replacement, and different from `x`. We rename this binding's occurrences
-  to `z` and only then substitute.
+We build the graph for `u` with a helper that logs each recomputation:
 
-The renaming step is itself a call to `subst`, so it respects inner bindings
-that shadow `y`; it is not a textual replacement. No names are reserved for the
-generated ones: `fresh` looks at the names that are actually in play.
+```ocaml env=ch11
+let log = ref []
+let node name f a b =
+  Signal.map2 (fun x y -> log := name :: !log; f x y) a b
+let recomputed () = let names = List.rev !log in log := []; names
 
-Predict the result for the example above before reading the check:
+let set_v, v = Signal.var 4
+let set_w, w = Signal.var 2
+let set_x, x = Signal.var 2
+let set_y, y = Signal.var 3
+let set_z, z = Signal.var 1
 
-```ocaml env=binding
-open Expressions.Expr
-let x = Variable "x" and y = Variable "y"
-let example = Let ("y", Number 1., Binary (Add, x, y))
-
-let () =
-  assert (subst "x" y example
-          = Let ("y'", Number 1., Binary (Add, y, Variable "y'")))
+let n0 = node "n0" ( / ) v w
+let n1 = node "n1" ( * ) x y
+let n2 = node "n2" ( + ) n0 n1
+let u = node "u" ( + ) n2 z
 ```
 
-The binder and its occurrence became `y'`, and the inserted `y` stayed free.
-The following checks state the same facts without looking at the generated
-name. After the substitution exactly the outer `y` is free, and with `y = 10`
-outside the result is 11, where the naive copy `captured` gives 2. The last
-two lines exercise the first situation:
-in `let x = x in x`, the `x` of the value expression is free and gets replaced,
-the `x` of the body is bound and does not.
+The definitions look like the four equations above. Nothing has been computed
+yet. The first sample computes everything, dependencies before dependents, and
+a second sample computes nothing:
 
-```ocaml env=binding
-let () =
-  let e' = subst "x" y example in
-  assert (Names.elements (free e') = ["y"]);
-  assert (eval ["y", 10.] e' = 11.);
-  let captured = Let ("y", Number 1., Binary (Add, y, y)) in
-  assert (eval ["y", 10.] captured = 2.);
-  let shadow = Let ("x", x, x) in
-  assert (eval [] (subst "x" (Number 7.) shadow) = 7.)
+```ocaml env=ch11
+# Signal.sample u;;
+- : int = 9
+# recomputed ();;
+- : string list = ["n0"; "n1"; "n2"; "u"]
+# Signal.sample u;;
+- : int = 9
+# recomputed ();;
+- : string list = []
 ```
 
-The lambda-calculus interpreter of the optional Chapter 4 meets the same
-obligation differently: it replaces names by de Bruijn indices, so there is
-nothing to rename. Named binders with fresh names and nameless indices are two
-representations of one notion of scope.
+Now change `v` to 6 and `z` to 2. Before reading on, decide which nodes must
+run again, and in which order.
 
-#### The Running Example in One Closed Type
-
-Lambda-expressions bind variables too: `Abs (x, body)` binds `x` in `body`.
-Before cutting the running example into separately written pieces, here it is
-in one piece, as a single closed variant with its two operations. All the later
-sections implement this algorithm.
-
-```ocaml env=reference
-type var_name = string
-
-type term =
-  | Var of var_name
-  | Abs of var_name * term         (* fun x -> body *)
-  | App of term * term             (* f a *)
-  | Num of int
-  | Add of term * term
-  | Mult of term * term
+```ocaml env=ch11
+# set_v 6; set_z 2; Signal.sample u;;
+- : int = 11
+# recomputed ();;
+- : string list = ["n0"; "n2"; "u"]
 ```
 
-The evaluator is *symbolic*: its result is again a term, because a term with
-free variables, such as `x + 1`, cannot be reduced to a number. The argument
-`subst` is an environment that maps variables to the terms which replace
-them, all at once.
+The product `n1` kept its cached 6. We changed two inputs and sampled once, so
+`u` was recomputed once, from a consistent pair of new values.
 
-```ocaml env=reference
-let gensym =
-  let n = ref 0 in
-  fun () -> incr n; "_" ^ string_of_int !n
+#### A Worked Picture: *How `froc` Works*
 
-let rec eval subst = function
-  | Var x as v -> (try List.assoc x subst with Not_found -> v)
-  | Abs (x, body) ->
-    (* Rename the binder to avoid capture, then go under it. *)
-    let x' = gensym () in
-    Abs (x', eval ((x, Var x') :: subst) body)
-  | App (f, a) ->
-    (* The function part may itself be an application:
-       evaluate it before looking at it. *)
-    let f' = eval subst f in
-    let a' = eval subst a in
-    (match f' with
-     | Abs (x, body) -> eval [x, a'] body   (* A beta-reduction. *)
-     | _ -> App (f', a'))
-  | Num _ as n -> n
-  | Add (a, b) ->
-    (match eval subst a, eval subst b with
-     | Num m, Num n -> Num (m + n)
-     | a', b' -> Add (a', b'))
-  | Mult (a, b) ->
-    (match eval subst a, eval subst b with
-     | Num m, Num n -> Num (m * n)
-     | a', b' -> Mult (a', b'))
+Jacob Donham's note *How `froc` works* explains the same example with pictures.
+The `froc` library was an early OCaml engine of this kind, and its pictures
+apply to the libraries used today.
 
-let rec freevars = function
-  | Var x -> [x]
-  | Abs (x, body) -> List.filter (fun y -> y <> x) (freevars body)
-  | App (a, b) | Add (a, b) | Mult (a, b) ->
-    freevars a @ freevars b
-  | Num _ -> []
+The expression as a dependency graph:
+
+![](how-froc-works-a.png){width=75%}
+
+The same graph after the first evaluation, each node holding its cached result:
+
+![](how-froc-works-b.png){width=75%}
+
+After `v` and `z` change, three cached results are stale. The engine must update
+them in an order in which every node runs after the nodes it reads. `froc`
+stamps each node with the time of its last computation, shown in grey, and
+replays stale nodes in time-stamp order, which is such an order because a node
+is always computed after its dependencies:
+
+![](how-froc-works-c.png){width=75%}
+
+Our `Signal` engine reaches the same order from the other end. It starts at the
+root and asks each dependency before computing a node. `froc` *pushes* changes
+up from the leaves in a propagation pass, and `Signal` *pulls* them from the
+root at sampling time. Both visit stale nodes in dependency order, and both
+avoid a **glitch**: a result computed from a mixture of old and new inputs, a
+value that no state of the inputs justifies.
+
+#### Cutoffs: Stopping a Change That Changes Nothing
+
+A node runs again whenever a dependency was *recomputed*, whether or not the
+dependency's value is new. Integer division makes this visible. With `w` at 2,
+changing `v` from 6 to 7 leaves `n0` at 3. What is recomputed?
+
+```ocaml env=ch11
+# set_v 7; Signal.sample u;;
+- : int = 11
+# recomputed ();;
+- : string list = ["n0"; "n2"; "u"]
 ```
 
-Read the cases of `eval` in order.
+`n2` and `u` ran again only to produce 9 and 11 once more. A **cutoff** node
+prevents that. It compares its dependency's value with the previous one and
+advances its own revision only if they differ:
 
-- A variable is looked up; a variable without an entry stays as it is.
-- An abstraction is evaluated *under* its binder, since its body may contain
-  work to do. The terms in `subst` may mention a variable that happens to be
-  called `x`, and placing them below a binder named `x` would capture it. So
-  the binder gets a new name `x'`, and inside the body `x` is replaced by
-  `x'`.
-- An application evaluates both parts. If the function part *has become* an
-  abstraction, we evaluate its body with the parameter mapped to the argument.
-  This step, replacing `(fun x -> body) a` by `body` with `a` for `x`, is
-  called a *beta-reduction*. Testing `f` instead of `f'` would miss a function
-  position that is itself an application, as in `((fun x -> x) (fun x -> x)) 7`.
-- Arithmetic computes when both sides have become numbers, and rebuilds the
-  term otherwise.
-
-Where does the new name come from? `fresh` above examined the names in play.
-`gensym` is a cheaper device, a counter hidden in a closure: `ref 0` creates a
-mutable cell, `incr n` adds one to it and `!n` reads it. Each call produces a
-different name, `_1`, `_2`, and so on. Is that always enough? Predict what the
-evaluator returns for `fun x -> _1`:
-
-```ocaml env=reference
-# eval [] (Abs ("x", Var "_1"));;
-- : term = Abs ("_1", Var "_1")
+<!-- $MDX file=../projects/reactive/signal.ml,part=cutoff -->
+```ocaml
+let cutoff ?(equal = ( = )) (a : 'a t) : 'a t =
+  let cached = ref None and revision = ref 0 in
+  fun () ->
+    let _, value = a () in
+    match !cached with
+    | Some old when equal old value ->
+      !revision, old           (* unchanged: keep the revision *)
+    | _ ->
+      incr revision; cached := Some value;
+      !revision, value
 ```
 
-The constant function has turned into the identity: the first generated name
-was `_1`, and it captured the free variable `_1`. A counter knows nothing about
-the names already in use, so it comes with a **precondition**: the names `_1`,
-`_2`, ... are reserved. No term handed to the evaluator, and no term in its
-environment, may contain one of them as a free variable. Under that
-precondition each generated name differs from every name it can meet. The
-evaluators of Sections 11.3 to 11.9 all use this `gensym`, without repeating
-its definition, and inherit the precondition. Exercise 20 asks you to enforce
-it with `freevars`.
+The optional argument `equal` says what "unchanged" means. By default it is
+structural equality. When equal values are not identical, the node keeps
+returning the old one, so that what its dependents saw stays what they get.
 
-Within the precondition, binders merely change their names:
+We put a cutoff after `n0`, build the rest of the graph again on top of it,
+and make the same kind of change, `v` back to 6:
 
-```ocaml env=reference
-# eval [] (Abs ("x", Abs ("y", Var "x")));;
-- : term = Abs ("_2", Abs ("_3", Var "_2"))
+```ocaml env=ch11
+let n0' = Signal.cutoff n0
+let n2' = node "n2'" ( + ) n0' n1
+let u' = node "u'" ( + ) n2' z
 ```
 
-Here are six checks that we will repeat, in each encoding's own notation, for
-every implementation that follows.
-
-```ocaml env=reference
-let id = Abs ("x", Var "x")
-let poly x = Add (Mult (Num 3, x), Num 1)         (* 3 * x + 1 *)
-
-let () =
-  (* 1. The identity applied to y is y. *)
-  assert (eval [] (App (id, Var "y")) = Var "y");
-  (* 2. A function part that is an application is evaluated. *)
-  assert (eval [] (App (App (id, id), Num 7)) = Num 7);
-  (* 3. A substitution reaches into arithmetic. *)
-  assert (eval ["x", Num 2] (poly (Var "x")) = Num 7);
-  (* 4. The two sub-languages work together. *)
-  assert (eval [] (App (Abs ("x", poly (Var "x")), Num 2))
-          = Num 7);
-  (* 5. A free variable keeps the term symbolic. *)
-  assert (eval [] (poly (Var "x")) = poly (Var "x"));
-  (* 6. A binder removes only the occurrences in its own body:
-        the argument x of (fun x -> x) x stays free. *)
-  assert (freevars (App (id, Var "x")) = ["x"])
+```ocaml env=ch11
+# Signal.sample u';;
+- : int = 11
+# recomputed ();;
+- : string list = ["n2'"; "u'"]
+# set_v 6; Signal.sample u';;
+- : int = 11
+# recomputed ();;
+- : string list = ["n0"]
 ```
 
-This closed type is the baseline. Against the requirements: `freevars` was
-written after `eval` and did not touch it, so new operations are easy, and both
-functions are checked for exhaustiveness. But the three arithmetic constructors
-could only be added by editing the type and both functions. The remaining
-sections keep the algorithm and change one thing: how it is cut into pieces that
-different people can write.
+![The same dependency graph without and with a cutoff above n0. In both, v changes while n0 stays 3. Without the cutoff the recomputation runs on up to u. With it, only n0 runs.](ch11-signal-cutoff.svg){.technical-figure}
 
-### 11.3 Ordinary Algebraic Datatypes
+The division ran, its result was 3 as before, and the wave of recomputation
+stopped at the cutoff. A cutoff costs one comparison per sample, so it pays
+where a value often repeats although its inputs change: a rounded number, a
+Boolean test, one field projected out of a larger state.
 
-Suppose one author writes the lambda-expressions and another the arithmetic,
-in separate files. Neither may mention the other's constructors. Two things
-stand in the way. The subterms of an application may be sums, so the *type* of
-lambda-expressions cannot be closed on its own. And evaluating those subterms
-needs the arithmetic evaluator, so the *function* cannot be closed either.
+#### Conditional Dependencies (Dynamic Graphs)
 
-Both obstacles yield to the same move: take the missing part as a parameter.
-The type `'a lambda` has a parameter `'a` standing for "the completed language"
-in which its subterms live. The evaluator has a parameter `eval_rec` standing
-for "the completed evaluator". Two more parameters translate between the
-completed language and this sub-language: `wrap` injects one of our
-constructors into it, and `unwrap` asks whether a term of the completed
-language is one of ours.
-
-```ocaml env=sol1
-(* Variables constitute a sub-language of its own.
-   We treat it differently: no dedicated variant. *)
-type var = string
-
-let eval_var wrap subst (s : var) =
-  try List.assoc s subst with Not_found -> wrap s
-
-type 'a lambda =     (* The sub-language of lambda-expressions. *)
-  | VarL of var
-  | Abs of string * 'a
-  | App of 'a * 'a
-
-let eval_lambda eval_rec wrap unwrap subst e =
-  (* Unwrapping could use an exception instead, but the option
-     type is safer and more flexible. *)
-  match unwrap e with
-  | Some (VarL v) ->
-    eval_var (fun v -> wrap (VarL v)) subst v
-  | Some (App (l1, l2)) ->
-    (* Recursive processing returns terms of the completed
-       language, which we unwrap into the current sub-language. *)
-    let l1' = eval_rec subst l1 in
-    let l2' = eval_rec subst l2 in
-    (match unwrap l1' with
-     | Some (Abs (s, body)) ->
-       eval_rec [s, l2'] body       (* The result is wrapped. *)
-     | _ -> wrap (App (l1', l2')))  (* Wrap into the completed. *)
-  | Some (Abs (s, l1)) ->
-    let s' = gensym () in  (* Rename the binder: avoid capture. *)
-    wrap (Abs (s', eval_rec ((s, wrap (VarL s')) :: subst) l1))
-  | None -> e      (* Fall through: not in this sub-language. *)
-```
-
-Compare with the `Var`, `Abs` and `App` cases of the reference evaluator: the
-algorithm is unchanged, and every place where a term is inspected or built has
-acquired an `unwrap` or a `wrap`.
-
-To use the sub-language on its own we must say that it *is* the completed
-language. This is called **tying the recursive knot**, and it happens twice: for
-the type, with a constructor `Lambda_t`, and for the function, with `let rec`.
-
-```ocaml env=sol1
-type lambda_t =               (* Lambda-expressions, completed. *)
-  | Lambda_t of lambda_t lambda
-
-let rec eval1 subst e =       (* The corresponding evaluator. *)
-  eval_lambda eval1
-    (fun e -> Lambda_t e) (fun (Lambda_t e) -> Some e) subst e
-
-let () =
-  let var x = Lambda_t (VarL x) in
-  let id = Lambda_t (Abs ("x", var "x")) in
-  assert (eval1 [] (Lambda_t (App (id, var "y"))) = var "y")
-```
-
-The arithmetic sub-language follows the same recipe:
-
-```ocaml env=sol1
-type 'a expr =    (* The sub-language of arithmetic expressions. *)
-  | VarE of var
-  | Num of int
-  | Add of 'a * 'a
-  | Mult of 'a * 'a
-
-let eval_expr eval_rec wrap unwrap subst e =
-  match unwrap e with
-  | Some (Num _) -> e
-  | Some (VarE v) ->
-    eval_var (fun x -> wrap (VarE x)) subst v
-  | Some (Add (m, n)) ->
-    let m' = eval_rec subst m in
-    let n' = eval_rec subst n in
-    (* Unwrap to check whether the subterms became numbers. *)
-    (match unwrap m', unwrap n' with
-     | Some (Num m'), Some (Num n') ->
-       wrap (Num (m' + n'))
-     | _ -> wrap (Add (m', n')))  (* Here m' and n' are wrapped. *)
-  | Some (Mult (m, n)) ->
-    let m' = eval_rec subst m in
-    let n' = eval_rec subst n in
-    (match unwrap m', unwrap n' with
-     | Some (Num m'), Some (Num n') ->
-       wrap (Num (m' * n'))
-     | _ -> wrap (Mult (m', n')))
-  | None -> e
-
-type expr_t = Expr_t of expr_t expr  (* Arithmetic, completed. *)
-
-let rec eval2 subst e =              (* Tying the knot again. *)
-  eval_expr eval2
-    (fun e -> Expr_t e) (fun (Expr_t e) -> Some e) subst e
-
-let () =
-  let num n = Expr_t (Num n) in
-  let poly x = Expr_t (Add (Expr_t (Mult (num 3, x)), num 1)) in
-  assert (eval2 ["x", num 2] (poly (Expr_t (VarE "x"))) = num 7)
-```
-
-Now a third author merges the two, in a third file. The merged language is a
-sum of the two sub-languages, with one tag for each. Its evaluator looks at the
-tag and hands the term to the evaluator of that sub-language, adjusting `wrap`
-and `unwrap` so that they add and remove the extra tag:
-
-```ocaml env=sol1
-type 'a lexpr =      (* The merged language; it can be extended. *)
-  | Lambda of 'a lambda
-  | Expr of 'a expr
-
-let eval_lexpr eval_rec wrap unwrap subst e =
-  match unwrap e with
-  | Some (Lambda _) ->
-    eval_lambda eval_rec
-      (fun l -> wrap (Lambda l))
-      (fun e ->
-         match unwrap e with Some (Lambda l) -> Some l | _ -> None)
-      subst e
-  | Some (Expr _) ->
-    eval_expr eval_rec
-      (fun a -> wrap (Expr a))
-      (fun e ->
-         match unwrap e with Some (Expr a) -> Some a | _ -> None)
-      subst e
-  | None -> e    (* Fall through, for languages extending this. *)
-
-type lexpr_t =                 (* Tying the knot one last time. *)
-  | LExpr_t of lexpr_t lexpr
-
-let rec eval3 subst e =
-  eval_lexpr eval3
-    (fun e -> LExpr_t e) (fun (LExpr_t e) -> Some e) subst e
-```
-
-Each term must go to exactly one of the two evaluators. It is tempting to
-exploit the fall-through and write the merge as a pipeline that passes the
-output of `eval_expr` on to `eval_lambda`. That applies the substitution
-twice to some terms, which is a different operation: with `y` mapped to `x`,
-the body of `fun x -> y` would first become `x` and then, on the second pass,
-the renamed binder. The last check below guards against it.
-
-```ocaml env=sol1
-let lam l = LExpr_t (Lambda l)       (* Two tags on every node. *)
-let ari a = LExpr_t (Expr a)
-
-let var x = lam (VarL x)
-let num n = ari (Num n)
-let app f a = lam (App (f, a))
-let abs x body = lam (Abs (x, body))
-
-let id = abs "x" (var "x")
-let poly x = ari (Add (ari (Mult (num 3, x)), num 1))
-
-let () =
-  assert (eval3 [] (app id (num 7)) = num 7);
-  assert (eval3 [] (app id (var "y")) = var "y");
-  assert (eval3 [] (app (app id id) (num 7)) = num 7);
-  assert (eval3 ["x", num 2] (poly (ari (VarE "x"))) = num 7);
-  assert (eval3 [] (app (abs "x" (poly (ari (VarE "x")))) (num 2))
-          = num 7);
-  assert (eval3 [] (poly (var "x")) = poly (var "x"));
-  match eval3 ["y", var "x"] (abs "x" (ari (VarE "y"))) with
-  | LExpr_t (Lambda (Abs (_, LExpr_t (Lambda (VarL "x"))))) -> ()
-  | _ -> assert false
-```
-
-The term of the first check, `(fun x -> x) 7`, is `app id (num 7)`. Written
-out, it shows what the helper functions hide:
-
-![The term `(fun x -> x) 7` as a value of the closed type of Section 11.2 and as a value of `lexpr_t`. Each node of the merged language carries two tags, `LExpr_t` and `Lambda` or `Expr`, which `unwrap` removes and `wrap` puts back at every step of evaluation.](ch11-tag-layers.svg){.technical-figure}
-
-A new operation is a new set of functions that leaves the existing ones alone.
-Free variables need no `wrap`, because they do not build terms:
-
-```ocaml env=sol1
-let freevars_lambda freevars_rec unwrap e =
-  match unwrap e with
-  | Some (VarL v) -> [v]
-  | Some (App (l1, l2)) -> freevars_rec l1 @ freevars_rec l2
-  | Some (Abs (s, l1)) ->
-    List.filter (fun v -> v <> s) (freevars_rec l1)
-  | None -> []
-
-let freevars_expr freevars_rec unwrap e =
-  match unwrap e with
-  | Some (VarE v) -> [v]
-  | Some (Num _) -> []
-  | Some (Add (m, n)) | Some (Mult (m, n)) ->
-    freevars_rec m @ freevars_rec n
-  | None -> []
-
-let rec freevars3 e =    (* At most one of the two knows a term. *)
-  freevars_lambda freevars3
-    (function LExpr_t (Lambda l) -> Some l | _ -> None) e
-  @ freevars_expr freevars3
-      (function LExpr_t (Expr a) -> Some a | _ -> None) e
-
-let () =
-  assert (freevars3 (app id (var "x")) = ["x"]);
-  assert (freevars3 (poly (ari (VarE "z"))) = ["z"])
-```
-
-We wrote everything in one place for brevity. The type and function
-definitions of the three authors are not mutually recursive, so they can be put
-into separate modules and compiled separately.
-
-**Against the requirements.** Both axes are open and old code stays untouched,
-and each `match` is checked for exhaustiveness. The failure is in the mixing:
-
-- Functions for a broader language cannot be used with a value of a narrower
-  one. `eval3` rejects an `expr_t`, although every arithmetic expression ought
-  to be an expression of the merged language; a conversion that rebuilds the
-  whole term with different tags is needed.
-- The tags cost memory and time: every node of a merged term carries the tags
-  `LExpr_t` and `Lambda` or `Expr`, and every step runs `wrap` and `unwrap`.
-- The tags also bloat the code. A deep pattern such as "an addition of two
-  numbers" has to be unrolled by hand into nested matches interleaved with
-  calls to `unwrap`.
-- Variables exist twice, as `VarL` and as `VarE`.
-
-**Verdict.** Not a solution, though better than the extensible variants and the
-direct object-oriented attempt that follow: the compiler still checks every
-match.
-
-### 11.4 Extensible Variant Types
-
-OCaml has always had one variant type that can grow: the type `exn` of
-exceptions. Each `exception E of ...` declaration adds a constructor to it, in
-any file, and `try ... with` matches on the constructors it knows. Since OCaml
-4.02 the same mechanism is available for types of our own, as **extensible
-variant types**: `type expr = ..` declares a type that is open for extension,
-and `type expr += Var of string` adds a case to it.
-
-That is datatype extensibility as a language feature, on top of the functional
-extensibility that pattern matching already gives. We no longer need type
-parameters or tags, since all sub-languages extend the one type `expr`:
-
-```ocaml env=sol2
-type expr = ..              (* An extensible variant type. *)
-
-type expr += Var of string  (* We add a variant case. *)
-
-let eval_var subst = function
-  | Var s as v -> (try List.assoc s subst with Not_found -> v)
-  | e -> e
-
-type expr += Abs of string * expr | App of expr * expr
-(* The sub-languages are not differentiated by types,
-   a shortcoming of this non-solution. *)
-
-let eval_lambda eval_rec subst = function
-  | Var _ as v -> eval_var subst v
-  | App (l1, l2) ->
-    let l2' = eval_rec subst l2 in
-    (match eval_rec subst l1 with
-     | Abs (s, body) -> eval_rec [s, l2'] body
-     | l1' -> App (l1', l2'))
-  | Abs (s, l1) ->
-    let s' = gensym () in
-    Abs (s', eval_rec ((s, Var s') :: subst) l1)
-  | e -> e
-
-let freevars_lambda freevars_rec = function
-  | Var v -> [v]
-  | App (l1, l2) -> freevars_rec l1 @ freevars_rec l2
-  | Abs (s, l1) -> List.filter (fun v -> v <> s) (freevars_rec l1)
-  | _ -> []
-
-let rec eval1 subst e = eval_lambda eval1 subst e
-let rec freevars1 e = freevars_lambda freevars1 e
-
-let test1 = App (Abs ("x", Var "x"), Var "y")
-let () =
-  assert (eval1 [] test1 = Var "y");
-  assert (freevars1 test1 = ["y"])
-```
-
-The functions still take the completed function as the parameter `eval_rec` or
-`freevars_rec`, and the knot is still tied with `let rec`. The knot for the
-type has disappeared. Every function ends with a catch-all case, which the
-compiler insists on: a match on an open type can never list all constructors.
-
-The arithmetic sub-language can now use deep patterns such as
-`Add (Num m, Num n)`:
-
-```ocaml env=sol2
-type expr += Num of int | Add of expr * expr | Mult of expr * expr
-
-let map_expr f = function
-  | Add (e1, e2) -> Add (f e1, f e2)
-  | Mult (e1, e2) -> Mult (f e1, f e2)
-  | e -> e
-
-let eval_expr eval_rec subst e =
-  match map_expr (eval_rec subst) e with
-  | Var _ as v -> eval_var subst v
-  | Add (Num m, Num n) -> Num (m + n)
-  | Mult (Num m, Num n) -> Num (m * n)
-  | e -> e
-
-let freevars_expr freevars_rec = function
-  | Var v -> [v]
-  | Add (e1, e2) | Mult (e1, e2) ->
-    freevars_rec e1 @ freevars_rec e2
-  | _ -> []
-
-let rec eval2 subst e = eval_expr eval2 subst e
-let rec freevars2 e = freevars_expr freevars2 e
-
-let test2 = Add (Mult (Num 3, Var "x"), Num 1)
-let () =
-  assert (eval2 ["x", Num 2] test2 = Num 7);
-  assert (eval2 [] test2 = test2);
-  assert (freevars2 test2 = ["x"])
-```
-
-To merge the sub-languages, a dispatcher sends each term to one of the two
-evaluators. The types cannot tell which sub-language a term belongs to, so the
-dispatcher lists the constructors of one of them:
-
-```ocaml env=sol2
-let eval_lexpr eval_rec subst = function
-  | (Var _ | Abs _ | App _) as e -> eval_lambda eval_rec subst e
-  | e -> eval_expr eval_rec subst e
-
-let freevars_lexpr freevars_rec = function
-  | (Var _ | Abs _ | App _) as e -> freevars_lambda freevars_rec e
-  | e -> freevars_expr freevars_rec e
-
-let rec eval3 subst e = eval_lexpr eval3 subst e
-let rec freevars3 e = freevars_lexpr freevars3 e
-
-let id = Abs ("x", Var "x")
-let () =
-  assert (eval3 [] (App (id, Var "y")) = Var "y");
-  assert (eval3 [] (App (App (id, id), Num 7)) = Num 7);
-  assert (eval3 ["x", Num 2] test2 = Num 7);
-  assert (eval3 [] (App (Abs ("x", test2), Num 2)) = Num 7);
-  assert (eval3 [] test2 = test2);
-  assert (freevars3 (App (id, Var "x")) = ["x"])
-```
-
-The six checks pass, and the code is the shortest in this chapter. Now watch
-what happens when the language grows and an operation is not updated. A third
-author adds negation and writes no evaluator for it:
-
-```ocaml env=sol2
-type expr += Neg of expr
-
-let () =
-  let e = Neg (Add (Num 1, Num 2)) in
-  assert (eval3 [] e = e);
-  assert (freevars3 (Neg (Var "x")) = [])
-```
-
-Nothing warned us. The evaluator fell through to its catch-all and returned the
-term untouched, without even computing `1 + 2` inside it, and `freevars3`
-reports that `-x` has no free variables. The same happens inside one
-sub-language: delete the line `| Var v -> [v]` from `freevars_expr`, and the
-program compiles as before while `freevars2 test2` returns the empty list.
-
-**Against the requirements.** Both axes are open, old code is untouched, and
-separate compilation is as simple as for exceptions. The price is requirement
-3, and the price is high:
-
-- **No exhaustiveness checking.** New cases can appear at any time, so the
-  compiler cannot warn about a forgotten one. Each catch-all is a failure
-  policy that somebody chose, here "leave the term alone" and "no free
-  variables", and a wrong choice is discovered at run time, if it is noticed at
-  all.
-- The sub-languages are not distinguished by types. Extension works most
-  naturally in single chains, each language extending the previous one; merging
-  is possible, as shown, by listing constructors.
-- Functions still need the recursive knot.
-
-**Verdict.** Pleasant to read and the most concise approach, which makes it a
-reasonable choice for prototyping. For code that has to be right it is arguably
-the worst one, because its failures are silent.
-
-### 11.5 Objects: Subtyping and Inheritance
-
-Object-oriented programming was designed with data extensibility in mind, so
-we should try it. First, what OCaml's object system offers.
-
-OCaml's **objects** are values, somewhat like records. Seen from outside, an
-object has only **methods**, which say with what code it responds to a message,
-that is, to a method invocation `obj#m`. All methods are **late-bound**: the
-object decides at run time which code runs (they are *virtual* in C++ terms).
-A record field, by contrast, is resolved at compile time.
-
-**Subtyping** determines whether an object can be used in a given context.
-OCaml's subtyping is **structural**: what counts is the set of methods an object
-provides and their types, not the name of a class. Type inference finds out
-which methods a function requires:
-
-```ocaml env=oop_intro
-let f x = x#m  (* Method invocation: object#method *)
-(* val f : < m : 'a; .. > -> 'a *)
-(* Polymorphic in two ways: 'a is the type of the method, and *)
-(* .. means that objects with more methods are accepted too. *)
-```
-
-A method is computed each time it is invoked, even when it takes no arguments;
-a record field is computed once, when the record is built. We define objects
-inside `object ... end` (compare records, `{...}`) using the keywords
-
-- `method` for methods, which are always late-bound;
-- `val` for constant fields, which are accessible only inside the object;
-- `val mutable` for mutable fields.
-
-Constructor arguments can often be used instead of constant fields:
-
-```ocaml env=oop_intro
-let square w = object
-  method area = float_of_int (w * w)
-  method width = w
-end
-```
-
-Subtyping often has to be requested explicitly: we write `(obj :> supertype)`,
-or `(obj : type :> supertype)` in more complex cases. Strictly speaking,
-subtyping in OCaml is always explicit, and *open types*, the ones containing
-`..`, use **row polymorphism** rather than subtyping.
-
-```ocaml env=oop_intro
-(* Toy objects whose types share only the method m. *)
-let a = object method m = 7  method x = "a" end
-let b = object method m = 42 method y = "b" end
-
-(* let l = [a; b]  -- Error: the exact types do not agree:
-   This expression has type < m : int; y : string >
-   but an expression was expected of type < m : int; x : string >
-   The second object type has no method y *)
-
-(* But the types share a supertype. *)
-let l = [(a :> <m : 'a>); (b :> <m : 'a>)]
-(* val l : < m : int > list *)
-```
-
-#### Classes and Inheritance
-
-The system of object classes in OCaml resembles the module system. Classes are
-not types. A class is a way to build object *constructors*, functions that
-return objects. Classes have types of their own, called class types, as modules
-have signatures.
-
-OCaml's vocabulary differs from that of C++:
-
-- **Late binding** has no special name, since all methods are late-bound.
-- A method or field that is declared but left to be defined in sub-classes is
-  **virtual** (*abstract* in C++); a class with virtual methods or fields is
-  also called virtual and cannot be instantiated.
-- A method that is visible only in sub-classes is **private** (*protected* in
-  C++).
-- To hide a method from the outside altogether (*private* in C++), give the
-  class a class type that omits the method, as a signature or an `.mli` file
-  would for a module.
-
-OCaml allows **multiple inheritance**, which can implement *mixins*: small
-classes, often virtual, that add one capability. Inheritance works somewhat
-like textual inclusion: the methods and fields of the inherited class are
-copied into the inheriting one, and late binding is preserved.
-
-The expression `{< ... >}` creates a *clone* of the current object with some
-fields changed. It is the basis of functional-style object programming, where
-we create new objects instead of mutating existing ones.
-
-Here are these features in one small example. Before reading the assertions,
-decide which `area` the method `describe` will report for a rectangle.
-
-```ocaml env=oop_intro
-class virtual shape = object (self)  (* `self`: this object. *)
-  method virtual area : float       (* Defined in sub-classes. *)
-  method describe =
-    Printf.sprintf "area %.1f" self#area
-end
-
-class rectangle (w : float) (h : float) = object
-  inherit shape                 (* Copies in `describe`. *)
-  val w = w
-  method area = w *. h
-  method widen dw =             (* A clone with a changed field. *)
-    {< w = w +. dw >}
-end
-
-let r = new rectangle 2. 3.
-let () =
-  assert (r#describe = "area 6.0");
-  assert ((r#widen 1.)#describe = "area 9.0");
-  assert (r#area = 6.)          (* r itself is unchanged. *)
-```
-
-`describe` was written in `shape`, before any `area` existed. Because of late
-binding, `self#area` in it runs the code of whatever object it finds itself in.
-
-### 11.6 The Direct Object-Oriented Attempt
-
-The plan is one class for each kind of expression and one method for each
-operation, so that a new kind of expression is simply a new class. The class
-parameter `'lang` plays the role that the type parameter `'a` played in
-Section 11.3: it is the type of objects of the completed language.
-
-An object cannot look inside another object. Where the variant-based
-evaluators pattern-match on the result of a recursive call, an object can only
-send it a message. That is why the lambda-expressions need two helper methods
-besides `eval`:
-
-- `apply arg fallback` asks an evaluated function part to reduce itself with
-  the argument `arg`. Only an abstraction can; every other object answers by
-  calling `fallback`.
-- `rename v1 v2` renames the free variable `v1`. The earlier evaluators put
-  the renaming into the substitution, as a new variable term. A class does
-  not know how to construct objects of the completed language `'lang`. It
-  can only clone itself, unless it is handed a constructor function, as
-  `operation` is below.
-
-```ocaml env=sol3
-type var_name = string
-
-class virtual ['lang] evaluable =
-object
-  method virtual eval : (var_name * 'lang) list -> 'lang
-  method virtual rename : var_name -> var_name -> 'lang
-  method apply (_arg : 'lang) (fallback : unit -> 'lang) =
-    fallback ()
-end
-
-class ['lang] var (v : var_name) =
-object (self)  (* We name the current object `self`. *)
-  inherit ['lang] evaluable
-  val v = v
-  method eval subst =
-    try List.assoc v subst with Not_found -> self
-  method rename v1 v2 =     (* Renaming: clone it if it matches. *)
-    if v = v1 then {< v = v2 >} else self
-end
-
-class ['lang] abs (v : var_name) (body : 'lang) =
-object (self)
-  inherit ['lang] evaluable
-  val v = v
-  val body = body
-  method eval subst =       (* We rename prior to evaluation, *)
-    let v' = gensym () in   (* to a new name, to avoid capture. *)
-    {< v = v'; body = (body#rename v v')#eval subst >}
-  method rename v1 v2 =     (* Renaming the free variable v1: *)
-    if v = v1 then self     (* if v = v1 then v1 is bound here, *)
-    else {< body = body#rename v1 v2 >}  (* not free: no work. *)
-  method apply arg _ =      (* Beta-reduction: arg for v in body *)
-    body#eval [v, arg]
-end
-
-class ['lang] app (f : 'lang) (arg : 'lang) =
-object (self)
-  inherit ['lang] evaluable
-  val f = f
-  val arg = arg
-  method eval subst =
-    (* `apply` tells apart the case when f' is an abstraction
-       (a beta-redex) from the case when it is not. *)
-    let f' = f#eval subst in
-    let arg' = arg#eval subst in
-    f'#apply arg' (fun () -> {< f = f'; arg = arg' >})
-  method rename v1 v2 =
-    (* Cloning makes the result a 'lang, not just a 'lang app. *)
-    {< f = f#rename v1 v2; arg = arg#rename v1 v2 >}
-end
-
-(* Tying the knot for the type. *)
-type evaluable_t = evaluable_t evaluable
-let new_var1 v : evaluable_t = new var v
-let new_abs1 v (body : evaluable_t) : evaluable_t = new abs v body
-let new_app1 (f : evaluable_t) (arg : evaluable_t) : evaluable_t =
-  new app f arg
-
-let test1 = new_app1 (new_abs1 "x" (new_var1 "x")) (new_var1 "y")
-let e_test1 = test1#eval []
-```
-
-`apply` is sent to the *evaluated* function part `f'`, so a function position
-that is itself an application is handled.
-
-Now the arithmetic. Addition must ask its evaluated arguments "are you a
-number, and which?", which is one more helper method, `compute`. The existing
-lambda-expression classes do not have it. They have to be upgraded with a mixin
-that supplies a default answer, and the upgraded classes replace the old ones:
-
-```ocaml env=sol3
-class virtual compute_mixin = object
-  method compute : int option = None
-end
-
-class ['lang] var_c v = object
-  inherit ['lang] var v
-  inherit compute_mixin
-end
-
-class ['lang] abs_c v body = object
-  inherit ['lang] abs v body
-  inherit compute_mixin
-end
-
-class ['lang] app_c f arg = object
-  inherit ['lang] app f arg
-  inherit compute_mixin
-end
-
-class ['lang] num (i : int) =
-object (self)
-  inherit ['lang] evaluable
-  val i = i
-  method eval _subst = self
-  method rename _ _ = self
-  method compute = Some i
-end
-
-class virtual ['lang] operation
-    (num_inst : int -> 'lang) (n1 : 'lang) (n2 : 'lang) =
-object (self)
-  inherit ['lang] evaluable
-  val n1 = n1
-  val n2 = n2
-  method eval subst =
-    let self' = {< n1 = n1#eval subst; n2 = n2#eval subst >} in
-    (* The class cannot build a 'lang number itself:
-       it is given a constructor function. *)
-    match self'#compute with
-    | Some i -> num_inst i
-    | _ -> self'
-  method rename v1 v2 =
-    {< n1 = n1#rename v1 v2; n2 = n2#rename v1 v2 >}
-end
-
-class ['lang] add num_inst n1 n2 =
-object
-  inherit ['lang] operation num_inst n1 n2
-  method compute =
-    match n1#compute, n2#compute with
-    | Some i1, Some i2 -> Some (i1 + i2)
-    | _ -> None
-end
-
-class ['lang] mult num_inst n1 n2 =
-object
-  inherit ['lang] operation num_inst n1 n2
-  method compute =
-    match n1#compute, n2#compute with
-    | Some i1, Some i2 -> Some (i1 * i2)
-    | _ -> None
-end
-
-class virtual ['lang] computable =
-object
-  inherit ['lang] evaluable
-  inherit compute_mixin
-end
-
-type computable_t = computable_t computable
-type c = computable_t                (* A shorter name. *)
-let new_var2 v : c = new var_c v
-let new_abs2 v (body : c) : c = new abs_c v body
-let new_app2 (f : c) (arg : c) : c = new app_c f arg
-let new_num2 i : c = new num i
-let new_add2 (n1 : c) (n2 : c) : c = new add new_num2 n1 n2
-let new_mult2 (n1 : c) (n2 : c) : c = new mult new_num2 n1 n2
-```
-
-We cannot compare objects structurally, so the checks observe results through
-`compute`:
-
-```ocaml env=sol3
-let id = new_abs2 "x" (new_var2 "x")
-let poly x = new_add2 (new_mult2 (new_num2 3) x) (new_num2 1)
-
-let () =
-  let value e = (e#eval [])#compute in
-  let x = new_var2 "x" and seven = new_num2 7 in
-  assert (value (new_app2 id seven) = Some 7);
-  assert (value (new_app2 (new_app2 id id) seven) = Some 7);
-  assert (((poly x)#eval ["x", new_num2 2])#compute = Some 7);
-  assert (value (new_app2 (new_abs2 "x" (poly x)) (new_num2 2))
-          = Some 7);
-  assert (value (poly x) = None)
-```
-
-There is no sixth check, because there is no `freevars`. Adding it means adding
-a virtual method to `evaluable` and an implementation to every class above.
-
-**Against the requirements.** New cases are new classes, as promised. The other
-axis is closed:
-
-- A new operation cannot be added without modifying old code: the abstract
-  class and all concrete classes need the new method. Even a new *case* forced
-  an upgrade of the old classes here, because arithmetic needed `compute` from
-  them.
-- Functions written for a broader language cannot handle values of a narrower
-  one: an `evaluable_t` is not a `computable_t`.
-- There is no deep pattern matching. Each question about the shape of a
-  subterm becomes a helper method (`apply`, `compute`) present in all classes.
-
-**Verdict.** Not a solution, and probably the worst approach for this kind of
-recursive data: it gives one kind of extensibility and makes the other
-impossible without editing.
-
-### 11.7 The Visitor Pattern
-
-The **visitor pattern** is an object-oriented technique that turns objects back
-into variants with shallow pattern matching, that is, with dispatch on the kind
-of a value. It exchanges the two kinds of extensibility: operations become easy
-to add, and data variants hard.
-
-Each data variant has a method `accept`. It takes a *visitor* object and calls
-that visitor's method for its own kind: a variable calls `visitVar`, an
-abstraction calls `visitAbs`. An operation is a visitor class with one `visit`
-method for each variant, which are the branches of a `match`. Ordinary pattern
-matching lets the function choose a branch by looking at the data; here the
-data selects the branch by calling it.
-
-```ocaml env=sol4
-type 'visitor visitable = < accept : 'visitor -> unit >
-(* The variants need to be visitable.
-   We store the result of a computation as a side effect: it is
-   difficult to keep the visitor type polymorphic and at the same
-   time let the result type depend on the visitor. *)
-
-type var_name = string
-
-class ['visitor] var (v : var_name) =
-object (self)  (* The 'visitor will determine the (sub)language *)
-               (* to which a given var variant belongs. *)
-  method v = v
-  (* The visitor pattern inverts pattern matching:
-     the variant selects the computation. *)
-  method accept : 'visitor -> unit =
-    fun visitor -> visitor#visitVar self
-end
-let new_var v = (new var v :> 'a visitable)
-
-class ['visitor] abs (v : var_name) (body : 'visitor visitable) =
-object (self)
-  method v = v
-  method body = body
-  method accept : 'visitor -> unit =
-    fun visitor -> visitor#visitAbs self
-end
-let new_abs v body = (new abs v body :> 'a visitable)
-
-class ['visitor] app
-  (f : 'visitor visitable) (arg : 'visitor visitable) =
-object (self)
-  method f = f
-  method arg = arg
-  method accept : 'visitor -> unit =
-    fun visitor -> visitor#visitApp self
-end
-let new_app f arg = (new app f arg :> 'a visitable)
-
-class virtual ['visitor] lambda_visit =
-object
-  method virtual visitVar : 'visitor var -> unit
-  method virtual visitAbs : 'visitor abs -> unit
-  method virtual visitApp : 'visitor app -> unit
-end
-```
-
-The data classes are now small and know nothing about evaluation. The class
-`lambda_visit` is the interface of all operations on lambda-expressions.
-
-The evaluator is a visitor. It leaves its result in the reference `result`. As
-in Section 11.6, it cannot pattern-match on that result to see whether it is an
-abstraction. Instead it keeps notes in a mutable field: after every visit,
-`beta_redex` holds the parameter and body of the result if the result is an
-abstraction, and `None` otherwise. Every `visit` method, before it stores
-its result, calls `self#forget` and then writes down what it knows. A term
-taken from the substitution comes without notes, so `visitVar` visits it
-again, with an empty substitution, to have them written.
-
-```ocaml env=sol4
-class ['visitor] eval_lambda
-  (subst : (var_name * 'visitor visitable) list)
-  (result : 'visitor visitable ref) =
-object (self)
-  inherit ['visitor] lambda_visit
-  val mutable subst = subst
-  val mutable beta_redex
-    : (var_name * 'visitor visitable) option = None
-  method private forget = beta_redex <- None
-  method visitVar var =
-    match List.assoc_opt var#v subst with
-    | None -> self#forget; result := (var :> 'visitor visitable)
-    | Some value ->   (* Visit the value again: learn its shape. *)
-      let orig_subst = subst in
-      subst <- [];
-      value#accept self;
-      subst <- orig_subst
-  method visitAbs abs =
-    let v' = gensym () in
-    let orig_subst = subst in
-    subst <- (abs#v, new_var v') :: subst;
-    abs#body#accept self;
-    let body' = !result in
-    subst <- orig_subst;
-    self#forget;
-    beta_redex <- Some (v', body');
-    result := new_abs v' body'
-  method visitApp app =
-    app#arg#accept self;
-    let arg' = !result in
-    app#f#accept self;  (* Visit f last: the notes describe f'. *)
-    let f' = !result in
-    match beta_redex with
-    | Some (v', body') ->
-      let orig_subst = subst in
-      subst <- [v', arg'];
-      body'#accept self;
-      subst <- orig_subst
-    | None -> self#forget; result := new_app f' arg'
-end
-
-class ['visitor] freevars_lambda (result : var_name list ref) =
-object (self)
-  inherit ['visitor] lambda_visit
-  method visitVar var =
-    result := var#v :: !result
-  method visitAbs abs =
-    (* Set aside what was collected outside the body, so that the
-       binder filters only the occurrences in its own body. *)
-    let outside = !result in
-    result := [];
-    abs#body#accept self;
-    result := List.filter (fun v' -> v' <> abs#v) !result @ outside
-  method visitApp app =
-    app#arg#accept self; app#f#accept self
-end
-
-type lambda_visit_t = lambda_visit_t lambda_visit
-type lambda_t = lambda_visit_t visitable
-
-let eval1 (e : lambda_t) subst : lambda_t =
-  let result = ref (new_var "") in
-  e#accept (new eval_lambda subst result :> lambda_visit_t);
-  !result
-
-let freevars1 (e : lambda_t) =
-  let result = ref [] in
-  e#accept (new freevars_lambda result);
-  !result
-
-let test1 =
-  (new_app (new_abs "x" (new_var "x")) (new_var "y") :> lambda_t)
-let () =
-  assert (freevars1 test1 = ["y"]);
-  assert (freevars1 (eval1 test1 []) = ["y"]);
-  let e = new_app (new_abs "x" (new_var "x")) (new_var "x") in
-  assert (freevars1 e = ["x"])
-```
-
-Follow the calls for the small term `fun x -> y`. `eval1` sends `accept` to
-the abstraction, which answers by calling `visitAbs` on the visitor. The
-visitor renames the binder and sends `accept` to the body. The body is a
-variable, so it answers with `visitVar`, and the visitor stores `y`, for
-which the substitution has no entry, as the result. Back in `visitAbs`, the
-visitor stores the rebuilt abstraction. Its free variable is still `y`:
-
-```ocaml env=sol4
-let () =
-  let e = eval1 (new_abs "x" (new_var "y")) [] in
-  assert (freevars1 e = ["y"])
-```
-
-![The calls made while `eval1` evaluates `fun x -> y`. An object answers `accept` by calling the `visit` method of its own kind (steps 2 and 4), so the data, not the function, chooses the branch. The result travels through the reference `result`.](ch11-visitor-dispatch.svg){.technical-figure}
-
-`freevars_lambda` is a second operation, and it was added without touching
-the data classes or the evaluator. That is the gain over Section 11.6.
-
-The arithmetic sub-language has its own data classes and its own visitor
-interface. Its evaluator keeps a note of the same kind, `num_redex`, telling
-whether the latest result is a number. This sub-language has no variables of
-its own; in the merged language they come from the lambda-expressions.
-
-```ocaml env=sol4
-class ['visitor] num (i : int) =
-object (self)
-  method i = i
-  method accept : 'visitor -> unit =
-    fun visitor -> visitor#visitNum self
-end
-let new_num i = (new num i :> 'a visitable)
-
-class virtual ['visitor] operation
-  (arg1 : 'visitor visitable) (arg2 : 'visitor visitable) =
-object
-  method arg1 = arg1
-  method arg2 = arg2
-end
-
-class ['visitor] add arg1 arg2 =
-object (self)
-  inherit ['visitor] operation arg1 arg2
-  method accept : 'visitor -> unit =
-    fun visitor -> visitor#visitAdd self
-end
-let new_add arg1 arg2 = (new add arg1 arg2 :> 'a visitable)
-
-class ['visitor] mult arg1 arg2 =
-object (self)
-  inherit ['visitor] operation arg1 arg2
-  method accept : 'visitor -> unit =
-    fun visitor -> visitor#visitMult self
-end
-let new_mult arg1 arg2 = (new mult arg1 arg2 :> 'a visitable)
-
-class virtual ['visitor] expr_visit =
-object
-  method virtual visitNum : 'visitor num -> unit
-  method virtual visitAdd : 'visitor add -> unit
-  method virtual visitMult : 'visitor mult -> unit
-end
-
-class ['visitor] eval_expr (result : 'visitor visitable ref) =
-object (self)
-  inherit ['visitor] expr_visit
-  val mutable num_redex : int option = None
-  method private forget = num_redex <- None
-  method visitNum num =
-    self#forget;
-    num_redex <- Some num#i;
-    result := (num :> 'visitor visitable)
-  method private visitOperation new_e op e =
-    e#arg1#accept self;
-    let arg1' = !result and i1 = num_redex in
-    e#arg2#accept self;
-    let arg2' = !result and i2 = num_redex in
-    self#forget;
-    match i1, i2 with
-    | Some i1, Some i2 ->
-      num_redex <- Some (op i1 i2);
-      result := new_num (op i1 i2)
-    | _ -> result := new_e arg1' arg2'
-  method visitAdd add = self#visitOperation new_add ( + ) add
-  method visitMult mult = self#visitOperation new_mult ( * ) mult
-end
-
-class ['visitor] freevars_expr (_result : var_name list ref) =
-object (self)
-  inherit ['visitor] expr_visit
-  method visitNum _ = ()
-  method visitAdd add =
-    add#arg1#accept self; add#arg2#accept self
-  method visitMult mult =
-    mult#arg1#accept self; mult#arg2#accept self
-end
-
-type expr_visit_t = expr_visit_t expr_visit
-type expr_t = expr_visit_t visitable
-
-let eval2 (e : expr_t) : expr_t =
-  let result = ref (new_num 0) in
-  e#accept (new eval_expr result);
-  !result
-
-let test2 : expr_t =
-  new_add (new_mult (new_num 3) (new_num 3)) (new_num 1)
-```
-
-The merged language is obtained by multiple inheritance. Its visitor interface
-inherits both interfaces, and its evaluator inherits both evaluators:
-
-```ocaml env=sol4
-class virtual ['visitor] lexpr_visit =
-object
-  inherit ['visitor] lambda_visit
-  inherit ['visitor] expr_visit
-end
-
-class ['visitor] eval_lexpr subst result =
-object
-  inherit ['visitor] eval_expr result as arith
-  inherit ['visitor] eval_lambda subst result as lambda
-  method! private forget = arith#forget; lambda#forget
-end
-
-class ['visitor] freevars_lexpr result =
-object
-  inherit ['visitor] freevars_expr result
-  inherit ['visitor] freevars_lambda result
-end
-
-type lexpr_visit_t = lexpr_visit_t lexpr_visit
-type lexpr_t = lexpr_visit_t visitable
-
-let eval3 (e : lexpr_t) subst : lexpr_t =
-  let result = ref (new_num 0) in
-  e#accept (new eval_lexpr subst result);
-  !result
-
-let freevars3 (e : lexpr_t) =
-  let result = ref [] in
-  e#accept (new freevars_lexpr result);
-  !result
-```
-
-Inheritance merges the methods of the two evaluators, and it keeps their
-fields apart: `beta_redex` and `num_redex` are separate notes about one shared
-`result`. Without help, visiting a variable would clear one note and leave a
-stale number in the other. The single line of glue is the overridden `forget`.
-Since `self#forget` is late-bound, every inherited `visit` method now clears
-both notes.
-
-To observe results we write one more operation, directly as an object:
-
-```ocaml env=sol4
-let as_num (e : lexpr_t) =
-  let result = ref None in
-  e#accept (object
-    method visitVar _ = ()
-    method visitAbs _ = ()
-    method visitApp _ = ()
-    method visitNum n = result := Some n#i
-    method visitAdd _ = ()
-    method visitMult _ = ()
-  end);
-  !result
-
-let id = new_abs "x" (new_var "x")
-let poly x = new_add (new_mult (new_num 3) x) (new_num 1)
-
-let () =
-  let value e = as_num (eval3 e []) in
-  let x = new_var "x" and seven = new_num 7 in
-  assert (value (new_app id seven) = Some 7);
-  assert (value (new_app (new_app id id) seven) = Some 7);
-  assert (as_num (eval3 (poly x) ["x", new_num 2]) = Some 7);
-  assert (value (new_app (new_abs "x" (poly x)) (new_num 2))
-          = Some 7);
-  assert (value (poly x) = None);
-  assert (freevars3 (new_app id x) = ["x"]);
-  assert (value (test2 :> lexpr_t) = Some 10)
-```
-
-The last line uses an old arithmetic value in the merged language, after an
-explicit coercion. Two more checks concern the notes. A function that arrives
-through a variable must still be applied, and a sum that contains an
-abstraction must not be mistaken for one:
-
-```ocaml env=sol4
-let () =
-  let apply_to_7 =
-    new_abs "f" (new_app (new_var "f") (new_num 7)) in
-  assert (as_num (eval3 (new_app apply_to_7 id) []) = Some 7);
-  let stuck = new_app (new_add id (new_num 1)) (new_num 2) in
-  assert (as_num (eval3 stuck []) = None)
-```
-
-**Against the requirements.** The visitor pattern moves the difficulty to the
-other axis and softens it:
-
-- A new operation is a new visitor class; nothing old changes.
-- A new data variant needs a new visitor interface with one more `visit`
-  method. Existing visitors are reused by inheritance, not edited, and a
-  visitor that lacks a `visit` method is rejected by the type checker, so
-  static safety is kept.
-- The code is much heavier than pattern matching, and matching is shallow:
-  dispatch looks at the outermost constructor only, and any deeper question
-  needs mutable notes like `beta_redex`.
-- Results travel through side effects, and merged visitors need glue for
-  their separate state.
-
-**Verdict.** A poor solution. It is better than the approaches seen so far,
-and worse than the ones that follow.
-
-### 11.8 Polymorphic Variants
-
-**Polymorphic variants**, mentioned in passing in Chapter 1, are variants
-whose tags are not declared in advance and do not belong to any one type. A tag is written with a backtick, and its
-type is inferred from how it is used:
-
-```ocaml env=pv_intro
-# `Num 3;;
-- : [> `Num of int ] = `Num 3
-# let describe = function `Num n -> string_of_int n | `Neg -> "-";;
-val describe : [< `Neg | `Num of int ] -> string = <fun>
-```
-
-The signs in these types say in which direction a type is open:
-
-- ``[> `Num of int]`` means "these tags or more": the value `` `Num 3 `` can
-  be used wherever `` `Num `` is among the accepted tags.
-- ``[< `Neg | `Num of int]`` means "these tags or fewer": `describe` handles
-  two tags and accepts any value built from a subset of them.
-- No sign means a closed type with exactly the listed tags.
-
-Polymorphic variants are to ordinary variants what objects are to records.
-Both allow open types and subtyping, and both let different types share
-components. Objects generalize products and polymorphic variants generalize
-sums, the two ways of combining types from Chapter 2, and so their behaviors
-are mirror images. An object type is a subtype when it has
-*more* methods; a polymorphic variant type is a subtype when it has *fewer*
-tags.
-
-Because distinct types can share tags, sub-languages can overlap and be
-combined without wrapping. Here is the idea at the smallest scale, with numbers
-and addition as the base language and negation as the extension. The recursion
-is an argument of the base cases, so that an extension can decide where
-recursive calls go. This arrangement is called **open recursion**.
-
-```ocaml env=poly
-let eval_base recur = function
-  | `Number n -> n
-  | `Add (a, b) -> let x = recur a in let y = recur b in x +. y
-
-let rec eval = function
-  | (`Number _ | `Add _) as e -> eval_base eval e
-  | `Neg e -> -. eval e
-
-let () = assert (eval (`Add (`Number 2., `Neg (`Number 3.))) = -1.)
-```
-
-The extended evaluator passes *itself* to the base cases, so a negation may
-occur below an old addition. Had we closed the recursion over the base
-evaluator alone, with `let rec eval_old e = eval_base eval_old e`, the type of
-`eval_old` would admit only numbers and additions, and a term with a negation
-inside an addition would be rejected at compile time. The type inferred for
-`eval` admits these three tags and no others. A fourth tag needs another
-dispatcher, and the compiler checks that each dispatcher covers its tags.
-
-Now the full running example.
-
-```ocaml env=sol5
-type var = [`Var of string]
-
-let eval_var sub (`Var s as v : var) =
-  try List.assoc s sub with Not_found -> v
-
-type 'a lambda =
-  [`Var of string | `Abs of string * 'a | `App of 'a * 'a]
-
-let eval_lambda eval_rec subst : 'a lambda -> 'a = function
-  | #var as v -> eval_var subst v  (* We could leave the type *)
-  | `App (l1, l2) ->               (* open, not close it. *)
-    let l2' = eval_rec subst l2 in
-    (match eval_rec subst l1 with
-     | `Abs (s, body) -> eval_rec [s, l2'] body
-     | l1' -> `App (l1', l2'))
-  | `Abs (s, l1) ->
-    let s' = gensym () in
-    `Abs (s', eval_rec ((s, `Var s') :: subst) l1)
-
-let freevars_lambda freevars_rec : 'a lambda -> 'b = function
-  | `Var v -> [v]
-  | `App (l1, l2) -> freevars_rec l1 @ freevars_rec l2
-  | `Abs (s, l1) ->
-    List.filter (fun v -> v <> s) (freevars_rec l1)
-
-type lambda_t = lambda_t lambda
-
-let rec eval1 subst e : lambda_t = eval_lambda eval1 subst e
-let rec freevars1 (e : lambda_t) = freevars_lambda freevars1 e
-
-let test1 = (`App (`Abs ("x", `Var "x"), `Var "y") :> lambda_t)
-let () =
-  assert (eval1 [] test1 = `Var "y");
-  assert (freevars1 test1 = ["y"])
-```
-
-The type `'a lambda` again has a parameter for the completed language, and the
-functions a parameter for the completed function. What has gone is the
-tagging: the knot for the type is the plain recursive abbreviation
-`type lambda_t = lambda_t lambda`, with no constructor, and there is no `wrap`
-or `unwrap`. The pattern `#var` abbreviates all the tags of the type `var`, and
-there is no catch-all case: the matches are exhaustive and checked.
-
-The arithmetic sub-language shares the tag `` `Var `` with the
-lambda-expressions:
-
-```ocaml env=sol5
-type 'a expr =
-  [ `Var of string | `Num of int
-  | `Add of 'a * 'a | `Mult of 'a * 'a ]
-
-let map_expr (f : _ -> 'a) : 'a expr -> 'a = function
-  | #var as v -> v
-  | `Num _ as n -> n
-  | `Add (e1, e2) -> `Add (f e1, f e2)
-  | `Mult (e1, e2) -> `Mult (f e1, f e2)
-
-let eval_expr eval_rec subst (e : 'a expr) : 'a =
-  (* Here and elsewhere we could factor out the sub-language
-     of variables. *)
-  match map_expr (eval_rec subst) e with
-  | #var as v -> eval_var subst v
-  | `Add (`Num m, `Num n) -> `Num (m + n)
-  | `Mult (`Num m, `Num n) -> `Num (m * n)
-  | e -> e
-
-let freevars_expr freevars_rec : 'a expr -> 'b = function
-  | `Var v -> [v]
-  | `Num _ -> []
-  | `Add (e1, e2) | `Mult (e1, e2) ->
-    freevars_rec e1 @ freevars_rec e2
-
-type expr_t = expr_t expr
-
-let rec eval2 subst e : expr_t = eval_expr eval2 subst e
-let rec freevars2 (e : expr_t) = freevars_expr freevars2 e
-
-let test2 = (`Add (`Mult (`Num 3, `Var "x"), `Num 1) : expr_t)
-let () =
-  assert (eval2 ["x", `Num 2] test2 = `Num 7);
-  assert (freevars2 test2 = ["x"])
-```
-
-The catch-all `| e -> e` in `eval_expr` is not a hole in the type checking: it
-covers the remaining shapes of the closed type `'a expr`, namely sums and
-products that did not turn into numbers.
-
-The merged type is the union of the two, written by listing them. The
-dispatcher uses the `#` patterns, and a shared tag goes to the first branch
-that lists it:
-
-```ocaml env=sol5
-type 'a lexpr = ['a lambda | 'a expr]
-
-let eval_lexpr eval_rec subst : 'a lexpr -> 'a = function
-  | #lambda as x -> eval_lambda eval_rec subst x
-  | #expr as x -> eval_expr eval_rec subst x
-
-let freevars_lexpr freevars_rec : 'a lexpr -> 'b = function
-  | #lambda as x -> freevars_lambda freevars_rec x
-  | #expr as x -> freevars_expr freevars_rec x
-
-type lexpr_t = lexpr_t lexpr
-
-let rec eval3 subst e : lexpr_t = eval_lexpr eval3 subst e
-let rec freevars3 (e : lexpr_t) = freevars_lexpr freevars3 e
-
-let id = `Abs ("x", `Var "x")
-let poly x = `Add (`Mult (`Num 3, x), `Num 1)
-
-let () =
-  assert (eval3 [] (`App (id, `Var "y")) = `Var "y");
-  assert (eval3 [] (`App (`App (id, id), `Num 7)) = `Num 7);
-  assert (eval3 ["x", `Num 2] (poly (`Var "x")) = `Num 7);
-  assert (eval3 [] (`App (`Abs ("x", poly (`Var "x")), `Num 2))
-          = `Num 7);
-  assert (eval3 [] (poly (`Var "x")) = poly (`Var "x"));
-  assert (freevars3 (`App (id, `Var "x")) = ["x"])
-
-let () =                   (* Old values in the merged language. *)
-  assert (eval3 ["x", `Num 2] (test2 :> lexpr_t) = `Num 7);
-  assert (freevars3 (test2 :> lexpr_t) = ["x"])
-```
-
-The last two lines use a value of the arithmetic language as a value of the
-merged language. The coercion `(test2 :> lexpr_t)` costs nothing at run time: it
-only asks the type checker to verify that `expr_t` is a subtype of `lexpr_t`.
-
-**Against the requirements.** This is the first encoding that meets all of
-requirements 1 to 4. Its costs are comparatively small:
-
-- Type annotations are needed more often than with ordinary variants.
-- The recursive knot must be tied for types, as in
-  `type lambda_t = lambda_t lambda`, and separately for functions. At the
-  function level an eta-expansion is sometimes required, such as writing
-  `let rec eval1 subst e = ...` with its arguments spelled out, because OCaml
-  restricts recursive definitions of values that are not syntactically
-  functions.
-- There can be a slight time cost compared with the visitor pattern: one more
-  dispatch at each level where sub-languages are merged.
-
-**Verdict.** A flexible and concise solution, the second best in our list.
-
-### 11.9 Polymorphic Variants with Recursive Modules
-
-The remaining clutter of Section 11.8 is the knot-tying: the type parameter
-`'a` and the function argument `eval_rec` that thread through every definition.
-Recursive modules can do this bookkeeping for us. Each sub-language becomes a
-functor that takes the completed language as a module `X`, and the knot is
-tied by a recursive module definition, `module rec`.
-
-What should the functor require of `X.exp`, the type of completed terms? It
-must contain at least our tags, so that we can build and match them, and it
-may contain more, which we do not know. Such a requirement is expressed with a
-**private row type**. Think of an open type such as
-``[> `Int of int | `String of string]`` as having a *row variable* for the
-unknown remaining tags:
+So far the shape of the graph was fixed when we wrote the program. The
+interesting case is a graph whose shape depends on data:
 
 ```text
-[`Int of int | `String of string | 'row]
+out = if use_fast then fast_path input else slow_path input
 ```
 
-A private row type abstracts over that variable:
+While `use_fast` is true, `out` depends on `fast_path input` and not on the slow
+path. When the flag flips, `out` must stop depending on the old branch and start
+depending on the new one. Incremental systems provide an operator for such
+*dynamic dependencies*, called `bind`, `join` or `switch` depending on the
+library: it reads a value and from it chooses which subgraph is active.
+
+Dynamic dependencies make a naive propagation pass wrong, and the classic
+example fits in three lines. Let `x` be an input, and define
 
 ```text
-type t = private [> `Int of int | `String of string]
+b  = (x = 0)
+n0 = 100 / x
+y  = if b then 0 else n0
 ```
 
-Code that sees this declaration knows that `t` has at least the two tags, can
-build values with them and must be prepared for others when matching. (The
-actual formalization of private row types is more involved.)
+![](how-froc-works-d.png){width=75%}
 
-```ocaml env=sol6
-type var = [`Var of string]
+The value `y` is well defined for every `x`. But suppose `x` becomes 0 and we
+"recompute everything that ever depended on `x`" in time-stamp order: `b`, then
+`n0`, then `y`. The second step divides by zero, on behalf of a branch that `y`
+is about to abandon.
 
-let eval_var subst (`Var s as v : var) =
-  try List.assoc s subst with Not_found -> v
+`froc` repairs this by stamping a node not with one time but with the *interval*
+during which it was computed. Whatever a dynamic node computes while choosing
+and running its branch falls inside that node's interval:
 
-type 'a lambda =
-  [`Var of string | `Abs of string * 'a | `App of 'a * 'a]
+![](how-froc-works-e.png){width=75%}
 
-module type Eval =
-sig type exp val eval : (string * exp) list -> exp -> exp end
+Here `n0` (interval 6–7) lies inside the interval 4–9 of the conditional `y`.
+When `b` changes, `y` is rerun, and before it runs, everything stamped within
+its old interval is detached from the update queue. The division `100 / x` is
+never attempted. The new run then attaches whatever the new branch needs.
 
-module LF (X : Eval with type exp = private [> 'a lambda] as 'a) =
-struct
-  type exp = X.exp lambda
+A pull-based engine gets the same effect from reachability: a node that no
+sampled root asks for is never run. Here is `bind` for our signals, the last
+part of the module `Signal`.
 
-  let eval subst : exp -> X.exp = function
-    | #var as v -> eval_var subst v
-    | `App (l1, l2) ->
-      let l2' = X.eval subst l2 in
-      (match X.eval subst l1 with
-       | `Abs (s, body) -> X.eval [s, l2'] body
-       | l1' -> `App (l1', l2'))
-    | `Abs (s, l1) ->
-      let s' = gensym () in
-      `Abs (s', X.eval ((s, `Var s') :: subst) l1)
-end
-module rec Lambda : (Eval with type exp = Lambda.exp lambda) =
-  LF (Lambda)
-
-module type FreeVars =
-sig type exp val freevars : exp -> string list end
-
-module LFVF
-  (X : FreeVars with type exp = private [> 'a lambda] as 'a) =
-struct
-  type exp = X.exp lambda
-
-  let freevars : exp -> 'b = function
-    | `Var v -> [v]
-    | `App (l1, l2) -> X.freevars l1 @ X.freevars l2
-    | `Abs (s, l1) ->
-      List.filter (fun v -> v <> s) (X.freevars l1)
-end
-module rec LambdaFV :
-  (FreeVars with type exp = LambdaFV.exp lambda) = LFVF (LambdaFV)
-
-let test1 = (`App (`Abs ("x", `Var "x"), `Var "y") : Lambda.exp)
-let () =
-  assert (Lambda.eval [] test1 = `Var "y");
-  assert (LambdaFV.freevars test1 = ["y"])
+<!-- $MDX file=../projects/reactive/signal.ml,part=bind -->
+```ocaml
+let bind (a : 'a t) (f : 'a -> 'b t) : 'b t =
+  let cached = ref None and revision = ref 0 in
+  fun () ->
+    let ra, va = a () in
+    let inner, seen =
+      match !cached with
+      | Some (old_a, inner, seen) when old_a = ra -> inner, seen
+      | _ -> f va, -1          (* choose a subgraph *)
+    in
+    let ri, value = inner () in
+    if ri <> seen then incr revision;
+    cached := Some (ra, inner, ri);
+    !revision, value
 ```
 
-Read the functor header `X : Eval with type exp = private [> 'a lambda] as 'a`
-as: the completed language has an evaluator, and its terms include at least
-the lambda-expressions over those same terms. In the body, the evaluator is
-written almost as in Section 11.8, with `X.eval` where `eval_rec` used to be.
-The line `module rec Lambda : ... = LF (Lambda)` says that the
-lambda-expressions on their own are a completed language.
+The node keeps the subgraph `inner` chosen by `f` for as long as `a` is
+unchanged, and forwards its value. When `a` changes it calls `f` again and
+forgets the old subgraph. The division example, with a counter on the dangerous
+node:
 
-The two operations are separate functors, so `freevars` was added without
-touching `LF`. The arithmetic sub-language defines both at once, to show that
-this is possible too:
-
-```ocaml env=sol6
-type 'a expr =
-  [ `Var of string | `Num of int
-  | `Add of 'a * 'a | `Mult of 'a * 'a ]
-
-module type Operations =
-sig include Eval include FreeVars with type exp := exp end
-
-module EF
-  (X : Operations with type exp = private [> 'a expr] as 'a) =
-struct
-  type exp = X.exp expr
-
-  let map_expr f = function
-    | #var as v -> v
-    | `Num _ as n -> n
-    | `Add (e1, e2) -> `Add (f e1, f e2)
-    | `Mult (e1, e2) -> `Mult (f e1, f e2)
-
-  let eval subst (e : exp) : X.exp =
-    match map_expr (X.eval subst) e with
-    | #var as v -> eval_var subst v
-    | `Add (`Num m, `Num n) -> `Num (m + n)
-    | `Mult (`Num m, `Num n) -> `Num (m * n)
-    | e -> e
-
-  let freevars : exp -> 'b = function
-    | `Var v -> [v]
-    | `Num _ -> []
-    | `Add (e1, e2) | `Mult (e1, e2) ->
-      X.freevars e1 @ X.freevars e2
-end
-module rec Expr : (Operations with type exp = Expr.exp expr) =
-  EF (Expr)
-
-let test2 = (`Add (`Mult (`Num 3, `Var "x"), `Num 1) : Expr.exp)
-let () =
-  assert (Expr.eval ["x", `Num 2] test2 = `Num 7);
-  assert (Expr.freevars test2 = ["x"])
-```
-
-Merging applies the three functors to the same completed language and
-dispatches:
-
-```ocaml env=sol6
-type 'a lexpr = ['a lambda | 'a expr]
-
-module LEF
-  (X : Operations with type exp = private [> 'a lexpr] as 'a) =
-struct
-  type exp = X.exp lexpr
-  module LambdaX = LF (X)
-  module LambdaFVX = LFVF (X)
-  module ExprX = EF (X)
-
-  let eval subst : exp -> X.exp = function
-    | #LambdaX.exp as x -> LambdaX.eval subst x
-    | #ExprX.exp as x -> ExprX.eval subst x
-
-  (* #lambda or #LambdaX.exp, #expr or #ExprX.exp: both work. *)
-  let freevars : exp -> 'b = function
-    | #lambda as x -> LambdaFVX.freevars x
-    | #expr as x -> ExprX.freevars x
-end
-module rec LExpr : (Operations with type exp = LExpr.exp lexpr) =
-  LEF (LExpr)
-
-let id = `Abs ("x", `Var "x")
-let poly x = `Add (`Mult (`Num 3, x), `Num 1)
+```ocaml env=ch11
+let set_x, x = Signal.var 5
+let divisions = ref 0
+let b = Signal.map (fun x -> x = 0) x
+let n0 = Signal.map (fun x -> incr divisions; 100 / x) x
+let y = Signal.bind b (fun b -> if b then Signal.return 0 else n0)
 
 let () =
-  assert (LExpr.eval [] (`App (id, `Var "y")) = `Var "y");
-  assert (LExpr.eval [] (`App (`App (id, id), `Num 7)) = `Num 7);
-  assert (LExpr.eval ["x", `Num 2] (poly (`Var "x")) = `Num 7);
-  assert
-    (LExpr.eval [] (`App (`Abs ("x", poly (`Var "x")), `Num 2))
-     = `Num 7);
-  assert (LExpr.eval [] (poly (`Var "x")) = poly (`Var "x"));
-  assert (LExpr.freevars (`App (id, `Var "x")) = ["x"])
-
-let () =                   (* Old values in the merged language. *)
-  assert (LExpr.eval ["x", `Num 2] (test2 :> LExpr.exp) = `Num 7);
-  assert (LExpr.freevars (test2 :> LExpr.exp) = ["x"])
+  assert (Signal.sample y = 20);
+  set_x 0;
+  assert (Signal.sample y = 0);      (* n0 is not asked for *)
+  assert (!divisions = 1);
+  assert (try ignore (Signal.sample n0); false
+          with Division_by_zero -> true);
+  set_x 4;
+  assert (Signal.sample y = 25)      (* n0 is attached again *)
 ```
 
-![The recursive-module solution as a wiring diagram. The three functors inside `LEF` all receive the same parameter `X` and send their subterms to it. `module rec` feeds the result of `LEF` back in as that parameter, which ties the knot for the types and for the functions at once.](ch11-recursive-knot.svg){.technical-figure}
+Sampling `n0` directly does fail, as it should. It is `y` that no longer needs
+it. Reachability from an observed root is part of the *meaning* of a dynamic
+graph, not just an optimization.
 
-**Against the requirements.** As in Section 11.8, requirements 1 to 4 are met,
-and the functions no longer carry the recursion as an argument. What remains:
+Two practical lessons follow.
 
-- We still tie the knot for types, in the functor headers:
-  `private [> 'a lambda] as 'a`.
-- There can be slight time costs from the functors and from the dispatch where
-  sub-languages are merged.
-- The types involved are advanced: private rows, recursive modules, and
-  signatures with destructive substitution (`with type exp := exp`).
+- Prefer the static combinators (`map`, `map2`, …) whenever the dependency
+  structure does not depend on values. They are cheaper and easier to reason
+  about.
+- Use `bind` only where the structure truly depends on a value: conditionals,
+  switching between modes, collections whose size changes.
 
-**Verdict.** A clean solution, and the best in our list. Each sub-language
-is a functor of what it needs from the whole, and each operation can live in
-its own functor.
+#### What the Engine Promises
 
-### 11.10 Extensible GADTs: Strong Typing, Same Non-Solution
+We have now seen the whole module `Signal`, and each experiment above showed
+one of its promises on one graph. The test `signal_laws` of `projects/reactive`
+checks four of them on seeded random sequences of updates:
 
-None of the encodings so far addresses requirement 5. Every term has the same
-type, so nothing stops us from writing the sum of a function and a number; our
-evaluators leave such a term stuck. To let the type checker reject it, the type
-of an expression must say what kind of value the expression produces.
+1. **No glitches.** When a node's function runs, its arguments are the values
+   its dependencies have for the current inputs, however many inputs were set
+   since the last sample.
+2. **At most once.** One sample runs each function at most once, and only if
+   one of its dependencies was recomputed. A node shared by two dependents runs
+   once, and a second sample with no change in between runs nothing.
+3. **Reachability.** A `bind` node asks only the subgraph chosen by the current
+   value. The other subgraph is not run, and a change to its inputs does not
+   reach the `bind` node or what depends on it.
+4. **Cutoff.** What depends on a `cutoff` node runs exactly when the new value
+   differs from the previous one under the given equality.
 
-A **generalized algebraic datatype** (GADT) does that. Each constructor is
-declared with its full type and may choose the type parameter of its result.
-A parameter used in this way is called a *type index*. Here is a small closed
-example with numbers and Booleans:
+These are the properties Chapter 12 relies on when it builds a game on
+`Signal`.
 
-```ocaml env=typed
-type _ exp =
-  | Number : float -> float exp
-  | Add : float exp * float exp -> float exp
-  | Less : float exp * float exp -> bool exp
-  | If : bool exp * 'a exp * 'a exp -> 'a exp
+#### Two OCaml Libraries: `lwd` and `incremental`
 
-let rec eval : type a. a exp -> a = function
-  | Number n -> n
-  | Add (a, b) -> let x = eval a in let y = eval b in x +. y
-  | Less (a, b) -> let x = eval a in let y = eval b in x < y
-  | If (condition, yes, no) ->
-    if eval condition then eval yes else eval no
+The ideas so far fit behind a small conceptual interface:
+
+```ocaml env=ch11
+module type INCREMENTAL = sig
+  type 'a t
+  type 'a var
+  type 'a obs
+
+  val var : 'a -> 'a var
+  val get : 'a var -> 'a t
+  val set : 'a var -> 'a -> unit
+
+  val map : 'a t -> f:('a -> 'b) -> 'b t
+  val map2 : 'a t -> 'b t -> f:('a -> 'b -> 'c) -> 'c t
+  val bind : 'a t -> f:('a -> 'b t) -> 'b t
+
+  val observe : 'a t -> 'a obs
+  val sample : 'a obs -> 'a
+end
+```
+
+OCaml has two widely used implementations of this interface, with different
+priorities. The book's core test suite must run without them, so the code that
+uses them, here and in Chapter 12, lives in compiled modules under
+`projects/gui`, and each listing is kept identical to its source. When `lwd` and
+`incremental` are installed, `dune build` compiles those modules and
+`dune runtest` runs their tests, `lwd_laws` and `incr_laws`, against the real
+libraries. Without the libraries both commands skip them.
+`projects/gui/README.md` has the details.
+
+**`Lwd` (Lightweight Reactive Documents)** was designed for *reactive trees*,
+above all user-interface trees. Its policy is *invalidate eagerly, recompute
+lazily*.
+
+- `Lwd.set` on a variable immediately marks the nodes that depend on it as
+  invalid, whether or not the new value differs from the old one.
+- Values are recomputed on demand, when we sample a **root** created by
+  `Lwd.observe`.
+- It tracks *liveness*. Nodes not reachable from any root are released, and a
+  primitive node can carry `acquire` and `release` functions for resources such
+  as subscriptions or widgets.
+
+<!-- $MDX file=../projects/gui/lwd_intro.ml,part=sum -->
+```ocaml
+(* Using Lwd as an incremental engine *)
+let a = Lwd.var 10
+let b = Lwd.var 32
+
+let sum : int Lwd.t =
+  Lwd.map2 (Lwd.get a) (Lwd.get b) ~f:( + )
+
+let root = Lwd.observe sum
+let now () = Lwd.quick_sample root
 
 let () =
-  let test = Less (Number 1., Number 2.) in
-  assert (eval (If (test, Number 3., Number 4.)) = 3.)
+  let s0 = now () in
+  Lwd.set a 11;
+  let s1 = now () in
+  assert (s0 = 42 && s1 = 43)
 ```
 
-`Add` accepts only expressions that produce floats, so `Add (Less ..., ...)` is
-a type error. The annotation `type a. a exp -> a` reads: for every type
-`a`, an `a exp` evaluates to a value of type `a`. It is a relative of the
-annotation `'a.` that Chapter 5 used for polymorphic recursion, and it is
-needed for the same reason: inside `eval` at type `a`, the call
-`eval condition` is at type `bool`. In addition it introduces `a` as a
-*locally abstract type*, which the checker refines in each branch. In the
-branch for `Number` it learns that `a` is `float`, so returning the float `n`
-is accepted; in the branch for `Less` it learns that `a` is `bool`. No tagged
-value type and no run-time check is involved. Chapter 9 returns to GADTs
-and uses one to give each effect operation the type of its result.
+**`Incremental`** (Jane Street) is a general-purpose engine built for large
+graphs. Its policy is *batch the updates, then stabilize*.
 
-This type `exp` is closed. Its evaluator lists all four cases, and a
-fifth constructor means editing it, which is the position of the closed variant
-of Section 11.2. OCaml's extensible variant types (Section 11.4) can be GADTs
-too. Does combining the two features, extensible *and* typed, solve the
-expression problem?
+- `Incr.Var.set` records a change to a leaf.
+- `Incr.stabilize` recomputes all stale *necessary* nodes, those that some
+  observer depends on, in order of their height in the graph.
+- Every node has a **cutoff**: if a recomputed value is the same as the old
+  one (by default, physically equal), propagation stops there. Observers have
+  hooks, and scopes manage the nodes created under a `bind`.
 
-Almost, but not quite. Extensible GADTs give stronger compile-time guarantees
-for each constructor, but OCaml still cannot check exhaustiveness for an open
-type, so every pattern match still requires a catch-all case.
+<!-- $MDX file=../projects/gui/incr_intro.ml,part=sum -->
+```ocaml
+module Incr = Incremental.Make ()
 
-#### Syntax and Type Precision
+let a = Incr.Var.create 10
+let b = Incr.Var.create 32
+let sum = Incr.map2 (Incr.Var.watch a) (Incr.Var.watch b) ~f:( + )
 
-We declare an extensible GADT with `type _ expr = ..`, where `_` is the type
-parameter that each constructor fills in:
+let obs = Incr.observe sum
+let now () =
+  Incr.stabilize ();
+  Incr.Observer.value_exn obs
 
-```ocaml env=sol7
-(* Extensible GADT: ['a expr] is an expression that evaluates
-   to a value of type ['a]. *)
-type _ expr = ..
-
-(* Arithmetic sub-language: all constructors produce [int]. *)
-type _ expr +=
-  | Num : int -> int expr
-  | Add : int expr * int expr -> int expr
-  | Mul : int expr * int expr -> int expr
+let () =
+  let s0 = now () in
+  Incr.Var.set a 11;
+  let s1 = now () in
+  assert (s0 = 42 && s1 = 43)
 ```
 
-With plain extensible variants (`type expr = ..`) all constructors share the
-one unindexed type `expr`. Here `Num 3 : int expr` and `Add (...) : int expr`,
-so the compiler can statically tell integer expressions from expressions of
-other types.
+Both implement self-adjusting computation. They differ because they were tuned
+for differently shaped problems.
 
-Later we extend the type with a Boolean sub-language. It includes a
-**cross-type** constructor `Gt`, whose subexpressions are `int expr` but whose
-result is a `bool expr`:
+| | `Lwd` | `Incremental` |
+|---|---|---|
+| When recomputation happens | On `sample` (pull), after eager invalidation (push) | During `stabilize` (push); reading an observer is just a read |
+| Expected graph shape | Tree-like with occasional sharing; small per-node cost | Large DAGs with heavy sharing; precise scheduling |
+| Change propagation | Invalidation flags, minimal bookkeeping | Heights, a recompute heap, cutoffs: more bookkeeping, more control |
+| Lifetimes | `acquire`/`release` on primitives; roots control liveness | Observers and scopes; necessary and unnecessary nodes |
 
-```ocaml env=sol7
-type _ expr +=
-  | Bool : bool -> bool expr
-  | And  : bool expr * bool expr -> bool expr
-  | Not  : bool expr -> bool expr
-  | Gt   : int expr * int expr -> bool expr
+As a rule of thumb, choose `Lwd` when the reactive graph is mostly a *view
+tree* of documents or widgets, and resource lifetimes and a light runtime
+matter. Choose `Incremental` when a large shared DAG needs cutoffs, scheduling
+control and inspection tools, or when you are building a framework on top, as
+the Bonsai user-interface library does.
+
+Our small `Signal` is a third point in the same design space. It needs no
+invalidation pass at all, and pays for that at sampling time: every sample walks
+the whole graph below the root to compare revisions, even when nothing changed.
+`Lwd`'s flags and `Incremental`'s heap exist to avoid that walk.
+
+#### When Incremental Computing Wins
+
+An incremental engine has overhead. It allocates a graph, stores a result at
+every node, and checks or propagates on every update. That pays off when
+
+- the computation is large and is updated *many times*,
+- each update changes a *small part* of the inputs, and
+- we need the outputs after each update.
+
+A computation that runs once and is thrown away is faster and simpler as plain
+code. So is one where every update changes most of the inputs: the engine would
+recompute everything anyway and add its bookkeeping on top.
+
+
+### 11.4 Incremental Fixpoints: Semi-Naive Evaluation
+
+The engine of Section 11.3 needs a dependency graph without cycles. `Signal`
+samples the dependencies of a node before it runs the node, so a node that
+depended on itself would have to be sampled before it is sampled. A recursive
+definition is such a node. Take a map of one-way roads and ask from which
+places one can drive to which. There is a way from $x$ to $z$ if a road leads
+from $x$ to $z$, or if a road leads from $x$ to some $y$ and there is a way
+from $y$ to $z$. The set of connected pairs depends on the set of roads and on
+itself.
+
+This section computes such a set, and then computes it incrementally. The idea
+of the chapter survives the cycle: after a change, work with the change and not
+with the whole. The algorithm is called **semi-naive evaluation**. It comes
+from databases, where it answers recursive queries, and program analyzers
+that are written as sets of rules run on it.
+
+#### Datalog in a Page
+
+The usual notation for definitions of this kind is **Datalog**. Here is the
+example of the roads, as two values from the library `datalog` of
+`projects/datalog`. The function `parse` turns the text between `{|` and `|}`
+into data.
+
+<!-- $MDX file=../projects/datalog/examples.ml,part=reach -->
+```ocaml
+let reach_linear = parse {|
+  path(X, Y) :- edge(X, Y).
+  path(X, Z) :- edge(X, Y), path(Y, Z).     % one step, then a path
+|}
+
+let graph = parse {|
+  edge(a, b). edge(b, c). edge(c, a).        % a triangle
+  edge(c, d).                                % and an exit to d
+|}
 ```
 
-#### Typed Evaluation with Required Catch-All
+`graph` consists of four **facts**. An **atom** is a predicate name applied to
+arguments, and a fact is an atom whose arguments are constants: `edge(a, b)`
+says that an edge leads from `a` to `b`. The four edges form a triangle `a`,
+`b`, `c` with an exit from `c` to `d`.
 
-The evaluator is written as for the closed GADT, with one addition:
+`reach_linear` consists of two **rules**. Names that begin with a capital
+letter are variables, `:-` reads "if", and the comma reads "and". The first
+rule says that there is a path from `X` to `Y` if there is an edge from `X` to
+`Y`. The second says that there is a path from `X` to `Z` if there is an edge
+from `X` to some `Y` and a path from `Y` to `Z`. The atom to the left of `:-`
+is the **head** of the rule, and the atoms to the right are its **body**. A
+`%` starts a comment.
 
-```ocaml env=sol7
-let rec eval_arith : type a. a expr -> a = function
-  | Num n        -> n
-  | Add (e1, e2) -> eval_arith e1 + eval_arith e2
-  | Mul (e1, e2) -> eval_arith e1 * eval_arith e2
-  | _            -> failwith "eval_arith: unhandled constructor"
-  (* ^^^ Required because [_ expr] is extensible: the compiler
-     cannot verify that all constructors are covered. *)
+These are inference rules in the sense of Chapter 1. The body atoms are the
+premises and the head is the conclusion:
+
+$$
+\frac{\mathit{edge}(X, Y)}{\mathit{path}(X, Y)}
+\qquad
+\frac{\mathit{edge}(X, Y) \quad \mathit{path}(Y, Z)}{\mathit{path}(X, Z)}
+$$
+
+In Chapter 1 the letters of a rule stood for any proposition. Here the
+variables stand for any constant. What is missing is the logic: there are no
+connectives and no hypothetical assumptions, only atoms above and below the
+line. A fact is a rule with no premises. A **rule instance** is a rule with
+constants in place of its variables, and derivation trees are built from rule
+instances. This tree derives `path(a, d)`:
+
+$$
+\frac{\dfrac{\,}{\mathit{edge}(a, b)} \quad
+  \dfrac{\dfrac{\,}{\mathit{edge}(b, c)} \quad
+    \dfrac{\dfrac{\,}{\mathit{edge}(c, d)}}{\mathit{path}(c, d)}}
+  {\mathit{path}(b, d)}}
+{\mathit{path}(a, d)}
+$$
+
+The meaning of a Datalog program is the set of all facts that have a derivation
+tree. The definition mentions no order of evaluation. For our program the set
+holds the four edges and twelve paths. From each of `a`, `b` and `c` a path
+leads to all four nodes, the starting node included: once around the triangle.
+No path starts at `d`.
+
+How can the set be computed? We could search for the tree of one fact, from
+its root upward. On the triangle that search needs care: a path from `a` can be
+sought through `b`, then `c`, then `a` again, forever. **Bottom-up
+evaluation** instead grows all trees at once, from the leaves. It collects the
+facts that have a tree of height 1, which are the given facts, then those with
+a tree of height at most 2, and so on. It stops when a level adds nothing.
+Going around the triangle once more only derives facts we already have.
+
+In OCaml a program is a list of rules:
+
+<!-- $MDX file=../projects/datalog/syntax.ml,part=syntax -->
+```ocaml
+type term = Var of string | Const of string
+
+type atom = { pred : string; args : term list }
+
+type rule = { head : atom; body : atom list }
+(* A fact is a rule with an empty body and a ground head. *)
+
+type program = rule list
 ```
 
-```ocaml env=sol7
-# eval_arith (Add (Mul (Num 3, Num 4), Num 2));;
-- : int = 14
+`Syntax.parse` is a tokenizer and a recursive-descent parser, about eighty
+lines that we do not show, and `Syntax.show_rule` prints a rule back. We put
+the rules and the facts together and look at the result:
+
+```ocaml env=datalog
+open Datalog
+let program = Examples.reach_linear @ Examples.graph
 ```
 
-The constructor `Gt` benefits directly from the type precision. Since
-`e1 : int expr`, the call `eval_arith e1` has type `int`, with no wrapping or
-unwrapping. With plain extensible variants a recursive call returns an `expr`,
-and we need another pattern match to extract the integer from it:
-
-```ocaml env=sol7
-let rec eval_bool : type a. a expr -> a = function
-  | Bool b       -> b
-  | And (e1, e2) -> eval_bool e1 && eval_bool e2
-  | Not e        -> not (eval_bool e)
-  | Gt (e1, e2)  -> eval_arith e1 > eval_arith e2
-  (* ^^^ eval_arith e1 : int and eval_arith e2 : int,
-     known at compile time. *)
-  | _            -> failwith "eval_bool: unhandled constructor"
+```ocaml env=datalog
+# List.length program;;
+- : int = 6
+# Syntax.show_rule (List.nth program 1);;
+- : string = "path(X, Z) :- edge(X, Y), path(Y, Z)."
+# Syntax.show_rule (List.nth program 2);;
+- : string = "edge(a, b)."
+# Syntax.check program;;
+- : (unit, string) result = Ok ()
+# Syntax.parse "path(X, Z) :- edge(X, Y)."
+  |> Syntax.check |> Result.is_ok;;
+- : bool = false
 ```
 
-```ocaml env=sol7
-# eval_bool (Gt (Add (Num 2, Num 3), Num 4));;
-- : bool = true
+`Syntax.check` enforces the one restriction we need. Every variable in the
+head of a rule must occur in its body. Then an instance whose premises are
+facts has a fact as its conclusion. The rule in the last line is rejected
+because its body says nothing about `Z`.
+
+#### Matching and the Join
+
+To use a rule we must find the instances whose premises are facts we have.
+Start with one premise and one fact. The atom `edge(X, Y)` *matches* the fact
+`edge(a, b)` under the substitution $[X := a;\ Y := b]$. The atom `edge(X, X)`
+does not match it at all.
+
+The engine keeps facts in a database. A value of type `Db.t` is a finite set
+of facts, and a fact is a predicate name with a tuple of constants, such as
+`("edge", ["a"; "b"])`. The module `Db` has the set operations `mem`, `add`,
+`union`, `diff` and `cardinal`, and `Db.tuples pred db` lists the tuples of
+one predicate. Matching takes an atom and such a tuple:
+
+<!-- $MDX file=../projects/datalog/engine.ml,part=matching -->
+```ocaml
+type subst = (string * string) list    (* [X := a; Y := b; ...] *)
+
+let apply (s : subst) t =
+  match t with
+  | Var v ->
+      (match List.assoc_opt v s with Some c -> Const c | None -> t)
+  | Const _ -> t
+
+(* Extend s so that the arguments equal the tuple, or fail. This is
+   unification with one side ground: only variables of the atom
+   get values, and a bound variable must agree with the fact. *)
+let rec match_args s args tuple =
+  match args, tuple with
+  | [], [] -> Some s
+  | arg :: args, c :: tuple ->
+      (match apply s arg with
+       | Const d -> if c = d then match_args s args tuple else None
+       | Var v -> match_args ((v, c) :: s) args tuple)
+  | _ -> None                        (* the arities differ *)
+
+let match_atom s atom tuple = match_args s atom.args tuple
 ```
 
-#### Handler Composition with Open Recursion
+Put this next to `unify` of Chapter 4. Both extend a substitution or fail, and
+both begin by applying the substitution found so far. `unify` had unknowns on
+both sides of an equation. Here the tuple has none, and that removes the hard
+parts. A variable can only receive a constant, so there is no occurs check.
+The right-hand sides of the substitution contain no variables, so a new binding
+never has to be substituted into the older ones. Matching is unification with
+one side ground.
 
-A separate evaluator for each sub-language works only while constructors stay
-within their own sub-language. `eval_bool` could call `eval_arith` because the
-Boolean language was written later and knows the arithmetic one. For a
-*composed* evaluator of an extended language we face the knot-tying problem of
-Section 11.4 again. The pattern discussed in an
-[OCaml Discuss thread](https://discuss.ocaml.org/t/best-approach-for-implementing-open-recursion-over-extensible-types/11678)
-composes partial *layers*. Each layer handles its own constructors and
-declines the others:
-
-```ocaml env=sol7
-(* A composed evaluator has a universally polymorphic [eval] field,
-   so that one value handles expressions of any type index. *)
-type eval_chain = { eval : 'a. 'a expr -> 'a }
-
-(* A layer handles some constructors ([Some result])
-   or delegates ([None]). *)
-type eval_layer =
-  { layer : 'a. eval_chain -> 'a expr -> 'a option }
+```ocaml env=datalog
+let atom text = (List.hd (Syntax.parse (text ^ "."))).Syntax.head
 ```
 
-These are records because of a typing restriction. As Chapter 5 explained,
-only `let`-bound names are generalized: a function parameter such as
-`eval_rec` has a single type inside the function that receives it,
-`int expr -> int` or `bool expr -> bool`, not both. A record field declared
-with `'a.` is polymorphic in itself, so the same `chain.eval` can be applied
-to an `int expr` and to a `bool expr` inside one layer:
-
-```ocaml env=sol7
-let arith_layer = {
-  layer =
-    fun (type a) (chain : eval_chain) (e : a expr) : a option ->
-    match e with
-    | Num n        -> Some n
-    | Add (e1, e2) -> Some (chain.eval e1 + chain.eval e2)
-    | Mul (e1, e2) -> Some (chain.eval e1 * chain.eval e2)
-    | _            -> None }
-
-let bool_layer = {
-  layer =
-    fun (type a) (chain : eval_chain) (e : a expr) : a option ->
-    match e with
-    | Bool b       -> Some b
-    | And (e1, e2) -> Some (chain.eval e1 && chain.eval e2)
-    | Not e        -> Some (not (chain.eval e))
-    | Gt (e1, e2)  -> Some (chain.eval e1 > chain.eval e2)
-    (* ^^^ chain.eval : 'b. 'b expr -> 'b,
-       so chain.eval e1 : int *)
-    | _            -> None }
+```ocaml env=datalog
+# Engine.match_atom [] (atom "edge(X, Y)") ["a"; "b"];;
+- : Engine.subst option = Some [("Y", "b"); ("X", "a")]
+# Engine.match_atom ["Y", "c"] (atom "path(Y, Z)") ["c"; "d"];;
+- : Engine.subst option = Some [("Z", "d"); ("Y", "c")]
+# Engine.match_atom ["Y", "b"] (atom "path(Y, Z)") ["c"; "d"];;
+- : Engine.subst option = None
+# Engine.match_atom [] (atom "edge(X, X)") ["a"; "b"];;
+- : Engine.subst option = None
 ```
 
-`build_eval` ties the knot of the open recursion through a mutable reference.
-`chain` is set to the fully composed evaluator once that has been built, so
-every call on a subexpression goes through all registered layers:
+In the third line `Y` is already `b`, and the fact begins with `c`. A body has
+several atoms, and a database has many facts for each of them:
 
-```ocaml env=sol7
-let build_eval (layers : eval_layer list) : eval_chain =
-  let chain : eval_chain ref =
-    ref { eval = fun _ ->
-            failwith "build_eval: not yet initialised" } in
-  let full_eval : type a. a expr -> a = fun e ->
-    match List.find_map (fun l -> l.layer !chain e) layers with
-    | Some v -> v
-    | None   ->
-      failwith "build_eval: no handler for this constructor"
+<!-- $MDX file=../projects/datalog/engine.ml,part=join -->
+```ocaml
+(* Every way to extend s so that the atom holds in db. *)
+let matches db atom s =
+  List.filter_map (match_atom s atom) (Db.tuples atom.pred db)
+
+(* A body whose every atom comes with the database it is matched
+   against. Each atom extends each substitution found so far in
+   every way its database allows: this is the join. *)
+let join (body : (Db.t * atom) list) : subst list =
+  List.fold_left
+    (fun substs (db, atom) ->
+      List.concat_map (matches db atom) substs)
+    [ [] ] body
+
+let ground s atom : Db.fact =
+  let constant t =
+    match apply s t with
+    | Const c -> c
+    | Var v -> invalid_arg ("unsafe rule: unbound " ^ v) in
+  atom.pred, List.map constant atom.args
+```
+
+This is the search by lists of alternatives of Chapter 6. `matches` returns
+every way to go on from the substitution `s`, and the empty list when there is
+none. `join` carries the substitutions through the body, atom by atom, and
+`List.concat_map` continues from each alternative. Chapter 6's `concat_fold`
+did the same with the partial solutions of a puzzle. A substitution that no
+fact extends drops out of the list, and nothing more is computed from it.
+Databases call this operation a **join**: it combines the facts of several
+predicates that agree on the shared variables.
+
+One detail of `join` looks odd. Each atom comes with its own database. For now
+we give every atom the same one:
+
+```ocaml env=datalog
+let db = Db.add ("path", ["c"; "d"]) (Engine.facts Examples.graph)
+let body = [db, atom "edge(X, Y)"; db, atom "path(Y, Z)"]
+```
+
+```ocaml env=datalog
+# List.length (Engine.matches db (atom "edge(X, Y)") []);;
+- : int = 4
+# Engine.join body;;
+- : Engine.subst list = [[("Z", "d"); ("Y", "c"); ("X", "b")]]
+```
+
+`Engine.facts` collects the given facts of a program into a database. The
+first atom matches in four ways, one for each edge. Only `edge(b, c)` leads to
+a `Y` from which the database has a path, so one substitution survives. It is
+the instance at the middle of the derivation tree above, the one that concludes
+`path(b, d)`.
+
+#### Naive Saturation
+
+A rule **fires** once for each instance that the join finds. `step` fires all
+rules on a database and collects the heads:
+
+<!-- $MDX file=../projects/datalog/engine.ml,part=step -->
+```ocaml
+(* A rule instance: the rule with values for its body variables.
+   Each instance found is one firing of the rule. *)
+type instance = rule * subst
+
+let head_of ((r, s) : instance) = ground s r.head
+
+(* The instances of a rule whose body atom j is matched against
+   the database (choose j). *)
+let fire choose r : instance list =
+  join (List.mapi (fun j atom -> choose j, atom) r.body)
+  |> List.map (fun s -> r, s)
+
+(* The immediate consequences: the heads of all instances of all
+   rules whose bodies hold in db. *)
+let step (p : program) db =
+  let instances = List.concat_map (fire (fun _ -> db)) p in
+  Db.of_list (List.map head_of instances)
+```
+
+`step p db` is the set of **immediate consequences** of `db`: the conclusions
+of all instances whose premises are in `db`. In terms of trees, it adds one
+level. A fact is a rule with an empty body. The join of an empty body is the
+list `[ [] ]`, one empty substitution, so a fact fires once whatever `db` is,
+and `step p Db.empty` returns the given facts. From there we apply `step`
+again and again until the database stops changing:
+
+```ocaml env=datalog
+(* db, step p db, step p (step p db), ... until nothing changes *)
+let rec levels p db =
+  let next = Engine.step p db in
+  if Db.equal next db then [db] else db :: levels p next
+
+let least_model p = List.hd (List.rev (levels p Db.empty))
+```
+
+```ocaml env=datalog
+# List.map Db.cardinal (levels program Db.empty);;
+- : int list = [0; 4; 8; 12; 16]
+```
+
+The database at position $k$ holds the facts with a derivation tree of height
+at most $k$. The tree of `path(a, d)` above has height 4, and that is where
+the fact first appears:
+
+```ocaml env=datalog
+let () =
+  let level k = List.nth (levels program Db.empty) k in
+  let goal = "path", ["a"; "d"] in
+  assert (not (Db.mem goal (level 3)) && Db.mem goal (level 4));
+  let model = least_model program in
+  assert (Db.equal (Engine.step program model) model);
+  assert (List.length (Db.tuples "path" model) = 12);
+  assert (List.for_all (fun t -> List.hd t <> "d")
+            (Db.tuples "path" model))
+```
+
+**Why the loop ends.** `step p` is *monotone*: a larger database has at least
+the consequences of a smaller one, because a body that held still holds. The
+empty database is contained in every database, in particular in
+`step p Db.empty`. Applying the monotone `step p` to both sides, level 1 is
+contained in level 2, and so on: the levels only grow. They cannot grow
+forever. A derived fact consists of a predicate of the program and constants
+of the program, and there are finitely many such facts: with four nodes, at
+most sixteen paths.
+
+**Why the result is the least one.** The last level `m` satisfies
+`step p m = m`. Such a database is a **fixpoint** of `step p`: it is closed
+under the rules, and everything in it is the conclusion of some instance. Now
+take any database `m'` that is closed under the rules, meaning that
+`step p m'` is contained in `m'`. The empty database is contained in `m'`. If
+a level is contained in `m'`, then so is the next one, by monotonicity and
+closure. So every level is contained in `m'`, and `m` is the *least*
+fixpoint. It is also called the **least model** of the program. A program can
+have other fixpoints. They contain facts that support each
+other in a circle and have no derivation tree:
+
+```ocaml env=datalog
+let () =
+  let circular = Syntax.parse "q(a) :- q(a)." in
+  assert (Db.is_empty (least_model circular));
+  let belief = Db.of_list ["q", ["a"]] in
+  assert (Db.equal (Engine.step circular belief) belief)
+```
+
+The engine of the project runs the same loop with two additions. It counts
+what it does, and it takes the kind of round as a parameter, because we are
+about to write a better one. The naive round is `step` without the final
+collecting of heads:
+
+<!-- $MDX file=../projects/datalog/engine.ml,part=naive_round -->
+```ocaml
+(* A round takes the rules, the full database and the facts that
+   are new since the last round, the delta, and returns the
+   instances it fires. Naive evaluation ignores the delta. *)
+let naive_round rules db _delta =
+  List.concat_map (fire (fun _ -> db)) rules
+```
+
+<!-- $MDX file=../projects/datalog/engine.ml,part=driver -->
+```ocaml
+type stats = {
+  rounds : int;         (* the last round finds nothing new *)
+  firings : int;        (* instances fired, old heads included *)
+  derived : int list;   (* the number of new facts of each round *)
+}
+
+(* Run rounds until one derives nothing new. The first delta is
+   given; observe sees each firing with its round number. *)
+let run ?(observe = fun _ _ -> ()) round rules db delta =
+  let rec loop n db delta firings derived =
+    let fired = round rules db delta in
+    List.iter (observe n) fired;
+    let heads = Db.of_list (List.map head_of fired) in
+    let fresh = Db.diff heads db in
+    let firings = firings + List.length fired in
+    let derived = Db.cardinal fresh :: derived in
+    if Db.is_empty fresh then
+      db, { rounds = n; firings; derived = List.rev derived }
+    else loop (n + 1) (Db.union db fresh) fresh firings derived
   in
-  chain := { eval = full_eval };
-  { eval = full_eval }
+  loop 1 db delta 0 []
 ```
 
-```ocaml env=sol7
-let combined = build_eval [arith_layer; bool_layer]
+<!-- $MDX file=../projects/datalog/engine.ml,part=saturate -->
+```ocaml
+(* From the given facts, which are all new in the first round:
+   rules whose bodies use only given predicates fire then, and
+   never again under semi-naive evaluation. *)
+let saturate_with ?observe round (p : program) =
+  let base = facts p in
+  run ?observe round (rules p) base base
+
+let naive ?observe p = saturate_with ?observe naive_round p
+let semi_naive_simple ?observe p =
+  saturate_with ?observe simple_round p
+let semi_naive ?observe p = saturate_with ?observe delta_round p
 ```
 
-```ocaml env=sol7
-# combined.eval (Gt (Add (Num 2, Num 3), Num 4));;
-- : bool = true
-# combined.eval (Mul (Add (Num 3, Num 4), Num 2));;
-- : int = 14
-```
+`rules p` are the rules of `p` that have a body. The driver starts one level
+up, from the given facts, so its round $n$ builds the trees of height $n + 1$.
+A database that no round can extend is called **saturated**. `Engine.naive`
+is our reference: it returns the least model, and on the triangle it derives
+four paths in each of three rounds and none in the fourth.
 
-The same code is in `chapter11/ExtGADT.ml`, as a file compiled on its own.
-
-#### Why This Is Still a Non-Solution
-
-Add a constructor in a new module, and no warning appears in `arith_layer` or
-in `bool_layer`. Their catch-all cases silently decline it:
-
-```ocaml env=sol7
-type _ expr += Str : string -> string expr
-```
-
-```ocaml env=sol7
-# combined.eval (Str "hello");;
-Exception: Failure "build_eval: no handler for this constructor".
-```
-
-**Against the requirements.** Typed results, requirement 5, are met. For the
-rest:
-
-- **No exhaustiveness checking.** This is the core penalty of Section 11.4
-  again. At least the failure policy here is an exception and not a silently
-  wrong answer.
-- **Separate evaluators are not composable without boilerplate.** The
-  `build_eval` infrastructure is not trivial, and it must be replicated for
-  each operation (Exercise 14).
-- **The untyped lambda-expressions do not fit.** The running example of the
-  earlier sections has `App` and `Abs` in one uniform type. Fitting them into
-  a typed GADT requires either a universal value type, such as
-  `type value = VInt of int | VLam of (value -> value)`, or a typed lambda
-  calculus whose index describes the variables in scope, which is considerably
-  more complex.
-
-To see the last point concretely, consider the most natural attempt:
-
-```ocaml env=sol7_lambda
-(* Attempt: lambda-expressions as an extensible GADT. *)
-type _ expr = ..
-type _ expr +=
-  | Var : string -> 'a expr       (* What type has a variable? *)
-  | Abs : string * 'b expr -> ('a -> 'b) expr     (* What is 'a? *)
-  | App : ('a -> 'b) expr * 'a expr -> 'b expr
-```
-
-The declaration is accepted, and that is the problem. `Var "x"` has type
-`'a expr` for *every* `'a`: it claims to produce an integer, a Boolean or a
-function, as the context wishes, and carries no evidence about a binding of
-that type. `Abs` likewise introduces a parameter of type `'a`, and nothing in
-its payload relates `'a` to the occurrences of the variable in the body. An
-evaluator `eval : 'a expr -> 'a` would have to produce a value of an arbitrary
-type from the name `"x"`. Without a typed environment threaded through the
-index of the GADT, it cannot be written.
-
-**Verdict.** Not a solution, but with a stronger typing guarantee than plain
-extensible variants: the constructors that *are* handled are type-safe without
-run-time coercions. The penalty for unhandled constructors is the same.
-Compared with polymorphic variants, extensible GADTs provide finer type
-indices and give up exhaustiveness checking.
-
-### 11.11 Final (Tagless) Representations
-
-All the encodings so far represent a term as data and an operation as a
-function that takes the data apart. A different idea is to represent a term
-directly by what the operations do with it.
-
-Recall the fold of Chapter 6. An algebra was a record with one function for
-each constructor, and `fold` replaced each constructor of a tree by the
-corresponding function. Suppose we skip the tree: write the term as calls to
-the functions of an as yet unknown algebra. In OCaml the unknown algebra is a
-module parameter:
-
-```ocaml env=final
-module type ARITH = sig
-  type repr
-  val number : float -> repr
-  val add : repr -> repr -> repr
-end
-
-module Example (S : ARITH) = struct
-  let value = S.add (S.number 2.) (S.number 3.)
-end
-
-module Evaluate = struct
-  type repr = float
-  let number x = x
-  let add = ( +. )
-end
-
-module Print = struct
-  type repr = string
-  let number = string_of_float
-  let add a b = "(+ " ^ a ^ " " ^ b ^ ")"
-end
-
-module Value = Example (Evaluate)
-module Text = Example (Print)
-let () = assert (Value.value = 5. && Text.value = "(+ 2. 3.)")
-```
-
-`Example` is the term `2 + 3`. It is a functor, and an operation is a module
-it can be applied to. The style is called **final** because a term is
-characterized by its interpretations and not by a data structure, and
-**tagless** because no constructor tags are built or inspected.
-
-A new operation is a new module, written without touching `Example`,
-`Evaluate` or `Print`:
-
-```ocaml env=final
-module Size = struct
-  type repr = int
-  let number _ = 1
-  let add a b = 1 + a + b
-end
-
-module Nodes = Example (Size)
-let () = assert (Nodes.value = 3)
-```
-
-A new case is a larger signature. Old interpreters are extended by including
-them, and old terms remain usable in the new setting, because a module with
-more operations still matches `ARITH`:
-
-```ocaml env=final
-module type ARITH_NEG = sig
-  include ARITH
-  val neg : repr -> repr
-end
-
-module EvaluateNeg = struct
-  include Evaluate
-  let neg x = -. x
-end
-
-module PrintNeg = struct
-  include Print
-  let neg a = "(neg " ^ a ^ ")"
-end
-
-module Example2 (S : ARITH_NEG) = struct
-  module Old = Example (S)    (* An old term, a new interpreter. *)
-  let value = S.add Old.value (S.neg (S.number 1.))
-end
-
-module Value2 = Example2 (EvaluateNeg)
-module Text2 = Example2 (PrintNeg)
+```ocaml env=datalog
 let () =
-  assert (Value2.value = 4.);
-  assert (Text2.value = "(+ (+ 2. 3.) (neg 1.))")
+  let db, stats = Engine.naive program in
+  assert (Db.equal db (least_model program));
+  assert (stats.rounds = 4 && stats.derived = [4; 4; 4; 0])
 ```
 
-**Against the requirements.** Both axes are open, old code is untouched and
-separately compiled, mixing works in both directions, and static safety holds:
-applying `Example2` to `Evaluate`, which has no `neg`, is a type error. Typed
-results can be had as well, by giving `repr` a type parameter.
+The other two evaluations in the listing have to wait for their rounds. First
+we count what the naive one does. The driver's `observe` hook sees every
+firing, and we use it to record the heads fired in each round:
 
-The cost lies elsewhere. A term is no longer a value that we can take apart. An
-operation that needs to look at the shape of its arguments, such as our symbolic
-evaluator asking whether a function part has become an abstraction, or a
-simplifier matching two levels deep, must first choose a `repr` that records
-enough structure. The simplest such choice is the syntax tree itself, and then
-we are back to an encoding of data.
+```ocaml env=datalog
+let trace round p =
+  let log = ref [] in
+  let observe n inst = log := (n, Engine.head_of inst) :: !log in
+  let _, stats = Engine.saturate_with ~observe round p in
+  List.init stats.rounds (fun i ->
+    List.filter_map
+      (fun (n, h) -> if n = i + 1 then Some h else None) !log)
 
-**Verdict.** A solution for operations that are folds, which covers many
-interpreters and code generators. It is not a replacement for inspectable
-syntax.
+let fired round p = List.map List.length (trace round p)
+let firings round p = List.fold_left ( + ) 0 (fired round p)
+```
 
-### 11.12 The Techniques Side by Side
+A graph without a cycle is easier to count on. `Examples.chain n` is the chain
+of $n$ edges from `n0` to `n1`, from `n1` to `n2`, and so on up to the node
+numbered $n$.
 
-Return to the table of Section 11.1, with its rows of kinds and columns of
-operations, and ask of each technique the questions of that section. Can a
-new row be written as new code? Can a new column? And when a cell is
-forgotten, who notices?
+```ocaml env=datalog
+let chain4 = Examples.reach_linear @ Examples.chain 4
+let chain10 = Examples.reach_linear @ Examples.chain 10
+```
 
-![The table of Section 11.1 once for each technique, with a new row and a new column. A plus marks cells that are written as new code, an `e` marks cells for which old code is edited; "missed" says when a forgotten case is noticed. Only the closed variant and the objects require edits. Only the two extensible types postpone a missed case to run time.](ch11-verdict-grid.svg){.technical-figure}
+On the chain of four edges there are $4 + 3 + 2 + 1 = 10$ paths: four that
+span one edge, three that span two, and so on. Each has exactly one derivation
+tree, so the two rules have ten instances whose premises are ever true. Before
+reading on, work out how many instances the naive evaluation fires in each of
+its rounds, and how many in total.
 
-The same comparison in words:
+```ocaml env=datalog
+# (snd (Engine.naive chain4)).derived;;
+- : int list = [4; 3; 2; 1; 0]
+# fired Engine.naive_round chain4;;
+- : int list = [4; 7; 9; 10; 10]
+# firings Engine.naive_round chain4;;
+- : int = 40
+# firings Engine.naive_round chain10;;
+- : int = 440
+```
 
-| Technique | Adding a case | Adding an operation | A forgotten case |
-|----------------------|------------------------------|----------------------|------------------------|
-| Closed variant (11.2) | Edit the type and every match | A new function | Compile-time warning |
-| Variants with tags and parameters (11.3) | A new type and new functions; tags to wrap and unwrap | New functions | Compile-time warning inside each piece |
-| Extensible variants (11.4) | `type expr += ...` anywhere | A new function with a catch-all | Silently takes the catch-all |
-| Objects (11.6) | A new class | Edit every class | A class without the method is rejected |
-| Visitors (11.7) | A new visitor interface; visitors extended by inheritance | A new visitor class | A visitor without the method is rejected |
-| Polymorphic variants (11.8) | A new type that lists the old ones | New functions and a knot | Compile-time error or warning |
-| Polymorphic variants with recursive modules (11.9) | A new functor | A new functor | Compile-time error or warning |
-| Extensible GADTs (11.10) | `type _ expr += ...` with a result index | A new set of layers and a new knot | Exception at run time |
-| Tagless-final modules (11.11) | A signature that includes the old one | A new module | A module without the function is rejected |
+Round 3 fires nine instances to find the two paths that span three edges. The
+other seven conclusions are the paths of rounds 1 and 2, found again in the
+same way as before. The last round fires all ten instances to learn that
+nothing is new. Forty firings produce ten facts, and on the chain of ten edges
+440 firings produce 55. Every round derives again everything that the rounds
+before it derived.
 
-The rows are trade-offs more than a ranking. Three of the techniques support
-both kinds of extension with little ceremony: extensible variants, extensible
-GADTs and polymorphic variants. They differ in a three-way trade:
+#### The Delta of a Join
 
-- **Exhaustiveness checking.** Only polymorphic variants provide it. With
-  extensible variants and extensible GADTs, a new constructor is taken by the
-  catch-all cases and shows up, if at all, at run time.
-- **Type precision.** Extensible GADTs offer the finest guarantees: each
-  constructor's result type is indexed, and the handled cases need no run-time
-  coercions. Polymorphic variants give row-level precision, since a type
-  records which tags may be present. Plain extensible variants make no
-  type-level distinction between constructors.
-- **Ease of separate compilation.** Extensible variants and GADTs extend
-  across module boundaries with a plain `type t += ...`. Polymorphic variants
-  with recursive modules require type-level knots across compilation units,
-  which makes cross-module composition more intricate.
+Which firings could a round skip? Take an instance whose premises were all in
+the database before the previous round began. That round fired it, or an
+earlier one did, and its conclusion is in the database now. So a round only
+needs the instances that use at least one fact that is *new since the previous
+round*. These new facts are called the **delta**. The driver has them at
+hand: they are `fresh`, which it computes to learn when to stop, and it passes
+them to the next round. The naive round ignored that argument.
 
-Which trade is right depends on the goal. A compiler whose passes are all
-written by one team benefits most from closed variants and their warnings. A
-library that others extend in ways its author cannot foresee may accept a
-run-time failure policy in exchange for a simple extension mechanism, and a
-program that loads extensions while running has no other choice. The rest of
-the chapter builds exactly such a program, after a look at how expressions
-come into being from text.
+How do we find the instances that use a new fact without finding all the
+others first? Take a body of two atoms. Write $A$ for the facts that the first
+atom could match before the previous round, and $B$ for those that the second
+atom could match. Write $A \bowtie B$ for the set of instances that the join
+finds among them. The previous round added the facts $\Delta A$ and
+$\Delta B$, none of which was there before. An instance now takes its first
+fact from $A$ or from $\Delta A$, and its second from $B$ or from
+$\Delta B$. That makes four kinds of instances, and each instance
+is of exactly one kind:
 
-### 11.13 Parsing the Common Language
+$$
+(A \cup \Delta A) \bowtie (B \cup \Delta B) \;=\;
+(A \bowtie B) \;\cup\; (\Delta A \bowtie B) \;\cup\; (A \bowtie \Delta B)
+\;\cup\; (\Delta A \bowtie \Delta B)
+$$
 
-Every expression in this book so far was written as an OCaml value. Chapter 3
-wrote a printer, from such a value to text. A **parser** goes the other way. We start with a parser for the
-Chapter 3 language, written by hand for one fixed grammar.
+The first kind was fired in an earlier round. The other three are the change
+of the join:
 
-The grammar is fully parenthesized, with the operator in front. That keeps
-questions of precedence and associativity out of our first parser: the text
-says explicitly how it nests.
+$$
+\Delta (A \bowtie B) \;=\;
+(\Delta A \bowtie B) \;\cup\; (A \bowtie \Delta B) \;\cup\;
+(\Delta A \bowtie \Delta B)
+$$
+
+Read the same line with numbers in place of sets:
+$(a + \Delta a)(b + \Delta b) - ab = \Delta a \cdot b + a \cdot \Delta b +
+\Delta a \cdot \Delta b$. This is the product rule for differences. The
+product rule of calculus, $(f \cdot g)' = f' \cdot g + f \cdot g'$, is what
+remains of it when the changes become arbitrarily small, because the product
+of two small changes vanishes next to the other two terms. In a Datalog round
+nothing is small. A round may add as many facts as there were before, and the
+third term has to be kept.
+
+We have met this rule twice. Chapter 2 differentiated a product type by it:
+the derivative of $x \cdot x \cdot x$ was a sum of three terms, one for each
+position of the hole. No third kind of term arose there, because a context has
+exactly one hole. A rule instance can have new facts at several positions at
+once. In Chapter 6 a dual number was a value together with its derivative,
+and the tangent of a product was computed by the product rule. The driver's
+`db` and `delta` travel together in the same way: a value with its change.
+
+There are two ways to keep the third term without a third join. Both use a
+join for each position of the delta, as Chapter 2 had a term for each position
+of the hole. The simple way gives the other atom everything, old and new:
+
+$$
+\Delta A \bowtie (B \cup \Delta B) \quad \text{and} \quad
+(A \cup \Delta A) \bowtie \Delta B .
+$$
+
+This covers all three kinds, and it covers $\Delta A \bowtie \Delta B$ twice.
+The second way gives the atoms *before* the delta the old facts only:
+
+$$
+\Delta A \bowtie (B \cup \Delta B) \quad \text{and} \quad
+A \bowtie \Delta B .
+$$
+
+Now the two joins have no instance in common. The same works for a body of
+$k$ atoms, with $k$ **variants** of the rule. Variant $i$ matches atom $i$
+against the delta, the atoms before it against the old facts, and the atoms
+after it against everything. It finds the instances whose *first* new fact is
+at atom $i$. An instance that uses a new fact has a first one, so exactly one
+variant finds it. Here is why `join` takes a database for each atom:
+
+<!-- $MDX file=../projects/datalog/engine.ml,part=variants -->
+```ocaml
+(* For a rule with k body atoms, k variants: variant i matches
+   atom i against the delta, so it finds only instances that use
+   a new fact. (choose i j) is the database of atom j in variant
+   i. *)
+let variants choose r =
+  List.concat (List.mapi (fun i _ -> fire (choose i) r) r.body)
+```
+
+<!-- $MDX file=../projects/datalog/engine.ml,part=simple_round -->
+```ocaml
+(* Simple: every other atom against the full database. An
+   instance using two new facts is found by two variants. *)
+let simple_round rules db delta =
+  List.concat_map
+    (variants (fun i j -> if j = i then delta else db))
+    rules
+```
+
+<!-- $MDX file=../projects/datalog/engine.ml,part=delta_round -->
+```ocaml
+(* Non-overlapping: atoms before i against the database without
+   the delta, so variant i finds the instances whose first new
+   fact is at atom i. Each instance is found once. *)
+let delta_round rules db delta =
+  let old = Db.diff db delta in
+  let choose i j =
+    if j < i then old else if j = i then delta else db in
+  List.concat_map (variants choose) rules
+```
+
+The driver's `db` already contains the delta, so the old facts are
+`Db.diff db delta`. `Engine.semi_naive` runs the driver with `delta_round`.
+The given facts are the first delta. A rule such as the first rule of
+`reach_linear`, whose body mentions only given predicates, therefore fires in
+round 1 and never again. What do you expect on the chain of four edges?
+
+```ocaml env=datalog
+# fired Engine.delta_round chain4;;
+- : int list = [4; 3; 2; 1; 0]
+# firings Engine.delta_round chain10;;
+- : int = 55
+```
+
+Each of the ten instances fires once, in the round after its last premise
+arrived. On a chain of $n$ edges the naive evaluation fires
+$n(n+1)(n+2)/3$ instances and the semi-naive one $n(n+1)/2$, one for each
+path. The assertions check these counts for small $n$. They also check which
+paths each kind of round fires on the chain of four edges, where `span` is the
+number of edges between the two ends of a path fact:
+
+```ocaml env=datalog
+let span ((_, tuple) : Db.fact) =      (* path(n1, n3) spans 2 *)
+  match List.map (fun c -> Scanf.sscanf c "n%d" Fun.id) tuple with
+  | [i; j] -> j - i
+  | _ -> invalid_arg "span"
+
+let spans heads = List.sort_uniq compare (List.map span heads)
+
+let () =
+  (* naive round k: all paths that span at most k edges *)
+  List.iteri
+    (fun i heads ->
+      assert (spans heads = List.init (min (i + 1) 4) succ))
+    (trace Engine.naive_round chain4);
+  (* semi-naive round k: the paths that span exactly k edges *)
+  List.iteri
+    (fun i heads ->
+      assert (spans heads = if i < 4 then [i + 1] else []))
+    (trace Engine.delta_round chain4);
+  for n = 1 to 12 do
+    let p = Examples.reach_linear @ Examples.chain n in
+    assert (firings Engine.naive_round p
+            = n * (n + 1) * (n + 2) / 3);
+    assert (firings Engine.delta_round p = n * (n + 1) / 2)
+  done
+```
+
+Lay the rounds out with a row for each round and a column for each path. The
+naive rounds fill a staircase, and the semi-naive rounds keep only its front
+edge.
+
+![The rounds of both evaluations of `reach_linear` on the chain of four edges. A naive round fires every instance whose premises are known, so the paths of earlier rounds are derived again in every later round. A semi-naive round fires only the instances that use a fact of the previous round. Both find the same new facts in every round: 40 firings against 10.](ch11-datalog-rounds.svg){.technical-figure}
+
+On this program the two semi-naive rounds do the same work. An instance of
+the second rule can have only one new fact, its path, because the edges are
+old after round 1. To tell the two apart we need a rule with two atoms that
+can both be new:
+
+<!-- $MDX file=../projects/datalog/examples.ml,part=reach_double -->
+```ocaml
+let reach_double = parse {|
+  path(X, Y) :- edge(X, Y).
+  path(X, Z) :- path(X, Y), path(Y, Z).     % a path, then a path
+|}
+```
+
+`reach_double` builds a path from two paths. It derives the same facts as
+`reach_linear`, in fewer rounds and by more instances: a path that spans three
+edges can be cut after the first edge or after the second.
+
+```ocaml env=datalog
+let double4 = Examples.reach_double @ Examples.chain 4
+let double10 = Examples.reach_double @ Examples.chain 10
+```
+
+```ocaml env=datalog
+# (snd (Engine.semi_naive double4)).derived;;
+- : int list = [4; 3; 3; 0]
+# fired Engine.naive_round double4;;
+- : int list = [4; 7; 12; 14]
+# fired Engine.simple_round double4;;
+- : int list = [4; 6; 6; 2]
+# fired Engine.delta_round double4;;
+- : int list = [4; 3; 5; 2]
+```
+
+Look at round 3. Before it, the paths that span one edge are old and the
+paths that span two edges are the delta. We can ask `join` for each of the
+four kinds of instances of the recursive rule:
+
+```ocaml env=datalog
+let paths k =         (* the paths of chain 4 that span k edges *)
+  Db.of_list (List.init (5 - k) (fun i ->
+    "path", [Examples.node i; Examples.node (i + k)]))
+
+let old = paths 1 and delta = paths 2
+let all = Db.union old delta
+
+let recursive = List.nth Examples.reach_double 1
+let found first second =       (* the conclusions, as text *)
+  Engine.join (List.combine [first; second] recursive.body)
+  |> List.map (fun s -> Engine.ground s recursive.head)
+  |> List.map Db.show_fact
+```
+
+```ocaml env=datalog
+# found old old;;
+- : string list = ["path(n0, n2)"; "path(n1, n3)"; "path(n2, n4)"]
+# found delta old;;
+- : string list = ["path(n0, n3)"; "path(n1, n4)"]
+# found old delta;;
+- : string list = ["path(n0, n3)"; "path(n1, n4)"]
+# found delta delta;;
+- : string list = ["path(n0, n4)"]
+```
+
+Each list has one conclusion for each instance. The three instances with two
+old facts conclude the paths that span two edges, which round 2 found. The
+single instance with two new facts concludes `path(n0, n4)` from
+`path(n0, n2)` and `path(n2, n4)`. Now count the three kinds of rounds on
+these sets:
+
+```ocaml env=datalog
+let () =
+  let count a b = List.length (found a b) in
+  (* naive: all four kinds *)
+  assert (count all all = 3 + 2 + 2 + 1);
+  (* simple: the instance with two new facts is found twice *)
+  assert (count delta all + count all delta = 3 + 3);
+  (* non-overlapping: every instance with a new fact, once *)
+  assert (count delta all + count old delta = 3 + 2)
+```
+
+The naive round fires all eight, and the four instances of the first rule
+again, which gives the 12 of the transcript. The simple round fires six,
+because both of its variants find the instance with two new facts. The
+non-overlapping round fires five.
+
+Drawn as a rectangle, with the facts for the first atom along one side and
+those for the second atom along the other, the four kinds of instances are
+four regions. The old facts span the region that earlier rounds dealt with.
+The new facts add a strip on each side, and the two strips meet in a corner.
+
+![The join of round 3 for the rule `path(X, Z) :- path(X, Y), path(Y, Z)` on the chain of four edges. Columns are the facts for the first atom, rows those for the second; a filled cell is a pair that joins, labelled with the path it concludes. The three shaded regions are the change of the join. The simple round covers the corner twice.](ch11-delta-join.svg){.technical-figure}
+
+Five firings for three new facts is still more than one each. `path(n0, n3)`
+is concluded twice, by two different instances, and so is `path(n1, n4)`. That
+repetition belongs to the program, not to the evaluation: `reach_double` has
+more derivation trees than `reach_linear`. Semi-naive evaluation fires every
+instance once. It does not choose among derivations.
+
+#### Checking Against the Reference
+
+The naive evaluation is slow and simple, which makes it the reference model.
+The claim to check is that the three kinds of rounds compute the same
+database, and that this database is the least model that `levels` reaches:
+
+```ocaml env=datalog
+let all_rounds =
+  Engine.[naive_round; simple_round; delta_round]
+
+let agree p =
+  let reference = least_model p in
+  List.for_all
+    (fun round ->
+      Db.equal (fst (Engine.saturate_with round p)) reference)
+    all_rounds
+
+let () =
+  let open Examples in
+  List.iter (fun p -> assert (agree p))
+    [ program; chain10; double10; reach_linear @ cycle 5;
+      reach_double @ cycle 5; same_generation; points_to ]
+```
+
+`Examples.cycle n` closes $n$ nodes into a ring; the last two programs appear
+below and in the exercises. The three evaluations differ only in the number of
+firings:
+
+```ocaml env=datalog
+let counts p = List.map (fun round -> firings round p) all_rounds
+```
+
+```ocaml env=datalog
+# counts chain10;;
+- : int list = [440; 55; 55]
+# counts double10;;
+- : int list = [525; 208; 175]
+# counts program;;
+- : int list = [40; 16; 16]
+```
+
+On the triangle the semi-naive evaluation fires 16 instances for 12 paths.
+The four extra firings are its last round. `path(a, b)`, for one, is concluded
+a second time, from `edge(a, b)` and the new fact `path(b, b)`: the edge
+followed by a trip around the triangle. Likewise `path(c, d)` is concluded
+again from `edge(c, a)` and `path(a, d)`.
+
+```ocaml env=datalog
+let () =
+  let rounds = trace Engine.delta_round program in
+  List.iter
+    (fun twice ->
+      assert (List.mem twice (List.nth rounds 0));
+      assert (List.mem twice (List.nth rounds 3)))
+    ["path", ["a"; "b"]; "path", ["c"; "d"]]
+```
+
+The driver subtracts the known facts from the heads of a round, finds nothing
+left, and stops. That subtraction is the cutoff of Section 11.3: a fact derived
+again is a change that changes nothing, and it is not passed on. It is also
+what ends the loop on a graph with a cycle.
+
+Seven examples are not much evidence. The test `laws` of `projects/datalog`
+generates 400 random programs from a fixed seed and checks more on each of
+them: that the three evaluations agree round by round, that the result is a
+fixpoint of `step` which contains the given facts, that every derived fact has
+a derivation from facts of earlier rounds, and that `delta_round` never fires
+an instance twice in a run.
+
+#### Facts That Arrive Later
+
+Nothing in the driver says where its first delta comes from. So far it was the
+given facts of the program. It can as well be a few facts that arrive after the
+database was saturated:
+
+<!-- $MDX file=../projects/datalog/engine.ml,part=extend -->
+```ocaml
+(* New base facts for a saturated database: the facts not known
+   yet are the first delta, and the rounds continue from there. *)
+let extend ?observe (p : program) saturated new_facts =
+  let fresh = Db.diff (Db.of_list new_facts) saturated in
+  let db = Db.union saturated fresh in
+  run ?observe delta_round (rules p) db fresh
+```
+
+Saturate the chain of ten edges, and then add an eleventh edge at its end.
+How many instances must fire?
+
+```ocaml env=datalog
+let () =
+  let saturated, _ = Engine.semi_naive chain10 in
+  let edge = "edge", ["n10"; "n11"] in
+  let extended, stats = Engine.extend chain10 saturated [edge] in
+  let chain11 = Examples.reach_linear @ Examples.chain 11 in
+  let scratch, full = Engine.semi_naive chain11 in
+  assert (Db.equal extended scratch);
+  assert (stats.firings = 11 && full.firings = 66);
+  assert (stats.derived = [1; 1; 1; 1; 1; 1; 1; 1; 1; 1; 1; 0])
+```
+
+Eleven: one for each new path, the paths that end at `n11`. Starting again
+from the eleven edges fires 66 instances, 55 of them to find what we had. The
+test `laws` checks on its random programs that `extend` returns the database
+that saturating from scratch returns.
+
+This is the incremental computing of Section 11.3 for a recursive definition.
+The new facts play the part of a changed input. The rounds fire only the
+instances that the change reaches, as a sample ran only the nodes that depend
+on a changed input. A fact derived again stops at the subtraction, as an
+unchanged value stopped at a cutoff. Two things differ. A `Signal` node that
+is reached runs its whole function again on its new arguments, because the
+engine knows nothing about that function. A round knows that its function is
+a join, so it computes the change of the result from the change of the
+arguments. And where the dependencies form a cycle, the rounds follow the
+change around it until the delta is empty.
+
+Two kinds of change do not come this cheaply.
+
+**Deletion.** Everything above relied on a database that only grows. Suppose
+we take `edge(c, a)` out of the triangle. `path(c, a)` must go, and so must
+`path(b, b)`, whose every derivation goes through that edge. `path(a, b)` must
+stay. It is concluded twice, and its first derivation, from `edge(a, b)`
+alone, is untouched. Removing the conclusions of all instances that used a
+deleted fact therefore removes too much.
+
+Two repairs are known. *Counting* keeps with each fact the number of instances
+that conclude it, and removes the fact when the number reaches zero. It goes
+wrong on recursive programs. Take `edge(c, d)` out of the triangle instead.
+No path to `d` should remain. But `path(c, d)` is also concluded from
+`edge(c, a)` and `path(a, d)`, which rests on `path(b, d)`, which rests on
+`path(c, d)`. Each of the three keeps a count of one. They support each other
+in a circle, as `q(a)` supported itself above. *Delete and rederive* first
+removes too much, by a semi-naive run that propagates the deletions, and then
+puts back whatever still has a derivation from the facts that remain.
+Exercise 7 builds both.
+
+**Negation.** Suppose we add a predicate for the pairs without a path:
 
 ```text
-expression := number | identifier
-            | "(" operator expression expression ")"
-            | "(let" identifier expression expression ")"
-operator   := "+" | "-" | "*" | "/"
+unreachable(X, Y) :- node(X), node(Y), not path(X, Y).
 ```
 
-For example, `(let x 3 (+ (* x 4) 2))` is the expression
-`let x = 3 in x * 4 + 2`.
+With `not` in a body, `step` is no longer monotone: more paths mean fewer
+unreachable pairs. The first round would conclude `unreachable(a, d)`, because
+`path(a, d)` is not in the database yet, and no later round takes a fact back.
+The repair is an order of work. Saturate `path` first, and evaluate the new
+rule afterwards, when the absence of a path fact is final. A program is
+**stratified** when its predicates can be arranged in layers so that a negated
+atom always refers to a lower layer. Each layer is then saturated in turn, by
+the engine we have. Not every program can be arranged so: in
+`win(X) :- move(X, Y), not win(Y)` the predicate `win` depends on its own
+negation. Exercise 6 adds stratified negation to the engine.
 
-Parsing proceeds in three stages. First, the text is cut into *tokens*:
-parentheses, and maximal runs of characters without spaces or parentheses.
-`Sexp.tokens` of the expression project does this and returns an array of
-strings. Second, the tokens are grouped into nested *forms*, where a form is a
-name followed by arguments, using this type from the same module:
+#### A Program Analysis in Four Rules
 
-```text
-type t = Atom of string | Form of string * t list
+Reachability is the textbook example, and the rules can say more than that.
+Here is a question about programs. A language has variables that hold
+references to objects, and objects with fields. For each variable, which
+objects can it refer to when the program runs? A compiler wants to know, for
+instance to decide whether two variables can ever name the same object. The
+statements of the program become facts, and four rules answer the question:
+
+<!-- $MDX file=../projects/datalog/examples.ml,part=points_to -->
+```ocaml
+(* Andersen's points-to analysis: pt(V, H) says that variable V
+   may point to the object allocated at site H, hpt(G, F, H) that
+   field F of object G may point to H. *)
+let points_to = parse {|
+  pt(V, H) :- new(V, H).                           % v = new h
+  pt(V, H) :- assign(V, W), pt(W, H).              % v = w
+  pt(V, H) :- load(V, W, F), pt(W, G), hpt(G, F, H). % v = w.f
+  hpt(G, F, H) :- store(V, F, W), pt(V, G), pt(W, H). % v.f = w
+  % The program, one statement per line.
+  new(a, h1).                                      % a = new h1
+  new(b, h2).                                      % b = new h2
+  assign(c, a).                                    % c = a
+  store(c, f, b).                                  % c.f = b
+  load(d, a, f).                                   % d = a.f
+  new(e, h3).                                      % e = new h3
+  assign(a, e).                                    % a = e
+  store(e, g, d).                                  % e.g = d
+  load(x, c, g).                                   % x = c.g
+  assign(y, x).                                    % y = x
+|}
 ```
 
-Third, forms are translated into expressions.
+An object is named by the place where it is created: `h1` is whatever the
+first `new` creates. The analysis does not run the program. It ignores the
+order of the statements and treats every statement as one that may run at any
+time. So its answer covers every run: if a variable can refer to an object in
+some run, the fact is derived. The price is that it may also derive facts that
+no run makes true. The predicates `pt` and `hpt` depend on each other, and the
+longest derivation needs seven rounds:
 
-The second stage is where the recursion is. The function `one` reads one
-expression starting at token number `i`. It returns the form it has read
-*together with the position of the first token after it*, so that its caller
-knows where to continue:
-
-```ocaml env=parser
-open Expressions
-
-let read (input : string array) : Sexp.t * int =
-  let length = Array.length input in
-  let error message = raise (Sexp.Parse_error message) in
-  let token i = if i < length then input.(i) else ")" in
-  let rec one i =    (* Read one expression starting at token i. *)
-    if i >= length then error "expected expression"
-    else match input.(i) with
-      | ")" -> error "unexpected closing parenthesis"
-      | "(" ->
-        if token (i + 1) = "(" || token (i + 1) = ")"
-        then error "expected form name";
-        gather input.(i + 1) (i + 2) []
-      | atom -> Sexp.Atom atom, i + 1
-  and gather name j acc =    (* Read arguments up to the ")". *)
-    if j >= length then error "unclosed form"
-    else if input.(j) = ")"
-    then Sexp.Form (name, List.rev acc), j + 1
-    else let arg, k = one j in gather name k (arg :: acc) in
-  one 0
-
-let parse_sexp text =
-  let input = Sexp.tokens text in
-  try
-    let form, finish = read input in
-    if finish = Array.length input then Ok form
-    else Error "trailing input"
-  with Sexp.Parse_error message -> Error message
-```
-
-A function for each grammar rule, calling the functions for the rules it
-mentions, is a **recursive descent parser**. `parse_sexp` adds the requirement
-that the whole input is consumed: an expression followed by more tokens is an
-error, not a success that ignores the rest.
-
-The third stage is a pattern match on forms. An atom is a number if it reads as
-a finite float, and otherwise must be an identifier; `let` and the four
-operators have fixed numbers of arguments; everything else is rejected.
-
-```ocaml env=parser
-let rec of_sexp : Sexp.t -> Expr.t =
-  let error message = raise (Sexp.Parse_error message) in
-  function
-  | Atom token ->
-    (match float_of_string_opt token with
-     | Some value when Float.is_finite value -> Number value
-     | _ when Parser.identifier token -> Variable token
-     | _ -> error "expected finite number or identifier")
-  | Form ("let", [Atom x; value; body]) when Parser.identifier x ->
-    Let (x, of_sexp value, of_sexp body)
-  | Form (("+" | "-" | "*" | "/") as name, [a; b]) ->
-    let op : Expr.op =
-      match name with
-      | "+" -> Add | "-" -> Sub | "*" -> Mul | _ -> Div in
-    Binary (op, of_sexp a, of_sexp b)
-  | _ -> error "unknown form or wrong arity"
-
-let parse text =
-  match parse_sexp text with
-  | Error message -> Error message
-  | Ok form ->
-    try Ok (of_sexp form)
-    with Sexp.Parse_error message -> Error message
-```
-
-Parsing does not evaluate anything. The scope of a `let` is recorded by the
-`Let` node; no substitution happens.
-
-The expression project contains this parser as its modules `Sexp` and `Parser`,
-with a test suite of their own. The following check keeps the listing above in
-agreement with them, on accepted and on rejected inputs:
-
-```ocaml env=parser
+```ocaml env=datalog
 let () =
-  List.iter (fun text -> assert (parse text = Parser.parse text))
-    ["(let x 3 (+ (* x 4) 2))"; "x'"; "-2.5"; "(+ 1 2) extra";
-     "(+ 1)"; "(+ 1 2"; ")"; "("; "(neg 1)"; "(let 3 x x)"; "nan";
-     ""]
+  let db, stats = Engine.semi_naive Examples.points_to in
+  let targets v =
+    List.filter_map
+      (function [w; h] when w = v -> Some h | _ -> None)
+      (Db.tuples "pt" db) in
+  assert (targets "a" = ["h1"; "h3"]);
+  assert (targets "c" = ["h1"; "h3"]);
+  assert (targets "x" = ["h2"] && targets "y" = ["h2"]);
+  assert (stats.rounds = 8 && stats.firings = 13);
+  assert (firings Engine.naive_round Examples.points_to = 73)
 ```
 
-`Parser` also has the inverse direction, a printer. Parsing, evaluating and
-printing fit together like this:
+Follow `x`. The statement `x = c.g` reads the field `g` of whatever `c` refers
+to. `c` was assigned from `a`, and `a` is later assigned from `e`, so `c` may
+refer to `h3` as well as to `h1`. The statement `e.g = d` stores into field
+`g` of `h3` what `d` refers to, and `d` got `h2` out of field `f` of `h1`. So
+`x` may refer to `h2`. Run in order, the program copies `a` into `c` before
+`a` is reassigned. Then `c` refers to `h1` only, whose field `g` is never
+set, and `x` never refers to `h2`. This is a fact that the analysis derives
+and no run makes true.
 
-```ocaml env=parser
-let () =
-  let text = "(let x 3 (+ (* x 4) 2))" in
-  match Parser.parse text with
-  | Error message -> failwith message
-  | Ok e ->
-    assert (Expr.eval [] e = 14.);
-    assert (Parser.parse (Parser.print e) = Ok e);
-    assert (Result.is_error (Parser.parse "(+ 1 2) extra"));
-    assert (Result.is_error (Parser.parse "(+ 1)"))
+This is an inclusion-based points-to analysis, of the kind named after Lars
+Andersen, in the form used for object-oriented languages. Analyses of whole
+programming languages have been written in the same style, with many more
+predicates and rules. Datalog engines run them by semi-naive evaluation, with
+indexes in place of the linear scan of `matches` (Exercise 8).
+
+Chapter 13 gives two notions of this section a general setting. Saturation,
+as a function from the given facts to a database, is monotone, returns at
+least what it was given, and changes nothing when applied twice. Chapter 13
+calls such a function a *closure operator*. And replacing what a program
+computes by a coarser description that covers it is the subject of its section
+on *abstract interpretation*.
+
+### 11.5 Summary
+
+Each of the three techniques of this chapter makes something explicit that a
+naive program leaves implicit, and each lets work stay local.
+
+**Zippers** make *where we are* explicit. A location is a subtree together with
+its context, the path back to the root. Navigation and local rewriting, as in
+the pull-out example, become pattern matching on the top of the context, and
+an edit costs the depth of the focus.
+
+**Incremental computing** makes *what depends on what* explicit. We write
+ordinary-looking code and the engine builds a dependency graph, caches every
+node and recomputes only what a change reaches. Dynamic dependencies make
+reachability part of the meaning. `Lwd` invalidates eagerly and recomputes on
+sampling, with explicit resource lifetimes, and suits view trees.
+`Incremental` stabilizes in height order with cutoffs, and suits large shared
+graphs.
+
+Our own engine, the module `Signal`, pulls changes from the root at sampling
+time and compares revisions. Its four promises (no glitches, at most one run
+per change, reachability under `bind`, and cutoffs that stop exactly the
+unchanged values) are tested in `projects/reactive`.
+
+**Semi-naive evaluation** makes *what is new* explicit. A Datalog program
+defines a set of facts by rules, possibly in terms of itself, where a
+dependency graph of values would have a cycle. Its meaning is the set of facts
+with a derivation tree, which is the least fixpoint of the function `step`.
+Naive evaluation applies `step` until nothing changes and derives everything
+again in every round. Semi-naive evaluation hands each round the delta of the
+round before. It joins the delta with the rest by the product rule for
+differences and keeps the corner term, and in its non-overlapping form every
+rule instance fires once. Started from facts that arrive later, the same loop
+maintains a saturated database under insertion. Deletion and negation need
+more: rederivation, and an order among the predicates. The engine is tested
+against naive evaluation in `projects/datalog`.
+
+Chapter 12 goes back to the dependency graphs of Section 11.3 and adds time
+to them: an input that changes at every tick, and nodes that remember the
+previous tick.
+
+### 11.6 Exercises
+
+#### Exercise 1: Non-Commutative Context Rewriting
+
+**Practice.** Extend the "pull out a subexpression" example of Section 11.2 to
+expressions with `-` and `/`. These operators are not commutative, so the rule
+that swaps sides needs a replacement, and the direction of the grandparent step
+can no longer be ignored. Extend the `eval` check, and say which inputs you must
+exclude from it for division.
+
+#### Exercise 2: Text Editor Zipper
+
+**Practice.** Implement a simple text-editor buffer as a zipper.
+
+1. Define a buffer type as a zipper over characters, with the cursor at the
+   split between the text to its left and the text to its right.
+2. Implement `insert_char`, `delete_char`, `move_left`, `move_right`,
+   `move_to_start` and `move_to_end`.
+3. Add word-based movement: `move_word_left` and `move_word_right`.
+
+#### Exercise 3: Zipper Laws
+
+**Proof.** For the document zipper of Section 11.1:
+
+1. Prove that `go_up (go_down loc) = loc` whenever `go_down loc` is defined, and
+   that `go_left (go_right loc) = loc` whenever `go_right loc` is defined.
+2. List the partial moves and test each at the root and at the first and last
+   sibling.
+3. Replace one `Text` deep inside a large document in two ways: with the zipper,
+   and with a recursive function that rebuilds the document from the root. How
+   many nodes does each allocate?
+
+#### Exercise 4: Reactive Spreadsheet
+
+**Project.** Build a tiny spreadsheet on the `Signal` module of Section 11.3
+(or on `Lwd` or `Incremental` if you have them installed). Some cells are input
+variables, and others are formulas over cells. Count how many formulas are
+recomputed when one input cell changes, and compare with the number of cells
+that depend on it.
+
+#### Exercise 5: Dynamic Dependency Graphs
+
+**Practice.** Using `bind`, build a computation with a toggle that chooses
+which of two subgraphs is active. Log recomputations as in Section 11.3 and
+explain what is recomputed when the toggle flips, and what is recomputed when
+an input of the inactive subgraph changes.
+
+#### Exercise 6: Stratified Negation
+
+**Project.** Extend a copy of the engine of `projects/datalog` with negated
+atoms in rule bodies, as described in Section 11.4.
+
+1. Extend the syntax and the parser so that a body atom can be written
+   `not path(X, Y)`. Extend `check`: every variable of a negated atom must
+   also occur in an atom of the same body that is not negated. What would go
+   wrong in `join` without this requirement?
+2. Compute the layers. Give every predicate a number such that the predicate
+   in the head of a rule is at least as high as each predicate in the body, and
+   strictly higher than each negated one. Report an error when no such
+   numbering exists.
+3. Saturate the layers in order, each with `semi_naive` on the rules whose
+   heads belong to it. In `join`, a negated atom keeps a substitution exactly
+   when the atom, with the substitution applied, is absent from the database.
+4. Test on `unreachable` over the triangle with an exit. Predict the answer
+   first: sixteen pairs of nodes, twelve paths. Check that the `win` program
+   is rejected.
+
+#### Exercise 7: Deletion
+
+**Project.** Write `retract`, which takes a program, its saturated database
+and a list of given facts to remove, and returns the saturated database of the
+program without those facts.
+
+1. *Counting.* While saturating, record for every fact the number of rule
+   instances that conclude it; a given fact counts as one more. To retract,
+   lower the counts of the conclusions of all instances that use a removed
+   fact, and remove a fact when its count reaches zero. Check the result
+   against saturating from scratch on `reach_linear` over `chain n`. Then
+   reproduce the failure described in Section 11.4 on the triangle.
+2. *Delete and rederive.* First collect every fact that is concluded by an
+   instance using a removed fact, round after round, with the removed facts as
+   the first delta. Take all of these out. Then put back each of them that is
+   still the conclusion of an instance whose premises remain, and continue
+   with `extend`.
+3. State the law that `retract` should satisfy, and test it on random graphs
+   in the manner of `projects/datalog/laws.ml`. Compare the firings of a
+   retraction with those of saturating from scratch.
+
+#### Exercise 8: An Index on the First Argument
+
+**Experiment.** `Engine.matches` tries every tuple of a predicate, and most
+attempts fail.
+
+1. In a copy of the engine, count the calls of `match_atom` during
+   `semi_naive` on `reach_linear` over `chain n` for $n = 10, 20, 40$. How
+   does the count grow, compared with the number of firings?
+2. Keep, next to the set of tuples of each predicate, a map from a constant to
+   the tuples that begin with it. Use it in `matches` whenever the first
+   argument of the atom is a constant under the current substitution. Measure
+   again.
+3. In the recursive rule of `reach_linear`, the atom `path(Y, Z)` is matched
+   after `edge(X, Y)`, so its first argument is known. Now swap the two atoms
+   of the body. The program means the same. What happens to the number of
+   attempts, with and without the index? Which atom of a variant would you
+   match first?
+
+#### Exercise 9: Same Generation
+
+**Practice.** Two people are of the same generation if they are siblings, or
+if they have parents of the same generation:
+
+<!-- $MDX file=../projects/datalog/examples.ml,part=same_generation -->
+```ocaml
+let same_generation = parse {|
+  % parent(P, C): P is a parent of C.
+  sg(X, Y) :- parent(P, X), parent(P, Y).          % siblings
+  sg(X, Y) :- parent(P, X), sg(P, Q), parent(Q, Y). % cousins
+  parent(ann, bob). parent(ann, cat).
+  parent(bob, dan). parent(cat, eve). parent(cat, fay).
+  parent(dan, gus). parent(eve, hal).
+|}
 ```
 
-The second assertion is a *round trip*: printing an expression and parsing the
-text gives the expression back. It holds for expressions that the grammar can
-write, those with finite numbers and with identifiers made of letters, digits,
-underscores and primes. The printer emits 17 significant digits, which is
-enough to recover every 64-bit float exactly. NaN and the infinities have no
-literals in this grammar, although evaluation can still produce them.
-
-### 11.14 Parser Combinators
-
-The parser of Section 11.13 has its grammar built in. To add a form we would
-edit `of_sexp`, and we are back at the closed variant of Section 11.2. Can a
-grammar be extended the way our evaluators were?
-
-Large-scale parsing in OCaml is usually done with external languages such as
-ocamllex and Menhir, which generate efficient parsers from grammar
-specifications. But it is often convenient to have parsers written directly in
-OCaml, for small grammars, and when a parser has to grow while the program
-runs. For that we want parsers to be ordinary values that can be combined and
-passed around.
-
-Language **combinators** are ways of defining a language by composing
-definitions of smaller languages. The combinators of the **Extended
-Backus-Naur Form** notation, for example, are:
-
-- **Concatenation**: $S = A, B$ stands for
-  $S = \{ ab \mid a \in A, b \in B \}$.
-- **Alternation**: $S = A \mid B$ stands for
-  $S = \{ a \mid a \in A \vee a \in B \}$.
-- **Option**: $S = [A]$ stands for $S = \{ \epsilon \} \cup A$, where
-  $\epsilon$ is the empty string.
-- **Repetition**: $S = \{ A \}$ stands for
-  $S = \{ \epsilon \} \cup \{ as \mid a \in A, s \in S \}$.
-- **Terminal string**: $S = \texttt{"a"}$ stands for $S = \{ a \}$.
-
-A parser, in the functional style, is a function from the text that remains to
-be read to the values parsed from it, like `one` above. **Parser combinators**
-build such functions from smaller ones. A type `'a parser`, of parsers that
-produce values of type `'a`, needs four basic operations.
-
-Suppose we have a parser for a digit and a parser for a letter, and want a
-parser for a digit followed by a letter that returns both. We must run the
-first, then run the second from the place where the first stopped, and keep
-the first result available for the end. Sequencing therefore takes a parser
-and a *function* from its result to the parser that continues:
-
-- **Sequencing**: `val (>>=) : 'a parser -> ('a -> 'b parser) -> 'b parser`.
-  `p >>= f` first parses with `p`, and hands its result to `f` to obtain the
-  parser for the rest of the input.
-- **Success without input**: `val return : 'a -> 'a parser`. `return x`
-  parses the empty string, symbolically $S = \{ \epsilon \}$, and produces
-  `x`.
-- **Failure**: `val fail : 'a parser`. It parses nothing, symbolically
-  $S = \varnothing$.
-- **Choice**: `val (<|>) : 'a parser -> 'a parser -> 'a parser`.
-  `p <|> q` combines the alternatives `p` and `q`.
-
-One more operation must be built in, a way to consume a single character:
-
-- `val satisfy : (char -> bool) -> char parser`.
-  `satisfy (fun c -> c = 'a')` consumes the character `a` from the input and
-  returns it; if the input starts with another character, the parser fails.
-
-The digit-then-letter parser is then
-`digit >>= fun d -> letter >>= fun l -> return (d, l)`.
-
-Chapter 8 studies this interface in general. A type with `return` and `>>=`
-that satisfy three laws is called a *monad*, and one that also has a failure
-and a choice is a monad with choice, or *monad-plus*; search with backtracking
-and computations that pass a state along fit the same four operations. Nothing
-below depends on that vocabulary. We only need to implement the operations
-for parsers.
-
-What does choice mean when both alternatives succeed? In our implementation
-`p <|> q` does not commit to `p`. It *enumerates*: all the parses of `p`, then
-all the parses of `q`. If something later in the input rejects the first
-answer, the next one is tried. This is **backtracking**, and it lets grammar
-rules share common prefixes freely.
-
-Such parsers have one well-known limitation. They **do not allow**
-*left recursion*. Define numbers by $N := D \mid N D$, where $D$ stands for a
-digit. To parse an $N$ the parser tries the rule $N \rightarrow N D$, whose
-first step is to parse an $N$ at the same position, whose first step is to
-parse an $N$ at the same position, and so on. No character is ever consumed,
-and the calls pile up without end. The rule has to be rewritten so that it
-consumes something before it recurs, for example as $N := D \mid D N$.
-
-### 11.15 Parser Combinators: Implementation
-
-A parser needs the text and a position in it, as `one` did. What should it
-return? `one` returned a single result and the next position, and raised an
-exception on failure. A parser that can backtrack returns a *collection* of
-results, each with its own next position. No results means failure, and several
-results are alternatives still to be explored:
-
-```text
-type 'a parser = string -> int -> ('a * int) collection
-```
-
-Two ideas are layered here. Passing the position along, from each parser to
-the next, is a form of *state*. Returning a collection of alternatives is
-*backtracking*. Chapter 8 shows how to separate such layers into reusable
-components, called monad transformers; here we build the combination
-directly.
-
-#### Results on Demand
-
-Which collection? An ordinary list would compute all the alternatives at once,
-and we usually want only the first parse that reaches the end of the text. We
-want a list whose elements are computed when they are asked for.
-
-OCaml offers suspended computations for this. The expression `lazy e` does not
-evaluate `e`. It builds a value of type `'a Lazy.t` that remembers how to.
-`Lazy.force` runs the suspended computation when first called, and returns the
-remembered result on later calls. A *lazy list* is a list whose tail is
-suspended. (Chapter 7 is devoted to this idea and its costs.)
-
-```ocaml env=parsec
-type 'a llist = LNil | LCons of 'a * 'a llist Lazy.t
-
-let rec ltake n = function
-  | LCons (a, l) when n > 1 -> a :: ltake (n - 1) (Lazy.force l)
-  | LCons (a, _) when n = 1 -> [a]  (* Leave the tail unforced. *)
-  | _ -> []
-
-let rec lappend l1 l2 =         (* The second list is suspended. *)
-  match l1 with
-  | LNil -> Lazy.force l2
-  | LCons (hd, tl) -> LCons (hd, lazy (lappend (Lazy.force tl) l2))
-
-let rec lconcat_map f = function
-  | LNil -> LNil
-  | LCons (a, l) ->
-    lappend (f a) (lazy (lconcat_map f (Lazy.force l)))
-```
-
-`lappend` and `lconcat_map` are the lazy counterparts of `List.append` and of
-the `concat_map` of Chapter 6. `ltake 1` computes the first element and leaves
-the rest untouched.
-
-#### The Four Operations
-
-```ocaml env=parsec
-type 'a parser = string -> int -> ('a * int) llist
-
-let one x = LCons (x, lazy LNil)   (* A list with one element. *)
-
-let return (x : 'a) : 'a parser =  (* One result; no input used. *)
-  fun _s p -> one (x, p)
-
-let ( >>= ) (m : 'a parser) (f : 'a -> 'b parser) : 'b parser =
-  (* For each result of m, continue with f from where m ended. *)
-  fun s p -> lconcat_map (fun (a, p') -> f a s p') (m s p)
-
-let fail : 'a parser = fun _s _p -> LNil         (* No results. *)
-
-let ( <|> ) (m : 'a parser) (alt : 'a parser Lazy.t) : 'a parser =
-  (* The results of m, then those of alt. *)
-  fun s p -> lappend (m s p) (lazy (Lazy.force alt s p))
-
-let satisfy (f : char -> bool) : char parser =
-  (* Consuming a character means reading it and advancing. *)
-  fun s p ->
-    if p < String.length s && f s.[p] then one (s.[p], p + 1)
-    else LNil
-
-let end_of_text : unit parser =   (* Succeeds at the text's end. *)
-  fun s p -> if p >= String.length s then one ((), p) else LNil
-
-let first_parse (m : 'a parser) (s : string) : 'a option =
-  match ltake 1 (m s 0) with
-  | [] -> None
-  | (x, _) :: _ -> Some x
-```
-
-The second argument of `<|>` is suspended. An alternative that is never
-reached is then never even constructed, which matters when the alternatives
-of a grammar refer to the grammar itself (Section 11.16).
-
-Chains of `>>=` with nested functions are hard to read. OCaml lets a library
-define a *binding operator* `let*`, so that `let* x = p in e` means
-`p >>= fun x -> e`. Two more operators cover the frequent cases of
-transforming a result and of ignoring one:
-
-```ocaml env=parsec
-let ( let* ) = ( >>= )
-let ( >>| ) m f = let* x = m in return (f x)   (* Transform. *)
-let ( >>- ) m1 m2 = let* _ = m1 in m2          (* Ignore one. *)
-```
-
-Here is the digit-then-letter parser. Predict the three answers.
-
-```ocaml env=parsec
-let digit_then_letter =
-  let* d = satisfy (fun c -> '0' <= c && c <= '9') in
-  let* l = satisfy (fun c -> 'a' <= c && c <= 'z') in
-  return (d, l)
-```
-
-```ocaml env=parsec
-# first_parse digit_then_letter "7x!";;
-- : (char * char) option = Some ('7', 'x')
-# first_parse digit_then_letter "x7";;
-- : (char * char) option = None
-# let whole p = let* r = p in end_of_text >>- return r;;
-val whole : 'a parser -> 'a parser = <fun>
-# first_parse (whole digit_then_letter) "7x!";;
-- : (char * char) option = None
-```
-
-The first parse succeeds without reaching the end of the text; a parser says
-nothing about the input it has not looked at. The third line requires the end
-explicitly, with `whole`, and fails.
-
-#### Additional Parser Operations
-
-The remaining combinators are derived from the basic ones. They include the
-EBNF option and repetition:
-
-```ocaml env=parsec
-let consuming (m : 'a parser) : 'a parser =
-  fun s p ->
-    lconcat_map
-      (fun (x, p') ->
-         if p' <= p then invalid_arg "many: no input consumed";
-         one (x, p'))
-      (m s p)
-
-let rec many p =         (* Repetition: the longest parse first. *)
-  (let* r = consuming p in
-   let* rs = many p in
-   return (r :: rs))
-  <|> lazy (return [])
-
-let opt p = (let* x = p in return (Some x)) <|> lazy (return None)
-let ( ?| ) p = opt p
-
-let seq p q =              (* Exercise 21: why is q suspended? *)
-  let* x = p in
-  let* y = Lazy.force q in
-  return (x, y)
-let ( <*> ) p q = seq p q  (* A synonym for seq. *)
-
-let lowercase = satisfy (fun c -> c >= 'a' && c <= 'z')
-let uppercase = satisfy (fun c -> c >= 'A' && c <= 'Z')
-let digit = satisfy (fun c -> c >= '0' && c <= '9')
-let alpha = lowercase <|> lazy uppercase
-let alphanum = alpha <|> lazy digit
-
-let literal l =           (* Consume the characters of a string. *)
-  let rec loop pos =
-    if pos = String.length l then return ()
-    else satisfy (fun c -> c = l.[pos]) >>- loop (pos + 1) in
-  loop 0
-
-let ( <<> ) bra p = literal bra >>- p    (* A keyword in front, *)
-let ( <>> ) p ket =                      (* a keyword behind. *)
-  let* x = p in
-  literal ket >>- return x
-```
-
-With `literal` we can watch choice enumerate. In the next parser the first
-alternative succeeds on the input `"ab"`, by reading `"a"`. Then `end_of_text`
-rejects that answer, and the second alternative gets its turn:
-
-```ocaml env=parsec
-let a_or_ab =
-  let* n =
-    (literal "a" >>- return 1)
-    <|> lazy (literal "ab" >>- return 2) in
-  let* () = end_of_text in
-  return n
-```
-
-```ocaml env=parsec
-# first_parse a_or_ab "ab";;
-- : int option = Some 2
-```
-
-#### Repetition Needs a Consumption Contract
-
-`many p` applies `p` as often as it can. What if `p` can succeed without
-consuming any input, as `return ()` does, or `opt digit`? Then after one
-success we are at the same position with the same parser, and repetition has
-no reason ever to stop. For that reason `many` wraps `p` in `consuming`, which
-insists that every result of `p` ends strictly to the right of where it
-started, and raises `Invalid_argument` otherwise.
-
-```ocaml env=parsec
-let rec to_list = function
-  | LNil -> []
-  | LCons (x, tail) -> x :: to_list (Lazy.force tail)
-
-let () =
-  assert (to_list (many (literal "a") "aab" 0)
-          = [[(); ()], 2; [()], 1; [], 0]);
-  assert (try ignore (to_list (many (return ()) "" 0)); false
-          with Invalid_argument _ -> true)
-```
-
-The first assertion shows all the results of `many`: two repetitions, one, or
-none, each with the position where it stopped. The second shows the contract
-at work.
-
-The results are a lazy list, so they exist only as far as somebody has asked
-for them. `Lazy.is_val` tells whether a suspended computation has been run.
-After `many digit` has produced its first answer on the text `"12"`, the tail
-of the list is still suspended; `to_list` forces everything:
-
-```ocaml env=parsec
-let () =
-  (match many digit "12" 0 with
-   | LCons ((['1'; '2'], 2), tail) ->
-     assert (not (Lazy.is_val tail))
-   | _ -> assert false);
-  assert (to_list (many digit "12" 0)
-          = [['1'; '2'], 2; ['1'], 1; [], 0])
-```
-
-![The results of `many digit` on the text `"12"`. `first_parse` computes one answer and leaves the tail of the list suspended; forcing the tails produces the shorter repetitions, each with the position where it stopped.](ch11-lazy-results.svg){.technical-figure}
-
-Progress bounds the depth of the recursion by the number of characters that
-remain, provided each call of `p` itself terminates with finitely many
-results. It does not make a left-recursive grammar safe: there the parser
-loops *before* it produces any result that could be checked. Left recursion
-has to be removed from the grammar, as we did for numbers above.
-
-### 11.16 Parser Combinators: Tying the Recursive Knot
-
-Now we can connect parser combinators with the expression problem. How do we
-let a grammar be extended by code that is written, compiled and even loaded
-later?
-
-We reuse the idea of Sections 11.3 to 11.9. An extension of the evaluator was
-a function such as `eval_lambda` that took the completed evaluator `eval_rec`
-as an argument. An extension of the grammar is a *rule*: a function that takes
-the parser of the completed language and returns a parser for one more form of
-expression. The rules are kept in a mutable list, and the knot is tied over
-whatever the list contains when a parser is requested:
-
-```ocaml env=parsec
-let grammar_rules : (int parser -> int parser) list ref = ref []
-
-let get_language () : int parser =
-  let rec result =
-    lazy
-      (* A left fold, but each alternative is put after acc:
-         the order of the list is kept. *)
-      (List.fold_left
-         (fun acc lang -> acc <|> lazy (lang (Lazy.force result)))
-         fail !grammar_rules) in
-  let* r = Lazy.force result in
-  let* () = end_of_text in    (* Ensure we parse the whole text. *)
-  return r
-```
-
-For simplicity our parsers compute the value of an expression, an `int`,
-instead of building a syntax tree.
-
-`result` is the completed language: the choice among all rules, each of which
-is given `result` itself. A definition of a value in terms of itself is
-normally rejected by OCaml, and would loop if it ran. Laziness makes it
-legitimate. The right-hand side is suspended, and the inner reference
-`Lazy.force result` sits under another `lazy`, so it is forced only while
-parsing, by which time `result` exists. This is the eta-expansion trick of
-Section 11.8 in another form: delay the recursive reference until it is used.
-
-In all earlier sections the knot was tied once, at compile time, with
-`let rec` or `module rec`. Here it is tied at run time, each time
-`get_language` is called. Rules added to the list afterwards are picked up by
-the next call.
-
-### 11.17 Parser Combinators: A Toy Example
-
-We define two extensions: one for numbers and addition, another for
-multiplication. Each registers its rules by adding them to `grammar_rules`.
-The first one:
-
-```ocaml env=parsec
-let digit_of_char d = int_of_char d - int_of_char '0'
-
-(* Numbers: N := D N | D where D stands for a digit.
-   We avoid left recursion by having the digit first. *)
-let number _ =
-  let rec num =
-    lazy ((let* d = digit in
-           let* (n, b) = Lazy.force num in
-           return (digit_of_char d * b + n, b * 10))
-          <|> lazy (let* d = digit in
-                    return (digit_of_char d, 10))) in
-  Lazy.force num >>| fst
-
-let addition lang =  (* Addition rule: S -> (S + S). *)
-  (* Requiring the parenthesis '(' makes the rule not
-     left-recursive: we consume a character before we recur. *)
-  let* () = literal "(" in
-  let* n1 = lang in
-  let* () = literal "+" in
-  let* n2 = lang in
-  let* () = literal ")" in
-  return (n1 + n2)
-
-let () = grammar_rules := number :: addition :: !grammar_rules
-```
-
-The parser `num` returns a pair: the value of the digits read so far and the
-power of ten by which a digit in front of them must be multiplied. The rule
-`number` ignores its argument, since numbers contain no subexpressions, and
-`addition` uses `lang` for both operands, so that an operand can be any
-expression of the completed language.
-
-With these two rules the language has sums of numbers and nothing else:
-
-```ocaml env=parsec
-let parse_int s = first_parse (get_language ()) s
-
-let () =
-  assert (parse_int "(12+(3+40))" = Some 55);
-  assert (parse_int "(12+" = None);
-  assert (parse_int "(2*3)" = None)
-```
-
-The second extension adds multiplication, without modifying anything above:
-
-```ocaml env=parsec
-let multiplication lang =  (* Multiplication rule: S -> (S * S). *)
-  let* () = literal "(" in
-  let* n1 = lang in
-  let* () = literal "*" in
-  let* n2 = lang in
-  let* () = literal ")" in
-  return (n1 * n2)
-
-let () = grammar_rules := multiplication :: !grammar_rules
-```
-
-```ocaml env=parsec
-let () =
-  assert (parse_int "(2*3)" = Some 6);
-  assert (parse_int "((2*3)+4)" = Some 10);
-  assert (parse_int "(12+(3+40))" = Some 55)
-```
-
-The text `(2*3)`, rejected a moment ago, is now accepted, also as an operand
-of the old addition rule. Both rules for parenthesized expressions start with
-the same character, and backtracking sorts them out. On `((2*3)+4)` the
-multiplication rule, registered last and tried first, reads `(2*3)` as its
-first operand and fails at the `+`. The addition rule then starts again from
-the opening parenthesis and reads the operand a second time: backtracking
-pays for its convenience with repeated work.
-
-### 11.18 Dynamic Code Loading
-
-In the toy example the second extension was "loaded" by evaluating one more
-block of code. OCaml can do this for real. The `Dynlink` library loads a
-compiled module into a running program and executes its top-level
-definitions. A top-level `let () = grammar_rules := ...` is all a module needs
-in order to announce itself: the host program and the plugin share a module
-that holds the registry, and loading the plugin updates it.
-
-Suppose the code of Sections 11.15 and 11.16 is the file `PluginBase.ml`, and
-the two extensions of Section 11.17 are the files `Plugin1.ml` and
-`Plugin2.ml`, each beginning with `open PluginBase`. (The files with these
-names in `chapter11/` are the original lecture versions, written with a
-syntax extension that current OCaml no longer supports.) The host program,
-`PluginRun.ml`, takes the text to parse and the plugins to load from the
-command line:
-
-<!-- book-skip: needs the Dynlink library and separately compiled plugin files -->
-```ocaml skip
-let load_plug fname =
-  (* In native code, .cma becomes .cmxs. *)
-  let fname = Dynlink.adapt_filename fname in
-  try Dynlink.loadfile fname
-  with Dynlink.Error err ->
-    Printf.eprintf "Cannot load %s: %s\n%!" fname
-      (Dynlink.error_message err);
-    exit 2
-
-let () =
-  for i = 2 to Array.length Sys.argv - 1 do
-    load_plug Sys.argv.(i) done;
-  let lang = PluginBase.get_language () in
-  match PluginBase.first_parse lang Sys.argv.(1) with
-  | None -> print_endline "Parse error"
-  | Some r -> Printf.printf "Result: %d\n%!" r
-```
-
-The host is linked with `PluginBase` and `Dynlink`, and not with the plugins.
-Each plugin is compiled to a shared object of its own:
-
-```text
-ocamlfind ocamlopt -package dynlink -linkpkg \
-    PluginBase.ml PluginRun.ml -o plugin_run
-ocamlfind ocamlopt -shared Plugin1.ml -o Plugin1.cmxs
-ocamlfind ocamlopt -shared Plugin2.ml -o Plugin2.cmxs
-
-./plugin_run "((2*3)+4)" Plugin1.cmxs
-Parse error
-./plugin_run "((2*3)+4)" Plugin1.cmxs Plugin2.cmxs
-Result: 10
-```
-
-What is checked, and when? A plugin is compiled against the interface of
-`PluginBase`, so the rules it registers have the right type. When it is
-loaded, `Dynlink` verifies that the interfaces it was compiled against are the
-ones present in the host, and refuses with `Dynlink.Error` otherwise. Whether
-some rule accepts a given text is known only when the text is parsed, with
-whatever plugins happen to be loaded.
-
-#### A Genuinely Separately Compiled Plugin
-
-The directory `projects/plugins` contains a complete dynamic-loading project
-with a test suite, for the Chapter 3 language. It combines three things from
-this chapter. Its syntax is an extensible variant (Section 11.4). Its
-operations consult a registry of handlers, each of which may decline, like the
-layers of Section 11.10. And its concrete syntax goes through the
-S-expression reader of Section 11.13, so a plugin can add a new form to the
-*parser* as well.
-
-The project has three files:
-
-- `plugin_api.ml` defines the extensible type `term` with the four core
-  constructors, evaluation and printing for them, parsing through the shared
-  reader, and the registration interface.
-- `negate_plugin.ml` defines a new constructor and registers its builder and
-  its handlers for evaluation and printing. It is compiled to
-  `negate_plugin.cmxs`.
-- `host.ml` is linked with the API and `Dynlink`, and *not* with the plugin.
-  It checks the behavior before and after loading the compiled plugin.
-
-![The plugin project. The host and the plugin are each compiled against `plugin_api` and know nothing of each other. At run time the host loads the plugin file (1), and the plugin's top-level code registers its extension in the registry of the API (2), where the host's operations find it.](ch11-plugin-loading.svg){.technical-figure}
-
-An extension is described by a record:
-
-```ocaml env=plugins
-open Plugin_api
-```
-
-```ocaml env=plugins
-# #show extension;;
-type nonrec extension = {
-  name : string;
-  arity : int;
-  build : term list -> term;
-  evaluate : (term -> float) -> term -> float option;
-  print : (term -> string) -> term -> string option;
-}
-```
-
-`name` and `arity` tell the parser which form to accept, and `build` makes the
-term from the parsed arguments. `evaluate` and `print` are handlers in open
-recursion. Each receives the completed operation as its first argument, and
-answers `None` for a term that is not its own.
-
-The API is an ordinary library, so we can try the mechanism here without
-`Dynlink`. Before anything is registered, the form `neg` is unknown:
-
-```ocaml env=plugins
-let () =
-  assert (try ignore (parse "(neg 3)"); false
-          with Unknown_form "neg" -> true)
-```
-
-The next block is the entire negation plugin:
-
-```ocaml env=plugins
-type term += Negate of term
-
-let () = register {
-  name = "neg"; arity = 1;
-  build = (function
-    | [e] -> Negate e
-    | _ -> invalid_arg "neg arity");
-  evaluate = (fun recur -> function
-    | Negate e -> Some (-. recur e)
-    | _ -> None);
-  print = (fun recur -> function
-    | Negate e -> Some ("(neg " ^ recur e ^ ")")
-    | _ -> None);
-}
-```
-
-After registration, the new form nests inside old ones and old ones inside it.
-It evaluates and prints, and the printed text parses back:
-
-```ocaml env=plugins
-let () =
-  let e = parse "(+ 2 (neg (let x 3 (* x 4))))" in
-  assert (eval [] e = -10.);
-  assert (print e = "(+ 2 (neg (let x 3 (* x 4))))");
-  assert (eval [] (parse (print e)) = -10.)
-```
-
-Closed expressions of Chapter 3 can be brought into the extensible type with
-the fold of Chapter 6, and keep their values:
-
-```ocaml env=plugins
-let () =
-  let module E = Expressions.Expr in
-  let closed =
-    E.(Let ("x", Number 3.,
-            Binary (Add, Variable "x", Number 4.))) in
-  assert (eval [] (of_closed closed) = E.eval [] closed)
-```
-
-An open type cannot have exhaustive matches, so the design states its failure
-policy and tests it. A constructor that no handler recognizes raises
-`Missing_operation`; nothing is silently returned. A known form with the
-wrong number of arguments is a parse error, and a second registration of the
-same name is refused:
-
-```ocaml env=plugins
-type term += Alien         (* A constructor without any handler. *)
-
-let () =
-  assert (try ignore (eval [] Alien); false
-          with Missing_operation _ -> true);
-  assert (try ignore (parse "(neg 1 2)"); false
-          with Expressions.Sexp.Parse_error _ -> true);
-  let again =
-    { name = "neg"; arity = 0; build = (fun _ -> Alien);
-      evaluate = (fun _ _ -> None); print = (fun _ _ -> None) } in
-  assert (try register again; false
-          with Invalid_argument _ -> true)
-```
-
-The real plugin is the same code in a file of its own, loaded by `Dynlink`.
-To build the separate artifacts and run the host's checks:
-
-```text
-dune runtest projects/plugins
-```
-
-The host's test repeats the checks above across the loading boundary: `neg` is
-unknown before the plugin is loaded and works after. It adds the failures that
-belong to loading itself. A missing plugin file raises `Dynlink.Error`, and so
-does loading the same plugin twice. Registration also refuses the reserved
-core names `let`, `+`, `-`, `*` and `/`.
-
-Two cautions apply to every use of `Dynlink`. A native plugin must be compiled
-against exactly the interfaces of its host, with the same compiler; in
-practice, both come from the same build. And a loaded plugin is trusted code:
-it runs with all the rights of the host program. Dynamic loading is not a
-sandbox.
-
-**Against the requirements.** New syntax arrives in a separately compiled
-file, without editing or relinking the host, and it mixes freely with the old
-syntax. Static exhaustiveness is given up, and replaced by a declared
-failure. A new *operation* still needs a handler for every extension it is to
-support, and a registry for those handlers.
-
-### 11.19 Chapter Summary
-
-- The expression problem asks for *two independent dimensions of extension*,
-  new cases of data and new operations, together with separate compilation
-  and static type safety. Stating the requirements first shows which of them a
-  given technique gives up.
-- Binding is a concern of every evaluator. Substitution must not capture free
-  variables: either choose new names against the names in play, or use a
-  global name supply and respect its reserved-name precondition.
-- Ordinary variants make new operations easy and new cases hard; objects make
-  new cases easy and new operations hard; the visitor pattern swaps the two
-  again. Parameterizing variants by "the completed language" opens both
-  dimensions, at the cost of tags.
-- Extensible variants make new cases a one-line declaration and lose
-  exhaustiveness checking. Extensible GADTs add a typed result index to each
-  constructor and lose exhaustiveness in the same way.
-- Polymorphic variants, especially with recursive modules, support a
-  structural style of extension: languages grow in separate files, without
-  tags, and matches are still checked. The price is more sophisticated types.
-- Tagless-final modules open both dimensions for operations that are folds;
-  terms are then no longer data that can be inspected.
-- The recurring device is **open recursion**: an extension takes the completed
-  whole as a parameter, and a knot is tied afterwards, by `let rec`, by
-  `module rec`, or at run time over a mutable registry.
-- Parser combinators are a library of language combinators. A parser maps a
-  position to a lazy list of answers with next positions; choice enumerates
-  alternatives, repetition requires progress, and left recursion must be
-  removed from the grammar.
-- Dynamic loading turns the registry into a plugin interface. It needs an
-  explicit policy, and tests, for the failures that the type checker can no
-  longer exclude.
-
-### 11.20 Exercises
-
-#### Exercise 1: Pretty-Printers for Evaluators
-
-**Practice.** Implement the `string_of_` functions or methods, covering all
-data cases, that correspond to the `eval_` functions in at least two of the
-implementations of Sections 11.3 to 11.9. Include one object-based example
-and one variant-based example (with standard, polymorphic or extensible
-variants). Notice which existing definitions you have to edit in each.
-
-#### Exercise 2: Separate Compilation Split
-
-**Practice.** Split at least one of the examples from the previous exercise
-into several files, one for each sub-language and one for the merged language,
-and demonstrate separate compilation.
-
-#### Exercise 3: Removing Variant Tags
-
-**Experiment.** Can we drop the tags `Lambda_t`, `Expr_t` and `LExpr_t` used
-in the implementation with standard variants (Section 11.3)? Try it and
-explain what the type checker says. With polymorphic variants such tags are
-not needed.
-
-#### Exercise 4: Factoring the Variable Sub-Language
-
-**Practice.** Factor out the sub-language consisting only of variables, and
-so eliminate the duplication of the tags `VarL` and `VarE` in the
-implementation with standard variants (Section 11.3).
-
-#### Exercise 5: Extensible-Variant Bug Hunt
-
-**Experiment.** Come up with a scenario in which the solution based on
-extensible variant types (Section 11.4) leads to a bug that is not obvious or
-is hard to locate. Would exhaustiveness checking have caught it?
-
-#### Exercise 6: Object Solution Cleanup
-
-**Project.** Re-implement the direct object-based solution (Section 11.6) to
-make it more satisfying. For example, eliminate the need for some of the
-methods `rename`, `apply` and `compute`.
-
-#### Exercise 7: Functional Visitor Refactor
-
-**Project.** Re-implement the visitor-based solution (Section 11.7) in a
-functional way: replace the mutable fields `subst` and `beta_redex` of the
-class `eval_lambda` with a different solution to the problem of treating
-`abs` and non-`abs` expressions differently.
-
-#### Exercise 8: Visitor with Variables and Substitution
-
-**Practice.** Extend the sub-language `expr_visit` of Section 11.7 with
-variables, and add the substitution to the arguments of the evaluation class
-`eval_expr`. Handle the problem of the potentially duplicate fields `subst`
-in the merged evaluator. (One approach might use ideas from Exercise 6.)
-
-#### Exercise 9: Polymorphic Variant Feature Extensions
-
-**Practice.** Make the following modifications to the code of Section 11.8.
-
-1. Factor out the sub-language of variables, around the type `var` that is
-   already present.
-2. Open the types of `eval3`, `freevars3` and of other functions as required,
-   so that explicit subtyping, as in `eval3 [] (test2 :> lexpr_t)`, is not
-   necessary.
-3. Remove the double dispatch that currently happens in `eval_lexpr` and
-   `freevars_lexpr`, by implementing a cascading design instead of a
-   "divide-and-conquer" design.
-
-#### Exercise 10: Streamlined Recursive Modules
-
-**Practice.** Streamline the solution of Section 11.9 by *extending* the
-language of lambda-expressions with arithmetic expressions, instead of
-defining the sub-languages separately and then merging them. See the slide on
-page 15 of Jacques Garrigue's *Structural Types, Recursive Modules, and the
-Expression Problem*.
-
-#### Exercise 11: Parser State with Positions
-
-**Practice.** Add state for line and column numbers to the parsers of Section
-11.15, either by transforming the parser type or by rewriting its basic
-operations. Use it to report where a failed parse got stuck.
-
-#### Exercise 12: Parsers for the Running Example
-
-**Project.** Implement `_of_string` functions as parser combinators on top of
-the recursive-module solution of Section 11.9. Sections 4.3 and 6.2 of
-*Monadic Parser Combinators* by Graham Hutton and Erik Meijer may be helpful.
-Split the result into several files as in Exercise 2 and demonstrate dynamic
-loading of code.
-
-#### Exercise 13: Odd and Even Lazy Lists
-
-**Experiment.** Our lazy lists are *odd*: the first element is computed and
-only the tail is suspended. In an *even* lazy list the whole list, including
-the question of whether it is empty, is suspended. The choice affects when
-computation happens. Our choice operator `<|>` compensates by taking its
-second argument suspended. What are the benefits and drawbacks of this
-combination, compared with an ordinary choice operator on even lazy lists? To
-illustrate your answer:
-
-1. Rewrite the parser combinators to use even lazy lists and a choice
-   operator with two ordinary arguments.
-2. After reading Chapter 8, select one of its search examples and rewrite it
-   with odd lazy lists and a choice operator whose second argument is
-   suspended.
-
-#### Exercise 14: Extensible GADT Pretty-Printer
-
-**Practice.** Use the extensible GADT infrastructure of Section 11.10 (also in
-`chapter11/ExtGADT.ml`).
-
-1. The type `eval_layer` is `{ layer : 'a. eval_chain -> 'a expr -> 'a option }`:
-   its result type varies with the type index of the expression. A
-   pretty-printer always returns a `string`, so it cannot reuse `eval_layer`
-   directly. Define record types `string_chain` and `string_layer`, analogous
-   to `eval_chain` and `eval_layer`, in which a handler returns
-   `string option` whatever the type index. Then implement
-   `arith_string_layer` and `bool_string_layer`, which convert arithmetic and
-   Boolean expressions to strings and use the `string_chain` for recursive
-   calls.
-2. Write a function `build_string_eval`, analogous to `build_eval`, that ties
-   the knot of the open recursion for `string_layer` values and produces a
-   `string_chain`. Compose your layers to obtain a complete
-   `string_of_expr : 'a expr -> string`. Test it on expressions such as
-   `Add (Num 2, Num 3)` and `Gt (Num 1, Num 0)`.
-3. Build a program that applies both operations to the same expressions:
-   `build_eval` with `arith_layer` and `bool_layer`, and `build_string_eval`
-   with your string layers. Observe that the two operations need separate
-   composition pipelines.
-4. Identify the parts of `build_eval` that had to be duplicated for
-   `build_string_eval`: the mutable reference, the `List.find_map` loop, the
-   initialization. Is this duplication acceptable, or does it suggest a
-   further abstraction? Optionally, factor the common pattern into a functor
-   or a higher-order function parameterized by the chain and layer types.
-
-#### Exercise 15: Substitution under Nested Binders
-
-**Practice.** In the common language, substitute `y` for `x` in an expression
-with two nested binders named `y` and `y'`, both of whose bodies mention `x`.
-Check the set of free variables of the result, and evaluate it with an outer
-value for `y`.
-
-#### Exercise 16: Free Variables of a Binding
-
-**Proof.** Justify the free-variable formula for `Let`. Explain why removing
-the bound name from the free variables of the value expression as well would
-be wrong.
-
-#### Exercise 17: Repetition and Progress
-
-**Experiment.** Give `many` a parser that consumes nothing and then one that
-consumes input. Then find a parser on which `many` diverges without the
-progress check ever raising its exception, and explain why the check cannot
-diagnose every divergent parser.
-
-#### Exercise 18: An Absolute-Value Plugin
-
-**Project.** Add a separately compiled absolute-value plugin to
-`projects/plugins`, without editing `plugin_api.ml`. Test that old and new
-syntax nest in both directions, that printing and parsing round-trip, and
-that a wrong arity and a missing handler fail in the declared way.
-
-#### Exercise 19: Which Files Change?
-
-**Practice.** For each technique in the table of Section 11.12, identify which
-files change when a constructor is added and when an operation is added. For
-each, state whether recompilation, a run-time failure or a change of an
-interface is acceptable under the goal that the technique serves.
-
-#### Exercise 20: Enforcing the Name-Supply Precondition
-
-**Practice.** Using `freevars`, write a wrapper `eval_checked` around the
-reference evaluator of Section 11.2 that raises `Invalid_argument` when the
-term or the environment violates the reserved-name precondition. Then remove
-the precondition altogether: replace `gensym` by a function that chooses a
-name outside the free variables of the terms involved, in the manner of
-`fresh`. Which of the encodings of Sections 11.3 to 11.9 already have the
-`freevars` operation that this needs?
-
-#### Exercise 21: A Suspended Second Argument
-
-**Experiment.** The second argument of `seq` in Section 11.15 is suspended.
-Rewrite the parser `num` of Section 11.17 with `<*>`, and find out what
-happens when the second argument is an ordinary parser.
-
-#### Selected Answer: Free Variables of a Binding (Exercise 16)
-
-$FV(\mathtt{Let}(x, v, b)) = FV(v) \cup (FV(b) \setminus \{x\})$. The scope
-of `x` is the body `b` only. In `let x = x in x`, the occurrence in the value
-expression refers to an outer `x` and is free; the occurrence in the body is
-bound. Removing `x` from $FV(v)$ too would report this expression as closed,
-although evaluating it in an empty environment raises `Unbound "x"`. The
-`shadow` example of Section 11.2 checks this boundary: substituting 7 for `x`
-changes the value expression and leaves the body alone, and the result
-evaluates to 7.
+1. Draw the family tree and predict the `sg` facts. Note that the first rule
+   also concludes `sg(bob, bob)`. Check your prediction with
+   `Engine.semi_naive Examples.same_generation`.
+2. Write out the three variants of the second rule in the non-overlapping
+   form, and say which database each atom is matched against. All `parent`
+   facts are given. Which of the variants can fire after round 1?
+3. Compare `fired Engine.simple_round` with `fired Engine.delta_round` on this
+   program, and explain the difference in round 1.
+
+#### Exercise 10: The Book as a Database
+
+**Practice.** Every chapter of this book begins with a line of prerequisites.
+
+1. Write them down as facts such as `needs(11, 2)`; a number is a constant.
+   Define `requires`, the chapters a chapter depends on directly or through
+   other chapters.
+2. Ask the engine which chapters Chapter 13 requires, and which chapters
+   require Chapter 2. Add the rule `cyclic :- requires(X, X).` and confirm
+   that `cyclic` is not derived.
+3. Suppose a new chapter is added that needs Chapters 6 and 11. Add its facts
+   with `Engine.extend` and compare the firings with those of saturating the
+   enlarged program from scratch.
+4. With the negation of Exercise 6, list the chapters that can be read without
+   the optional Chapter 5.
+
+#### Exercise 11: The Derivative of `step`
+
+**Proof.** Section 11.4 argued that a semi-naive round finds exactly the
+instances that use a new fact. Stated for databases, this is a law about
+`step`. For every program `p` with rules `rules p`, and all databases `db` and
+`delta`, let `both` be `Db.union db delta`. Then `step p both` consists of
+`step p db` together with the heads of
+`delta_round (rules p) both delta`.
+
+1. Prove the law for a rule with $k$ body atoms, by sorting the instances
+   over `both` according to the position of their first fact from `delta`.
+2. Test the law on the examples of `projects/datalog`, with random subsets of
+   the least model as `db` and `delta`.
+3. Does the law hold with `simple_round` in place of `delta_round`? Does it
+   hold with a round that matches atom $i$ against `delta` and *all* other
+   atoms against the old facts only, as the product rule of calculus would
+   suggest? Give a proof or the smallest counterexample you can find.

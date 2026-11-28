@@ -2,21 +2,22 @@
 
 ![A camel assembles expression trees in a lamplit workshop](Curious_OCaml-chapter_6-third-edition.png){.chapter-image}
 
-**Prerequisites:** Chapter 3's expression language and tail recursion; Chapter 5's modules and functors.
-**Route:** Part II begins here. Continue to Chapter 11 for binding and extension,
-or Chapter 7 for streams.
+**Prerequisites:** Chapter 3's expression language, its two ways of differentiating, its exceptions, and tail recursion; Chapter 4's modules and functors.
+**Route:** Part II begins here. Chapter 7 completes it, reusing this chapter's
+fold over expressions for the expression problem.
 
 **In this chapter, you will:**
 
 - Identify common recursion patterns and refactor them into `map`/`fold` abstractions
 - Make folds tail-recursive using accumulators (and understand the trade-offs)
 - Generalize `map`/`fold` beyond lists to trees and to the expression language of Chapter 3
+- Differentiate an expression in one pass, by folding it with a different carrier
 - Use backtracking (via lists) to solve search problems and puzzles
 - State what a search program must return before claiming that a variant of it is faster
 
-This chapter explores two programming techniques: **folding** (also known as reduction) and **backtracking**. We begin with the `map` and `fold` higher-order functions, examine how they generalize to trees and other data structures, then move on to solving puzzles using backtracking with lists.
+This chapter explores two programming techniques: **folding** (also known as reduction) and **backtracking**. We begin with the `map` and `fold` higher-order functions, examine how they generalize to trees and other data structures, and use a fold to differentiate the expressions of Chapter 3. Then we move on to solving puzzles using backtracking with lists.
 
-The material in this chapter draws from Martin Odersky's "Functional Programming Fundamentals," Ralf Laemmel's "Going Bananas," Graham Hutton's "Programming in Haskell" (Chapter 11 on the Countdown Problem), and Tomasz Wierzbicki's Honey Islands Puzzle Solver.
+The material in this chapter draws from Martin Odersky's "Functional Programming Fundamentals," Ralf Laemmel's "Going Bananas," Graham Hutton's "Programming in Haskell" (Chapter 7 on the Countdown Problem), and Tomasz Wierzbicki's Honey Islands Puzzle Solver.
 
 ### 6.1 Basic Generic List Operations
 
@@ -133,7 +134,7 @@ Consider what happens to the list `[a; b; c; d]`:
 
 ### 6.2 Making Fold Tail-Recursive
 
-Our `list_fold` function above is not tail recursive: each call waits for the fold of the rest of the list before it applies `f`, so, as Chapter 3 explained, it needs stack space proportional to the length of the list. Can we make folding tail recursive?
+Our `list_fold` function above is not tail recursive: each call waits for the fold of the rest of the list before it applies `f`, so, as Chapter 3 explained in its section on tail calls, it needs stack space proportional to the length of the list. Can we make folding tail recursive?
 
 Chapter 3's remedy was an *accumulator*: do the work *before* the recursive call and pass the intermediate result along in an extra argument. Let us look at two functions written that way and find what they have in common. The first is list reversal, with the accumulator as an explicit argument:
 
@@ -389,7 +390,7 @@ let () =
   assert (fold rebuild example = example)
 ```
 
-The second assertion is an instance of a law: `fold rebuild e = e` for every expression `e`. The proof is by induction on `e`, with one case per constructor (Exercise 5). Chapter 12 will identify the equations that make this fold unique.
+The second assertion is an instance of a law: `fold rebuild e = e` for every expression `e`. The proof is by induction on `e`, with one case per constructor (Exercise 5). Chapter 13 will identify the equations that make this fold unique.
 
 #### Defaults and Overrides
 
@@ -480,9 +481,345 @@ let () =
 
 The explicit `let`s in the `binary` and `binding` handlers fix the order in which the operand functions are called, matching the left-to-right evaluation order of Chapter 3's `eval`.
 
-The same change of carrier repairs substitution when the replacement expressions contain no variables (Exercise 9). In general a replacement may mention variables that a binder would capture; the shared module's `subst` handles that case by direct recursion, and Chapter 11 studies it.
+The same change of carrier repairs substitution when the replacement expressions contain no variables (Exercise 9). In general a replacement may mention variables that a binder would capture; the shared module's `subst` handles that case by direct recursion, and Chapter 7 studies it. Chapter 7 also returns to this fold, with an algebra record passed to it, when it asks how a new constructor can be added without editing the functions already written.
 
-### 6.4 Point-Free Programming
+### 6.4 Worked Example: Automatic Differentiation
+
+Chapter 3 computed derivatives in two ways. The numerical `derivative` of its section on function composition evaluates a function at two nearby points and divides the difference of the results by the distance. That costs two evaluations, and it is inexact for two reasons: a finite difference only approximates a limit, and it subtracts two nearly equal floating-point numbers. The symbolic `deriv` of its worked example on symbolic differentiation applies the rules of calculus to an expression tree and returns the tree of the derivative. It approximates nothing, but its result has to be built and then evaluated, and that result was already unwieldy for a small polynomial.
+
+How large does it get? Let us measure it on a product of $n$ factors. Chapter 3 took its definitions from the compiled library `expressions` (`projects/expressions`), opening each module where its code first appeared: the module `Notation` has the infix constructors `!:`, `+:`, `-:`, `*:`, `/:` and the printer `to_string`, and `Symbolic` has `expand` and `deriv`. The code of this section is compiled too, as the library `projects/autodiff` with the single module `Autodiff`. We open all of them:
+
+```ocaml env=autodiff
+open Expressions.Expr
+open Expressions.Notation
+open Expressions.Symbolic
+open Autodiff
+
+let x = Variable "x" and y = Variable "y"
+```
+
+<!-- $MDX file=../projects/autodiff/autodiff.ml,part=chain -->
+```ocaml
+(* x * x * ... * x with n factors, nested to the left *)
+let rec chain n =
+  if n <= 1 then Variable "x"
+  else Binary (Mul, chain (n - 1), Variable "x")
+```
+
+```ocaml env=autodiff
+# to_string (chain 3);;
+- : string = "x * x * x"
+# to_string (deriv (chain 3) "x");;
+- : string = "x * x * 1 + (x * 1 + 1 * x) * x"
+```
+
+The product rule $(f \cdot g)' = f \cdot g' + f' \cdot g$ mentions $f$ twice: once as it is, and once differentiated. So the derivative of `chain n` contains a copy of `chain (n - 1)` next to the derivative of `chain (n - 1)`, which in turn contains a copy of `chain (n - 2)`, and so on down. The copies add up:
+
+```ocaml env=autodiff
+# List.map (fun n -> size (deriv (chain n) "x")) [2; 4; 8; 16];;
+- : int list = [7; 25; 85; 301]
+```
+
+Doubling the number of factors more than triples the derivative: for $n$ factors it has $n^2 + 3n - 3$ nodes. Evaluating such a tree repeats work as well, because each copy of `x * x` is multiplied out again.
+
+Now recall how Chapter 3 used `deriv`. Each time, the tree went straight into `eval`: what we wanted was the derivative *at a point*. If only that number is wanted, is the tree needed at all? In this section we compute the number directly, by the same rules, in one pass over the expression. The technique is called **automatic differentiation**, and the pass is a fold.
+
+#### Dual Numbers
+
+Look at the product rule again, at one point. To know the number $(f \cdot g)'$ there we need four numbers: the values of $f$ and $g$ at the point, and the values of $f'$ and $g'$ at the point. Nothing else about $f$ and $g$ matters. The other rules are alike in this respect. So for each subexpression we keep a pair of numbers: its value at the point, and its derivative at the point. Such a pair is called a **dual number**. Its second component is called the **tangent**, after the tangent line whose slope it is.
+
+<!-- $MDX file=../projects/autodiff/autodiff.ml,part=dual -->
+```ocaml
+type dual = {value : float; tangent : float}
+
+let constant n = {value = n; tangent = 0.}
+
+let apply_dual op a b =
+  let tangent =
+    match op with
+    | Add -> a.tangent +. b.tangent
+    | Sub -> a.tangent -. b.tangent
+    | Mul -> a.value *. b.tangent +. a.tangent *. b.value
+    | Div ->
+      (a.tangent *. b.value -. a.value *. b.tangent)
+      /. (b.value *. b.value) in
+  {value = apply op a.value b.value; tangent}
+```
+
+`apply_dual` is arithmetic on dual numbers. Read it against `deriv`, case by case. The value of the result is computed by `apply`, exactly as in `eval`. The tangent of a sum is the sum of the tangents, and likewise for a difference. The tangent of a product is $f \cdot g' + f' \cdot g$, and the tangent of a quotient is $(f' \cdot g - f \cdot g') / g^2$. These are the rules of `deriv`, written in the same order. Where `deriv` built a node such as `f *: deriv g dv`, `apply_dual` multiplies two floats. A literal number is a constant, so `constant` gives it the tangent 0.
+
+We can compute with dual numbers before there is any fold. Take the point $x = 1$, $y = 2$ and differentiate with respect to $x$. The variable $x$ has the value 1 and the derivative 1, because $dx/dx = 1$. The variable $y$ has the value 2 and the derivative 0: it does not change when $x$ does. Predict the dual number of $x \cdot x \cdot y$ before reading the last assertion.
+
+```ocaml env=autodiff
+let () =
+  let dual_x = {value = 1.; tangent = 1.} in
+  let dual_y = {value = 2.; tangent = 0.} in
+  let square = apply_dual Mul dual_x dual_x in
+  assert (square = {value = 1.; tangent = 2.});
+  assert (apply_dual Mul square dual_y
+          = {value = 2.; tangent = 4.})
+```
+
+The derivative of $x^2 y$ with respect to $x$ is $2xy$, which is 4 at this point.
+
+#### The Fold
+
+A fold replaces each constructor by a function, and the carrier decides what is computed. Let the results be dual numbers. Two of the four fields are then ready: `number` is `constant`, and `binary` is `apply_dual`.
+
+The `variable` field has to produce the dual number of a variable. The value comes from the point. The tangent depends on the variable we differentiate with respect to: it is 1 for that variable and 0 for every other one, as in the example above. Choosing these tangents is called **seeding**. `seed` turns a point into an environment of dual numbers, in which a variable can then be looked up:
+
+<!-- $MDX file=../projects/autodiff/autodiff.ml,part=seed -->
+```ocaml
+let seed point dv =
+  List.map (fun (x, n) ->
+    x, {value = n; tangent = if x = dv then 1. else 0.}) point
+```
+
+That leaves `Let`, and with it the obstacle of Section 6.3 returns. The `binding` field should hand the dual number of the bound expression to the body. With the carrier `dual` it cannot: by the time `binding` runs, the fold has already turned the body into a dual number, without knowing the variable. The way out is the one `eval_fold` took. The carrier becomes a function from environments to dual numbers:
+
+<!-- $MDX file=../projects/autodiff/autodiff.ml,part=forward -->
+```ocaml
+let forward = {
+  number = (fun n _env -> constant n);
+  variable = (fun x env -> lookup env x);
+  binary = (fun op a b env ->
+    let x = a env in let y = b env in apply_dual op x y);
+  binding = (fun x value body env ->
+    let v = value env in body ((x, v) :: env));
+}
+
+let eval_dual env e = fold forward e env
+
+let diff point e dv = (eval_dual (seed point dv) e).tangent
+```
+
+Put the algebra `forward` next to the algebra of `eval_fold` in Section 6.3. The two differ in two places: `n` became `constant n`, and `apply` became `apply_dual`. The lookup of variables, the order of evaluation and the treatment of `Let` are the same, word for word. This way of differentiating is called **forward mode**, because the tangents travel in the same direction as the values, from the leaves to the root. It is evaluation with dual numbers in place of numbers.
+
+`eval_dual env e` evaluates `e` to a dual number, and `diff point e dv` seeds the point, evaluates, and reads off the tangent. We try both on Chapter 3's polynomial $3x + 2y + x^2 y$, at the point used there:
+
+```ocaml env=autodiff
+let example = !:3. *: x +: !:2. *: y +: x *: x *: y
+let point = ["x", 1.; "y", 2.]
+
+let () =
+  assert (seed point "x"
+          = ["x", {value = 1.; tangent = 1.};
+             "y", {value = 2.; tangent = 0.}]);
+  assert (eval_dual (seed point "x") example
+          = {value = 9.; tangent = 7.});
+  assert (diff point example "x" = 7.);
+  assert (diff point example "y" = 3.)
+```
+
+Chapter 3 obtained the same three numbers as `eval env example`, `eval env (deriv example "x")` and `eval env (deriv example "y")`. This time no tree was built.
+
+![The fold of `example` with dual numbers at $x = 1$, $y = 2$, seeded for the derivative with respect to $x$. Each edge carries the pair (value, tangent) of the subexpression below it. The leaves hold the seeds; the root holds the value 9 and the derivative 7.](ch6-dual-number-fold.svg){.technical-figure}
+
+A dual number travels up every edge of the tree, and each of them can be checked by folding the subexpression below the edge:
+
+```ocaml env=autodiff
+let () =
+  let pair e =
+    let r = eval_dual (seed point "x") e in
+    r.value, r.tangent in
+  assert (pair !:3. = (3., 0.) && pair !:2. = (2., 0.));
+  assert (pair x = (1., 1.) && pair y = (2., 0.));
+  assert (pair (!:3. *: x) = (3., 3.));
+  assert (pair (!:2. *: y) = (4., 0.));
+  assert (pair (!:3. *: x +: !:2. *: y) = (7., 3.));
+  assert (pair (x *: x) = (1., 2.));
+  assert (pair (x *: x *: y) = (2., 4.));
+  assert (pair example = (9., 7.))
+```
+
+The derivative with respect to $y$ took a second pass, with the other seed. We return to this limit at the end of the section.
+
+#### `Let` Without Inlining
+
+`deriv` had no rule for `Let`. It called `expand`, which substitutes the bound expression for every use of the variable, and differentiated what came out. With $s = x \cdot x$, the expression $s \cdot s$ became `x * x * (x * x)`: the computation of $s$ was written out twice and then differentiated twice.
+
+In `forward`, the `binding` field evaluates the bound expression once, to a dual number, and puts that into the environment. Each use of the variable in the body looks it up and receives the value and the tangent together. Follow this on Chapter 3's example, at $x = 2$:
+
+```ocaml env=autodiff
+let s = Variable "s"
+let fourth = Let ("s", x *: x, s *: s)
+
+let () =
+  let env = seed ["x", 2.] "x" in
+  let bound = eval_dual env (x *: x) in
+  assert (bound = {value = 4.; tangent = 4.});
+  assert (eval_dual (("s", bound) :: env) (s *: s)
+          = {value = 16.; tangent = 32.});
+  assert (eval_dual env fourth = {value = 16.; tangent = 32.})
+```
+
+The tangent 32 is $4x^3$ at $x = 2$. It was computed as $s \cdot s' + s' \cdot s$ with $s = 4$ and $s' = 4$. A calculus text would invoke the chain rule here: if $g$ depends on $s$ and $s$ depends on $x$, then $\frac{dg}{dx} = \frac{dg}{ds} \cdot \frac{ds}{dx}$. We added no rule for it. Every rule of `apply_dual` multiplies by the tangents of its operands, and the environment delivers the tangent of `s` to each place where `s` is used.
+
+The symbolic route is longer. The expanded tree has 7 nodes, and its derivative has 23:
+
+```ocaml env=autodiff
+let () =
+  assert (to_string (expand fourth) = "x * x * (x * x)");
+  assert (size (expand fourth) = 7);
+  assert (to_string (deriv fourth "x")
+          = "x * x * (x * 1 + 1 * x) "
+            ^ "+ (x * 1 + 1 * x) * (x * x)");
+  assert (size (deriv fourth "x") = 23)
+```
+
+![`let s = x * x in s * s` at $x = 2$, differentiated in two ways. The fold evaluates the bound expression once and both uses of `s` read its dual number from the environment. `expand` copies the bound expression into both uses, and `deriv` then turns the tree of 7 nodes into one of 23.](ch6-let-dual-sharing.svg){.technical-figure}
+
+The environment also takes care of scope. In `let x = y * y in x * 3`, the inner `x` is not the variable we differentiate with respect to. `expand` relied on capture-avoiding substitution to keep such names apart. The fold only looks names up: the inner `x` finds the dual number of `y * y`, whose tangent with respect to the outer `x` is 0.
+
+```ocaml env=autodiff
+let () =
+  let shadowed = Let ("x", y *: y, x *: !:3.) in
+  assert (diff ["x", 7.; "y", 2.] shadowed "x" = 0.);
+  assert (diff ["x", 7.; "y", 2.] shadowed "y" = 12.)
+```
+
+How much does sharing save? As much as we like. Here is a program that squares a number $k$ times and so computes $x^{2^k}$:
+
+<!-- $MDX file=../projects/autodiff/autodiff.ml,part=squarings -->
+```ocaml
+(* let s = x in let s = s * s in ... in s, with k squarings:
+   x to the power 2^k as a straight-line program *)
+let squarings k =
+  let s = Variable "s" in
+  let rec square k =
+    if k = 0 then s
+    else Let ("s", Binary (Mul, s, s), square (k - 1)) in
+  Let ("s", Variable "x", square k)
+```
+
+```ocaml env=autodiff
+# to_string (squarings 2);;
+- : string = "let s = x in let s = s * s in let s = s * s in s"
+```
+
+Each `let` uses the previous `s` twice, so `expand` doubles the tree at every step, and the expanded `squarings k` has $2^{k+1} - 1$ nodes. The fold performs one multiplication of dual numbers per squaring. For $k = 200$ no computer could store the expanded tree; the fold answers at once. At $x = 1$ the derivative of $x^{2^k}$ is $2^k$:
+
+```ocaml env=autodiff
+let () =
+  assert (size (expand (squarings 10)) = 2047);
+  assert (eval_dual (seed ["x", 1.] "x") (squarings 200)
+          = {value = 1.; tangent = 2. ** 200.})
+```
+
+#### Three Ways to Differentiate, Side by Side
+
+We now have three ways to compute the derivative of an expression at a point. `three_ways` runs them all; `derivative` is Chapter 3's one-line finite difference, restated here because it is not part of a compiled module.
+
+```ocaml env=autodiff
+let derivative dx f x = (f (x +. dx) -. f x) /. dx
+
+let three_ways e point dv =
+  let f v = eval ((dv, v) :: point) e in
+  derivative 1e-6 f (lookup point dv),
+  eval point (deriv e dv),
+  diff point e dv
+
+let close a b =
+  abs_float (a -. b) <= 1e-9 *. (1. +. abs_float b)
+```
+
+`close` allows for rounding: a relative error of $10^{-9}$, or the same absolute error near zero. For the polynomial `example` every number that the two rule-based methods meet is a small integer, so both are exact. For a quotient they agree up to rounding. The finite difference is wrong from about the sixth decimal place on, both times:
+
+```ocaml env=autodiff
+let () =
+  let numerical, symbolic, automatic =
+    three_ways example point "x" in
+  assert (symbolic = 7. && automatic = 7.);
+  assert (not (close numerical 7.));
+  assert (abs_float (numerical -. 7.) < 1e-5);
+  let ratio = x /: (!:1. +: x *: x) in
+  let numerical, symbolic, automatic =
+    three_ways ratio ["x", 0.5] "x" in
+  assert (close symbolic 0.48 && close automatic symbolic);
+  assert (not (close numerical symbolic));
+  assert (abs_float (numerical -. symbolic) < 1e-5)
+```
+
+The error of the finite difference is the one Chapter 3 explained. With the step $10^{-6}$ the approximation error is of about that size, and a smaller step would trade it for rounding error. The symbolic and the automatic derivative apply the same rules to the same numbers, so they can differ only in how individual operations are rounded. (A native-code compiler may, for instance, merge a multiplication and an addition of `apply_dual` into one machine instruction that rounds once.) The project's test `projects/autodiff/laws.ml` compares the two on two thousand generated expressions with bindings and quotients, at random points and with denominators that are at least 1, within the tolerance of `close`.
+
+To compare costs without a clock, we count floating-point operations. `eval` performs one for each `Binary` node. `apply_dual` performs two for a sum or a difference (one for the value, one for the tangent), four for a product and six for a quotient, as counting the operators in its definition shows. Both counts are folds with the carrier `int`:
+
+<!-- $MDX file=../projects/autodiff/autodiff.ml,part=cost -->
+```ocaml
+let operations = fold {
+  number = (fun _ -> 0); variable = (fun _ -> 0);
+  binary = (fun _ a b -> 1 + a + b);
+  binding = (fun _ value body -> value + body);
+}
+
+let dual_cost = function Add | Sub -> 2 | Mul -> 4 | Div -> 6
+
+let dual_operations = fold {
+  number = (fun _ -> 0); variable = (fun _ -> 0);
+  binary = (fun op a b -> dual_cost op + a + b);
+  binding = (fun _ value body -> value + body);
+}
+```
+
+On `fourth`, evaluating the symbolic derivative takes 11 operations, and the fold takes 8 for its two products of dual numbers:
+
+```ocaml env=autodiff
+let () =
+  assert (operations (deriv fourth "x") = 11);
+  assert (dual_operations fourth = 8)
+```
+
+For the product of $n$ factors the counts are these:
+
+| Factors $n$ | 2 | 4 | 8 | 16 | 32 |
+|:--|--:|--:|--:|--:|--:|
+| Nodes of `deriv (chain n) "x"` | 7 | 25 | 85 | 301 | 1117 |
+| Operations to evaluate it | 3 | 12 | 42 | 150 | 558 |
+| Operations of `eval_dual` on `chain n` | 4 | 12 | 28 | 60 | 124 |
+
+```ocaml env=autodiff
+let () =
+  let row n =
+    let d = deriv (chain n) "x" in
+    size d, operations d, dual_operations (chain n) in
+  assert (List.map row [2; 4; 8; 16; 32]
+          = [7, 3, 4; 25, 12, 12; 85, 42, 28;
+             301, 150, 60; 1117, 558, 124])
+```
+
+The comparison favors the symbolic method in two ways: the fold's count includes the $n - 1$ multiplications that compute the value of the expression, and the symbolic count leaves out building the tree. Even so, the two are level at four factors and the symbolic method falls behind after that. Its count grows with the square of $n$. The fold needs $4(n - 1)$ operations: a fixed amount of work for each node of the expression. A simplifier that removed the factors 1 and the terms with a factor 0 would shrink the symbolic derivative, but it would not remove the repeated subproducts, which are what makes the growth quadratic.
+
+With bindings the gap is exponential. For `squarings k` the symbolic derivative has $(2k + 2) \cdot 2^k - 1$ nodes, and the fold needs $4k$ operations:
+
+```ocaml env=autodiff
+let () =
+  let row k =
+    let e = squarings k in
+    size (deriv e "x"), dual_operations e in
+  assert (List.map row [2; 4; 8; 12]
+          = [23, 8; 159, 16; 4607, 32; 106495, 48])
+```
+
+#### What Forward Mode Does Not Do
+
+**One pass serves one variable.** The seed selects the variable, so the two partial derivatives of `example` took two passes. A function of a thousand variables takes a thousand passes, or one pass that carries a thousand tangents (Exercise 12); the work is about the same. When a function has many inputs and one result, one wants **reverse mode** instead. It first evaluates the expression and then goes back from the result toward the inputs, computing for each intermediate value the derivative *of the result with respect to that value*. One backward pass yields all the partial derivatives. But now information flows down the tree after it has flowed up, and a value that is used in several places must collect a contribution from each use before it passes anything on. That takes a record of the computation, a list of the operations performed and of what each was applied to, which a fold with dual numbers as its carrier does not keep. Exercise 14 builds it.
+
+**Exact means that the rules are followed.** Each rule is carried out in floating-point arithmetic, so the float caveats of Chapter 3 apply unchanged. A variable without a value raises `Unbound`, as in `eval`. A division by zero is not an error; it produces infinities or NaN in both components. And `diff` differentiates the expression as written, not the function that a person would simplify it to: $x / x$ is 1 wherever it is defined, with derivative 0, and at $x = 0$ both its value and its tangent are NaN.
+
+```ocaml env=autodiff
+let () =
+  let at_zero e = eval_dual (seed ["x", 0.] "x") e in
+  assert (at_zero (!:1. /: x)
+          = {value = infinity; tangent = neg_infinity});
+  assert (Float.is_nan (at_zero (x /: x)).value);
+  assert (Float.is_nan (at_zero (x /: x)).tangent);
+  assert (try ignore (diff [] x "x"); false
+          with Unbound _ -> true)
+```
+
+The same pairing of a value with its change returns for relations in Chapter 11, where an incremental evaluator of rules carries a set of facts together with the facts that are new.
+
+### 6.5 Point-Free Programming
 
 In 1977/78, John Backus -- the designer of FORTRAN and of the BNF notation -- introduced **FP**, the first *function-level programming* language. Rather than manipulating variables and values, FP programs were built entirely by combining functions. Over the next decade, FP evolved into the **FL** language, whose designers put the idea this way:
 
@@ -568,7 +905,7 @@ let () =
 
 The last definition is hard to read, and that is the lesson of the exercise: point-free style clarifies a pipeline of two or three stages and obscures most programs beyond that. Name the arguments whenever doing so makes the data flow easier to see.
 
-### 6.5 Reductions and More Higher-Order Functions
+### 6.6 Reductions and More Higher-Order Functions
 
 Mathematics has a convenient notation for sums over intervals: $\sum_{n=a}^{b} f(n)$.
 
@@ -707,9 +1044,9 @@ let choices l =
 - : int list list = [[1]; [1; 2]; [2; 1]; [2]]
 ```
 
-`choices` works with positions, not values: if the same number occurs twice in `l`, the two occurrences are chosen independently, and some results appear more than once (Exercise 11).
+`choices` works with positions, not values: if the same number occurs twice in `l`, the two occurrences are chosen independently, and some results appear more than once (Exercise 16).
 
-### 6.6 Grouping and Map-Reduce
+### 6.7 Grouping and Map-Reduce
 
 When processing large datasets, it is often useful to organize values by some property -- grouping all items with the same key together, then processing each group. The pattern has a name, **map-reduce**, popularized by Google's system for distributed computing.
 
@@ -848,7 +1185,7 @@ let () =
   assert (search index ["missing"] = [])
 ```
 
-### 6.7 Higher-Order Functions for the Option Type
+### 6.8 Higher-Order Functions for the Option Type
 
 The `option` type of Chapter 2 represents values that might be absent. Rather than using null pointers (a common source of bugs), we explicitly mark possibly-missing values with `Some x` or `None`. Here are two higher-order functions for working with options.
 
@@ -891,7 +1228,7 @@ let map_some f l =
 
 The standard library calls this function `List.filter_map`.
 
-### 6.8 The Countdown Problem Puzzle
+### 6.9 The Countdown Problem Puzzle
 
 We now turn to puzzles, which we solve by backtracking with lists. The **Countdown Problem** comes from a British TV game show:
 
@@ -1120,7 +1457,7 @@ Passing the predicate as an argument is what lets us swap it. Had `results` refe
 - : string list = ["(3*7)"]
 ```
 
-### 6.9 A Search Contract Before a Speed Claim
+### 6.10 A Search Contract Before a Speed Claim
 
 We now have three solvers, each meant to be faster than the one before. But `solutions_optimized` just returned fewer answers than `solutions'`. Is it still solving the puzzle? Comparing speed makes sense only between programs that do the same job, so we first say what the job is. For a search problem it has two halves:
 
@@ -1185,9 +1522,9 @@ let () =
   assert (solutions_optimized ns 831 = [])
 ```
 
-The same order of work -- specification, reference solver, comparison, and only then optimization -- organizes the next puzzle.
+The same order of work -- specification, reference solver, comparison, and only then optimization -- organizes the next puzzle. Chapter 9 returns to Countdown twice: it rewrites the generator with list comprehensions, and then writes the solver once for any monad with choice.
 
-### 6.10 The Honey Islands Puzzle
+### 6.11 The Honey Islands Puzzle
 
 In Countdown any two expressions could be combined into a larger one. In the next puzzle the choices interact through the geometry of a board, so the search has to carry a state along, and a candidate can fail before it is complete.
 
@@ -1213,7 +1550,7 @@ let adjacent (x, y) =
    x+1,y+1; x-1,y+1; x-2,y]
 ```
 
-We will often ask whether a cell belongs to some collection of cells, so besides lists we store cells in sets. `Set.Make`, like `Map.Make` in Chapter 5, takes a module with a type and a comparison function and returns a module of sets over that type:
+We will often ask whether a cell belongs to some collection of cells, so besides lists we store cells in sets. `Set.Make`, like `Map.Make` in Chapter 4, takes a module with a type and a comparison function and returns a module of sets over that type:
 
 ```ocaml env=ch6
 module Cells =
@@ -1742,11 +2079,11 @@ let () =
   | _ -> assert false
 ```
 
-Here the reference cannot confirm completeness; we rely on the argument that each guard is a necessary condition, and on the agreement on small boards. Exercise 13 measures the search and strengthens the pruning further.
+Here the reference cannot confirm completeness; we rely on the argument that each guard is a necessary condition, and on the agreement on small boards. Exercise 18 measures the search and strengthens the pruning further.
 
-Chapter 8 returns to this solver and rewrites its plumbing -- the lists of alternatives and the state passed from step to step -- with monads.
+Chapter 9 returns to the Honey Islands solver too and rewrites its plumbing -- the lists of alternatives and the state passed from step to step -- with monads.
 
-### 6.11 Constraint-Based Puzzles
+### 6.12 Constraint-Based Puzzles
 
 Many puzzles can be presented in the same two parts as Honey Islands:
 
@@ -1788,7 +2125,7 @@ The scheme leaves room for variation. In step (2c) we can split into one value a
 
 The efficiency comes from *early pruning*: propagation eliminates many possibilities without trying them one by one, and each split gives propagation new information to work with. We do not develop an implementation here; the ideas apply directly to the puzzles in the exercises below.
 
-### 6.12 Exercises
+### 6.13 Exercises
 
 #### Exercise 1: Folding in Both Directions
 
@@ -1866,7 +2203,42 @@ Both helpers take time proportional to the product of the lengths of the lists i
 
 **Practice.** `replace_vars` replaces bound occurrences too. Write `subst_closed : (string * t) list -> t -> t` as a fold whose carrier is the function type `(string * t) list -> t`, in the manner of `eval_fold`: the `binding` handler removes the bound name from the substitution before passing it to the body. Assume that the replacement expressions contain no variables. Check that `subst_closed ["x", Number 5.]` turns `x + (let x = 3 in x)` into `5 + (let x = 3 in x)`.
 
-#### Exercise 10: Combinatorial Generation
+#### Exercise 10: Two Derivatives Agree
+
+**Proof.** Let `e` be an expression without `Let`, and let `point` give a value to each of its variables. Reading the arithmetic over the real numbers, prove by induction on `e` that `eval_dual (seed point dv) e` is the dual number whose value is `eval point e` and whose tangent is `eval point (deriv e dv)`. Then say what the case for `Let` would need: which property relates `subst` to an extended environment?
+
+#### Exercise 11: Second Derivatives
+
+**Practice.** Define a carrier of triples: the value, the first derivative and the second derivative of a subexpression at a point. A variable is seeded with $(v, 1, 0)$ or with $(v, 0, 0)$. For a product, $(f \cdot g)'' = f'' \cdot g + 2 f' \cdot g' + f \cdot g''$. For a quotient $q = f / g$, differentiate $f = q \cdot g$ twice and solve: $q' = (f' - q \cdot g') / g$ and $q'' = (f'' - 2 q' \cdot g' - q \cdot g'') / g$. Write the algebra in the manner of `forward` and check that $x^4$ at $x = 2$ gives $(16, 32, 48)$. Since `deriv e "x"` is itself an expression, `diff point (deriv e "x") "x"` is another way to compute a second derivative; compare the two on a few expressions of your choice.
+
+#### Exercise 12: All Partial Derivatives in One Pass
+
+**Practice.** Replace the tangent by a *gradient*: a map from variable names to partial derivatives, in which an absent name stands for 0. Use `Map.Make (String)`, as in Chapter 4. Seed every variable of the point with the gradient that maps its own name to 1. A variable bound by `Let` has the gradient of its bound expression, so the environment holds pairs of a value and a gradient. Check each partial derivative against `diff`. How many floating-point operations does a product cost when both operands depend on $m$ variables? Is one pass with gradients cheaper than $m$ passes of `diff`?
+
+#### Exercise 13: A New Primitive
+
+**Experiment.** Suppose the language is to have the sine function, as a new constructor `Sin of t`. Work out what has to change, on paper or in a copy of the code.
+
+1. `algebra` gets a field and `fold` a case. Which of the algebras in this chapter does the compiler then reject? Which ones, built with `{rebuild with ...}` or `make_fold`, pick up a default, and is the default right for each of them?
+2. For numerical differentiation, `eval` needs one new case and `derivative` needs nothing. Why?
+3. For automatic differentiation, write the one new rule on dual numbers. It uses OCaml's `sin` and `cos`.
+4. For `deriv`, the derivative of a sine has to be an *expression*. Can it be written in the language extended by `Sin` alone? What is the smallest set of new constructors with which `deriv` stays inside the language?
+
+Explain why the automatic method needs less than the symbolic one. (Chapter 7 asks how such a case could be added without editing the existing code.)
+
+#### Exercise 14: Reverse Mode
+
+**Project.** Compute all partial derivatives of an expression at a point with one evaluation and one backward pass.
+
+1. Evaluate the expression into a *trace*: a list of numbered steps, each recording its value and how it arose: as an input variable, as a literal number, or as an operation applied to two earlier steps. Begin with one input step for each variable of the point. The environment maps a name to the number of the step that holds its value, so a variable bound by `Let` and used twice is one step referred to twice.
+2. Walk the trace from the last step to the first. Maintain for every step its *adjoint*: the derivative of the final result with respect to that step. The adjoint of the last step is 1. A step $c = a \cdot b$ with adjoint $\bar{c}$ adds $\bar{c} \cdot b$ to the adjoint of $a$ and $\bar{c} \cdot a$ to the adjoint of $b$; find the contributions for the other three operations. Keep the adjoints in a map from step numbers to floats.
+3. The partial derivative with respect to a variable is the adjoint of its input step.
+
+Explain why the walk must go backward, and why the adjoint of a step is complete when the walk reaches it.
+
+Acceptance criteria: for every variable the result agrees with `diff`, within the tolerance of this chapter's `close`, on `example`, on `squarings 5` and on generated expressions with bindings; and the number of floating-point operations of the backward pass does not depend on the number of variables. Count them in the manner of `dual_operations`, and compare with $m$ passes of `diff` on a product of $m$ different variables.
+
+#### Exercise 15: Combinatorial Generation
 
 **Practice.** Recall how we generated all subsequences of a list. Generate all:
 
@@ -1876,15 +2248,15 @@ Both helpers take time proportional to the product of the lengths of the lists i
 
 For each, state how many results a list of length `n` gives, and check the formula in an assertion.
 
-#### Exercise 11: Positions and Values
+#### Exercise 16: Positions and Values
 
 **Practice.** Generate the permutations of `[1; 2; 3]`, then of `[1; 1; 2]`. Are repeated permutations retained when values repeat? Write `distinct_perms`, which returns each distinct sequence once without generating the duplicates first. How many times does `solutions [1; 1] 2` report `1+1`, and why?
 
-#### Exercise 12: Completeness of Countdown
+#### Exercise 17: Completeness of Countdown
 
 **Proof.** Write out the completeness argument for the brute-force Countdown solver. State precisely what is proved by induction (a property of `exprs`), identify the induction hypotheses, and say where `split` and `choices` are used. Then explain why pruning `1 * e` would be invalid if all source numbers had to be used exactly once, and give sources and a target that demonstrate it.
 
-#### Exercise 13: Stronger Pruning for Honey Islands
+#### Exercise 18: Stronger Pruning for Honey Islands
 
 **Project.** First measure. Thread a counter through `find_to_eat` and `find_to_eat_pruned`, as one more component of the state, that counts the eat-or-keep decisions made, and compare the counts on `task0`.
 
@@ -1892,14 +2264,14 @@ Then prune more. `find_to_eat_pruned` discovers that an island is too small only
 
 Acceptance criteria: the solver passes `agrees_with_reference`, also when the list of honey cells is given in a different order, and every bug you find on the way becomes a test. Only then compare decision counts on boards of size 3 and 4. A faster solver that loses a solution has failed the project.
 
-#### Exercise 14: Tents Puzzle Solver
+#### Exercise 19: Tents Puzzle Solver
 
 **Project.** Write a solver for the *Tents Puzzle* (<https://www.mathsisfun.com/games/tents-puzzle.html>). A rectangular grid contains some trees. Place tents on empty cells so that every tree has its own tent in a horizontally or vertically adjacent cell, no two tents touch (not even diagonally), and the number of tents in each row and each column equals the number given for it. Work in the order of this chapter: a checker first, then a reference solver for tiny grids, then a solver that prunes, compared with the reference.
 
-#### Exercise 15: Robot Squad
+#### Exercise 20: Robot Squad
 
 **Project.** We are given a map of terrain, a grid of empty cells and walls, and lidar readings for several robots: for each robot, eight distances to the nearest wall or other robot, in the directions E, NE, N, NW, W, SW, S, SE (the robots have compasses). Determine all possible placements of the robots on the map. Decide and document how distance is measured along diagonals. The finite-domain scheme fits well: the variables are the robots, the domains are sets of cells, and each reading constrains one robot (if it sees a wall) or two (if it sees another robot).
 
-#### Exercise 16: Plinx Puzzle Solver
+#### Exercise 21: Plinx Puzzle Solver
 
 **Project.** Write a solver for the *Plinx Puzzle* (<https://www.mathsisfun.com/games/plinx-puzzle.html>; the rules are explained there). It does not need to solve every level, but it should correctly solve the initial levels of the game. State which contract your solver satisfies: is every answer it returns a solution, and does it find a solution whenever there is one?

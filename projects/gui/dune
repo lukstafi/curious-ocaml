@@ -1,9 +1,9 @@
-; Core modules: no GUI or incremental library. Chapters 6 and 10 link them.
+; Core modules: no GUI or incremental library. Chapters 6 and 12 link them.
 (library (name display) (modules display) (libraries game))
 (library
  (name game_drivers)
  (modules game_drivers)
- (libraries game display))
+ (libraries signal game display))
 (library (name honey_shapes) (modules honey_shapes) (libraries honey))
 (test
  (name laws)

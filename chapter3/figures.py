@@ -124,6 +124,121 @@ def factorial_profile():
 
 # --- 3.3 ------------------------------------------------------------------
 
+def exception_unwinding():
+    f = Figure(3, 'ch3-exception-unwinding', 650,
+        'A raise discards the pending work',
+        'A chart with one row for each of the nine states, numbered 0 to 8, '
+        'of the derivation of try total basket with Unknown _ -> -1, where '
+        'basket is tea, milk, kiwi, tea. Each row lists the layers of the '
+        'expression from the outermost on the left to the part being '
+        'evaluated on the right. The handler try ... with Unknown _ -> -1 '
+        'waits in rows 0 to 7. In row 0 total of the whole basket is '
+        'computed. From row 1 the addition 3 + ... waits while total of '
+        'milk, kiwi, tea is computed; from row 2 the addition 2 + ... waits '
+        'while total of kiwi, tea is computed; in rows 3 and 4 the layer '
+        'let p = ... in p + total ["tea"] waits, first for the call '
+        'price "kiwi" prices and then with raise (Unknown "kiwi") in its '
+        'place. In row 5 the let is gone and the raise sits under 2 + ...; '
+        'in row 6 that addition is gone; in row 7 the addition 3 + ... is '
+        'gone and the raise is directly inside the try. Row 8 is the value '
+        '-1 given by the handler. No addition is performed and the last '
+        'item of the basket is never looked up.')
+    f.text(40, 84, 'Each row is one state of', 20)
+    code(f, 264, 84, 'try total basket with Unknown _ -> -1', 20, bold=True)
+    f.text(712, 84, ', outermost layer on the left.', 20)
+    for x, fill, stroke, label in [(56, PALE, TEAL, 'being computed'),
+                                   (270, WARM, AMBER, 'waiting'),
+                                   (414, 'white', AMBER, 'a raise on its way out'),
+                                   (708, 'white', TEAL, 'the value of the try')]:
+        f.rect(x, 104, 34, 26, fill, stroke, 5)
+        f.text(x + 44, 124, label, 20)
+    cols = [(56, 200), (264, 124), (396, 124), (528, 250), (786, 278)]
+    y0, rh, right = 146, 46, 1064
+    raised = 'raise (Unknown "kiwi")'
+
+    def waiting(level, first, last, lines, note=True):
+        x, w = cols[level]
+        y = y0 + first * rh + 3
+        f.rect(x, y, w, (last - first + 1) * rh - 6, WARM, AMBER, 8)
+        for j, s in enumerate(lines):
+            code(f, x + 12, y + 27 + rh * j, s, 19, bold=True)
+        if note:
+            f.text(x + 12, y + 27 + rh * len(lines), 'waits', 19, MUTED)
+
+    def current(level, row, s, fill, stroke, note=None, wide=True):
+        x, w = cols[level]
+        y = y0 + row * rh + 3
+        f.rect(x, y, right - x if wide else w, rh - 6, fill, stroke, 8)
+        code(f, x + 12, y + 27, s, 19, bold=True)
+        if note:
+            nx = x + 28 + code_w(s, 19) if wide else x + w + 16
+            f.text(nx, y + 27, note, 19, MUTED)
+
+    for i in range(9):
+        f.text(46, y0 + i * rh + 30, i, 19, MUTED, 'end')
+    waiting(0, 0, 7, ['try ... with', 'Unknown _ -> -1'])
+    waiting(1, 1, 6, ['3 + ...'])
+    waiting(2, 2, 5, ['2 + ...'])
+    waiting(3, 3, 4, ['let p = ... in', 'p + total ["tea"]'], False)
+    current(1, 0, 'total ["tea"; "milk"; "kiwi"; "tea"]', PALE, TEAL)
+    current(2, 1, 'total ["milk"; "kiwi"; "tea"]', PALE, TEAL)
+    current(3, 2, 'total ["kiwi"; "tea"]', PALE, TEAL)
+    current(4, 3, 'price "kiwi" prices', PALE, TEAL)
+    current(4, 4, raised, 'white', AMBER)
+    current(3, 5, raised, 'white', AMBER, 'the let is discarded')
+    current(2, 6, raised, 'white', AMBER, '2 + ... is discarded, not performed')
+    current(1, 7, raised, 'white', AMBER, '3 + ... is discarded, not performed')
+    current(0, 8, '-1', 'white', TEAL, 'the handler matches, and its branch is the value', False)
+    f.text(40, 596, 'Each waiting layer ends when the raise reaches it. Nothing is added, and the last item', 21, bold=True)
+    f.text(40, 624, 'of the basket is never looked up. The raise stops at the innermost try around it.', 21, bold=True)
+    return f
+
+
+def store_aliasing():
+    f = Figure(3, 'ch3-store-aliasing', 560,
+        'Two names for one cell',
+        'Two panels show the names a, b and c and the store, before and '
+        'after the assignment b := 2 in the program let a = ref 1 in '
+        'let b = a in let c = ref 1 in b := 2. In both panels arrows lead '
+        'from the names a and b to the same cell, at location loc1, and '
+        'from the name c to a second cell, at location loc2. Before the '
+        'assignment both cells contain 1: reading through a, b or c gives 1, '
+        'a == b holds, a = c holds, and a == c does not. After the '
+        'assignment, made through the name b, the cell at loc1 contains 2 '
+        'and the cell at loc2 still contains 1: reading through a or b gives '
+        '2, reading through c gives 1, and a <> c. An assignment through '
+        'one name of a cell is seen through every other name of it.')
+    code(f, 40, 84, 'let a = ref 1 in let b = a in let c = ref 1 in b := 2; ...', 20, bold=True)
+    panels = [(36, False, '1', ['!a = 1    !b = 1    !c = 1', 'a == b    a = c    not (a == c)']),
+              (560, True, '2', ['!a = 2    !b = 2    !c = 1', 'a == b    a <> c'])]
+    for px, after, v1, facts in panels:
+        f.rect(px, 104, 504, 366, 'white', LINE)
+        if after:
+            f.text(px + 22, 138, 'After', 23, bold=True)
+            code(f, px + 94, 138, 'b := 2', 22, bold=True)
+        else:
+            f.text(px + 22, 138, 'After the three definitions', 23, bold=True)
+        f.text(px + 40, 178, 'names', 20, MUTED)
+        f.rect(px + 250, 152, 224, 226, PALE, TEAL, 12)
+        f.text(px + 268, 182, 'store', 20, TEAL, bold=True)
+        for loc, y, v, hot in [('loc1', 222, v1, after), ('loc2', 312, '1', False)]:
+            code(f, px + 316, y - 8, loc, 19, MUTED)
+            f.rect(px + 316, y, 120, 44, WARM, AMBER, 8, 4 if hot else 2)
+            code(f, px + 376, y + 31, v, 23, anchor='middle', bold=True)
+        for name, y, ty in [('a', 190, 238), ('b', 254, 250), ('c', 312, 334)]:
+            f.rect(px + 40, y, 64, 44, 'white', TEAL, 8)
+            code(f, px + 72, y + 30, name, 22, anchor='middle', bold=True)
+            hot = after and name == 'b'
+            f.line([(px + 104, y + 22), (px + 312, ty)], AMBER if hot else TEAL, 4 if hot else 2, True)
+        for j, s in enumerate(facts):
+            code(f, px + 40, 424 + 30 * j, s, 20, bold=(j == 0))
+    f.text(40, 506, 'a and b hold the same location: what is assigned through one is read through the other.', 21, bold=True)
+    f.text(40, 534, 'c holds another location. Equal content (=) is not the same cell (==).', 21)
+    return f
+
+
+# --- 3.4 ------------------------------------------------------------------
+
 def tree_node(f, cx, cy, label, leaf=False):
     w = code_w(label) + 30
     f.rect(cx - w / 2, cy - 22, w, 44, 'white', AMBER if leaf else TEAL, 8)
@@ -171,7 +286,7 @@ def program_tree():
     return f
 
 
-# --- 3.4 ------------------------------------------------------------------
+# --- 3.5 ------------------------------------------------------------------
 
 def call_stack():
     f = Figure(3, 'ch3-eval-call-stack', 600,
@@ -223,7 +338,7 @@ def call_stack():
     return f
 
 
-# --- 3.5 ------------------------------------------------------------------
+# --- 3.6 ------------------------------------------------------------------
 
 def unfold_frames():
     f = Figure(3, 'ch3-unfold-stack-accumulator', 640,
@@ -273,7 +388,7 @@ def unfold_frames():
     return f
 
 
-# --- 3.6 ------------------------------------------------------------------
+# --- 3.7 ------------------------------------------------------------------
 
 def closure_chain():
     f = Figure(3, 'ch3-cps-closure-chain', 610,
@@ -337,7 +452,7 @@ def closure_chain():
     return f
 
 
-# --- 3.7 ------------------------------------------------------------------
+# --- 3.8 ------------------------------------------------------------------
 
 def three_representations():
     f = Figure(3, 'ch3-context-continuation-frame', 664,
@@ -390,5 +505,6 @@ def three_representations():
     return f
 
 
-FIGURES = [composition, factorial_profile, program_tree, call_stack,
-           unfold_frames, closure_chain, three_representations]
+FIGURES = [composition, factorial_profile, exception_unwinding,
+           store_aliasing, program_tree, call_stack, unfold_frames,
+           closure_chain, three_representations]

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" role="img" aria-labelledby="title desc">
+<title id="title">Two tags on every node</title>
+<desc id="desc">The term (fun x -&gt; x) 7 drawn twice. On the left, as a value of the closed type of Section 7.2, it has four nodes: App, with children Abs x and Num 7, and Var x below Abs x. On the right, as a value of type lexpr_t, each of the four nodes is a chain of three constructors: LExpr_t, then Lambda or Expr, then the node itself, which is twelve constructors in all.</desc>
+<rect x="0" y="0" width="1100" height="520" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Two tags on every node</text>
+<text x="40" y="84" fill="#193442" font-family="Courier New, monospace" font-size="22" font-weight="700" text-anchor="start">(fun x -&gt; x) 7</text>
+<text x="250" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">as a closed variant, and as a value of the merged type lexpr_t</text>
+<rect x="36" y="106" width="330" height="330" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="56" y="140" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">type term</text>
+<polyline points="200,210 130,270" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="134.81,259.00 130.00,270.00 141.60,266.93" fill="none" stroke="#49616b" stroke-width="2"/>
+<polyline points="200,210 275,270" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="263.30,267.33 275.00,270.00 269.82,259.17" fill="none" stroke="#49616b" stroke-width="2"/>
+<polyline points="130,310 130,370" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="124.78,359.19 130.00,370.00 135.22,359.19" fill="none" stroke="#49616b" stroke-width="2"/>
+<rect x="156" y="170" width="88" height="40" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="200.0" y="197.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">App</text>
+<rect x="86" y="270" width="88" height="40" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="130.0" y="297.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Abs x</text>
+<rect x="231" y="270" width="88" height="40" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="275.0" y="297.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Num 7</text>
+<rect x="86" y="370" width="88" height="40" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="130.0" y="397.0" fill="#193442" font-family="Courier New, monospace" font-size="20" font-weight="400" text-anchor="middle">Var x</text>
+<rect x="386" y="106" width="678" height="330" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="406" y="140" fill="#193442" font-family="Courier New, monospace" font-size="21" font-weight="700" text-anchor="start">type lexpr_t</text>
+<polyline points="822,210 471,270" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="480.77,263.03 471.00,270.00 482.53,273.32" fill="none" stroke="#49616b" stroke-width="2"/>
+<polyline points="822,210 801,270" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="799.64,258.08 801.00,270.00 809.50,261.53" fill="none" stroke="#49616b" stroke-width="2"/>
+<polyline points="657,310 471,370" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="479.68,361.72 471.00,370.00 482.89,371.65" fill="none" stroke="#49616b" stroke-width="2"/>
+<rect x="584" y="170" width="104" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="636.0" y="196.65" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">LExpr_t</text>
+<rect x="688" y="170" width="90" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="733.0" y="196.65" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">Lambda</text>
+<rect x="778" y="170" width="88" height="40" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="822.0" y="196.65" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">App</text>
+<rect x="419" y="270" width="104" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="471.0" y="296.65" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">LExpr_t</text>
+<rect x="523" y="270" width="90" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="568.0" y="296.65" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">Lambda</text>
+<rect x="613" y="270" width="88" height="40" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="657.0" y="296.65" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Abs x</text>
+<rect x="749" y="270" width="104" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="801.0" y="296.65" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">LExpr_t</text>
+<rect x="853" y="270" width="90" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="898.0" y="296.65" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">Expr</text>
+<rect x="943" y="270" width="88" height="40" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="987.0" y="296.65" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">Num 7</text>
+<rect x="419" y="370" width="104" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="471.0" y="396.65" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">LExpr_t</text>
+<rect x="523" y="370" width="90" height="40" rx="7" fill="#fff0d8" stroke="#99500c" stroke-width="2"/>
+<text x="568.0" y="396.65" fill="#99500c" font-family="Courier New, monospace" font-size="19" font-weight="700" text-anchor="middle">Lambda</text>
+<rect x="613" y="370" width="88" height="40" rx="7" fill="#e4f2f0" stroke="#006b75" stroke-width="2"/>
+<text x="657.0" y="396.65" fill="#193442" font-family="Courier New, monospace" font-size="19" font-weight="400" text-anchor="middle">VarL x</text>
+<text x="40" y="474" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" text-anchor="start">4 nodes on the left; the same 4 nodes and 8 tags on the right.</text>
+<text x="40" y="504" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Every step of eval3 removes tags with unwrap and puts them back with wrap.</text>
+</svg>

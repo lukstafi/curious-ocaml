@@ -1,4 +1,4 @@
-(* Section 10.7: the FRP vocabulary on Lwd. *)
+(* Section 12.4: the FRP vocabulary on Lwd. *)
 
 (* $MDX part-begin=frp *)
 module LwdFrp = struct

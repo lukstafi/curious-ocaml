@@ -1,15 +1,1 @@
-(library
- (name sensor_model)
- (modules sensor_model)
- (libraries probability))
-
-(mdx
- (files README.md)
- (preludes prelude.ml)
- (libraries teaching_effects probability sensor_model))
-
-(executable
- (name sensor_fusion)
- (public_name sensor_fusion)
- (modules sensor_fusion)
- (libraries probability sensor_model))
+(mdx (files README.md) (preludes prelude.ml) (libraries search honey))

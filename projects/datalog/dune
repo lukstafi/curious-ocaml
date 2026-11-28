@@ -1,0 +1,8 @@
+(library
+ (name datalog)
+ (modules syntax db engine examples))
+
+(test
+ (name laws)
+ (modules laws)
+ (libraries datalog))

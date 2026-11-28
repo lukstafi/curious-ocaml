@@ -1,4 +1,4 @@
-(* Section 10.3: Lwd as an incremental engine. The assertion runs
+(* Section 11.3: Lwd as an incremental engine. The assertion runs
    when the module is linked into lwd_laws.exe. *)
 
 (* $MDX part-begin=sum *)

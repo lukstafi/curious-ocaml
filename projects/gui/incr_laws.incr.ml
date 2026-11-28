@@ -1,8 +1,8 @@
-(* Chapter 10's Incremental code run against the real library. Run
+(* Chapters 11 and 12's Incremental code run against the real library. Run
    by [dune runtest] when incremental is installed. *)
 open Display
 
-(* Section 10.3: the sum example. Its own assertion ran when the
+(* Section 11.3: the sum example. Its own assertion ran when the
    module was initialized. *)
 let () =
   let open Incr_intro in
@@ -12,7 +12,7 @@ let () =
   assert (Incr.Observer.value_exn obs = 43);
   assert (now () = 11)
 
-(* Section 10.3: every node has a cutoff, by default physical
+(* Section 11.3: every node has a cutoff, by default physical
    equality. *)
 let () =
   let module Incr = Incremental.Make () in
@@ -94,7 +94,7 @@ let () =
   assert (G.Incr.Observer.value_exn G.snapshot_o == first);
   assert (snd (G.advance {Game.move = 1}) = [Game.Paddle])
 
-(* Section 10.10: which parts of the scene are rebuilt. *)
+(* Section 12.7: which parts of the scene are rebuilt. *)
 let () =
   let idle = {Game.move = 0} in
   (* Default cutoffs only. *)
@@ -120,7 +120,7 @@ let () =
   assert (G.scene () = scene_of_state ~w:800 ~h:600 state);
   assert (counts () = (2, 5, 17));
   (* With a structural cutoff on the ball's coordinates the counts
-     are those of Chapter 10's Signal graph with cutoff nodes. *)
+     are those of Chapter 12's Signal graph with cutoff nodes. *)
   let module G = Incr_game.Make () in
   let counts () = !G.walls_built, !G.paddle_built, !G.ball_built in
   G.compare_ball_structurally ();

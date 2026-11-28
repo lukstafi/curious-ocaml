@@ -1,5 +1,5 @@
-(* Sections 10.7 and 10.10: the paddle game and its scene as Lwd
-   graphs. Chapter 10 shows the two marked parts as top-level
+(* Sections 12.4 and 12.7: the paddle game and its scene as Lwd
+   graphs. Chapter 12 shows the two marked parts as top-level
    definitions. Here they form the body of a generative functor,
    left unindented, so that the tests can make as many independent
    games as they need: each [Make ()] has its own variables. *)

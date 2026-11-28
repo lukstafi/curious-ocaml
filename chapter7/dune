@@ -1,3 +1,8 @@
 (mdx
  (files README.md)
- (libraries scoped polynomial))
+ (preludes prelude.ml)
+ (libraries expressions plugin_api))
+
+(library
+ (name chapter11_examples)
+ (modules ExtGADT))

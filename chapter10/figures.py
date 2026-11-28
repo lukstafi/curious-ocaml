@@ -1,543 +1,531 @@
 # Diagrams for Chapter 10. Rendered by scripts/render_figures.py, which supplies
 # Figure, the colors and math. Every value drawn here is established by an
-# executed block of chapter10/README.md; keep the two in step.
+# executed block of chapter10/README.md.
 
 
-def mono_w(s, size):
-    """Estimated width of monospace text."""
-    return 0.6 * size * len(s)
+def dashed_box(f, x, y, w, h, color=MUTED):
+    """The outline of a box in dashes (rect has no dashed stroke)."""
+    f.line([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)],
+           color, 2, dashed=True)
 
 
-def label_box(f, cx, cy, w, h, label, fill='white', stroke=LINE, size=20,
-              width=2, bold=False, color=INK):
-    """A box centered at (cx, cy) with one centered monospace label."""
-    f.rect(cx - w / 2, cy - h / 2, w, h, fill, stroke, 8, width)
-    f.text(cx, cy + size * 0.34, label, size, color, anchor='middle', mono=True,
-           bold=bold)
+def frame(f, x, y, w, caption, code, fill='white', stroke=LINE, h=74, size=19):
+    """One stack frame: a muted caption above a line of code."""
+    f.rect(x, y, w, h, fill, stroke, 8)
+    f.text(x + 14, y + 27, caption, 19, MUTED)
+    f.text(x + 14, y + 57, code, size, mono=True, bold=True)
 
 
-def edge(f, a, b, color=LINE, width=2, gap_a=0, gap_b=0, arrow=False):
-    """A straight edge from a to b, shortened by the gaps at either end."""
-    d = math.hypot(b[0] - a[0], b[1] - a[1])
-    ux, uy = (b[0] - a[0]) / d, (b[1] - a[1]) / d
-    f.line([(a[0] + ux * gap_a, a[1] + uy * gap_a),
-            (b[0] - ux * gap_b, b[1] - uy * gap_b)], color, width, arrow)
-
-
-# ---------------------------------------------------------------- 10.1 zipper
-
-def zipper_location():
-    f = Figure(10, 'ch10-zipper-location', 640,
-        'A location: the focused subtree and the way back',
-        'Left: the tree with root 4, whose left child 2 has children 1 and 3 and '
-        'whose right child is 5. Going left and then right focuses the subtree 3. '
-        'Right: the same tree pinned at 3. Below the pin hangs the parent 2 with '
-        'its other child 1, and below that the old root 4 with its other child 5. '
-        'This hanging chain is the context list [(Left_br, 2, leaf 1); '
-        '(Right_br, 4, leaf 5)], nearest step first.')
-    f.text(40, 84, 'desc_right (desc_left {sub = t; ctx = []})', 22, mono=True)
-
-    # Left panel: the tree as usually drawn.
-    f.rect(36, 106, 480, 400)
-    f.text(58, 140, 'The tree t, rooted at 4', 23, bold=True)
-    n4, n2, n5, n1, n3 = (276, 205), (186, 305), (366, 305), (116, 405), (256, 405)
-    edge(f, n4, n2, TEAL, 4, 27, 27)
-    edge(f, n2, n3, TEAL, 4, 27, 34)
-    edge(f, n4, n5, LINE, 2, 27, 27)
-    edge(f, n2, n1, LINE, 2, 27, 27)
-    f.rect(n3[0] - 36, n3[1] - 36, 72, 72, WARM, AMBER, 12, 3)
-    for (x, y), s in [(n4, '4'), (n2, '2'), (n5, '5'), (n1, '1'), (n3, '3')]:
-        f.circle(x, y, 25, s)
-    f.text(n3[0] + 46, n3[1] + 7, 'focus', 21, AMBER, bold=True)
-    f.text(58, 482, 'Thick edges: the path from the focus to the root.', 19, MUTED)
-
-    # Right panel: pinned at the focus.
-    f.rect(546, 106, 518, 400)
-    f.text(568, 140, 'The same tree, pinned at the focus', 23, bold=True)
-    p3, p2, p1, p4, p5 = (700, 200), (700, 295), (620, 380), (790, 380), (870, 460)
-    edge(f, p3, p2, TEAL, 4, 34, 27)
-    edge(f, p2, p4, TEAL, 4, 27, 27)
-    edge(f, p2, p1, LINE, 2, 27, 27)
-    edge(f, p4, p5, LINE, 2, 27, 27)
-    f.rect(p3[0] - 36, p3[1] - 36, 72, 72, WARM, AMBER, 12, 3)
-    for (x, y), s in [(p3, '3'), (p2, '2'), (p1, '1'), (p4, '4'), (p5, '5')]:
-        f.circle(x, y, 25, s)
-    f.text(p3[0] + 50, p3[1] + 7, 'sub', 21, AMBER, bold=True, mono=True)
-    f.text(p2[0] + 40, p2[1] - 2, 'step 1: parent 2,', 20)
-    f.text(p2[0] + 40, p2[1] + 24, 'left sibling 1', 20)
-    f.text(p4[0] + 40, p4[1] - 2, 'step 2: parent 4,', 20)
-    f.text(p4[0] + 40, p4[1] + 24, 'right sibling 5', 20)
-
-    f.rect(36, 528, 1028, 88, WARM, AMBER)
-    f.text(58, 564, '{sub = leaf 3;', 22, mono=True, bold=True)
-    f.text(58, 596, ' ctx = [(Left_br, 2, leaf 1); (Right_br, 4, leaf 5)]}', 22,
-           mono=True, bold=True)
-    f.text(1042, 564, 'nearest step first', 20, MUTED, anchor='end')
+def perform_continue():
+    f = Figure(10, 'ch10-perform-continue', 600,
+        'perform hands the rest of the computation to the handler',
+        'Three snapshots of the call stack while answer () runs greeting () '
+        'under a handler for Ask. First, greeting has a pending concatenation '
+        '"Hello, " ^ hole and performs Ask; control goes to the handler frame '
+        'below it. Second, the frame of greeting has been taken off the stack '
+        'and is the value k; the handler branch effect Ask, k runs. Third, '
+        'continue k "reader" puts the frame back with the hole filled, the '
+        'concatenation finishes, and "Hello, reader" is returned to the '
+        'value branch of the handler.')
+    f.text(40, 84, 'answer () runs greeting () under a handler for Ask. '
+                   'The stack grows upwards.', 21)
+    heads = ['1. greeting performs Ask', '2. The handler owns k',
+             '3. continue k "reader"']
+    for i, head in enumerate(heads):
+        x = 36 + i * 349
+        f.rect(x, 108, 330, 398, 'white', LINE)
+        f.text(x + 16, 142, head, 22, bold=True)
+    # Panel 1: perform Ask on top of the pending concatenation.
+    x = 36 + 20
+    f.rect(x + 50, 166, 170, 44, WARM, AMBER, 8)
+    f.text(x + 135, 195, 'perform Ask', 20, AMBER, anchor='middle', mono=True, bold=True)
+    frame(f, x, 222, 270, 'greeting, waiting for a string', '"Hello, " ^ [ ]')
+    frame(f, x, 308, 270, 'handler in answer', 'match greeting () with', PALE, TEAL)
+    f.line([(x + 220, 188), (x + 292, 188), (x + 292, 345), (x + 274, 345)], AMBER, 3, True)
+    f.text(x, 420, 'Control goes down the stack', 20)
+    f.text(x, 448, 'to the nearest handler with', 20)
+    f.text(x, 476, 'a case for Ask.', 20)
+    # Panel 2: the frame of greeting is detached and named k.
+    x = 36 + 349 + 20
+    f.text(x, 196, 'k =', 22, TEAL, bold=True, mono=True)
+    frame(f, x + 50, 166, 240, 'taken off the stack', '"Hello, " ^ [ ]', WARM, WARM)
+    dashed_box(f, x + 50, 166, 240, 74, AMBER)
+    frame(f, x, 308, 270, 'handler in answer, running', '| effect Ask, k ->', PALE, TEAL)
+    f.text(x, 420, 'The frames of greeting are', 20)
+    f.text(x, 448, 'now a value. The handler', 20)
+    f.text(x, 476, 'decides what to do with it.', 20)
+    # Panel 3: the frame is back, with the hole filled.
+    x = 36 + 2 * 349 + 20
+    frame(f, x, 222, 270, 'greeting, resumed', '"Hello, " ^ "reader"')
+    frame(f, x, 308, 270, 'handler in answer', '| text -> text', PALE, TEAL)
+    f.curve((x + 270, 259), (x + 318, 302), (x + 274, 345), TEAL, 3, True)
+    f.text(x, 420, 'k is put back; the hole gets', 20)
+    f.text(x, 448, '"reader". The value branch', 20)
+    f.text(x, 476, 'receives "Hello, reader".', 20)
+    f.rect(36, 524, 1028, 54, WARM, AMBER, 10)
+    f.text(56, 559, 'The frames are moved, not copied: a continuation can be '
+                    'resumed only once.', 22, bold=True)
     return f
 
 
-# ------------------------------------------------------------- 10.2 pull_out
-
-def pull_out_step():
-    f = Figure(10, 'ch10-pull-out-step', 600,
-        'Associativity rewrites the context, not the focus',
-        'Before: the expression 5 + (focus + e1), where focus is (x*y)*(3+y) and '
-        'e1 is (7*y)*(3+y). The context of the focus has two steps: the inner '
-        'addition with sibling e1 and the outer addition with sibling 5. After '
-        'the associativity rule the expression is focus + (e1 + 5) and the '
-        'context has one step whose sibling is e1 + 5. The focused subtree is '
-        'the same in both pictures; only the two context steps were combined.')
-    f.text(40, 84, 'focus = (x*y)*(3+y)      e1 = (7*y)*(3+y)', 22, mono=True)
-
-    def op(x, y):
-        f.circle(x, y, 24, '+')
-
-    def sub(cx, cy, s, focus=False):
-        label_box(f, cx, cy, 130, 50, s, WARM if focus else 'white',
-                  AMBER if focus else LINE, 20, 3 if focus else 2, focus)
-
-    # Before.
-    f.rect(36, 106, 470, 400)
-    f.text(58, 140, 'Before: 5 + (focus + e1)', 23, bold=True)
-    r, i = (236, 195), (336, 285)
-    five, fo, e1 = (136, 285), (236, 380), (416, 380)
-    edge(f, r, five, LINE, 2, 24, 26)
-    edge(f, r, i, TEAL, 4, 24, 24)
-    edge(f, i, fo, TEAL, 4, 24, 30)
-    edge(f, i, e1, LINE, 2, 24, 30)
-    op(*r); op(*i)
-    label_box(f, five[0], five[1], 50, 50, '5')
-    sub(fo[0], fo[1], 'focus', True)
-    sub(e1[0], e1[1], 'e1')
-    f.text(r[0] + 36, r[1] - 12, 'step 2', 20, MUTED)
-    f.text(i[0] + 36, i[1] - 12, 'step 1', 20, MUTED)
-    f.text(58, 450, 'ctx = [(Right_arg, Add, e1);', 19, mono=True)
-    f.text(58, 478, '       (Left_arg, Add, Val 5)]', 19, mono=True)
-
-    # Arrow between the panels.
-    f.line([(516, 300), (584, 300)], AMBER, 4, True)
-
-    # After.
-    f.rect(594, 106, 470, 400)
-    f.text(616, 140, 'After: focus + (e1 + 5)', 23, bold=True)
-    r2, i2 = (800, 195), (910, 285)
-    fo2, e12, five2 = (690, 285), (840, 380), (990, 380)
-    f.rect(765, 250, 275, 168, PALE, TEAL, 12, 1)
-    edge(f, r2, fo2, TEAL, 4, 24, 30)
-    edge(f, r2, i2, LINE, 2, 24, 24)
-    edge(f, i2, e12, LINE, 2, 24, 30)
-    edge(f, i2, five2, LINE, 2, 24, 26)
-    op(*r2); op(*i2)
-    sub(fo2[0], fo2[1], 'focus', True)
-    sub(e12[0], e12[1], 'e1')
-    label_box(f, five2[0], five2[1], 50, 50, '5')
-    f.text(r2[0] + 36, r2[1] - 12, 'the only step', 20, MUTED)
-    f.text(1030, 278, 'sibling', 20, TEAL, anchor='end', bold=True)
-    f.text(616, 450, 'ctx = [(Right_arg, Add,', 19, mono=True)
-    f.text(616, 478, '        App (e1, Add, Val 5))]', 19, mono=True)
-
-    f.text(40, 545, 'The focus is not touched. Two context steps become one, '
-           'whose sibling is e1 + 5.', 21)
-    f.text(40, 577, 'pull_out then moves up once and returns the whole '
-           'expression, with x leftmost.', 21)
-    return f
+def queue_cells(f, x, y, names):
+    """A queue drawn front first; an empty queue is a muted word."""
+    if not names:
+        f.text(x, y + 29, 'empty', 19, MUTED)
+    for i, name in enumerate(names):
+        main = name == 'main'
+        f.rect(x + i * 84, y, 76, 42, WARM if main else PALE, AMBER if main else TEAL, 7)
+        f.text(x + i * 84 + 38, y + 29, name, 20, anchor='middle', mono=True, bold=True)
 
 
-# ---------------------------------------------------------------- 10.3 cutoff
-
-def signal_cutoff():
-    f = Figure(10, 'ch10-signal-cutoff', 706,
-        'A cutoff stops a change that changes nothing',
-        'Two copies of the dependency graph of u = v / w + x * y + z, with w = 2, '
-        'x = 2, y = 3, z = 2. Left, without a cutoff: v changes from 6 to 7, n0 '
-        'is recomputed and is still 3, and yet n2 and u are recomputed too, '
-        'giving 9 and 11 again. Right, with a cutoff node above n0: v changes '
-        'from 7 to 6, n0 is recomputed and is still 3, the cutoff compares 3 '
-        'with 3 and keeps its revision, and the nodes above it are not '
-        'recomputed.')
-    f.text(40, 84, 'v changes, but n0 = v / w is 3 before and after.', 21)
-    f.text(1060, 84, 'Thick boxes and arrows: the function ran again.', 19,
-           MUTED, anchor='end')
-
-    def panel(x0, title, names, v_now, v_was, ran, cut):
-        f.rect(x0, 106, 505, 470)
-        f.text(x0 + 22, 140, title, 22, bold=True, mono=True)
-        pos = {'u': (330, 190), 'n2': (250, 270), 'z': (420, 270),
-               'n0': (130, 430), 'n1': (350, 430),
-               'v': (75, 515), 'w': (185, 515), 'x': (295, 515), 'y': (405, 515)}
-        pos = {k: (x0 + x, y) for k, (x, y) in pos.items()}
-        cpos = (x0 + 190, 350)
-        deps = [('u', 'n2'), ('u', 'z'), ('n2', 'n1'), ('n0', 'v'), ('n0', 'w'),
-                ('n1', 'x'), ('n1', 'y')]
-        for a, b in deps:
-            hot = a in ran and (b in ran or b == 'v')
-            edge(f, pos[b], pos[a], AMBER if hot else LINE, 4 if hot else 2,
-                 24, 24, hot)
-        if cut:
-            edge(f, pos['n0'], cpos, AMBER, 4, 24, 24, True)
-            edge(f, cpos, pos['n2'], LINE, 2, 24, 24)
+def threads_queue():
+    f = Figure(10, 'ch10-threads-queue', 690,
+        'The ready queue decides the order',
+        'The A/B program on the Threads scheduler, one row per job taken from '
+        'the ready queue. At the start the queue holds main. Main forks A and '
+        'B and parks itself on the promise of A; the queue is A, B. A logs A1 '
+        'and yields; the queue is B, A. B logs B1 and yields; the queue is A, '
+        'B. A logs A2 and finishes, and its promise moves main into the queue: '
+        'B, main. B logs B2 and finishes; the queue is main. Main resumes, '
+        'finds the promise of B done, and returns; the queue is empty. The '
+        'logged events in order are A1, B1, A2, B2.')
+    f.text(40, 84, 'run takes the job at the front; yields and wake-ups join '
+                   'at the back.', 21)
+    cols = [(52, 'Job taken'), (176, 'What it does'), (598, 'Logs'),
+            (682, 'Ready queue afterwards'), (930, 'Parked on A')]
+    for x, head in cols:
+        f.text(x, 126, head, 20, bold=True)
+    rows = [('', 'run forks the main thread', '', ['main'], []),
+            ('main', 'forks A, forks B, awaits A', '', ['A', 'B'], ['main']),
+            ('A', 'logs, then yields', 'A1', ['B', 'A'], ['main']),
+            ('B', 'logs, then yields', 'B1', ['A', 'B'], ['main']),
+            ('A', 'logs, finishes: A\'s promise wakes main', 'A2', ['B', 'main'], []),
+            ('B', 'logs, finishes', 'B2', ['main'], []),
+            ('main', 'B is already done; main returns', '', [], [])]
+    for i, (job, what, logged, queue, parked) in enumerate(rows):
+        y = 144 + i * 66
+        f.rect(36, y, 1028, 58, 'white' if i % 2 else PAPER, LINE, 8, 1)
+        if job:
+            queue_cells(f, 52, y + 8, [job])
         else:
-            edge(f, pos['n0'], pos['n2'], AMBER, 4, 24, 24, True)
-        values = {'u': 11, 'n2': 9, 'z': 2, 'n0': 3, 'n1': 6, 'v': v_now,
-                  'w': 2, 'x': 2, 'y': 3}
-        for k, (x, y) in pos.items():
-            hot = k in ran
-            name = names.get(k, k)
-            label_box(f, x, y, 102 if len(name) > 2 else 92, 44,
-                      f'{name} = {values[k]}', WARM if hot else 'white',
-                      AMBER if hot else LINE, 20, 4 if hot else 2, hot)
-        f.text(pos['v'][0], pos['v'][1] + 46, f'was {v_was}', 19, AMBER,
-               anchor='middle', bold=True)
-        if cut:
-            label_box(f, cpos[0], cpos[1], 120, 44, 'cutoff', PALE, TEAL, 20, 3,
-                      True)
-
-    panel(36, 'set_v 7; Signal.sample u', {}, 7, 6, {'n0', 'n2', 'u'}, False)
-    panel(559, "set_v 6; Signal.sample u'", {'u': "u'", 'n2': "n2'"}, 6, 7,
-          {'n0'}, True)
-
-    f.text(58, 612, 'recomputed () =', 20)
-    f.text(58, 642, '["n0"; "n2"; "u"]', 22, mono=True, bold=True)
-    f.text(581, 612, 'recomputed () =', 20)
-    f.text(581, 642, '["n0"]', 22, mono=True, bold=True)
-    f.text(58, 682, 'Right: the cutoff compares 3 with 3, keeps its revision, '
-           'and the wave stops there.', 20, TEAL, bold=True)
+            f.text(52, y + 37, 'start', 19, MUTED)
+        f.text(176, y + 37, what, 20)
+        if logged:
+            f.text(600, y + 38, logged, 22, AMBER, mono=True, bold=True)
+        queue_cells(f, 682, y + 8, queue)
+        if parked:
+            queue_cells(f, 930, y + 8, parked)
+        else:
+            f.text(930, y + 37, '-', 19, MUTED)
+    f.rect(36, 616, 1028, 54, WARM, AMBER, 10)
+    f.text(56, 651, 'Read the Logs column downwards: A1, B1, A2, B2, '
+                    'the asserted trace.', 22, bold=True)
     return f
 
 
-# ------------------------------------------------------- 10.4 events/behaviors
-
-def events_behaviors():
-    f = Figure(10, 'ch10-events-behaviors', 600,
-        'An event occurs at instants; a behavior has a value at every time',
-        'A time axis from 0 to 5. The event clicks has three occurrences: left '
-        'at time 1.0, right at 2.5 and left at 4.0. The behavior last_click, '
-        'defined as step "none" clicks, is drawn as a staircase: none before '
-        '1.0, left from 1.0, right from 2.5, left again from 4.0. Sampling it at '
-        '0.5, 1.0, 3.0 and 4.5 gives none, left, right, left. The event '
-        'snapshot clicks seconds occurs at the same instants as clicks and '
-        'pairs each click with the time.')
-    X0, DX = 130, 170
-
-    def tx(t):
-        return X0 + t * DX
-
-    occ = [(1.0, 'left'), (2.5, 'right'), (4.0, 'left')]
-    f.text(40, 86, 'clicks : string event', 21, mono=True, bold=True)
-    for t, s in occ:
-        f.line([(tx(t), 108), (tx(t), 172)], LINE, 1, dashed=True)
-        f.line([(tx(t), 208), (tx(t), 392)], LINE, 1, dashed=True)
-    for t, s in occ:
-        f.circle(tx(t), 128, 9, None, AMBER, AMBER)
-        f.text(tx(t) + 18, 135, f'"{s}" at {t}', 20, mono=True)
-
-    f.text(40, 196, 'last_click = step "none" clicks : string behavior', 21,
-           mono=True, bold=True)
-    level = {'none': 340, 'left': 295, 'right': 250}
-    segs = [(0, 1.0, 'none'), (1.0, 2.5, 'left'), (2.5, 4.0, 'right'),
-            (4.0, 5.2, 'left')]
-    for a, b, s in segs:
-        y = level[s]
-        f.line([(tx(a), y), (tx(b), y)], TEAL, 5)
-        f.text((tx(a) + tx(b)) / 2, y - 12, f'"{s}"', 20, TEAL, anchor='middle',
-               mono=True, bold=True)
-        if a > 0:
-            f.circle(tx(a), y, 7, None, TEAL, TEAL)
-        if b < 5.1:
-            f.circle(tx(b), y, 7, None, PAPER, TEAL)
-    # Samples of the behavior.
-    for t, s in [(0.5, 'none'), (1.0, 'left'), (3.0, 'right'), (4.5, 'left')]:
-        if t != 1.0:
-            f.line([(tx(t), level[s] + 8), (tx(t), 380)], MUTED, 2, dashed=True)
-        f.polygon([(tx(t) - 8, 398), (tx(t) + 8, 398), (tx(t), 382)], INK, INK)
-
-    f.line([(tx(0), 380), (tx(5.3), 380)], INK, 2, True)
-    for t in range(6):
-        f.line([(tx(t), 374), (tx(t), 386)], INK, 2)
-        f.text(tx(t), 424, str(t), 20, anchor='middle')
-    f.text(1060, 424, 'time', 20, MUTED, anchor='end')
-
-    f.text(40, 470, 'snapshot clicks seconds', 21, mono=True, bold=True)
-    for t, s in occ:
-        f.circle(tx(t), 500, 9, None, AMBER, AMBER)
-        f.text(tx(t) + 18, 507, f'("{s}", {t})', 20, mono=True)
-
-    f.rect(36, 532, 1028, 50, WARM, AMBER)
-    f.text(58, 565, 'List.map last_click [0.5; 1.0; 3.0; 4.5] = '
-           '["none"; "left"; "right"; "left"]', 20, mono=True, bold=True)
-    return f
+def state_box(f, x, y, title, lines, fill, stroke):
+    f.rect(x, y, 230, 104, fill, stroke)
+    f.text(x + 115, y + 34, title, 24, anchor='middle', bold=True, mono=True)
+    for i, s in enumerate(lines):
+        f.text(x + 115, y + 64 + 25 * i, s, 19, MUTED if fill == 'white' else INK, anchor='middle')
 
 
-# ---------------------------------------------------- 10.6 sampled streams
-
-def sampled_streams():
-    f = Figure(10, 'ch10-sampled-streams', 690,
-        'Three behaviors over one sampled input',
-        'Six samples at times 0 to 5. The user actions are: none, mouse to '
-        '(30,40), none, a resize, mouse to (50,40), none. The behavior mouse_x '
-        'holds 0, 30, 30, 30, 50, 50. The event that mouse_x becomes greater '
-        'than 20 occurs once, at time 1. The integral of mouse_x is 0, 0, 30, '
-        '60, 90, 140: each sample adds the rectangle that ends at it, and the '
-        'height of that rectangle is the value of mouse_x at the sample before.')
-    X0, DX = 270, 150
-
-    def tx(t):
-        return X0 + t * DX
-
-    f.text(40, 84, 'The scripted samples of Section 10.6, one per unit of time.',
-           21)
-    rows = [
-        ('time', ['0', '1', '2', '3', '4', '5'], False),
-        ('user action', ['none', 'mouse (30,40)', 'none', 'resize',
-                         'mouse (50,40)', 'none'], False),
-        ('mouse_x', ['0', '30', '30', '30', '50', '50'], True),
-        ('becomes > 20', ['None', 'Some ()', 'None', 'None', 'None', 'None'],
-         True),
-        ('integral', ['0', '0', '30', '60', '90', '140'], True),
-    ]
-    for i, (name, values, mono) in enumerate(rows):
-        y = 100 + i * 48
-        f.rect(36, y, 1028, 42, PALE if i % 2 == 0 else 'white', PAPER, 6, 1)
-        f.text(54, y + 28, name, 20, bold=True, mono=mono and name == 'mouse_x'
-               or name == 'integral')
-        for t, v in enumerate(values):
-            strong = (name == 'becomes > 20' and v != 'None')
-            f.text(tx(t), y + 28, v, 20, AMBER if strong else INK,
-                   anchor='middle', mono=mono, bold=strong)
-
-    # The integral as accumulated rectangles.
-    base, scale = 560, 2.4
-    f.text(54, 380, 'integral of mouse_x:', 21, bold=True)
-    f.text(54, 408, 'the area so far', 20, MUTED)
-    heights = [0, 30, 30, 30, 50]
-    for t, h in enumerate(heights):
-        if h:
-            f.rect(tx(t), base - h * scale, DX, h * scale, WARM, AMBER, 0, 2)
-            f.text(tx(t) + DX / 2, base - h * scale / 2 + 7, f'{h} x 1', 20,
-                   AMBER, anchor='middle', bold=True)
-    # mouse_x as a staircase on top of the bars.
-    stair = [(tx(0), base), (tx(1), base), (tx(1), base - 30 * scale),
-             (tx(4), base - 30 * scale), (tx(4), base - 50 * scale),
-             (tx(5), base - 50 * scale)]
-    f.line(stair, TEAL, 5)
-    f.text(tx(2) + DX / 2, base - 30 * scale - 14, 'mouse_x', 20, TEAL,
-           anchor='middle', mono=True, bold=True)
-    f.line([(tx(0) - 20, base), (tx(5) + 40, base)], INK, 2, True)
-    sums = [0, 0, 30, 60, 90, 140]
-    for t in range(6):
-        f.line([(tx(t), base - 6), (tx(t), base + 6)], INK, 2)
-        f.text(tx(t), base + 32, f't = {t}', 19, MUTED, anchor='middle')
-        f.text(tx(t), base + 62, str(sums[t]), 22, anchor='middle', mono=True,
-               bold=True)
-    f.text(54, base + 62, 'integral', 20, bold=True, mono=True)
-    f.text(40, 664, 'The rectangle ending at sample n has the height of mouse_x '
-           'at sample n - 1: integral lags by one sample.', 20)
-    return f
-
-
-# ------------------------------------------------------- 10.6 the wired game
-
-def wired_game():
-    f = Figure(10, 'ch10-wired-game', 760,
-        'The game as a wiring diagram',
-        'Signals of the wired game as boxes. Horizontal axis: xvel feeds an '
-        'integral, which gives xpos, which triggers the event wall, which '
-        'negates xvel. Vertical axis: yvel feeds an integral, which gives ypos; '
-        'ypos triggers ceiling, and arriving at row 0 is combined with whether '
-        'the paddle is under the ball to give hit or miss. The events ceiling '
-        'and hit merge into ybounce, which negates yvel. The event miss makes '
-        'lost true, which stops both integrals. Each feedback loop passes '
-        'through an integral, which delays by one sample.')
-    W, H = 180, 60
-    col = [40, 250, 460, 670, 880]
-
-    def sig(c, y, name, detail, event=False, w=W):
-        x = col[c]
-        f.rect(x, y, w, H, WARM if event else 'white', AMBER if event else TEAL,
-               10, 4 if event else 2)
-        f.text(x + w / 2, y + 25, name, 21, anchor='middle', mono=True, bold=True)
-        f.text(x + w / 2, y + 49, detail, 19, MUTED if not event else INK,
-               anchor='middle')
-
-    def right(c, y):
-        f.line([(col[c] + W, y + H / 2), (col[c + 1], y + H / 2)], INK, 2, True)
-
-    f.text(40, 84, 'Thin boxes are behaviors, thick boxes are events.', 21)
-
-    # Horizontal axis.
-    yx = 150
-    f.line([(col[3] + W / 2, yx), (col[3] + W / 2, yx - 26), (col[0] + W / 2, yx - 26),
-            (col[0] + W / 2, yx)], AMBER, 3, True)
-    f.text((col[0] + col[3] + W) / 2, yx - 34, 'each wall event negates xvel', 19,
+def task_states():
+    f = Figure(10, 'ch10-task-states', 640,
+        'The life of a task',
+        'A state machine with four states. New: the function has not been '
+        'called. Running: the task is executing. Paused: the task holds the '
+        'closures resume and abort, which consume its continuation. Finished: '
+        'the result is Ok or Error. Transitions: New to Running when drive '
+        'takes the task from the queue for its first turn. Running to Paused '
+        'at a yield or at an await of an unfinished task. Paused to Running '
+        'when drive resumes it or when stop aborts it with Cancelled; in both '
+        'cases the state is set to Running before the continuation is '
+        'consumed. Running to Finished when the function returns or raises. '
+        'New to Finished when the task is cancelled before its first turn, '
+        'with Error Cancelled and without calling its function.')
+    f.curve((175, 196), (550, 50), (925, 190), AMBER, 3, True, True)
+    f.rect(292, 96, 516, 34, PAPER, PAPER, 0, 0)
+    f.text(550, 120, 'cancelled before its first turn: f is never called', 20,
            AMBER, anchor='middle', bold=True)
-    sig(0, yx, 'xvel', 'starts at 1')
-    sig(1, yx, 'integral', 'one sample late')
-    sig(2, yx, 'xpos', '5 + integral')
-    sig(3, yx, 'wall', 'xpos hits 0 or 10', True)
-    for c in range(3):
-        right(c, yx)
-
-    # Paddle row.
-    yp = 270
-    sig(0, yp, 'move', 'keys a and d', True)
-    sig(1, yp, 'paddle', 'from 5, kept in 1..9')
-    sig(2, yp, 'under', '|xpos - paddle| ≤ 1')
-    right(0, yp); right(1, yp)
-    f.line([(col[2] + W / 2, yx + H), (col[2] + W / 2, yp)], INK, 2, True)
-
-    # Arrival row.
-    ya = 400
-    sig(2, ya, 'arrive', 'ypos becomes 0', True)
-    f.line([(col[2] + W / 2, yp + H), (col[2] + W / 2, ya)], INK, 2, True)
-    sig(3, ya - 40, 'hit', 'arrive, under', True)
-    sig(3, ya + 40, 'miss', 'arrive, not under', True)
-    f.line([(col[2] + W, ya + 20), (col[3], ya - 10)], INK, 2, True)
-    f.line([(col[2] + W, ya + 40), (col[3], ya + 70)], INK, 2, True)
-    sig(4, ya + 40, 'lost', 'after a miss', w=150)
-    f.line([(col[3] + W, ya + 70), (col[4], ya + 70)], INK, 2, True)
-
-    # Vertical axis.
-    yy = 560
-    sig(0, yy, 'yvel', 'starts at -1')
-    sig(1, yy, 'integral', 'one sample late')
-    sig(2, yy, 'ypos', '2 + integral')
-    sig(3, yy, 'ceiling', 'ypos becomes 6', True)
-    sig(4, yy, 'ybounce', 'ceiling or hit', True)
-    for c in range(4):
-        right(c, yy)
-    f.line([(col[2] + W / 2, yy), (col[2] + W / 2, ya + H)], INK, 2, True)
-    # hit -> ybounce, around the lost box.
-    f.line([(col[3] + W, ya - 10), (1052, ya - 10), (1052, yy - 22),
-            (col[4] + W - 40, yy - 22), (col[4] + W - 40, yy)], INK, 2, True)
-    # ybounce -> yvel.
-    f.line([(col[4] + W / 2, yy + H), (col[4] + W / 2, yy + H + 28),
-            (col[0] + W / 2, yy + H + 28), (col[0] + W / 2, yy + H)], AMBER, 3, True)
-    f.text((col[0] + col[4] + W) / 2, yy + H + 52,
-           'each ybounce event negates yvel', 19, AMBER, anchor='middle',
-           bold=True)
-
-    f.text(40, 708, 'Once lost is true, both integrals add 0 and the ball '
-           'stays where it fell.', 20)
-    f.text(40, 738, 'Every loop passes through an integral: tick n of a '
-           'position uses velocities up to tick n - 1.', 20)
+    state_box(f, 60, 196, 'New f', ['created, queued,', 'f not yet called'], 'white', LINE)
+    state_box(f, 435, 196, 'Running', ['executing', '(no stored continuation)'], 'white', TEAL)
+    state_box(f, 810, 196, 'Finished r', ['r is Ok () or', 'Error exn'], 'white', LINE)
+    state_box(f, 435, 440, 'Paused s', ['s holds resume and abort,', 'the two uses of k'], PALE, TEAL)
+    f.line([(290, 248), (425, 248)], TEAL, 3, True)
+    f.text(358, 236, 'first turn', 19, anchor='middle')
+    f.text(358, 274, 'drive starts f', 19, MUTED, anchor='middle')
+    f.line([(665, 248), (800, 248)], TEAL, 3, True)
+    f.text(733, 236, 'f returns', 19, anchor='middle')
+    f.text(733, 274, 'or raises', 19, MUTED, anchor='middle')
+    f.line([(500, 300), (500, 430)], TEAL, 3, True)
+    f.text(484, 352, 'yield, or await of', 20, anchor='end')
+    f.text(484, 380, 'an unfinished task', 20, anchor='end')
+    f.line([(600, 440), (600, 310)], AMBER, 3, True)
+    f.text(618, 338, 'state becomes Running first, then', 20, AMBER, bold=True)
+    f.text(618, 368, 'drive calls resume: continue k', 20)
+    f.text(618, 396, 'or stop calls abort: discontinue k', 20)
+    f.text(618, 424, '(cancel, failure, end of run)', 19, MUTED)
+    f.rect(36, 566, 1028, 56, WARM, AMBER, 10)
+    f.text(56, 601, 'Only a Paused task owns a continuation, and both ways out '
+                    'empty the slot before using it.', 22, bold=True)
     return f
 
 
-# ----------------------------------------------------- 10.7 the update cycle
+def cause_node(f, x, y, w, name, code):
+    f.rect(x, y, w, 84, PALE, TEAL)
+    f.text(x + 18, y + 33, name, 23, bold=True)
+    f.text(x + w - 18, y + 33, 'Sample', 20, TEAL, anchor='end', bold=True)
+    f.text(x + 18, y + 66, code, 20, mono=True)
 
-def tick_update_cycle():
-    f = Figure(10, 'ch10-tick-update-cycle', 610,
-        'Why the game node depends on the tick',
-        'The game node reads two variables, tick and input, and produces the '
-        'snapshot. A table follows five host actions. update with move 1 '
-        'changes tick from 0 to 1 and input from move 0 to move 1; the next '
-        'sample runs the step function, and cost is 1. A second sample in the '
-        'same tick returns the cached snapshot, cost still 1. A second update '
-        'with move 1 changes tick from 1 to 2 but leaves input unchanged; the '
-        'next sample still runs the step function because the tick changed: '
-        'cost is 2 and the events are a paddle bounce.')
-    # The little graph.
-    label_box(f, 150, 110, 150, 46, 'tick', PALE, TEAL, 21, 2, True)
-    label_box(f, 150, 172, 150, 46, 'input', PALE, TEAL, 21, 2, True)
-    f.rect(390, 100, 330, 82, WARM, AMBER, 10, 3)
-    f.text(555, 133, 'game node', 21, anchor='middle', bold=True)
-    f.text(555, 163, 'holds the state, runs Game.step', 19, anchor='middle')
-    label_box(f, 920, 141, 210, 46, 'snapshot', 'white', LINE, 21, 2, True)
-    f.line([(225, 110), (390, 128)], INK, 2, True)
-    f.line([(225, 172), (390, 156)], INK, 2, True)
-    f.line([(720, 141), (815, 141)], INK, 2, True)
-    f.text(40, 148, 'vars', 19, MUTED)
 
-    cols = [36, 330, 520, 760]
-    heads = ['host action', 'tick', 'input', 'game node']
-    top = 220
-    for x, h in zip(cols, heads):
-        f.text(x + 14, top + 26, h, 20, MUTED, bold=True)
-    rows = [
-        ('update {Game.move = 1}', '0 → 1', 'move 0 → 1', '', False),
-        ('Signal.sample output', '1', 'move 1', 'runs step: cost () = 1', False),
-        ('Signal.sample output', '1', 'move 1', 'cached: cost () = 1', False),
-        ('update {Game.move = 1}', '1 → 2', 'move 1, unchanged', '', True),
-        ('Signal.sample output', '2', 'move 1', 'runs step: cost () = 2', True),
-    ]
-    for i, (action, tick, inp, node, mark) in enumerate(rows):
-        y = top + 40 + i * 52
-        f.rect(36, y, 1028, 46, WARM if mark else ('white' if i % 2 else PALE),
-               AMBER if mark else PAPER, 6, 2 if mark else 1)
-        f.text(cols[0] + 14, y + 30, action, 19, mono=True)
-        f.text(cols[1] + 14, y + 30, tick, 20, bold='→' in tick)
-        f.text(cols[2] + 14, y + 30, inp, 20, bold='→' in inp)
-        f.text(cols[3] + 14, y + 30, node or 'not sampled yet', 20,
-               INK if node else MUTED, bold=node.startswith('runs'))
-    f.text(40, 548, 'In the last two rows only the tick changed. It alone makes '
-           'the node run, and the ball', 20)
-    f.text(40, 578, 'reaches the paddle: the second snapshot has the event '
-           '[Paddle].', 20)
+def evidence_node(f, x, y, name, prob):
+    f.rect(x, y, 480, 158, WARM, AMBER)
+    f.text(x + 18, y + 33, name, 23, bold=True)
+    f.text(x + 462, y + 33, 'told: yes', 20, AMBER, anchor='end', bold=True)
+    f.text(x + 18, y + 66, prob, 19, mono=True)
+    f.text(x + 18, y + 104, 'burglary', 19, mono=True, bold=True)
+    f.text(x + 206, y + 104, 'Sample, Fail if "no"', 20)
+    f.text(x + 18, y + 136, 'burglary_soft', 19, mono=True, bold=True)
+    f.text(x + 206, y + 136, 'Observe p', 20)
+
+
+def burglary_operations():
+    f = Figure(10, 'ch10-burglary-operations', 720,
+        'Which operation each node of the network performs',
+        'The burglary network with the effect operations of the two models. '
+        'Earthquake is a Sample, flip 0.002. Burglary is a Sample, flip 0.001. '
+        'Alarm is a Sample, flip alarm_prob, where alarm_prob is 0.001 with '
+        'neither cause, 0.29 with an earthquake only, 0.94 with a burglary '
+        'only and 0.95 with both. The evidence nodes John phones and Mary '
+        'phones differ between the models. In burglary each is a Sample with '
+        'probability p followed by Fail if the sampled answer is no. In '
+        'burglary_soft each is an Observe of p. For John p is 0.9 with the '
+        'alarm and 0.05 without; for Mary 0.7 and 0.01. Exact enumeration of '
+        'either model gives Safe 0.540, Burglary 0.284, Earthquake 0.175, and '
+        'Both below 0.001.')
+    f.text(40, 84, 'Both neighbours phoned. The two models share the draws '
+                   'and differ at the evidence.', 21)
+    cause_node(f, 110, 106, 320, 'Earthquake', 'flip 0.002')
+    cause_node(f, 670, 106, 320, 'Burglary', 'flip 0.001')
+    f.line([(270, 190), (430, 246)], TEAL, 3, True)
+    f.line([(830, 190), (670, 246)], TEAL, 3, True)
+    f.rect(300, 250, 500, 150, PALE, TEAL)
+    f.text(318, 283, 'Alarm', 23, bold=True)
+    f.text(782, 283, 'Sample', 20, TEAL, anchor='end', bold=True)
+    f.text(318, 316, 'flip alarm_prob', 20, mono=True)
+    for i, (case, p) in enumerate([('neither', '0.001'), ('earthquake only', '0.29'),
+                                   ('burglary only', '0.94'), ('both', '0.95')]):
+        x, y = 318 + (i % 2) * 250, 350 + (i // 2) * 30
+        f.text(x, y, case, 19, MUTED)
+        f.text(x + 222, y, p, 19, anchor='end', mono=True, bold=True)
+    f.line([(430, 400), (290, 446)], AMBER, 3, True)
+    f.line([(670, 400), (810, 446)], AMBER, 3, True)
+    evidence_node(f, 50, 452, 'John phones', 'p = if alarm then 0.9 else 0.05')
+    evidence_node(f, 570, 452, 'Mary phones', 'p = if alarm then 0.7 else 0.01')
+    f.rect(36, 632, 1028, 68, 'white', LINE, 10)
+    f.text(56, 660, 'Exact.infer on either model:', 20, bold=True)
+    f.text(56, 688, 'Safe 0.540    Burglary 0.284    Earthquake 0.175    Both < 0.001', 20, mono=True)
     return f
 
 
-# ------------------------------------------------------ 10.8 a staged script
+def sample_node(f, cx, y, label, fill=PALE, stroke=TEAL, w=118):
+    """A point where the model performs Sample and the trace must answer."""
+    f.rect(cx - w / 2, y, w, 44, fill, stroke, 8)
+    f.text(cx, y + 30, label, 20, anchor='middle', mono=True, bold=True)
 
-def staged_script():
-    f = Figure(10, 'ch10-staged-script', 500,
-        'A staged script takes only the input it is waiting for',
-        'The inputs of the test of rounds, left to right: an idle tick, space, '
-        'the fourteen recorded ticks, an idle tick, space, an idle tick, space, '
-        'an idle tick, the key q, an idle tick. Above them, the function that '
-        'is waiting: rounds, play, rounds, play, rounds, and nothing after the '
-        'script has returned. rounds skips ticks and play skips keys. Round 1 '
-        'renders frames 1 to 14 with one bounce; round 2 renders frames 15 and '
-        '16 and is lost at its second tick; q makes the script return the '
-        'scores 1 and 0; the last input is never read.')
-    f.text(40, 84, 'Top row: the function that is waiting. rounds waits for '
-           'space or q, play for a tick.', 21)
-    SW, BW, G = 76, 230, 6
-    items = [
-        ('idle', False, ['skipped']),
-        ('space', True, ['starts', 'round 1']),
-        ('14 recorded ticks', True, ['frames 1 to 14:', 'one bounce, then lost']),
-        ('idle', False, ['skipped']),
-        ('space', True, ['starts', 'round 2']),
-        ('idle', True, ['frame', '15']),
-        ('space', False, ['skipped']),
-        ('idle', True, ['frame 16,', 'lost']),
-        ('q', True, ['returns', '[1; 0]']),
-        ('idle', False, ['never', 'read']),
-    ]
-    xs, x = [], 40
-    for label, used, out in items:
-        w = BW if label.startswith('14') else SW
-        xs.append((x, w))
-        x += w + G
-    # Who is waiting.
-    bands = [(0, 1, 'rounds'), (2, 2, 'play'), (3, 4, 'rounds'),
-             (5, 7, 'play'), (8, 8, 'rounds')]
-    for a, b, who in bands:
-        x0 = xs[a][0]
-        x1 = xs[b][0] + xs[b][1]
-        play = who == 'play'
-        f.rect(x0, 118, x1 - x0, 42, PALE if play else 'white', TEAL, 8,
-               3 if play else 2)
-        f.text((x0 + x1) / 2, 146, who, 19, anchor='middle', mono=True,
-               bold=True)
-    f.text(xs[9][0] + SW / 2, 146, 'done', 19, MUTED, anchor='middle')
-    # The inputs.
-    for (x, w), (label, used, out) in zip(xs, items):
-        f.rect(x, 210, w, 56, WARM if used else PAPER, AMBER if used else LINE,
-               8, 3 if used else 1)
-        f.text(x + w / 2, 245, label, 19 if w == SW else 20,
-               INK if used else MUTED, anchor='middle', mono=True, bold=used)
-        for j, s in enumerate(out):
-            f.text(x + w / 2, 296 + 24 * j, s, 19, INK if used else MUTED,
-                   anchor='middle', bold=used and j == 0 and w != SW)
-    f.rect(36, 366, 1028, 104, 'white', LINE)
-    f.text(58, 400, 'Thick boxes are the inputs some await accepted. The '
-           'others match no pending predicate.', 20)
-    f.text(58, 436, 'run_script ... (fun () -> rounds []) = Some [1; 0]', 20,
-           mono=True, bold=True)
-    f.text(1042, 436, '16 frames rendered', 20, anchor='end', bold=True)
+
+def leaf(f, cx, y, wins, p, on):
+    f.rect(cx - 50, y, 100, 70, PALE if wins else 'white', TEAL if on else LINE, 8, 4 if on else 2)
+    f.text(cx, y + 28, 'win' if wins else 'lose', 20, TEAL if wins else MUTED, anchor='middle', bold=True)
+    f.text(cx, y + 56, p, 20, anchor='middle', mono=True)
+
+
+def drop(f, parent, bar_y, child, label, on=False):
+    """An elbow edge from parent down to child; the answer sits beside the drop."""
+    (px, py), (cx, cy) = parent, child
+    f.line([(px, py), (px, bar_y), (cx, bar_y), (cx, cy)], TEAL if on else LINE, 5 if on else 2)
+    f.text(cx + 12, cy - 9, label, 19, INK if on else MUTED, bold=on)
+
+
+def monty_replay_tree():
+    f = Figure(10, 'ch10-monty-replay-tree', 736,
+        'A trace names one path through the tree of choices',
+        'The tree of choices of monty_hall with switching. The first Sample '
+        'picks the prize door A, B or C with probability one third each. Only '
+        'the subtree for prize A is drawn in full; the other two have the '
+        'same shape. The second Sample picks the chosen door with probability '
+        'one third each. If the chosen door is the prize door A, the third '
+        'Sample picks the opened door B or C with probability one half, and '
+        'both leaves lose with path probability 1/18. If the chosen door is B '
+        'or C, the host has one door to open, the third Sample has a single '
+        'alternative, and the leaf wins with path probability 1/9. The path '
+        'with trace 0, 1, 0, meaning prize A, chosen B, opened C, is '
+        'highlighted. Reaching its leaf takes four runs of the model: with '
+        'traces empty, 0, and 0, 1, each run stops at a Sample that the trace '
+        'cannot answer, and with trace 0, 1, 0 the run returns the leaf true '
+        'with likelihood 1. Over the whole tree six leaves lose with 1/18 '
+        'each and six win with 1/9 each, so winning has probability 2/3.')
+    f.text(40, 84, 'monty_hall ~switch:true. A box is a Sample; an edge is one '
+                   'answer: index = door, probability.', 20)
+    # Unhighlighted edges first, the highlighted path on top of them.
+    drop(f, (560, 152), 184, (720, 218), '1 = B, 1/3')
+    drop(f, (560, 152), 184, (910, 218), '2 = C, 1/3')
+    drop(f, (330, 262), 300, (150, 340), '0 = A, 1/3')
+    drop(f, (330, 262), 300, (510, 340), '2 = C, 1/3')
+    drop(f, (150, 384), 414, (92, 452), '0 = B, 1/2')
+    drop(f, (150, 384), 414, (208, 452), '1 = C, 1/2')
+    drop(f, (510, 384), 414, (510, 452), '0 = B, 1')
+    drop(f, (560, 152), 184, (330, 218), '0 = A, 1/3', True)
+    drop(f, (330, 262), 300, (330, 340), '1 = B, 1/3', True)
+    drop(f, (330, 384), 414, (330, 452), '0 = C, 1', True)
+    sample_node(f, 560, 108, 'prize?')
+    sample_node(f, 330, 218, 'chosen?')
+    sample_node(f, 720, 218, 'chosen?', 'white', LINE)
+    sample_node(f, 910, 218, 'chosen?', 'white', LINE)
+    f.text(815, 292, 'same shape as the', 19, MUTED, anchor='middle')
+    f.text(815, 318, 'subtree for prize A', 19, MUTED, anchor='middle')
+    sample_node(f, 150, 340, 'opened?', 'white', LINE)
+    sample_node(f, 330, 340, 'opened?')
+    sample_node(f, 510, 340, 'opened?', 'white', LINE)
+    leaf(f, 92, 452, False, '1/18', False)
+    leaf(f, 208, 452, False, '1/18', False)
+    leaf(f, 330, 452, True, '1/9', True)
+    leaf(f, 510, 452, True, '1/9', False)
+    f.text(330, 552, 'trace [0; 1; 0]', 20, TEAL, anchor='middle', mono=True, bold=True)
+    # The four runs that reach the highlighted leaf.
+    f.rect(600, 360, 464, 216, 'white', LINE)
+    f.text(614, 392, 'Four runs of the model reach that leaf', 21, bold=True)
+    runs = [('attempt f []', 'Node, 3 weights'),
+            ('attempt f [0]', 'Node, 3 weights'),
+            ('attempt f [0; 1]', 'Node, 1 weight'),
+            ('attempt f [0; 1; 0]', 'Leaf (true, 1.)')]
+    for i, (call, outcome) in enumerate(runs):
+        y = 430 + i * 38
+        f.text(614, y, call, 19, mono=True)
+        f.line([(840, y - 6), (862, y - 6)], MUTED, 2, True)
+        f.text(872, y, outcome, 19, TEAL if i == 3 else INK, mono=True, bold=i == 3)
+    f.rect(36, 598, 1028, 118, WARM, AMBER, 10)
+    f.text(56, 632, 'Each run restarts the model and stops at the first Sample '
+                    'the trace cannot answer.', 21)
+    f.text(56, 664, 'The subtrees for prize B and prize C repeat this one, so '
+                    'in all there are', 21)
+    f.text(56, 694, '6 losing leaves of 1/18 and 6 winning leaves of 1/9:', 21)
+    f.text(646, 695, 'P(win) = 6 × 1/9 = 2/3', 22, mono=True, bold=True)
     return f
 
 
-FIGURES = [zipper_location, pull_out_step, signal_cutoff, events_behaviors,
-           sampled_streams, wired_game, tick_update_cycle, staged_script]
+def run_cell(f, x, y, top, bottom, fill, stroke, color=INK):
+    f.rect(x, y, 142, 60, fill, stroke, 8)
+    f.text(x + 71, y + 25, top, 19, color, anchor='middle', bold=True)
+    f.text(x + 71, y + 49, bottom, 19, color, anchor='middle')
+
+
+def weight_bar(f, x, y, weight, label, fill, stroke):
+    f.rect(x, y, 230 * weight, 34, fill, stroke, 6)
+    f.text(x + 230 * weight + 10, y + 25, label, 19, mono=True)
+
+
+def particle_replay():
+    f = Figure(10, 'ch10-particle-replay', 830,
+        'A particle is a trace: replay advances it, resampling copies it',
+        'Top: the three runs of one particle of observed_then_draw whose '
+        'first flip chose index 0, meaning true. Run 1, with the empty trace, '
+        'makes a fresh draw at the first flip and pauses with trace 0 and '
+        'weight 1. Run 2, with trace 0, replays the first flip, counts the '
+        'observation by multiplying the weight by 0.8, makes a fresh draw at '
+        'the second flip, here index 1, and pauses with trace 0, 1 and weight '
+        '0.8. Run 3, with trace 0, 1, replays the first flip, passes the '
+        'observation without counting it, replays the second flip and '
+        'returns true with weight 1 for this stretch. The particle weight '
+        'goes 1.0, 0.8, 0.8. Bottom: four active particles with weights 0.8, '
+        '0.8, 0.2 and 0.2, total mass 2.0, are resampled. Four traces are '
+        'drawn in proportion to weight; in the draw shown, three are copies '
+        'of the heavy particles and one of a light particle. Each receives '
+        'weight 0.5, so the total mass is still 2.0.')
+    f.text(40, 84, 'One particle of observed_then_draw whose first flip drew '
+                   'index 0 (true):', 21)
+    heads = ['flip 0.5', 'observe 0.8', 'flip 0.5', 'b']
+    xs = [216, 366, 516, 666]
+    for x, head in zip(xs, heads):
+        f.text(x + 71, 122, head, 19, anchor='middle', mono=True, bold=True)
+    f.text(826, 122, 'run_one_step returns', 19, bold=True)
+    runs = [('Run 1', '[]', 'Paused ([0], 1.)'),
+            ('Run 2', '[0]', 'Paused ([0; 1], 0.8)'),
+            ('Run 3', '[0; 1]', 'Done (true, 1.)')]
+    for i, (name, trace, result) in enumerate(runs):
+        y = 136 + i * 76
+        f.rect(36, y, 1028, 70, 'white', LINE, 8, 1)
+        f.text(52, y + 30, name, 20, bold=True)
+        f.text(52, y + 56, 'trace ' + trace, 19, MUTED, mono=True)
+        f.text(826, y + 42, result, 19, mono=True, bold=True)
+    fresh, replay = (WARM, AMBER), (PALE, TEAL)
+    run_cell(f, xs[0], 141, 'fresh draw 0', 'pause', *fresh)
+    run_cell(f, xs[0], 217, 'replay 0', 'continue', *replay)
+    run_cell(f, xs[1], 217, 'weight × 0.8', 'counted', 'white', TEAL)
+    run_cell(f, xs[2], 217, 'fresh draw 1', 'pause', *fresh)
+    run_cell(f, xs[0], 293, 'replay 0', 'continue', *replay)
+    run_cell(f, xs[1], 293, 'not counted', '(run 2 did)', 'white', LINE, MUTED)
+    run_cell(f, xs[2], 293, 'replay 1', 'continue', *replay)
+    run_cell(f, xs[3], 293, 'true', 'returned', 'white', TEAL)
+    f.text(40, 396, 'Particle weight after each run: 1.0, then 0.8, then 0.8. '
+                    'Counting again in run 3 would give 0.64.', 21)
+    # Resampling four particles.
+    f.rect(36, 420, 1028, 320, 'white', LINE)
+    f.text(56, 454, 'Resampling four active particles', 22, bold=True)
+    f.text(56, 488, 'before: weights are uneven', 20, MUTED)
+    f.text(610, 488, 'after: one possible draw', 20, MUTED)
+    before = [(0.8, 'true'), (0.8, 'true'), (0.2, 'false'), (0.2, 'false')]
+    after = ['true', 'true', 'true', 'false']
+    for i, (w, b) in enumerate(before):
+        y = 504 + i * 46
+        f.text(56, y + 25, b, 19, mono=True, bold=True)
+        weight_bar(f, 130, y, w, f'{w}', PALE if w > 0.5 else 'white', TEAL if w > 0.5 else LINE)
+    for i, b in enumerate(after):
+        y = 504 + i * 46
+        f.text(610, y + 25, b, 19, mono=True, bold=True)
+        weight_bar(f, 684, y, 0.5, '0.5', PALE if b == 'true' else 'white', TEAL if b == 'true' else LINE)
+    for src, dst in [(0, 0), (0, 1), (1, 2), (2, 3)]:
+        f.line([(390, 521 + src * 46), (596, 521 + dst * 46)], TEAL if src < 2 else MUTED, 2, True)
+    f.text(244, 667, 'not drawn', 19, MUTED)
+    f.text(56, 718, 'mass 0.8 + 0.8 + 0.2 + 0.2 = 2.0', 20, mono=True, bold=True)
+    f.text(610, 718, 'mass 4 × 0.5 = 2.0', 20, mono=True, bold=True)
+    f.rect(36, 756, 1028, 54, WARM, AMBER, 10)
+    f.text(56, 791, 'Copies follow the weights; the total mass of the active '
+                    'particles does not change.', 22, bold=True)
+    return f
+
+
+def sensor_rooms():
+    f = Figure(10, 'ch10-sensor-rooms', 660,
+        'Where the readings fall',
+        'A floor plan with four room centers five meters apart: Kitchen at '
+        '(0, 0), Living at (5, 0), Bedroom at (0, 5) and Bathroom at (5, 5). '
+        'Around each center a circle of radius one meter and a circle of '
+        'radius two meters mark one and two standard deviations of the '
+        'position of the robot. Four readings are marked. Reading a at (4.8, '
+        '0.2) lies inside the inner circle of Living; its exact posterior is '
+        'Living above 0.999. Reading b at (0.1, -0.3) lies inside the inner '
+        'circle of Kitchen; Kitchen above 0.999. Reading c at (2.5, 5.1) lies '
+        'halfway between Bedroom and Bathroom, outside both outer circles; '
+        'Bedroom 0.500 and Bathroom 0.500. Reading d at (2.5, 2.5) lies at '
+        'the center of the house, far from every room; each room 0.250.')
+    f.text(40, 84, 'Circles: one and two standard deviations (1 m, 2 m) of '
+                   'the robot around each center.', 21)
+    def px(x): return 150 + 50 * x
+    def py(y): return 588 - 50 * (y + 2.0)
+    f.rect(36, 104, 478, 496, 'white', LINE)
+    centers = [('Kitchen', 0, 0), ('Living', 5, 0), ('Bedroom', 0, 5), ('Bathroom', 5, 5)]
+    for name, x, y in centers:
+        f.circle(px(x), py(y), 100, None, PAPER, LINE)
+        f.circle(px(x), py(y), 50, None, PALE, TEAL)
+        f.circle(px(x), py(y), 4, None, TEAL, TEAL)
+        f.text(px(x), py(y) - 62, name, 20, anchor='middle', bold=True)
+    readings = [('a', 4.8, 0.2, -16, -10), ('b', 0.1, -0.3, 14, 20),
+                ('c', 2.5, 5.1, 0, -14), ('d', 2.5, 2.5, 0, -14)]
+    for label, x, y, dx, dy in readings:
+        cx, cy = px(x), py(y)
+        f.line([(cx - 8, cy - 8), (cx + 8, cy + 8)], AMBER, 4)
+        f.line([(cx - 8, cy + 8), (cx + 8, cy - 8)], AMBER, 4)
+        f.text(cx + dx, cy + dy, label, 22, AMBER,
+               anchor='middle' if dx == 0 else ('end' if dx < 0 else 'start'), bold=True)
+    f.text(548, 134, 'Reading', 20, bold=True)
+    f.text(760, 134, 'Exact posterior', 20, bold=True)
+    rows = [('a', '(4.8, 0.2)', ['Living > 0.999']),
+            ('b', '(0.1, -0.3)', ['Kitchen > 0.999']),
+            ('c', '(2.5, 5.1)', ['Bedroom 0.500', 'Bathroom 0.500']),
+            ('d', '(2.5, 2.5)', ['0.250 for each room'])]
+    y = 150
+    for label, at, post in rows:
+        h = 30 + 28 * len(post)
+        f.rect(536, y, 528, h, 'white', LINE, 8, 1)
+        f.text(552, y + 37, label, 22, AMBER, bold=True)
+        f.text(584, y + 37, at, 20, mono=True)
+        for i, s in enumerate(post):
+            f.text(760, y + 37 + 28 * i, s, 20, mono=True, bold=True)
+        y += h + 10
+    f.rect(536, 452, 528, 148, WARM, AMBER, 10)
+    f.text(554, 486, 'a and b lie where the prior expects', 20)
+    f.text(554, 514, 'the robot: many particles land near.', 20)
+    f.text(554, 552, 'c and d lie 2.5 m or more from every', 20)
+    f.text(554, 580, 'center: few particles land near.', 20)
+    f.text(40, 636, 'That is why the sampled estimates for c and d are noisy '
+                    'and those for a and b are not.', 21, bold=True)
+    return f
+
+
+# Pinned by the assertion on filter_ess_2024 and weighting_ess_2024 in
+# projects/probability/filtering_laws.ml (seed 2024, 1000 particles,
+# Tracked.ess_by_time times 1000, one decimal). The transcript in
+# Section 10.16 prints nine of these values from the same run.
+FILTER_ESS = [
+    1000.0, 325.8, 351.1, 487.1, 410.1, 507.1, 187.2, 306.8, 295.3,
+    291.4, 346.9, 297.2, 308.4, 318.5, 453.7, 417.8, 403.9, 400.1,
+    400.9, 294.8, 295.6, 428.6, 341.3, 346.9, 349.7, 310.9, 336.7,
+    486.3, 407.0, 394.1, 361.7, 705.7, 297.4, 301.5, 445.0, 586.7,
+    659.8, 234.6, 359.5, 290.9, 338.7]
+WEIGHTING_ESS = [
+    1000.0, 325.8, 104.0, 45.9, 15.7, 7.6, 14.3, 4.8, 5.6, 8.7, 2.9,
+    4.0, 5.6, 10.2, 5.1, 2.7, 3.2, 4.1, 2.3, 2.4, 2.4, 3.0, 3.3, 5.2,
+    2.6, 3.4, 4.2, 5.9, 2.2, 2.8, 4.4, 5.3, 2.0, 2.3, 3.4, 1.4, 1.5,
+    2.1, 3.6, 5.0, 6.4]
+
+
+def ess_over_time():
+    f = Figure(10, 'ch10-ess-over-time', 640,
+        'How many of 1000 particles still count, reading by reading',
+        'A line chart with a logarithmic vertical axis from 1 to 1000 and '
+        'the number of corridor readings, 0 to 40, on the horizontal axis. '
+        'Both methods start at 1000 effective particles and agree after the '
+        'first reading, at 325.8. Likelihood weighting, drawn dashed, then '
+        'falls by about a factor of three per reading to 15.7 after four '
+        'readings and stays between 1.4 and 14.3 for the rest of the run, '
+        'ending at 6.4. The particle filter, drawn solid, moves between '
+        '187.2 and 705.7 with no trend; a dotted line at 500 marks its '
+        'resampling threshold, and the filter resamples whenever its value '
+        'is below that line. The seed is 2024.')
+    f.text(40, 84, 'Effective number of particles after t readings '
+                   '(seed 2024, logarithmic scale)', 21)
+    left, right, top, bottom = 120, 900, 130, 520
+    def px(t): return left + (right - left) * t / 40
+    def py(v): return bottom - (bottom - top) * math.log10(v) / 3
+    f.rect(left, top, right - left, bottom - top, 'white', LINE, 0, 1)
+    for v in [1, 10, 100, 1000]:
+        f.line([(left, py(v)), (right, py(v))], LINE, 1)
+        f.text(left - 12, py(v) + 7, str(v), 19, MUTED, anchor='end')
+    for t in range(0, 41, 10):
+        f.line([(px(t), bottom), (px(t), bottom + 8)], MUTED, 2)
+        f.text(px(t), bottom + 32, str(t), 19, MUTED, anchor='middle')
+    f.text((left + right) / 2, bottom + 62, 'readings counted, t', 20,
+           MUTED, anchor='middle')
+    # The threshold is dotted, to tell it from the dashed weighting.
+    for x in range(left + 6, right, 14):
+        f.circle(x, py(500), 1.0, None, MUTED, MUTED)
+    f.text(px(7.5), py(500) - 10, 'resampling threshold: 500', 19,
+           MUTED)
+    f.line([(px(t), py(v)) for t, v in enumerate(WEIGHTING_ESS)],
+           AMBER, 3, dashed=True)
+    f.line([(px(t), py(v)) for t, v in enumerate(FILTER_ESS)], TEAL, 3)
+    for t, v in enumerate(FILTER_ESS):
+        f.circle(px(t), py(v), 4, None, TEAL, TEAL)
+    # Direct labels at the right end.
+    f.text(right + 14, py(FILTER_ESS[-1]) + 7, 'particle filter', 20,
+           TEAL, bold=True)
+    f.text(right + 14, py(FILTER_ESS[-1]) + 33, 'ends at 338.7', 19)
+    f.text(right + 14, py(WEIGHTING_ESS[-1]) - 4, 'likelihood', 20,
+           AMBER, bold=True)
+    f.text(right + 14, py(WEIGHTING_ESS[-1]) + 22, 'weighting', 20,
+           AMBER, bold=True)
+    f.text(right + 14, py(WEIGHTING_ESS[-1]) + 48, 'ends at 6.4', 19)
+    # The lowest point of the filter.
+    f.text(px(6) + 10, py(187.2) + 30, 'lowest: 187.2', 19)
+    f.rect(36, 592, 1028, 40, WARM, AMBER, 10)
+    f.text(550, 619, 'Weighting multiplies forty readings together; the '
+                     'filter feels one reading at a time.', 20,
+           anchor='middle', bold=True)
+    return f
+
+
+FIGURES = [perform_continue, threads_queue, task_states,
+           burglary_operations, monty_replay_tree, particle_replay, sensor_rooms,
+           ess_over_time]

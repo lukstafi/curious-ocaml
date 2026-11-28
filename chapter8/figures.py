@@ -1,415 +1,448 @@
 # Diagrams for Chapter 8. Rendered by scripts/render_figures.py, which supplies
-# Figure, the colors and math. Every value drawn here is asserted or printed by
-# an executed block of chapter8/README.md.
+# Figure, the colors and math. Text must stay within Latin-1 for the PDF fonts.
+#
+# The two plots recompute what the chapter's OCaml code computes, with the same
+# operations in the same order, so that IEEE doubles give the same values.
+
+EPSILON = 2.0 ** -52          # OCaml's epsilon_float
 
 
-def mono_w(s, size):
-    return 0.6 * size * len(s)
+def mid(f, x, y, s, size=20, color=INK, bold=False, mono=False):
+    f.text(x, y, s, size, color, anchor='middle', bold=bold, mono=mono)
 
 
-def chip(f, cx, y, s, size=20, fill='white', stroke=LINE, h=42, pad=14,
-         color=INK, bold=False, w=None):
-    """A rounded box with centered monospace text; returns its left and right."""
-    w = w if w is not None else mono_w(s, size) + 2 * pad
-    f.rect(cx - w / 2, y, w, h, fill, stroke, 8)
-    f.text(cx, y + h / 2 + size * 0.34, s, size, color, anchor='middle',
-           mono=True, bold=bold)
-    return cx - w / 2, cx + w / 2
+def dashed_rect(f, x, y, w, h, color=MUTED):
+    f.line([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], color, 2, dashed=True)
 
 
-def guard_filter():
-    f = Figure(8, 'ch8-guard-filter', 500, 'A guard is a list with one element or none',
-        'The computation let* i = from_to 2 22 in let* () = guard (i mod 3 = 0) '
-        'in return (i * 2) is laid out with one column per value of i. For i = '
-        '3, 6, 9 and 21 the guard is the one-element list [()], so the rest of '
-        'the computation runs once and gives [6], [12], [18] and [42]. For the '
-        'other values the guard is the empty list, so the rest does not run '
-        'and that column contributes nothing. Concatenating the columns gives '
-        '[6; 12; 18; 24; 30; 36; 42].')
-    f.text(40, 84, 'let* i = from_to 2 22 in', 20, mono=True)
-    f.text(40, 112, 'let* () = guard (i mod 3 = 0) in', 20, mono=True)
-    f.text(40, 140, 'return (i * 2)', 20, mono=True)
-    f.text(1060, 84, 'one column for each i', 20, MUTED, anchor='end')
-    values = [2, 3, 4, 5, 6, 7, 8, 9, None, 21, 22]
-    x0, cw = 232, 76
-    rows = [(176, 'i'), (236, 'the guard is'), (296, 'the rest gives')]
-    for y, label in rows:
-        f.text(40, y + 28, label, 20, MUTED)
-    for k, v in enumerate(values):
-        cx = x0 + k * cw + cw / 2
-        if v is None:
-            for y, _ in rows:
-                f.text(cx, y + 28, '...', 22, MUTED, anchor='middle', bold=True)
-            continue
-        keep = v % 3 == 0
-        fill, stroke = (PALE, TEAL) if keep else ('white', LINE)
-        chip(f, cx, 176, str(v), 20, fill, stroke, w=64, bold=keep)
-        chip(f, cx, 236, '[()]' if keep else '[]', 19, fill, stroke, w=64)
-        if keep:
-            chip(f, cx, 296, f'[{v * 2}]', 19, fill, stroke, w=64, bold=True)
-            f.line([(cx, 278), (cx, 294)], TEAL, 2, True)
+def cell(f, x, y, head, tail, head_w=56, tail_w=96, h=52, ghost=False, size=19):
+    """A list cell: a head value and a delayed tail."""
+    if ghost:
+        dashed_rect(f, x, y, head_w + tail_w, h)
+        f.line([(x + head_w, y), (x + head_w, y + h)], MUTED, 2, dashed=True)
+    else:
+        f.rect(x, y, head_w, h, PALE, TEAL, 6)
+        f.rect(x + head_w, y, tail_w, h, 'white', TEAL, 6)
+    color = MUTED if ghost else INK
+    mid(f, x + head_w / 2, y + h / 2 + 8, head, 24, color, bold=not ghost, mono=True)
+    mid(f, x + head_w + tail_w / 2, y + h / 2 + 7, tail, size, color, mono=True)
+
+
+# ---------------------------------------------------------------- 7.2 demand
+
+def stream_demand():
+    f = Figure(8, 'ch8-stream-demand', 590, 'Three elements cost two tail calls',
+        'The stream s_from 0 while stake 3 reads it. The cell with head 0 exists '
+        'from the start. Calling its tail thunk builds the cell with head 1, and '
+        'calling that cell\'s thunk builds the cell with head 2. The thunk of the '
+        'third cell is never called, so a cell with head 3 is never built. '
+        'Taking n elements calls at most n minus 1 tails.')
+    f.text(40, 84, 'stake 3 (s_from 0) = [0; 1; 2]', 22, mono=True)
+    notes = ['built by s_from 0 itself', 'built by the 1st call', 'built by the 2nd call']
+    calls = ['1st call', '2nd call']
+    for i in range(3):
+        x, y = 60 + 215 * i, 120 + 110 * i
+        cell(f, x, y, str(i), f'fun () -> s_from {i + 1}', 64, 250, 56, size=20)
+        f.text(x + 330, y + 35, notes[i], 20, MUTED)
+        if i < 2:
+            f.line([(x + 189, y + 56), (x + 245, y + 107)], TEAL, 3, arrow=True)
+            f.text(x + 262, y + 90, calls[i], 20, TEAL, bold=True)
+    x, y = 60 + 215 * 3, 120 + 110 * 3
+    f.line([(60 + 215 * 2 + 189, y - 54), (x + 30, y - 3)], MUTED, 2, arrow=True, dashed=True)
+    f.text(x + 47, y - 20, 'never called', 20, MUTED, bold=True)
+    cell(f, x, y, '3', 'fun () -> s_from 4', 64, 250, 56, ghost=True, size=20)
+    f.text(60, y + 24, 'At the third element n = 1: stake returns', 20)
+    f.text(60, y + 52, '[2] and leaves the tail of that cell alone.', 20)
+    f.text(40, 556, 'stake n calls at most n - 1 tails: here 2 calls for 3 elements.', 22, bold=True)
+    return f
+
+
+# --------------------------------------------------------------- 7.4 sharing
+
+def sharing_twice():
+    f = Figure(8, 'ch8-sharing-twice', 620, 'Traversed twice: a stream rebuilds, a lazy list remembers',
+        'Two panels. In the stream panel, each of two traversals of three elements '
+        'calls two tail thunks and builds its own cells with heads 1 and 2: four '
+        'calls in all. In the lazy list panel the cells with heads 0, 1 and 2 are '
+        'linked through tails that were forced once; the second traversal reads '
+        'the stored cells, so there are two forcings in all. The tail of the '
+        'third cell is not forced.')
+    f.text(40, 84, 'Take three elements twice and count the tails that get computed.', 22)
+    # stream panel
+    f.rect(36, 104, 1028, 262)
+    f.text(58, 138, 'Stream: every call of a tail builds a new cell', 22, bold=True)
+    f.text(70, 214, 's', 21, mono=True, bold=True)
+    cell(f, 70, 222, '0', 'thunk')
+    for row, (y, first, second, label) in enumerate([
+            (170, 'call 1', 'call 2', '1st stake 3 s'),
+            (282, 'call 3', 'call 4', '2nd stake 3 s')]):
+        cell(f, 380, y, '1', 'thunk')
+        cell(f, 640, y, '2', 'thunk')
+        f.line([(222, 248), (376, y + 26)], TEAL, 3, arrow=True)
+        f.line([(532, y + 26), (636, y + 26)], TEAL, 3, arrow=True)
+        mid(f, 586, y + 14, second, 19, TEAL, bold=True)
+        f.text(815, y + 33, label, 20, mono=True)
+    f.text(255, 206, 'call 1', 19, TEAL, bold=True)
+    f.text(262, 314, 'call 3', 19, TEAL, bold=True)
+    f.text(815, 258, '4 tail calls', 22, TEAL, bold=True)
+    # lazy list panel
+    f.rect(36, 386, 1028, 204)
+    f.text(58, 420, 'Lazy list: a forced tail stores its cell', 22, bold=True)
+    f.text(70, 452, 'l', 21, mono=True, bold=True)
+    for i, x in enumerate([70, 380, 640]):
+        cell(f, x, 460, str(i), 'lazy')
+    f.line([(222, 486), (376, 486)], TEAL, 3, arrow=True)
+    f.line([(532, 486), (636, 486)], TEAL, 3, arrow=True)
+    mid(f, 300, 476, 'force 1', 19, TEAL, bold=True)
+    mid(f, 586, 476, 'force 2', 19, TEAL, bold=True)
+    f.line([(792, 486), (872, 486)], MUTED, 2, arrow=True, dashed=True)
+    dashed_rect(f, 876, 460, 150, 52)
+    mid(f, 951, 493, 'not forced', 19, MUTED, mono=True)
+    f.text(70, 558, '1st ltake 3 l forces two tails. 2nd ltake 3 l reads the stored cells.', 20)
+    f.text(876, 558, '2 forcings', 22, TEAL, bold=True)
+    return f
+
+
+def retention():
+    f = Figure(8, 'ch8-retention', 490, 'What a lazy list keeps in memory',
+        'The lazy list nats after ltake 5 nats, drawn twice. Five cells with heads '
+        '0 to 4 are linked through four forced tails; the tail of the last cell is '
+        'an unforced suspension. In the first row the variable nats points at the '
+        'first cell, so all five cells are reachable and stay in memory. In the '
+        'second row only a variable pointing at the cell with head 3 remains; the '
+        'cells with heads 0, 1 and 2 are unreachable and can be collected.')
+    f.text(40, 84, 'let nats = l_from 0', 21, mono=True)
+    f.text(300, 84, 'after', 21, MUTED)
+    f.text(362, 84, 'ltake 5 nats', 21, mono=True)
+    f.text(540, 84, 'five cells, four forced tails', 21, MUTED)
+
+    def row(y, first_live):
+        for i in range(5):
+            x = 190 + 150 * i
+            live = i >= first_live
+            cell(f, x, y, str(i), 'lazy', 50, 58, 52, ghost=not live)
+            if i < 4:
+                f.line([(x + 108, y + 26), (x + 146, y + 26)], TEAL if live else MUTED,
+                       3 if live else 2, arrow=True, dashed=not live)
+        f.line([(898, y + 26), (936, y + 26)], MUTED, 2, arrow=True, dashed=True)
+        dashed_rect(f, 940, y, 112, 52)
+        mid(f, 996, y + 33, 'unforced', 19, MUTED, mono=True)
+
+    f.rect(40, 126, 96, 52, WARM, AMBER, 6)
+    mid(f, 88, 159, 'nats', 20, AMBER, bold=True, mono=True)
+    f.line([(136, 152), (186, 152)], AMBER, 3, arrow=True)
+    row(126, 0)
+    f.text(190, 214, 'All five cells are reachable from nats and stay in memory.', 20)
+
+    f.text(40, 284, 'If only an advanced tail is still held:', 20, bold=True)
+    f.rect(617, 252, 96, 46, WARM, AMBER, 6)
+    mid(f, 665, 282, 'rest', 20, AMBER, bold=True, mono=True)
+    f.line([(665, 298), (665, 328)], AMBER, 3, arrow=True)
+    row(332, 3)
+    f.text(190, 420, 'unreachable: the collector may reclaim them', 20, MUTED)
+    f.text(640, 420, 'still reachable', 20)
+    f.text(40, 462, 'A stream keeps no such history, and recomputes instead.', 20, bold=True)
+    return f
+
+
+# ------------------------------------------------------------------ 7.5 scope
+
+def scope_timeline():
+    f = Figure(8, 'ch8-scope-timeline', 480, 'The scope closes the file, whatever the consumer does',
+        'Six steps from left to right. Inside the scope of Scoped.with_lines: the '
+        'file is opened, the consumer reads the line first, reads the line second, '
+        'returns its two lines, and the channel is closed by Fun.protect. The third '
+        'line of the file is never read. After the scope, calling an escaped tail '
+        'raises Invalid_argument instead of reading from the closed channel.')
+    f.text(40, 84, 'first_lines 2 filename', 21, mono=True)
+    f.text(330, 84, 'on a file with three lines', 21, MUTED)
+    f.rect(36, 108, 862, 174, PALE, TEAL)
+    f.text(56, 140, 'Scoped.with_lines: the consumer runs inside this scope', 21, TEAL, bold=True)
+    mid(f, 979, 140, 'after the scope', 20, AMBER, bold=True)
+    steps = [('1  acquire', 'open_in', False), ('2  read', 'Some "first"', False),
+             ('3  read', 'Some "second"', False), ('4  consumer', 'returns', None),
+             ('5  close', 'Fun.protect', False), ('6  tail ()', 'raises', None)]
+    for i, (top, bottom, _) in enumerate(steps):
+        x = 50 + 170 * i
+        outside = i == 5
+        f.rect(x, 160, 158, 100, WARM if outside else 'white', AMBER if outside else TEAL, 8)
+        mid(f, x + 79, 196, top, 20, bold=True, mono=(i == 5))
+        mid(f, x + 79, 236, bottom, 19, mono=(i in (0, 1, 2, 4)))
+    f.text(1058, 306, 'Invalid_argument', 19, AMBER, anchor='end', mono=True, bold=True)
+    # the file
+    f.text(40, 372, 'the file:', 20, MUTED)
+    for i, (word, read) in enumerate([('first', True), ('second', True), ('third', False)]):
+        x = 160 + 170 * i
+        if read:
+            f.rect(x, 342, 150, 46, 'white', TEAL, 6)
+            f.line([(129 + 170 * (i + 1), 260), (x + 75, 340)], TEAL, 2, arrow=True, dashed=True)
         else:
-            chip(f, cx, 296, '[]', 19, 'white', LINE, w=64, color=MUTED)
-    f.text(40, 384, 'Empty columns vanish when the results are concatenated:', 21)
-    f.rect(36, 404, 1028, 64, WARM, AMBER, 10)
-    f.text(58, 444, 'multiples', 21, mono=True, bold=True)
-    f.text(190, 444, '=', 21, mono=True)
-    f.text(224, 444, '[6; 12; 18; 24; 30; 36; 42]', 22, mono=True, bold=True)
+            dashed_rect(f, x, 342, 150, 46)
+        mid(f, x + 75, 372, word, 20, INK if read else MUTED, mono=True)
+    f.text(690, 362, 'third is never read;', 20)
+    f.text(690, 390, 'the channel is closed anyway.', 20)
+    f.text(40, 446, "Closing is tied to the consumer's exit, not to the end of the file.", 21, bold=True)
     return f
 
 
-def bind_associativity():
-    f = Figure(8, 'ch8-bind-associativity', 610, 'Two groupings of the same three steps',
-        'With m = [1; 2; 3], f x = [x; x + 10] and g x = [] for even x and '
-        '[x + 1] for odd x, the upper panel computes bind (bind m f) g: f is '
-        'applied to all of m, giving [1; 11; 2; 12; 3; 13], and then g to all '
-        'of that, giving [2; 12; 4; 14]. The lower panel computes bind m (fun '
-        'x -> bind (f x) g): each element of m goes through f and then g by '
-        'itself, giving [2; 12] for 1, the empty list for 2 and [4; 14] for 3, '
-        'which concatenate to the same list [2; 12; 4; 14].')
-    f.text(40, 84, 'm = [1; 2; 3]', 20, mono=True)
-    f.text(250, 84, 'f x = [x; x + 10]', 20, mono=True)
-    f.text(510, 84, 'g x = if x mod 2 = 0 then [] else [x + 1]', 20, mono=True)
-    # Upper panel: everything through f, then everything through g.
-    f.rect(36, 106, 1028, 150, 'white', LINE)
-    f.text(58, 140, 'bind (bind m f) g', 21, mono=True, bold=True)
-    f.text(300, 140, 'all of m through f, then the whole result through g', 20, MUTED)
-    y = 176
-    a = chip(f, 150, y, '[1; 2; 3]', 20, PALE, TEAL)
-    b = chip(f, 530, y, '[1; 11; 2; 12; 3; 13]', 20, 'white', LINE)
-    c = chip(f, 930, y, '[2; 12; 4; 14]', 20, WARM, AMBER, bold=True)
-    f.line([(a[1] + 6, y + 21), (b[0] - 8, y + 21)], TEAL, 2, True)
-    f.text((a[1] + b[0]) / 2, y + 12, 'f', 21, TEAL, anchor='middle', mono=True, bold=True)
-    f.line([(b[1] + 6, y + 21), (c[0] - 8, y + 21)], TEAL, 2, True)
-    f.text((b[1] + c[0]) / 2, y + 12, 'g', 21, TEAL, anchor='middle', mono=True, bold=True)
-    # Lower panel: each element through f and g on its own.
-    f.rect(36, 274, 1028, 258, 'white', LINE)
-    f.text(58, 308, 'bind m (fun x -> bind (f x) g)', 21, mono=True, bold=True)
-    f.text(458, 308, 'each x through f and then g, by itself', 20, MUTED)
-    rows = [(1, '[1; 11]', '[2; 12]'), (2, '[2; 12]', '[]'), (3, '[3; 13]', '[4; 14]')]
-    for k, (x, fx, gx) in enumerate(rows):
-        y = 336 + k * 64
-        a = chip(f, 150, y, f'x = {x}', 20, PALE, TEAL, w=110)
-        b = chip(f, 420, y, fx, 20, 'white', LINE, w=150)
-        c = chip(f, 690, y, gx, 20, 'white', LINE if gx == '[]' else AMBER, w=150,
-                 color=MUTED if gx == '[]' else INK)
-        f.line([(a[1] + 6, y + 21), (b[0] - 8, y + 21)], TEAL, 2, True)
-        f.text((a[1] + b[0]) / 2, y + 12, 'f', 21, TEAL, anchor='middle', mono=True, bold=True)
-        f.line([(b[1] + 6, y + 21), (c[0] - 8, y + 21)], TEAL, 2, True)
-        f.text((b[1] + c[0]) / 2, y + 12, 'g', 21, TEAL, anchor='middle', mono=True, bold=True)
-        f.line([(c[1] + 6, y + 21), (838, y + 21), (838, 421)], AMBER, 2)
-    f.line([(838, 421), (852, 421)], AMBER, 2, True)
-    chip(f, 950, 400, '[2; 12; 4; 14]', 20, WARM, AMBER, bold=True)
-    f.text(950, 468, 'concatenated', 19, MUTED, anchor='middle')
-    f.text(40, 574, 'Both groupings end in the same list: that is the associativity law.', 22, bold=True)
+# ------------------------------------------------------------- 7.6 sin / cos
+
+def sin_cos_coefficients():
+    f = Figure(8, 'ch8-sin-cos-coefficients', 530, 'Two series that build each other',
+        'The first six coefficients of sin_series, 0, 1, 0, -1/6, 0, 1/120, above '
+        'those of cos_series, 1, 0, -1/2, 0, 1/24, 0. The two constant coefficients '
+        'are given. Every other coefficient is computed from the coefficient one '
+        'place to the left in the other row: a sine coefficient is the cosine '
+        'coefficient divided by its own index, a cosine coefficient is the negated '
+        'sine coefficient divided by its own index. No coefficient depends on one '
+        'to its right.')
+    f.text(40, 84, 'Each coefficient needs one earlier coefficient of the other series.', 21)
+    sin = ['0', '1', '0', '-1/6', '0', '1/120']
+    cos = ['1', '0', '-1/2', '0', '1/24', '0']
+    powers = ['1', 'x', 'x²', 'x³', 'x^4', 'x^5']
+    f.text(40, 185, 'sin_series', 20, mono=True)
+    f.text(40, 365, 'cos_series', 20, mono=True)
+    for k in range(6):
+        cx = 245 + 150 * k
+        mid(f, cx, 132, powers[k], 20, MUTED, mono=True)
+        for y, values in [(150, sin), (330, cos)]:
+            given = k == 0
+            f.rect(cx - 52, y, 104, 56, WARM if given else 'white', AMBER if given else TEAL, 8)
+            mid(f, cx, y + 36, values[k], 22, bold=True, mono=True)
+        if k < 5:
+            f.line([(cx + 40, 330), (cx + 110, 208)], TEAL, 3, arrow=True)
+            f.line([(cx + 40, 206), (cx + 110, 328)], AMBER, 2, arrow=True, dashed=True)
+            mid(f, cx + 75, 228, f'÷{k + 1}', 20, bold=True)
+    mid(f, 245, 238, 'given', 19, AMBER, bold=True)
+    mid(f, 245, 318, 'given', 19, AMBER, bold=True)
+    f.line([(60, 424), (120, 424)], TEAL, 3, arrow=True)
+    f.text(136, 431, 'divide by the index of the new coefficient: cos_series feeds sin_series', 20)
+    f.line([(60, 460), (120, 460)], AMBER, 2, arrow=True, dashed=True)
+    f.text(136, 467, 'negate, then divide: sin_series feeds cos_series', 20)
+    f.text(40, 506, 'Forcing a tail computes one more box. Nothing depends on a box to its right.', 21, bold=True)
     return f
 
 
-def nested_list(f, x, y, groups, fill=PALE, stroke=TEAL):
-    """A list of lists drawn as an outer box holding inner boxes; returns its right edge."""
-    inner = [mono_w(g, 20) + 24 for g in groups]
-    w = sum(inner) + 14 * (len(groups) + 1)
-    f.rect(x, y, w, 78, 'white', stroke, 10)
-    cx = x + 14
-    for g, iw in zip(groups, inner):
-        f.rect(cx, y + 17, iw, 44, fill, stroke, 8)
-        f.text(cx + iw / 2, y + 46, g, 20, anchor='middle', mono=True)
-        cx += iw + 14
-    return x + w
+# ------------------------------------------------------------- 7.7 the plots
+
+def sin_cos_series(n):
+    """Coefficients as in the chapter: each from the other series, divided by its index."""
+    s, c = [0.0], [1.0]
+    for k in range(1, n):
+        s_next, c_next = c[k - 1] / float(k), (-s[k - 1]) / float(k)
+        s.append(s_next)
+        c.append(c_next)
+    return s, c
 
 
-def lift_join():
-    f = Figure(8, 'ch8-lift-join', 430, 'Boxes inside boxes: lift, then join',
-        'Three stages for the list monad with f x = [x; 10 * x]. The list '
-        '[1; 2] is a box holding 1 and 2. lift f replaces each element by the '
-        'box f returns for it, giving a box of boxes [[1; 10]; [2; 20]]. join '
-        'removes one layer of boxes and gives [1; 10; 2; 20]. The result is '
-        'still a box: no step takes a value out of the monad.')
-    f.text(40, 84, 'f x = [x; 10 * x]', 20, mono=True)
-    f.text(300, 84, 'f takes a plain value and returns a box, here a list', 20, MUTED)
-    y = 150
-    labels = [(140, 'a box of values'), (505, 'a box of boxes'), (905, 'one box again')]
-    for cx, s in labels:
-        f.text(cx, 132, s, 20, MUTED, anchor='middle')
-    # Stage 1: [1; 2]
-    f.rect(60, y, 160, 78, 'white', TEAL, 10)
-    for k, v in enumerate(['1', '2']):
-        f.rect(74 + k * 70, y + 17, 62, 44, PALE, TEAL, 8)
-        f.text(105 + k * 70, y + 46, v, 20, anchor='middle', mono=True)
-    # Stage 2: [[1; 10]; [2; 20]]
-    right2 = nested_list(f, 360, y, ['[1; 10]', '[2; 20]'])
-    # Stage 3: [1; 10; 2; 20]
-    f.rect(770, y, 282, 78, 'white', AMBER, 10)
-    for k, v in enumerate(['1', '10', '2', '20']):
-        f.rect(784 + k * 66, y + 17, 56, 44, WARM, AMBER, 8)
-        f.text(812 + k * 66, y + 46, v, 20, anchor='middle', mono=True)
-    f.line([(228, y + 39), (350, y + 39)], TEAL, 2, True)
-    f.text(289, y + 26, 'lift f', 21, TEAL, anchor='middle', mono=True, bold=True)
-    f.line([(right2 + 8, y + 39), (760, y + 39)], TEAL, 2, True)
-    f.text((right2 + 768) / 2, y + 26, 'join', 21, TEAL, anchor='middle', mono=True, bold=True)
-    f.text(140, y + 112, '[1; 2]', 20, anchor='middle', mono=True)
-    f.text((360 + right2) / 2, y + 112, '[[1; 10]; [2; 20]]', 20, anchor='middle', mono=True)
-    f.text(911, y + 112, '[1; 10; 2; 20]', 20, anchor='middle', mono=True)
-    f.rect(36, 310, 1028, 88, WARM, AMBER, 10)
-    f.text(58, 345, 'lift f changes what is inside the box; join flattens two layers into one.', 21)
-    f.text(58, 378, 'Neither step takes a value out of the box.', 21, bold=True)
+def lhorner(x, coefficients):
+    """The chapter's lhorner: stop at the first nonzero coefficient within epsilon."""
+    stop = next(i for i, c in enumerate(coefficients) if not (c == 0.0 or abs(c) > EPSILON))
+    acc = 0.0
+    for c in reversed(coefficients[:stop]):
+        acc = c + x * acc
+    return acc
+
+
+def stabilized_value(x, coefficients):
+    """The chapter's value: the first partial sum that occurs three times in a row."""
+    sums = []
+    for k in range(len(coefficients)):
+        acc = coefficients[k]
+        for c in reversed(coefficients[:k]):
+            acc = c + x * acc
+        sums.append(acc)
+        if len(sums) >= 3 and sums[-1] == sums[-2] == sums[-3]:
+            return sums[-3]
+    raise ValueError('not stabilized')
+
+
+class Plot:
+    def __init__(self, f, left, top, right, bottom, x_range, y_range):
+        self.f, self.box = f, (left, top, right, bottom)
+        self.xr, self.yr = x_range, y_range
+
+    def x(self, v):
+        left, _, right, _ = self.box
+        return left + (v - self.xr[0]) / (self.xr[1] - self.xr[0]) * (right - left)
+
+    def y(self, v):
+        _, top, _, bottom = self.box
+        return bottom - (v - self.yr[0]) / (self.yr[1] - self.yr[0]) * (bottom - top)
+
+    def frame(self, x_ticks, y_ticks, x_label):
+        f = self.f
+        left, top, right, bottom = self.box
+        f.rect(left, top, right - left, bottom - top, 'white', LINE, 0)
+        for v in x_ticks:
+            f.line([(self.x(v), top), (self.x(v), bottom)], LINE, 1)
+            mid(f, self.x(v), bottom + 28, f'{v:g}', 19, MUTED)
+        for v in y_ticks:
+            f.line([(left, self.y(v)), (right, self.y(v))], LINE, 2 if v == 0 else 1)
+            f.text(left - 12, self.y(v) + 7, f'{v:g}', 19, MUTED, anchor='end')
+        f.text(right, bottom + 56, x_label, 20, MUTED, anchor='end')
+
+    def curve(self, function, color, width, dashed=False, samples=500):
+        """Draw function over the x range, cut off where it leaves the top."""
+        points, hi = [], self.yr[1]
+        previous = None
+        for i in range(samples + 1):
+            v = self.xr[0] + (self.xr[1] - self.xr[0]) * i / samples
+            w = function(v)
+            if w > hi:
+                if previous is not None and previous[1] <= hi:
+                    t = (hi - previous[1]) / (w - previous[1])
+                    points.append((self.x(previous[0] + t * (v - previous[0])), self.y(hi)))
+                break
+            points.append((self.x(v), self.y(w)))
+            previous = (v, w)
+        self.f.line([(round(a, 2), round(b, 2)) for a, b in points], color, width, dashed=dashed)
+
+
+def sin_cos_lhorner():
+    f = Figure(8, 'ch8-sin-cos-lhorner', 620, 'The stopping rule cuts both series at a fixed degree',
+        'A plot for x from 0 to 10. The sine and cosine series summed by lhorner '
+        'are drawn as thick curves, the true sine and cosine as dashed curves. '
+        'Up to about x = 6 thick and dashed curves coincide. Beyond that the thick '
+        'curves rise away from the true ones and leave the top of the picture '
+        'near x = 8.3; at x = 10 the sums are 65.4 and 121.8 while the true values '
+        'are -0.54 and -0.84.')
+    f.text(40, 84, 'Thick: the series summed by lhorner. Dashed: the true sine and cosine.', 21)
+    p = Plot(f, 90, 110, 1040, 520, (0.0, 10.0), (-1.5, 3.5))
+    p.frame([0, 2, 4, 6, 8, 10], [-1, 0, 1, 2, 3], 'x')
+    s, c = sin_cos_series(40)
+    p.curve(lambda x: lhorner(x, s), TEAL, 4)
+    p.curve(lambda x: lhorner(x, c), AMBER, 4)
+    p.curve(math.sin, INK, 2, dashed=True)
+    p.curve(math.cos, INK, 2, dashed=True)
+    mid(f, p.x(1.75), p.y(1.0) - 14, 'sine series', 20, TEAL, bold=True)
+    mid(f, p.x(3.14), p.y(-1.0) + 30, 'cosine series', 20, AMBER, bold=True)
+    f.text(p.x(9.45), p.y(0.42), 'sin x', 20)
+    f.text(p.x(9.45), p.y(-1.0) + 30, 'cos x', 20)
+    at10 = lhorner(10.0, s), lhorner(10.0, c)
+    f.text(120, 150, 'The sums stop at x^17 and x^16, whatever x is.', 20)
+    f.text(120, 180, f'At x = 10 they are {at10[0]:.1f} and {at10[1]:.1f};', 20)
+    f.text(120, 210, f'the true values are {math.sin(10):.2f} and {math.cos(10):.2f}.', 20)
+    f.line([(p.x(6), 110), (p.x(6), 520)], MUTED, 2, dashed=True)
+    f.text(p.x(6) - 12, 250, 'visibly wrong', 20, MUTED, anchor='end', bold=True)
+    f.text(p.x(6) - 12, 276, 'from about x = 6', 20, MUTED, anchor='end', bold=True)
     return f
 
 
-def lazy_box(f, x, y, w, h, label='lazy'):
-    """A suspension: a dashed outline with a small label on its upper edge."""
-    f.line([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], AMBER, 2, dashed=True)
-    f.rect(x + 12, y - 13, 0.6 * 18 * len(label) + 14, 26, PAPER, PAPER, 4, 1)
-    f.text(x + 19, y + 6, label, 18, AMBER, mono=True, bold=True)
-
-
-def lazy_lists():
-    f = Figure(8, 'ch8-odd-even-lazy-lists', 690, 'How much of a lazy list exists before we ask',
-        'An odd lazy list of type llist is a cell LCons holding the first '
-        'element and a suspended tail, so its first element is computed as '
-        'soon as the list exists. An even lazy list of type lazy_list is a '
-        'suspension around the whole list, so nothing is computed until it is '
-        'forced. A table gives the counted bind steps for the Countdown puzzle '
-        '[1; 3; 7; 10; 25] with target 100. The plain list and the odd lazy '
-        'list both spend all 74208 steps while the list of solutions is built, '
-        'and taking solutions afterwards costs 0 steps. The even lazy list '
-        'spends 0 steps to build, 616 to produce the first solution and '
-        '73592 more for the other eight, 74208 in total.')
-    # Left: odd lazy list.
-    f.rect(36, 72, 506, 250, 'white', LINE)
-    f.text(58, 106, 'Odd lazy list', 23, bold=True)
-    f.text(240, 106, "'a llist", 20, MUTED, mono=True)
-    f.rect(80, 160, 110, 54, PALE, TEAL, 8)
-    f.text(135, 194, 'LCons', 20, anchor='middle', mono=True, bold=True)
-    f.rect(190, 160, 76, 54, PALE, TEAL, 8)
-    f.text(228, 194, 'a', 20, anchor='middle', mono=True)
-    f.rect(266, 160, 76, 54, 'white', TEAL, 8)
-    f.line([(304, 187), (372, 187)], TEAL, 2, True)
-    lazy_box(f, 380, 152, 138, 70)
-    f.text(449, 194, 'the tail', 19, MUTED, anchor='middle')
-    f.text(58, 262, 'The first cell is a value: the first element', 20)
-    f.text(58, 290, 'is computed as soon as the list exists.', 20)
-    # Right: even lazy list.
-    f.rect(558, 72, 506, 250, 'white', LINE)
-    f.text(580, 106, 'Even lazy list', 23, bold=True)
-    f.text(772, 106, "'a lazy_list", 20, MUTED, mono=True)
-    lazy_box(f, 596, 146, 444, 84)
-    f.rect(618, 162, 130, 54, 'white', LINE, 8)
-    f.text(683, 196, 'LazCons', 20, MUTED, anchor='middle', mono=True)
-    f.rect(748, 162, 66, 54, 'white', LINE, 8)
-    f.text(781, 196, 'a', 20, MUTED, anchor='middle', mono=True)
-    f.rect(814, 162, 66, 54, 'white', LINE, 8)
-    f.text(960, 196, 'or LazNil', 20, MUTED, anchor='middle', mono=True)
-    f.text(580, 262, 'The whole list is a suspension: nothing is', 20)
-    f.text(580, 290, 'computed, not even whether it is empty.', 20)
-    # Table of counted steps.
-    f.text(40, 366, 'Countdown from [1; 3; 7; 10; 25] to 100, nine solutions: bind steps spent', 21)
-    cols = [(470, 'building the list'), (700, 'then the first solution'), (940, 'then all nine')]
-    for cx, s in cols:
-        f.text(cx, 408, s, 20, MUTED, anchor='middle')
-    rows = [('plain list', 'ListM', ['74,208', '0', '0'], False),
-            ('odd lazy list', 'llist', ['74,208', '0', '0'], False),
-            ('even lazy list', 'lazy_list', ['0', '616', '73,592'], True)]
-    for k, (name, ty, cells, good) in enumerate(rows):
-        y = 424 + k * 62
-        f.rect(36, y, 1028, 52, PALE if good else 'white', TEAL if good else LINE, 8, 2 if good else 1)
-        f.text(58, y + 33, name, 21, bold=True)
-        f.text(220, y + 33, ty, 19, MUTED, mono=True)
-        for (cx, _), v in zip(cols, cells):
-            f.text(cx, y + 34, v, 22, anchor='middle', mono=True, bold=(v not in ('0',)))
-    f.text(40, 646, 'The total is 74,208 steps in every row. Only the even lazy list lets us stop', 21)
-    f.text(40, 674, 'after 616 of them.', 21)
+def chain_reaction():
+    f = Figure(8, 'ch8-chain-reaction', 580, 'A decays into B, B decays into C',
+        'A plot of the amounts of substances A and B for t from 0 to 15, computed '
+        'from the series solution. A starts at 20 and falls off exponentially. B '
+        'starts at 5, rises to about 11.3 near t = 2 while A feeds it, and then '
+        'decays more slowly than A did.')
+    f.text(40, 84, 'n_chain ~nA0:20. ~nB0:5. ~lA:0.5 ~lB:(1. /. 3.)', 21, mono=True)
+    f.text(672, 84, 'series values picked by stabilized', 21, MUTED)
+    p = Plot(f, 90, 110, 1040, 480, (0.0, 15.0), (0.0, 22.0))
+    p.frame([0, 3, 6, 9, 12, 15], [0, 5, 10, 15, 20], 't')
+    l_a, l_b = 0.5, 1.0 / 3.0
+    a, b = [20.0], [5.0]
+    for k in range(1, 120):
+        a_next = (-l_a * a[k - 1]) / float(k)
+        b_next = (-l_b * b[k - 1] + l_a * a[k - 1]) / float(k)
+        a.append(a_next)
+        b.append(b_next)
+    p.curve(lambda t: stabilized_value(t, a), TEAL, 4, samples=300)
+    p.curve(lambda t: stabilized_value(t, b), AMBER, 4, samples=300)
+    f.text(p.x(1.25), p.y(16.0), 'A: 20 at t = 0, decays with constant 1/2', 20, TEAL, bold=True)
+    f.text(p.x(4.3), p.y(10.3), 'B: 5 at t = 0, fed by A, peaks at about 11.3 near t = 2,', 20, AMBER, bold=True)
+    f.text(p.x(4.3), p.y(10.3) + 28, 'then decays with constant 1/3', 20, AMBER, bold=True)
     return f
 
 
-def state_and_choice():
-    f = Figure(8, 'ch8-state-and-choice', 600, 'Does the second branch see the first branch\'s update?',
-        'One choice point with two branches is run from state 0 under two '
-        'meanings of state. With branch-local state each branch receives its '
-        'own copy of the state 0: the first branch puts 1 and fails, and its '
-        'state is dropped with it; the second branch gets 0, so the result is '
-        'the single answer 0 with state 0. With one shared reference the first '
-        'branch sets the counter to 1 and fails, and the second branch then '
-        'reads 1, so the result is the list [1].')
-    for left, shared in [(36, False), (558, True)]:
-        f.rect(left, 72, 506, 448, 'white', LINE)
-        f.text(left + 22, 106, 'Shared state' if shared else 'Branch-local state', 23, bold=True)
-        f.text(left + 22, 136, 'one reference for all branches' if shared
-               else 'int -> (\'a * int) list', 19, MUTED, mono=not shared)
-        cx = left + 253
-        chip(f, cx, 160, 'counter = 0' if shared else 'state 0', 20, PALE, TEAL, w=170)
-        lx, rx = left + 135, left + 371
-        f.line([(cx - 50, 204), (lx, 246)], TEAL, 2, True)
-        f.line([(cx + 50, 204), (rx, 246)], TEAL, 2, True)
-        f.text(left + 150, 226, 'runs first' if shared else 'first: gets 0', 19,
-               MUTED, anchor='end')
-        f.text(left + 356, 226, 'runs second' if shared else 'second: gets 0', 19,
-               MUTED, anchor='start')
-        # First branch: update, then fail.
-        chip(f, lx, 252, 'counter := 1' if shared else 'put 1', 20, 'white', LINE, w=190)
-        f.line([(lx, 296), (lx, 320)], LINE, 2, True)
-        chip(f, lx, 326, 'counter = 1' if shared else 'state 1', 20, WARM, AMBER, w=190)
-        f.line([(lx, 370), (lx, 394)], LINE, 2, True)
-        chip(f, lx, 400, '[]' if shared else 'fail', 20, 'white', LINE, w=190, color=MUTED)
-        # Second branch: read.
-        chip(f, rx, 252, '!counter' if shared else 'get', 20, 'white', LINE, w=190)
-        f.line([(rx, 296), (rx, 320)], LINE, 2, True)
-        if shared:
-            chip(f, rx, 326, 'reads 1', 20, WARM, AMBER, w=190, bold=True)
-            f.line([(lx + 99, 348), (rx - 99, 348)], AMBER, 2, True, dashed=True)
-        else:
-            chip(f, rx, 326, 'reads 0', 20, PALE, TEAL, w=190, bold=True)
-        f.line([(rx, 370), (rx, 394)], LINE, 2, True)
-        chip(f, rx, 400, '[1]' if shared else '[(0, 0)]', 20, 'white', LINE, w=190)
-        f.text(left + 22, 478, 'The update outlives the failed branch.' if shared
-               else 'The update is dropped with its branch.', 20)
-        f.text(left + 22, 504, 'Result:', 20, MUTED)
-        f.text(left + 100, 504, '[1]' if shared else '[(0, 0)]', 21, mono=True, bold=True)
-    f.text(40, 560, 'A backtracking solver whose state is a partial solution needs the left meaning:', 21)
-    f.text(40, 588, 'store -> (\'a * store) list, which is StateT over lists.', 21, bold=True)
+# ------------------------------------------------------------------ 7.8 links
+
+def dllist_links():
+    f = Figure(8, 'ch8-dllist-links', 440, 'Strict links forward, lazy links back',
+        'The double-linked list of 1, 2, 3 as three cells between two DLNil ends. '
+        'Each cell has a lazy back link, an element and a forward link. Solid '
+        'arrows go from each forward link to the next cell. Dashed arrows go from '
+        'each lazy back link to the previous cell: the back link of the second '
+        'cell is the suspension that produced the first cell.')
+    f.text(40, 84, 'dllist_of_list [1; 2; 3]', 21, mono=True)
+    xs = [150, 440, 730]
+    y = 200
+    f.rect(36, y + 6, 84, 48, 'white', LINE, 6)
+    mid(f, 78, y + 37, 'DLNil', 19, MUTED, mono=True)
+    f.rect(980, y + 6, 84, 48, 'white', LINE, 6)
+    mid(f, 1022, y + 37, 'DLNil', 19, MUTED, mono=True)
+    for i, x in enumerate(xs):
+        f.rect(x, y, 72, 60, WARM, AMBER, 6)
+        mid(f, x + 36, y + 37, 'lazy', 19, AMBER, mono=True)
+        f.rect(x + 72, y, 72, 60, PALE, TEAL, 6)
+        mid(f, x + 108, y + 40, str(i + 1), 26, bold=True, mono=True)
+        f.rect(x + 144, y, 72, 60, 'white', TEAL, 6)
+        f.circle(x + 180, y + 30, 6, None, TEAL, TEAL)
+        target = xs[i + 1] - 4 if i < 2 else 976
+        f.line([(x + 180, y + 30), (target, y + 30)], TEAL, 3, arrow=True)
+        back = (xs[i - 1] + 108, y - 4) if i > 0 else (78, y + 2)
+        f.curve((x + 36, y), ((x + 36 + back[0]) / 2, y - 92), back, AMBER, 2, arrow=True, dashed=True)
+    mid(f, 550, 118, 'lazy back links: forced only by dlbackwards', 20, AMBER, bold=True)
+    mid(f, 550, 300, 'strict forward links: the rest of the list, built first', 20, TEAL, bold=True)
+    f.text(40, 350, 'The back link stored in cell 2 is the suspension that produces cell 1.', 20)
+    f.text(40, 378, 'Forcing it later gives that very cell, not a copy.', 20)
+    f.text(40, 416, 'No forward step forces a back link, so the construction terminates.', 21, bold=True)
     return f
 
 
-def door(f, x, y, name, kind):
-    """kind: 'car-pick', 'car', 'goat-pick', 'goat-open', 'goat-either'."""
-    opened = kind in ('goat-open', 'goat-either')
-    car = kind.startswith('car')
-    fill = WARM if car else ('white' if opened else PALE)
-    stroke = AMBER if car else (LINE if opened else TEAL)
-    f.rect(x, y, 104, 96, fill, stroke, 8, 3 if car else 2)
-    f.text(x + 52, y + 28, name, 21, anchor='middle', bold=True, mono=True)
-    f.text(x + 52, y + 58, 'car' if car else 'goat', 21, AMBER if car else MUTED,
-           anchor='middle', bold=car)
-    note = {'car-pick': 'picked', 'goat-pick': 'picked', 'car': 'closed',
-            'goat-open': 'opened', 'goat-either': 'opened?'}[kind]
-    f.text(x + 52, y + 84, note, 18, INK if 'pick' in kind else MUTED, anchor='middle',
-           bold='pick' in kind)
+# -------------------------------------------------------------- 7.11 elements
 
+def doc_elements():
+    f = Figure(8, 'ch8-doc-elements', 690, 'One document, four pipes',
+        'The test document drawn as nested groups: an outer group containing the '
+        'text Document, a line break and an inner group with First part, a line '
+        'break and Second part. Below it, column by column, the nine elements that '
+        'gen produces (GBeg, TE, LE, GBeg, TE, LE, TE, GEnd, GEnd), their positions '
+        '0, 0, 8, 9, 9, 19, 20, 31, 31 from docpos, the annotations Too_far and '
+        'Pos 31 that grends 30 gives the two group beginnings, and the output of '
+        'format 30: Document, a newline, First part, a space, Second part.')
+    f.text(40, 84, 'test_doc', 21, mono=True, bold=True)
+    f.text(152, 84, 'at width 30: the outer group is 31 characters wide, the inner group 22', 21, MUTED)
+    widths = [94, 134, 94, 94, 134, 94, 134, 94, 94]
+    xs, x = [], 39
+    for w in widths:
+        xs.append(x)
+        x += w + 7
+    centre = [a + w / 2 for a, w in zip(xs, widths)]
+    # the document as nested groups
+    f.rect(xs[0], 104, xs[8] + 94 - xs[0], 104, PALE, TEAL, 10)
+    mid(f, centre[0], 163, 'Group', 20, TEAL, bold=True)
+    f.rect(xs[3], 116, xs[7] + 94 - xs[3], 80, 'white', TEAL, 10)
+    mid(f, centre[3], 163, 'Group', 20, TEAL, bold=True)
+    mid(f, centre[7], 163, 'end', 19, MUTED)
+    mid(f, centre[8], 163, 'end', 19, MUTED)
+    for i, label in [(1, 'Document'), (2, 'Line'), (4, 'First part'), (5, 'Line'), (6, 'Second part')]:
+        line = label == 'Line'
+        f.rect(xs[i] + 4, 136, widths[i] - 8, 40, WARM if line else 'white', AMBER if line else LINE, 6)
+        mid(f, centre[i], 163, label, 19, AMBER if line else INK, mono=True)
 
-def monty_hall():
-    f = Figure(8, 'ch8-monty-hall', 650, 'Monty Hall: where the car can be',
-        'The player has picked door A. Three equally likely rows show the car '
-        'behind A, behind B or behind C. If the car is behind A, the host opens '
-        'B or C, and switching loses. If the car is behind B, the host must '
-        'open C, and switching to B wins. If the car is behind C, the host '
-        'must open B, and switching to C wins. Staying wins in one row out of '
-        'three, switching in two rows out of three.')
-    f.text(40, 84, 'The player picked door A. The host then opens a goat door that is not A.', 21)
-    f.text(190, 124, 'the three doors', 20, MUTED)
-    f.text(690, 124, 'stay with A', 20, MUTED, anchor='middle')
-    f.text(900, 124, 'switch', 20, MUTED, anchor='middle')
-    rows = [('car behind A', ['car-pick', 'goat-either', 'goat-either'],
-             'host opens B or C', True),
-            ('car behind B', ['goat-pick', 'car', 'goat-open'],
-             'host must open C', False),
-            ('car behind C', ['goat-pick', 'goat-open', 'car'],
-             'host must open B', False)]
-    for k, (title, kinds, host, stay) in enumerate(rows):
-        y = 140 + k * 136
-        f.rect(36, y, 1028, 124, 'white', LINE, 10, 1)
-        f.text(58, y + 44, title, 21, bold=True)
-        f.text(58, y + 74, 'probability 1/3', 19, MUTED)
-        f.text(58, y + 102, host, 19, MUTED)
-        for j, (name, kind) in enumerate(zip('ABC', kinds)):
-            door(f, 250 + j * 118, y + 14, name, kind)
-        for cx, win in [(690, stay), (900, not stay)]:
-            chip(f, cx, y + 40, 'wins' if win else 'loses', 21,
-                 PALE if win else 'white', TEAL if win else LINE, w=130,
-                 color=INK if win else MUTED, bold=win)
-    f.rect(36, 556, 1028, 66, WARM, AMBER, 10)
-    f.text(58, 597, 'Staying wins in 1 row of 3, switching in 2 rows of 3:', 21)
-    f.text(600, 597, 'P(win) = 1/3 against 2/3', 22, mono=True, bold=True)
+    def row(y, name, explanation, cells, marked=()):
+        f.text(40, y, name, 20, mono=True, bold=True)
+        f.text(40 + 12 * len(name) + 14, y, explanation, 20, MUTED)
+        for i, s in enumerate(cells):
+            if s is None: continue
+            hot = i in marked
+            f.rect(xs[i], y + 12, widths[i], 42, WARM if hot else 'white', AMBER if hot else LINE, 6)
+            mid(f, centre[i], y + 40, s, 19, bold=hot, mono=True)
+
+    row(244, 'gen', 'the elements, in document order',
+        ['GBeg', 'TE', 'LE', 'GBeg', 'TE', 'LE', 'TE', 'GEnd', 'GEnd'])
+    row(334, 'docpos', 'each element gets its position in characters',
+        ['0', '0', '8', '9', '9', '19', '20', '31', '31'])
+    row(424, 'grends 30', 'each GBeg learns where its group ends, or that it is too wide',
+        ['Too_far', None, None, 'Pos 31', None, None, None, None, None], marked=(0, 3))
+    row(514, 'format 30', 'the strings that are printed',
+        [None, 'Document', 'newline', None, 'First part', 'space', 'Second part', None, None],
+        marked=(2, 5))
+    f.text(40, 628, 'Outer group: 31 - 0 > 30, so it is Too_far and its Line breaks.', 20)
+    f.text(40, 658, 'Inner group: it ends at 31 <= 8 + 1 + 30, so it fits and its Line is a space.', 20)
     return f
 
 
-def node(f, x, y, w, h, title, lines, fill=PALE, stroke=TEAL):
-    """A variable of the network; lines are rows of its table, left-aligned as a block."""
-    f.rect(x, y, w, h, fill, stroke, 12)
-    f.text(x + w / 2, y + 31, title, 22, anchor='middle', bold=True)
-    left = x + (w - max([mono_w(s, 19) for s in lines] + [0])) / 2
-    for i, s in enumerate(lines):
-        f.text(left, y + 60 + 26 * i, s, 19, mono=True)
-
-
-def burglary_net():
-    f = Figure(8, 'ch8-burglary-net', 680, 'The burglary network: who depends on whom',
-        'A dependency graph of the burglary model. Burglary, with probability '
-        '0.001, and Earthquake, with probability 0.002, have no parents. Alarm '
-        'depends on both: its probability is 0.001 with neither, 0.29 with an '
-        'earthquake only, 0.94 with a burglary only and 0.95 with both. John '
-        'calls depends on Alarm: 0.9 if the alarm rang, 0.05 otherwise. Mary '
-        'calls depends on Alarm: 0.7 if it rang, 0.01 otherwise. Radio depends '
-        'on Earthquake: when we heard the news it tells us whether there was '
-        'one. The program draws the variables from top to bottom and guards '
-        'the observed ones: the two calls and the radio.')
-    f.text(40, 84, 'An arrow means: the probability of the lower variable depends on the upper one.', 21)
-    node(f, 80, 112, 270, 82, 'Burglary', ['P = 0.001'])
-    node(f, 470, 112, 270, 82, 'Earthquake', ['P = 0.002'])
-    node(f, 150, 256, 520, 172, 'Alarm', [
-        'no burglary, no earthquake  0.001',
-        'earthquake only             0.29',
-        'burglary only               0.94',
-        'both                        0.95'])
-    node(f, 60, 498, 330, 112, 'John calls', ['alarm      0.9', 'no alarm   0.05'], WARM, AMBER)
-    node(f, 430, 498, 330, 112, 'Mary calls', ['alarm      0.7', 'no alarm   0.01'], WARM, AMBER)
-    node(f, 800, 256, 264, 172, 'Radio', [], WARM, AMBER)
-    for i, s in enumerate(['None: no news heard', 'Some b: we know', 'whether there was', 'an earthquake']):
-        f.text(932, 316 + 26 * i, s, 19, anchor='middle')
-    f.line([(215, 194), (300, 250)], TEAL, 3, True)
-    f.line([(605, 194), (520, 250)], TEAL, 3, True)
-    f.line([(690, 194), (860, 250)], TEAL, 3, True)
-    f.line([(300, 428), (240, 492)], TEAL, 3, True)
-    f.line([(520, 428), (580, 492)], TEAL, 3, True)
-    f.text(800, 524, 'Shaded warm: observed,', 20, MUTED)
-    f.text(800, 552, 'so the program guards', 20, MUTED)
-    f.text(800, 580, 'these three variables.', 20, MUTED)
-    f.text(40, 652, 'The program draws causes before effects: earthquake, burglary, alarm, then the calls.', 21)
-    return f
-
-
-def thread_timeline():
-    f = Figure(8, 'ch8-thread-timeline', 520, 'Two cooperative threads take turns',
-        'A timeline of the eleven lines printed by the two countdown threads, '
-        'in order: A(5), B(4), A(4), B(3), A(3), B(2), A(2), B(1), A(1), B(0), '
-        'A(0). Thread A is drawn in the upper lane and thread B in the lower '
-        'lane. The first line is printed while thread A is created and the '
-        'second while thread B is created; each creation stops at the first '
-        'bind, which puts the rest of the thread into the job queue. The '
-        'other nine lines are printed while access thread1 runs jobs from the '
-        'queue, and because each bind queues the rest of its thread behind '
-        'the other thread\'s job, the two threads alternate.')
-    f.text(40, 84, 'Every let* queues the rest of its thread behind the other thread\'s job.', 21)
-    prints = ['A(5)', 'B(4)', 'A(4)', 'B(3)', 'A(3)', 'B(2)', 'A(2)', 'B(1)', 'A(1)', 'B(0)', 'A(0)']
-    x0, cw = 150, 82
-    ya, yb = 190, 290
-    for y, name in [(ya, 'thread A'), (yb, 'thread B')]:
-        f.rect(36, y - 12, 1028, 68, 'white', LINE, 10, 1)
-        f.text(52, y + 30, name, 20, MUTED)
-    pts = []
-    for k, s in enumerate(prints):
-        cx = x0 + k * cw + cw / 2
-        is_a = s[0] == 'A'
-        y = ya if is_a else yb
-        pts.append((cx, y, is_a))
-    for (x1, y1, a1), (x2, y2, a2) in zip(pts, pts[1:]):
-        if a1:
-            f.line([(x1 + 10, y1 + 46), (x2 - 10, y2 - 4)], LINE, 2, True)
-        else:
-            f.line([(x1 + 10, y1 - 2), (x2 - 10, y2 + 48)], LINE, 2, True)
-    for (cx, y, is_a), s in zip(pts, prints):
-        chip(f, cx, y, s, 19, PALE if is_a else WARM, TEAL if is_a else AMBER, w=70, pad=4)
-    # Phases above the lanes.
-    def brace(xa, xb, label, lines):
-        f.line([(xa, 160), (xa, 150), (xb, 150), (xb, 160)], MUTED, 2)
-        f.text((xa + xb) / 2, 138, label, 19, anchor='middle', bold=True)
-    brace(x0 + 4, x0 + 2 * cw - 4, 'threads created', [])
-    brace(x0 + 2 * cw + 4, x0 + 11 * cw - 4, 'Cooperative.access thread1', [])
-    f.rect(36, 388, 1028, 104, WARM, AMBER, 10)
-    f.text(58, 423, 'Creating a thread runs it up to its first let*: A(5), then B(4), are printed at once.', 20)
-    f.text(58, 451, 'access thread1 then runs the queued jobs in order. Each job prints one line and', 20)
-    f.text(58, 479, 'queues the next job of the same thread, so the output alternates.', 20)
-    return f
-
-
-FIGURES = [guard_filter, bind_associativity, lift_join, lazy_lists,
-           state_and_choice, monty_hall, burglary_net, thread_timeline]
+FIGURES = [stream_demand, sharing_twice, retention, scope_timeline,
+           sin_cos_coefficients, sin_cos_lhorner, chain_reaction,
+           dllist_links, doc_elements]

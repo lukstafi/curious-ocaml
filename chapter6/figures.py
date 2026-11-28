@@ -380,6 +380,121 @@ def propagation_domains():
     return f
 
 
-FIGURES = [map_fold_spine, expression_fold, print2_circuit, exprs_tree,
+def pair_edge(f, child, parent, pair, start=24, stop=27, shift=0):
+    """An arrow from a child up to its parent, labelled with the dual number it carries."""
+    edge(f, child, parent, TEAL, 2, start, stop, True)
+    mx, my = (child[0] + parent[0]) / 2, (child[1] + parent[1]) / 2 + shift
+    left = child[0] < parent[0]
+    f.text(mx - 14 if left else mx + 14, my + 7, pair, 20, AMBER,
+           anchor='end' if left else 'start', bold=True, mono=True)
+
+
+def leaf_box(f, x, y, label, seeded=False):
+    f.rect(x - 28, y - 22, 56, 44, WARM if seeded else 'white', AMBER if seeded else LINE, 8)
+    f.text(x, y + 7, label, 22, anchor='middle', bold=True, mono=True)
+
+
+def dual_number_fold():
+    f = Figure(6, 'ch6-dual-number-fold', 690, 'A dual number travels up every edge',
+        'The syntax tree of 3 * x + 2 * y + x * x * y, folded at x = 1, y = 2 '
+        'for the derivative with respect to x. Every edge is labelled with '
+        'the pair (value, tangent) of the subexpression below it. The leaves '
+        'are seeded: the numbers 3 and 2 carry (3, 0) and (2, 0), each x '
+        'carries (1, 1) and each y carries (2, 0). The product 3 * x carries '
+        '(3, 3), the product 2 * y carries (4, 0) and their sum (7, 3). The '
+        'product x * x carries (1, 2) and x * x * y carries (2, 4). The root '
+        'is (9, 7): the value 9 and the derivative 7.')
+    f.text(40, 84, 'example = 3 * x + 2 * y + x * x * y', 20, mono=True)
+    f.text(40, 114, 'folded at x = 1, y = 2 for the derivative with respect to x; '
+           'each edge carries (value, tangent)', 20)
+    root, total, xxy = (568, 190), (300, 290), (835, 290)
+    three_x, two_y, xx, y2 = (160, 390), (440, 390), (720, 390), (950, 390)
+    leaves = [(90, '3', '(3, 0)', three_x), (230, 'x', '(1, 1)', three_x),
+              (370, '2', '(2, 0)', two_y), (510, 'y', '(2, 0)', two_y),
+              (650, 'x', '(1, 1)', xx), (790, 'x', '(1, 1)', xx)]
+    for lx, label, pair, parent in leaves:
+        pair_edge(f, (lx, 490), parent, pair, 24, 27)
+        leaf_box(f, lx, 490, label, label == 'x')
+    pair_edge(f, three_x, total, '(3, 3)', 27, 27, -8)
+    pair_edge(f, two_y, total, '(4, 0)', 27, 27, -8)
+    pair_edge(f, xx, xxy, '(1, 2)', 27, 27, -8)
+    pair_edge(f, y2, xxy, '(2, 0)', 24, 27, -8)
+    leaf_box(f, y2[0], y2[1], 'y')
+    pair_edge(f, total, root, '(7, 3)', 27, 27, -18)
+    pair_edge(f, xxy, root, '(2, 4)', 27, 27, -18)
+    for pos, label in [(root, '+'), (total, '+'), (xxy, '*'), (three_x, '*'), (two_y, '*'), (xx, '*')]:
+        node(f, pos[0], pos[1], label)
+    f.line([(root[0], root[1] - 27), (root[0], root[1] - 52)], TEAL, 2, True)
+    f.text(root[0] + 16, root[1] - 36, '(9, 7)', 22, AMBER, bold=True, mono=True)
+    f.text(root[0] + 108, root[1] - 36, 'value 9, derivative 7', 20)
+    f.text(40, 566, 'Leaves: a number n is (n, 0); x is seeded with (1, 1) and y with (2, 0).', 21)
+    f.text(40, 606, 'Sum:', 21, bold=True)
+    f.text(140, 606, "(a, a') + (b, b') = (a + b, a' + b')", 20, mono=True)
+    f.text(40, 646, 'Product:', 21, bold=True)
+    f.text(140, 646, "(a, a') * (b, b') = (a * b, a * b' + a' * b)", 20, mono=True)
+    f.text(720, 646, 'for instance 1 * 0 + 2 * 2 = 4', 20, MUTED)
+    return f
+
+
+def let_dual_sharing():
+    f = Figure(6, 'ch6-let-dual-sharing', 640, 'A binding is evaluated once, or copied',
+        'Two panels for let s = x * x in s * s at x = 2. Left, the fold with '
+        'dual numbers: the bound expression x * x, whose leaves carry (2, 1), '
+        'is evaluated once to (4, 4). The binding handler puts s = (4, 4) '
+        'into the environment, both uses of s in the body read (4, 4) from '
+        'it, and the body s * s gives (16, 32): 2 products of dual numbers, 8 '
+        'float operations. Right, expand: the tree x * x * (x * x) of 7 '
+        'nodes, in which the bound expression appears twice. Its symbolic '
+        'derivative x * x * (x * 1 + 1 * x) + (x * 1 + 1 * x) * (x * x) has '
+        '23 nodes and takes 11 operations to evaluate.')
+    f.text(40, 84, 'fourth = Let ("s", x *: x, s *: s)', 20, mono=True)
+    f.text(500, 84, 'at x = 2, with respect to x', 20)
+    # left panel: the fold
+    f.rect(36, 104, 520, 420, 'white', LINE)
+    f.text(56, 138, 'eval_dual: the environment carries s', 21, bold=True)
+    let, value, body = (296, 214), (160, 316), (432, 316)
+    f.line([(let[0], let[1] + 24), (let[0], 456)], AMBER, 2, True, True)
+    for lx in (110, 210):
+        pair_edge(f, (lx, 410), value, '(2, 1)', 24, 27)
+        leaf_box(f, lx, 410, 'x', True)
+    for lx in (382, 482):
+        pair_edge(f, (lx, 410), body, '(4, 4)', 24, 27)
+        leaf_box(f, lx, 410, 's')
+        f.line([(lx, 460), (lx, 436)], AMBER, 2, True, True)
+    pair_edge(f, value, (let[0] - 30, let[1]), '(4, 4)', 27, 26, -6)
+    pair_edge(f, body, (let[0] + 30, let[1]), '(16, 32)', 27, 26, -6)
+    node(f, value[0], value[1], '*')
+    node(f, body[0], body[1], '*')
+    f.rect(let[0] - 56, let[1] - 24, 112, 48, PALE, TEAL, 8)
+    f.text(let[0], let[1] + 7, 'Let s', 21, anchor='middle', bold=True, mono=True)
+    f.line([(let[0], let[1] - 24), (let[0], let[1] - 48)], TEAL, 2, True)
+    f.text(let[0] + 16, let[1] - 30, '(16, 32)', 21, AMBER, bold=True, mono=True)
+    f.text(56, 323, 'value', 19, MUTED)
+    f.text(536, 323, 'body', 19, MUTED, anchor='end')
+    f.rect(196, 460, 340, 46, WARM, AMBER, 8)
+    f.text(366, 490, 'environment: s = (4, 4)', 20, anchor='middle', bold=True, mono=True)
+    # right panel: expand
+    f.rect(576, 104, 488, 420, 'white', LINE)
+    f.text(596, 138, 'expand fourth: x * x is copied', 21, bold=True)
+    top, left, right = (820, 196), (706, 300), (934, 300)
+    for (cx, cy) in (left, right):
+        f.rect(cx - 96, cy - 40, 192, 152, WARM, AMBER, 12, 2)
+    for (cx, cy) in (left, right):
+        for lx in (cx - 50, cx + 50):
+            edge(f, (cx, cy), (lx, 384), TEAL, 2, 27, 20)
+            f.text(lx, 391, 'x', 22, anchor='middle', bold=True, mono=True)
+        edge(f, top, (cx, cy), TEAL, 2, 27, 27)
+    for pos in (top, left, right):
+        node(f, pos[0], pos[1], '*')
+    f.text(820, 446, 'x * x * (x * x): 7 nodes', 20, anchor='middle', mono=True)
+    f.text(820, 482, 'its derivative: 23 nodes, 11 operations', 20, anchor='middle')
+    f.text(820, 510, 'the fold: 2 dual products, 8 operations', 20, anchor='middle')
+    f.text(40, 566, 'deriv fourth "x" differentiates the expanded tree, and each copy again:', 21)
+    f.text(40, 604, 'x * x * (x * 1 + 1 * x) + (x * 1 + 1 * x) * (x * x)', 20, mono=True, bold=True)
+    return f
+
+
+FIGURES = [map_fold_spine, expression_fold, dual_number_fold, let_dual_sharing,
+           print2_circuit, exprs_tree,
            honeycomb_coordinates, concat_fold_tree, lonely_search_tree,
            propagation_domains]

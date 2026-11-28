@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+<title id="title">remove_root: a node with at most one child</title>
+<desc id="desc">Three cases, each drawn before and after. Red leaf: a red node x with two empty children becomes the empty tree E; paths counted zero blacks before and after. Black leaf: a black node x with two empty children becomes the double black empty tree EE; paths counted one before and after. Black node with one red child: a black node x with an empty child and a red child y, whose children are empty, becomes a black node y with empty children; paths counted one before and after.</desc>
+<rect x="0" y="0" width="1100" height="470" rx="12" fill="#fffdf7" stroke="#fffdf7" stroke-width="2"/>
+<text x="40" y="45" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">remove_root: a node with at most one child</text>
+<text x="40" y="84" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The node x is removed. What takes its place counts as many blacks on every path as x did.</text>
+<rect x="36" y="108" width="330" height="280" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="52" y="142" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Red leaf</text>
+<polyline points="114,196 72,258" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="114,196 156,258" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="114" cy="196" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="114" y="204" fill="#99500c" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">x</text>
+<rect x="59" y="245" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="72" y="264" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<rect x="143" y="245" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="156" y="264" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<polyline points="208,240 244,240" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="233.19,245.22 244.00,240.00 233.19,234.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="281" y="227" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="294" y="246" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<text x="114" y="368" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">paths count 0</text>
+<text x="294" y="368" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">still 0</text>
+<rect x="385" y="108" width="330" height="280" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="401" y="142" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Black leaf</text>
+<polyline points="463,196 421,258" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="463,196 505,258" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="463" cy="196" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="463" y="204" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">x</text>
+<rect x="408" y="245" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="421" y="264" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<rect x="492" y="245" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="505" y="264" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<polyline points="557,240 593,240" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="582.19,245.22 593.00,240.00 582.19,234.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<rect x="619" y="221" width="48" height="38" rx="6" fill="white" stroke="#193442" stroke-width="2"/>
+<rect x="625" y="227" width="36" height="26" rx="4" fill="#193442" stroke="#193442" stroke-width="2"/>
+<text x="643" y="247" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">EE</text>
+<text x="463" y="368" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">paths count 1</text>
+<text x="643" y="368" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">still 1</text>
+<rect x="734" y="108" width="330" height="280" rx="12" fill="white" stroke="#bdc9cb" stroke-width="2"/>
+<text x="750" y="142" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Black node, one red child</text>
+<polyline points="812,196 770,258" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="812,196 854,258" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="854,258 826,320" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="854,258 882,320" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="812" cy="196" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="812" y="204" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">x</text>
+<rect x="757" y="245" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="770" y="264" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<circle cx="854" cy="258" r="22" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="854" y="266" fill="#99500c" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">y</text>
+<rect x="813" y="307" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="826" y="326" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<rect x="869" y="307" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="882" y="326" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<polyline points="906,240 942,240" fill="none" stroke="#006b75" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="931.19,245.22 942.00,240.00 931.19,234.78" fill="none" stroke="#006b75" stroke-width="3"/>
+<polyline points="992,220 956,282" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="992,220 1028,282" fill="none" stroke="#49616b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="992" cy="220" r="22" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="992" y="228" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle">y</text>
+<rect x="943" y="269" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="956" y="288" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<rect x="1015" y="269" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="1028" y="288" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<text x="812" y="368" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">paths count 1</text>
+<text x="992" y="368" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="middle">still 1</text>
+<circle cx="60" cy="430" r="14" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="60" y="438" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle"></text>
+<text x="88" y="437" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">black: 1</text>
+<circle cx="210" cy="430" r="14" fill="#fff0d8" stroke="#99500c" stroke-width="3"/>
+<text x="210" y="438" fill="#99500c" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle"></text>
+<text x="238" y="437" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">red: 0</text>
+<circle cx="336" cy="430" r="19" fill="white" stroke="#193442" stroke-width="3"/>
+<circle cx="336" cy="430" r="13" fill="#193442" stroke="#193442" stroke-width="3"/>
+<text x="336" y="438" fill="white" font-family="Courier New, monospace" font-size="23" font-weight="700" text-anchor="middle"></text>
+<text x="364" y="437" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">double black: 2</text>
+<circle cx="560" cy="430" r="14" fill="white" stroke="#49616b" stroke-width="3"/>
+<text x="588" y="437" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">negative black: -1</text>
+<rect x="799" y="417" width="26" height="26" rx="4" fill="white" stroke="#49616b" stroke-width="2"/>
+<text x="812" y="436" fill="#49616b" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" text-anchor="middle">E</text>
+<text x="834" y="437" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">empty: 0</text>
+<rect x="936" y="411" width="48" height="38" rx="6" fill="white" stroke="#193442" stroke-width="2"/>
+<rect x="942" y="417" width="36" height="26" rx="4" fill="#193442" stroke="#193442" stroke-width="2"/>
+<text x="960" y="437" fill="white" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle">EE</text>
+<text x="992" y="437" fill="#193442" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="start">empty: 1</text>
+</svg>

@@ -14,13 +14,14 @@ In this chapter, we will deepen our understanding of OCaml's type system by work
 - Differentiate types to compute “one-hole contexts” (derivatives of data structures)
 
 **Prerequisites:** functions, scope and pairs from Chapter 1.
-**Route:** Part I. Chapter 5 treats type inference in full. This chapter's
-contexts return as machine frames in Chapter 3 and as zippers in Chapter 10;
-Chapter 12 returns to the type algebra and to derivatives.
+**Route:** Part I. Chapter 4 treats type inference in full and extends
+variant types to generalized algebraic data types. This chapter's contexts
+return as machine frames in Chapter 3, as zippers in Chapter 11 and as lenses
+in Chapter 13, which also returns to the type algebra.
 
 ### 2.1 A Glimpse at Type Inference
 
-For a refresher, let us apply the typing rules introduced in Chapter 1 to some simple examples. We will start with the identity function `fun x -> x`---perhaps the simplest possible function, yet one that reveals important aspects of polymorphism. In the derivations below, $[?]$ means “unknown (to be inferred)”. Here we fill in the unknowns by hand; Chapter 5 shows how OCaml finds them mechanically.
+For a refresher, let us apply the typing rules introduced in Chapter 1 to some simple examples. We will start with the identity function `fun x -> x`---perhaps the simplest possible function, yet one that reveals important aspects of polymorphism. In the derivations below, $[?]$ means “unknown (to be inferred)”. Here we fill in the unknowns by hand; Chapter 4 shows how OCaml finds them mechanically.
 
 We begin with an incomplete derivation:
 
@@ -103,7 +104,7 @@ For example, instead of writing `(fun x -> x+1)`, we can simply write `((+) 1)`.
 
 It corresponds to `fun y -> 1 + y`. We have "baked in" the first argument, and the resulting function waits for the second.
 
-Chapter 3 puts partial application to work in function composition. The optional Chapter 4 studies functions returning functions as a language of their own, the *lambda calculus*.
+Chapter 3 puts partial application to work in function composition. The optional Chapter 5 studies functions returning functions as a language of their own, the *lambda calculus*.
 
 ### 2.2 Algebraic Data Types
 
@@ -197,7 +198,7 @@ Only constructors and module names can start with capital letters in OCaml. Ever
 
 (As noted above, a few built-in constructors like `true`, `false`, `[]`, and `(::)` are special exceptions to the capitalization rule.)
 
-*Modules* are organizational units (like "shelves") containing related values. For example, the `List` module provides operations on lists, including `List.map` and `List.filter`. Chapter 5 introduces modules and their interfaces.
+*Modules* are organizational units (like "shelves") containing related values. For example, the `List` module provides operations on lists, including `List.map` and `List.filter`. Chapter 4 introduces modules and their interfaces.
 
 #### Accessing Record Fields
 
@@ -582,9 +583,9 @@ The first step shows why. A non-empty tree has four shapes, according to whether
 
 ![The five shapes of a tree against the two matches. The direct attempt has no clause for a Tip on the left with a Node on the right. The three clauses of step1r correspond to the three terms of $1 + x \cdot T + x^2 \cdot T^3$ and leave no shape out.](ch2-iso-cases.svg){.technical-figure}
 
-#### Exercise
+#### Exercise: The Inverse Steps
 
-Define `step1l`, `step2l`, `step3l`, and `iso2`.
+**Practice.** Define `step1l`, `step2l`, `step3l`, and `iso2`.
 
 
 *Hint:* Now it is straightforward---each step is simply the inverse of its corresponding forward step. The left-going functions undo what the right-going functions do.
@@ -620,7 +621,7 @@ D &= x \cdot x \cdot x = x^3 \\
 \end{aligned}
 $$
 
-We could have left it as $3 \cdot x \cdot x$, but expanding it as a sum shows the structure more clearly. The derivative $3x^2$ says: there are three ways to "point at" an `int` in a `ymd`, and each way leaves two other `int`s behind.
+We could have left it as $3 \cdot x \cdot x$, but expanding it as a sum shows the structure more clearly. The derivative $3x^2$ says: there are three ways to "point at" an `int` in a `ymd`, and each way leaves two other `int`s behind. This is the product rule of calculus, $(f \cdot g)' = f' \cdot g + f \cdot g'$, at work: differentiating a product gives one term for each factor that can hold the hole, with the other factors kept as they are. The rule returns twice later in the book: for numbers in Chapter 6, where a dual number carries a value together with its derivative, and for relations in Chapter 11, where the change of a join is assembled from the changes of its two sides.
 
 Translating the expanded form back to a type:
 
@@ -698,11 +699,11 @@ type btree_deriv =
 
 The `Here` constructor means the hole is at the current position, and we have the left and right subtrees. The `Below` constructor means we go down one level, remembering which direction we went, the value at the node we passed, and the subtree we did not enter.
 
-(Chapter 10 builds *zippers* on these contexts---they are "inverted" relative to our type. In a zipper, the hole comes first, and the context trails behind. Both representations are useful in different situations.)
+(Chapter 11 builds *zippers* on these contexts---they are "inverted" relative to our type. In a zipper, the hole comes first, and the context trails behind. Both representations are useful in different situations.)
 
-#### Exercise
+#### Exercise: Filling the Hole
 
-Write a function that takes a number and a `btree_deriv`, and builds a `btree` by putting the number into the "hole" in `btree_deriv`.
+**Practice.** Write a function that takes a number and a `btree_deriv`, and builds a `btree` by putting the number into the "hole" in `btree_deriv`.
 
 
 <details>
@@ -838,7 +839,7 @@ Rewrite the type definitions so that the datatype will contain only reasonable c
 
 #### Exercise 2: Labeled and Optional Arguments
 
-**Practice / project.** In OCaml, functions can have labeled arguments and optional arguments (parameters with default values that can be omitted). This exercise explores these features.
+**Project.** In OCaml, functions can have labeled arguments and optional arguments (parameters with default values that can be omitted). This exercise explores these features.
 
 Labels can differ from the names of argument values:
 
@@ -893,7 +894,7 @@ let test_foo () =
 
 1. Observe the types that functions with labeled and optional arguments have. Come up with coding style guidelines for when to use labeled arguments. When might they improve readability? When might they be overkill?
 
-2. Write a rectangle-drawing procedure that takes three optional arguments: left-upper corner, right-lower corner, and a width-height pair. It should draw a correct rectangle whenever two of the three arguments are given (since any two determine the third), and raise an exception otherwise. Use the *Bogue* library.
+2. Write a rectangle-drawing procedure that takes three optional arguments: left-upper corner, right-lower corner, and a width-height pair. It should draw a correct rectangle whenever two of the three arguments are given (since any two determine the third), and raise an exception otherwise (`invalid_arg "rectangle"` does this; Chapter 3 introduces exceptions). Use the *Bogue* library, which Chapter 12 uses as the host of its reactive programs.
 
 3. Write a function that takes an optional argument of arbitrary type and a function argument, and passes the optional argument to the function without inspecting it. This tests your understanding of how optional arguments work at the type level.
 

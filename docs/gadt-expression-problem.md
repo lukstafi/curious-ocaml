@@ -1,5 +1,10 @@
 # Add GADT-based (non)solution(s) to the Expression Problem chapter
 
+> **Chapter numbers.** This record uses the chapter numbers of the second and
+> third editions. The fourth edition renumbered the chapters in reading order:
+> old 5 is now 4, old 4 is 5, old 11 is 7, old 7, 8 and 9 are 8, 9 and 10, old 10
+> is split into 11 and 12, and old 12 is 13.
+
 ## Motivation
 
 Chapter 11 surveys eight approaches to the expression problem but omits GADTs entirely, despite GADTs being a major OCaml feature covered in Chapter 9. Extensible GADTs (`type _ expr = ..`) combine data extensibility with type-level precision, making them a natural candidate for comparison. The GitHub issue ([#1](https://github.com/lukstafi/curious-ocaml/issues/1)) and an [OCaml Discuss thread](https://discuss.ocaml.org/t/best-approach-for-implementing-open-recursion-over-extensible-types/11678) motivate the addition.

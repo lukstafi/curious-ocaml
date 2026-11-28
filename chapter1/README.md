@@ -249,7 +249,7 @@ unbounded natural numbers is a separate claim.
 
 ### 1.3 Logos Was Programmed in OCaml
 
-The rules of the previous section reappear in OCaml as typing rules. This is the **Curry–Howard correspondence**, also known as "propositions as types" or the "proofs-as-programs" interpretation. In a total, pure, intuitionistic setting, this correspondence is not just a metaphor: proof rules and typing rules are the same kind of object. Chapter 12 returns to it with a third column, categories.
+The rules of the previous section reappear in OCaml as typing rules. This is the **Curry–Howard correspondence**, also known as "propositions as types" or the "proofs-as-programs" interpretation. In a total, pure, intuitionistic setting, this correspondence is not just a metaphor: proof rules and typing rules are the same kind of object. Chapter 13 returns to it with a third column, categories.
 
 Under this correspondence:
 
@@ -305,7 +305,7 @@ Let us now see the precise typing rules for each OCaml construct, presented in t
   $$
   \frac{e : \texttt{exn}}{\texttt{raise } e : a}
   $$
-  This is useful in practice, but it is also a good reminder that effects complicate the neat “proofs-as-programs” story.
+  This is useful in practice, but it is also a good reminder that effects complicate the neat “proofs-as-programs” story. Chapter 3 teaches exceptions, together with mutable state, as effects of their own, outside the proofs-as-programs reading.
 
 - **Pair (conjunction):**
   - Introduction: $\frac{s : a \quad t : b}{(s, t) : a * b}$
@@ -370,7 +370,7 @@ Writing out expressions and types repetitively quickly becomes tedious. More imp
 
 - Why do we need to define variant types? The reasons are: exhaustiveness checks, performance of generated code, and ease of type inference. When OCaml sees `A 5`, it needs to figure out (or "infer") the type. Without a type definition, how would OCaml know whether this is `A of int | B of string` or `A of int | B of float | C of bool`? The definition tells OCaml exactly what variants exist. When you match `| A i -> ...`, the compiler will warn you if you forgot to also cover `C b` in your match patterns.
 
-- OCaml does provide an alternative: *polymorphic variants*, written with a backtick. We can write `` `A x : [ `A of a | `B of b ] ``. With `` ` `` variants, OCaml does infer what other variants might exist based on usage. These types are flexible, at the price of more complicated types; Chapter 11 uses them on the expression problem.
+- OCaml does provide an alternative: *polymorphic variants*, written with a backtick. We can write `` `A x : [ `A of a | `B of b ] ``. With `` ` `` variants, OCaml does infer what other variants might exist based on usage. These types are flexible, at the price of more complicated types; Chapter 7 uses them on the expression problem.
 
 - Tuple elements do not need labels because we always know at which position a tuple element stands: the first element is first, the second is second, and so on. However, having labels makes code much clearer, especially when tuples have many components or components of the same type. For this reason, we can define a *record type*:
 
@@ -404,13 +404,13 @@ Notice the crucial difference: in the recursive case, $x$ can appear in $e_1$ it
 
 ![Where the defined name is visible. Without rec, only the body after in can use it, as in the local outer of the first session; with rec, the definition can use it too, as count does.](ch1-let-rec-scope.svg){.technical-figure}
 
-These rules are slightly simplified. The full rules involve a concept called **polymorphism**, which explains how the same function can work with different types. Chapter 2 meets it in a first example, and Chapter 5 gives the full rules together with the algorithm that infers types.
+These rules are slightly simplified. The full rules involve a concept called **polymorphism**, which explains how the same function can work with different types. Chapter 2 meets it in a first example, and Chapter 4 gives the full rules together with the algorithm that infers types.
 
 #### Scoping Rules
 
 Understanding *scope*—where names are visible—is essential for reading and writing OCaml programs.
 
-- **Type definitions** we have seen above are *global*: they need to be at the top-level (not nested in expressions), and they extend from the point they occur till the end of the source file or interactive session. A bare `type` declaration cannot occur inside an expression, but a function can introduce a type through a local module; we will meet modules in Chapter 5.
+- **Type definitions** we have seen above are *global*: they need to be at the top-level (not nested in expressions), and they extend from the point they occur till the end of the source file or interactive session. A bare `type` declaration cannot occur inside an expression, but a function can introduce a type through a local module; we will meet modules in Chapter 4.
 
 - **`let`-`in` definitions** for expressions: `let x = e1 in e2` are *local*—the name $x$ is only visible within $e_2$. Once you exit the `in` part, $x$ no longer exists. This is useful for temporary values that should not pollute the global namespace.
 

@@ -1,6 +1,6 @@
 # Project: finite approximations and formal coefficients
 
-**Prerequisites:** Chapter 7; power series and elementary calculus. Run
+**Prerequisites:** Chapter 8; power series and elementary calculus. Run
 `dune runtest projects/numerical`. The module is `polynomial.ml`.
 
 ## Two contracts
